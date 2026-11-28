@@ -163,7 +163,7 @@ async function sendDigestEmail(env, subscriber, articles, period, siteUrl) {
       "Content-Type": "application/json"
     },
     body: JSON.stringify({
-      from: env.RESEND_NEWSLETTER_FROM_EMAIL || "WF Pundit Newsletter <newsletter@wfpundit.uk>",
+      from: env.RESEND_NEWSLETTER_FROM_EMAIL || env.RESEND_FROM_EMAIL || "WF Pundit Newsletter <newsletter@wfpundit.uk>",
       to: [email],
       reply_to: "support@wfpundit.uk",
       subject: "Your Weekly Women's Football Roundup | WF Pundit",
