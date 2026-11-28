@@ -156,26 +156,22 @@ async function sendDigestEmail(env, subscriber, articles, period, siteUrl) {
     siteUrl + "/article.html?id=" + encodeURIComponent(article.id)
   ).join("\n\n");
 
-  const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+  const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
-      "api-key": env.BREVO_API_KEY,
-      "Content-Type": "application/json",
-      "accept": "application/json"
+      "Authorization": "Bearer " + env.RESEND_API_KEY,
+      "Content-Type": "application/json"
     },
     body: JSON.stringify({
-      sender: {
-        name: "WF Pundit",
-        email: env.NEWSLETTER_FROM_EMAIL || "support@wfpundit.uk"
-      },
-      replyTo: {
-        name: "WF Pundit Support",
-        email: "support@wfpundit.uk"
-      },
-      to: [{ email, name: subscriber.first_name || firstName }],
+      from: env.RESEND_NEWSLETTER_FROM_EMAIL || "WF Pundit Newsletter <newsletter@wfpundit.uk>",
+      to: [email],
+      reply_to: "support@wfpundit.uk",
       subject: "Your Weekly Women's Football Roundup | WF Pundit",
-      htmlContent,
-      textContent: "Hello " + firstName + ",\n\nYour weekly women's football roundup (" +
+      html: htmlContent.replace(
+        "<p style=\"font-size:14px;line-height:1.7;color:#42536a;margin:22px 0\">Here are the latest stories published on WF Pundit over the past week, brought together in one quick read.</p>",
+        "<p style=\"font-size:14px;line-height:1.7;color:#42536a;margin:22px 0\">Hello " + escapeHtml(firstName) + ", here are the latest stories published on WF Pundit over the past week, brought together in one quick read.</p>"
+      ),
+      text: "Hello " + firstName + ",\n\nYour weekly women's football roundup (" +
         period + ").\n\n" + textStories +
         "\n\nWF Pundit — Women's football. Every story matters.\n" +
         "Unsubscribe: " + unsubscribeUrl
@@ -183,7 +179,7 @@ async function sendDigestEmail(env, subscriber, articles, period, siteUrl) {
   });
 
   if (!response.ok) {
-    throw new Error("Brevo email send failed (" + response.status + "): " + (await response.text()).slice(0, 500));
+    throw new Error("Resend email send failed (" + response.status + "): " + (await response.text()).slice(0, 500));
   }
 }
 
@@ -194,8 +190,8 @@ export async function onRequestPost({ request, env }) {
     return json({ success: false, error: "Unauthorised." }, 401);
   }
 
-  if (!env.DB || !env.BREVO_API_KEY) {
-    return json({ success: false, error: "Weekly roundup service is not configured." }, 500);
+  if (!env.DB || !env.RESEND_API_KEY) {
+    return json({ success: false, error: "Weekly roundup service is not configured. Check RESEND_API_KEY." }, 500);
   }
 
   try {
