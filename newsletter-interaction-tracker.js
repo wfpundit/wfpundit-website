@@ -20,6 +20,11 @@
 
   function configure(status = {}) {
     if (status.subscribed) {
+      const subscribedEmail = String(status.email || "").trim().toLowerCase();
+      const oldKey = status.loggedIn === true && subscribedEmail
+        ? "wf-newsletter-click-count:registered:" + subscribedEmail
+        : "wf-newsletter-click-count:guest";
+      try { localStorage.removeItem(oldKey); } catch (error) {}
       activeCounter = null;
       clickCount = 0;
       return;
@@ -91,13 +96,25 @@
       clickCount >= activeCounter.threshold &&
       typeof window.WFOpenNewsletterPopup === "function"
     ) {
-      const isNavigatingLink =
+      let isNavigatingAway = false;
+      if (
         target.tagName === "A" &&
         Boolean(target.href) &&
         target.target !== "_blank" &&
-        !target.hasAttribute("download");
+        !target.hasAttribute("download")
+      ) {
+        try {
+          const destination = new URL(target.href, window.location.href);
+          isNavigatingAway =
+            destination.origin !== window.location.origin ||
+            destination.pathname !== window.location.pathname ||
+            destination.search !== window.location.search;
+        } catch (error) {
+          isNavigatingAway = true;
+        }
+      }
 
-      if (!isNavigatingLink) {
+      if (!isNavigatingAway) {
         clickCount = 0;
         writeCount(activeCounter.key, 0);
         window.setTimeout(() => {
