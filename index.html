@@ -3440,7 +3440,7 @@ function startNewsletterPopupObserver(isRegisteredUnsubscribed = false){
     alreadySeen = sessionStorage.getItem('wf-newsletter-popup-seen') === 'yes';
     alreadyJoined = localStorage.getItem('wf-public-newsletter-subscribed') === 'yes';
   } catch(e) {}
-  if(alreadySeen || (!isRegisteredUnsubscribed && alreadyJoined)) return;
+  if(!isRegisteredUnsubscribed && (alreadySeen || alreadyJoined)) return;
   const newsletterSection = $('#about');
   if(!newsletterSection) return;
   newsletterPopupObserver = new IntersectionObserver(entries=>{
