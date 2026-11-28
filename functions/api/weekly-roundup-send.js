@@ -202,6 +202,30 @@ export async function onRequestPost({ request, env }) {
     const siteUrl = String(env.PUBLIC_SITE_URL || "https://www.wfpundit.uk").replace(/\/$/, "");
     const now = new Date();
     const window = getWeekWindow(now);
+    await env.DB.prepare(`
+      CREATE TABLE IF NOT EXISTS weekly_roundup_control (
+        week_key TEXT PRIMARY KEY,
+        preview_sent_at TEXT,
+        approved_at TEXT,
+        sent_at TEXT,
+        updated_at TEXT NOT NULL
+      )
+    `).run();
+    const control = await env.DB.prepare(
+      "SELECT approved_at, sent_at FROM weekly_roundup_control WHERE week_key = ?"
+    ).bind(window.weekKey).first();
+    if (!control?.approved_at) {
+      return json({
+        success: false,
+        sent: 0,
+        reason: "This edition has not been approved from the admin preview email.",
+        weekKey: window.weekKey
+      }, 403);
+    }
+    if (control.sent_at) {
+      return json({ success: true, alreadySent: true, sent: 0, weekKey: window.weekKey });
+    }
+
     const articlesResult = await env.DB.prepare(`
       SELECT id, title, summary, content, category, image_url, created_at
       FROM articles
@@ -291,6 +315,12 @@ export async function onRequestPost({ request, env }) {
         `).bind(new Date().toISOString(), message, window.weekKey, email).run();
         failures.push({ email, error: message });
       }
+    }
+
+    if (failures.length === 0) {
+      await env.DB.prepare(
+        "UPDATE weekly_roundup_control SET sent_at = ?, updated_at = ? WHERE week_key = ? AND approved_at IS NOT NULL"
+      ).bind(new Date().toISOString(), new Date().toISOString(), window.weekKey).run();
     }
 
     return json({
