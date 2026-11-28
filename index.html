@@ -3576,6 +3576,8 @@ newsletterForm.addEventListener('submit', async event => {
     }
 
     newsletterForm.reset();
+    try { localStorage.setItem('wf-public-newsletter-subscribed','yes'); } catch(e) {}
+    window.WFNewsletterClickTracker?.disable();
 
     newsletterStateMessage.textContent =
       result.alreadySubscribed
@@ -3628,6 +3630,12 @@ newsletterUnsubscribeButton.addEventListener('click', async () => {
     }
 
     newsletterForm.reset();
+    try { localStorage.removeItem('wf-public-newsletter-subscribed'); } catch(e) {}
+    window.WFNewsletterClickTracker?.configure({
+      loggedIn: true,
+      email: newsletterAccountEmail.textContent,
+      subscribed: false
+    });
 
     showNewsletterState('form');
 
