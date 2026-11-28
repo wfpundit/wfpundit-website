@@ -301,7 +301,7 @@ export async function onRequestPost({ request, env }) {
         "\n\nUnsubscribe from WF Pundit: " + unsubscribeUrl;
 
       const payload = {
-        from: env.RESEND_NEWSLETTER_FROM_EMAIL || "WF Pundit Newsletter <newsletter@wfpundit.uk>",
+        from: env.RESEND_NEWSLETTER_FROM_EMAIL || env.RESEND_FROM_EMAIL || "WF Pundit Newsletter <newsletter@wfpundit.uk>",
         to: [email],
         reply_to: "support@wfpundit.uk",
         subject,
