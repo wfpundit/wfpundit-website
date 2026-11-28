@@ -3330,9 +3330,10 @@ async function loadNewsletterStatus() {
         newsletterSubscribedEmail.textContent = "";
         newsletterUnsubscribeButton.hidden = true;
         showNewsletterState('subscribed');
+        window.WFNewsletterClickTracker?.configure({ loggedIn: false, subscribed: true });
       } else {
         showNewsletterState('signedout');
-        startNewsletterPopupObserver();
+        window.WFNewsletterClickTracker?.configure({ loggedIn: false, subscribed: false });
       }
       return;
     }
@@ -3348,6 +3349,11 @@ async function loadNewsletterStatus() {
     showNewsletterState(
       result.subscribed ? 'subscribed' : 'form'
     );
+    window.WFNewsletterClickTracker?.configure({
+      loggedIn: true,
+      email,
+      subscribed: result.subscribed === true
+    });
 
     if (result.subscribed) {
       try {
@@ -3367,23 +3373,8 @@ async function loadNewsletterStatus() {
         popupEmail.setAttribute('aria-readonly', 'true');
       }
 
-      // Registered readers who have not subscribed see the invitation
-      // automatically on every third homepage load/refresh.
-      const counterKey = 'wf-registered-newsletter-popup-count:' + email;
-      let refreshCount = 0;
-      try {
-        refreshCount = Number(localStorage.getItem(counterKey) || 0);
-        if (!Number.isFinite(refreshCount) || refreshCount < 0) refreshCount = 0;
-        refreshCount += 1;
-        if (refreshCount >= 3) {
-          localStorage.setItem(counterKey, '0');
-          setTimeout(openNewsletterPopup, 450);
-        } else {
-          localStorage.setItem(counterKey, String(refreshCount));
-        }
-      } catch (e) {
-        // If browser storage is unavailable, keep the newsletter form usable.
-      }
+      // Registered readers are invited after 12 website button/link clicks.
+      // The shared tracker keeps this count across pages and visits.
     }
 
   } catch (error) {
@@ -3450,12 +3441,12 @@ function openNewsletterPopup(){
   playNewsletterChime();
   setTimeout(()=>$('#newsletterPopupFirstName')?.focus(),80);
 }
+window.WFOpenNewsletterPopup = openNewsletterPopup;
 function closeNewsletterPopup(){
   if(!newsletterPopup) return;
   newsletterPopup.hidden = true;
   newsletterPopup.setAttribute('aria-hidden','true');
   document.body.style.overflow = '';
-  try { sessionStorage.setItem('wf-newsletter-popup-seen','yes'); } catch(e) {}
 }
 newsletterPopupOpen?.addEventListener('click',openNewsletterPopup);
 newsletterPopupClose?.addEventListener('click',closeNewsletterPopup);
@@ -3466,27 +3457,7 @@ document.addEventListener('keydown',event=>{
   if(event.key==='Escape' && newsletterPopup && !newsletterPopup.hidden) closeNewsletterPopup();
 });
 
-let newsletterPopupObserver = null;
-function startNewsletterPopupObserver(isRegisteredUnsubscribed = false){
-  if(newsletterPopupObserver || !('IntersectionObserver' in window)) return;
-  let alreadySeen = false;
-  let alreadyJoined = false;
-  try {
-    alreadySeen = sessionStorage.getItem('wf-newsletter-popup-seen') === 'yes';
-    alreadyJoined = localStorage.getItem('wf-public-newsletter-subscribed') === 'yes';
-  } catch(e) {}
-  if(!isRegisteredUnsubscribed && (alreadySeen || alreadyJoined)) return;
-  const newsletterSection = $('#about');
-  if(!newsletterSection) return;
-  newsletterPopupObserver = new IntersectionObserver(entries=>{
-    if(entries.some(entry=>entry.isIntersecting)){
-      newsletterPopupObserver.disconnect();
-      newsletterPopupObserver = null;
-      openNewsletterPopup();
-    }
-  },{threshold:0.22});
-  newsletterPopupObserver.observe(newsletterSection);
-}
+/* Automatic newsletter invitations are now triggered by website interactions. */
 
 function newsletterPreferencePayload(form){
   const mode=form.querySelector('input[name="newsletterMode"]:checked')?.value||'all';
@@ -3541,6 +3512,7 @@ newsletterPopupForm?.addEventListener('submit',async event=>{
       return;
     }
     try { localStorage.setItem('wf-public-newsletter-subscribed','yes'); } catch(e) {}
+    window.WFNewsletterClickTracker?.disable();
     newsletterStateMessage.textContent = result.alreadySubscribed
       ? "This email address is already subscribed to WF Pundit."
       : "Thank you for subscribing! Your WF Pundit welcome email is on its way.";
@@ -4133,6 +4105,7 @@ setTimeout(finishLoading,350);
 
 setTimeout(finishLoading,3000);
 </script>
+<script src="/newsletter-interaction-tracker.js" defer></script>
 <script src="/homepage-account.js" defer></script>
 </body>
 </html>
