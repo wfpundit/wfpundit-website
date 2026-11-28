@@ -1,4 +1,5 @@
 import { adminAuthorised } from "../_auth.js";
+import { ensureNewsletterSubscribersTable } from "../_newsletter.js";
 
 
 function json(data, status = 200) {
@@ -152,64 +153,66 @@ function buildEmailHtml(message, buttons, template, musicUrl, videoUrl) {
   ].join("");
 }
 
+function base64Url(bytes) {
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
+}
+
+async function createUnsubscribeToken(email, env) {
+  const secret = env.NEWSLETTER_UNSUBSCRIBE_SECRET || env.BREVO_API_KEY;
+  if (!secret) throw new Error("Newsletter unsubscribe signing is not configured.");
+  const payload = base64Url(new TextEncoder().encode(JSON.stringify({
+    email,
+    exp: Math.floor(Date.now() / 1000) + 31536000
+  })));
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const signature = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(payload));
+  return payload + "." + base64Url(new Uint8Array(signature));
+}
+
+function personaliseMessage(value, firstName) {
+  return String(value || "").replace(
+    /\\{\\{\\s*contact\\.FIRSTNAME\\|default:"there"\\s*\\}\\}/gi,
+    firstName || "there"
+  );
+}
+
 export async function onRequestPost({ request, env }) {
   if (!(await adminAuthorised(request, env))) {
     return json({ success: false, error: "Unauthorised." }, 401);
   }
 
   const origin = request.headers.get("Origin");
-
   if (origin) {
     try {
       if (new URL(origin).origin !== new URL(request.url).origin) {
-        return json({
-          success: false,
-          error: "Request could not be verified."
-        }, 403);
+        return json({ success: false, error: "Request could not be verified." }, 403);
       }
     } catch {
-      return json({
-        success: false,
-        error: "Request could not be verified."
-      }, 403);
+      return json({ success: false, error: "Request could not be verified." }, 403);
     }
   }
 
-  if (!env.BREVO_API_KEY || !env.BREVO_LIST_ID) {
-    return json({
-      success: false,
-      error: "Newsletter service is not configured."
-    }, 500);
-  }
-
-  const listId = Number(env.BREVO_LIST_ID);
-
-  if (!Number.isSafeInteger(listId) || listId < 1) {
-    return json({
-      success: false,
-      error: "Newsletter list configuration is invalid."
-    }, 500);
+  if (!env.RESEND_API_KEY) {
+    return json({ success: false, error: "Newsletter sending is not configured. Check RESEND_API_KEY." }, 500);
   }
 
   let data;
-
   try {
     const length = Number(request.headers.get("Content-Length") || 0);
-
     if (length > 26000) {
-      return json({
-        success: false,
-        error: "The newsletter message is too large."
-      }, 413);
+      return json({ success: false, error: "The newsletter message is too large." }, 413);
     }
-
     data = await request.json();
-
   } catch {
-    return json({
-      success: false,
-      error: "Please enter a valid newsletter message."
-    }, 400);
+    return json({ success: false, error: "Please enter a valid newsletter message." }, 400);
   }
 
   const subject = String(data.subject || "").trim();
@@ -219,217 +222,129 @@ export async function onRequestPost({ request, env }) {
   const videoUrl = data.videoUrl ? getSafeHttpsUrl(data.videoUrl) : "";
   if (data.musicUrl && !musicUrl) return json({ success: false, error: "The music link must be a valid HTTPS URL." }, 400);
   if (data.videoUrl && !videoUrl) return json({ success: false, error: "The video link must be a valid HTTPS URL." }, 400);
+
   const testOnly = data.testOnly === true;
   const testEmail = String(data.testEmail || "").trim().toLowerCase();
-
-  if (testOnly && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(testEmail) || testEmail.length > 254)) {
+  if (testOnly && (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(testEmail) || testEmail.length > 254)) {
     return json({ success: false, error: "Enter a valid email address for the test message." }, 400);
   }
 
   const rawScheduledAt = data.scheduledAt == null ? "" : String(data.scheduledAt).trim();
   let scheduledAt = null;
-
   if (rawScheduledAt) {
-    const hasTimezone = /T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(rawScheduledAt);
+    const hasTimezone = /T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?(?:Z|[+-]\\d{2}:\\d{2})$/.test(rawScheduledAt);
     const parsedSchedule = new Date(rawScheduledAt);
-
     if (!hasTimezone || Number.isNaN(parsedSchedule.getTime()) || parsedSchedule.getTime() <= Date.now()) {
-      return json({
-        success: false,
-        error: "Choose a valid future schedule date and time, including its timezone."
-      }, 400);
+      return json({ success: false, error: "Choose a valid future schedule date and time, including its timezone." }, 400);
     }
-
     scheduledAt = parsedSchedule.toISOString();
   }
 
   const rawButtons = data.buttons === undefined ? [] : data.buttons;
-
   if (!Array.isArray(rawButtons) || rawButtons.length > 3) {
-    return json({
-      success: false,
-      error: "You can add a maximum of three newsletter buttons."
-    }, 400);
+    return json({ success: false, error: "You can add a maximum of three newsletter buttons." }, 400);
   }
-
   const buttons = [];
-
   for (let i = 0; i < rawButtons.length; i++) {
     const item = rawButtons[i] || {};
     const buttonText = String(item.text || "").trim();
     const buttonUrl = String(item.url || "").trim();
-
-    if (
-      !buttonText ||
-      !buttonUrl ||
-      buttonText.length > 40 ||
-      buttonUrl.length > 2048
-    ) {
-      return json({
-        success: false,
-        error: "Each button needs text (up to 40 characters) and a valid link."
-      }, 400);
+    if (!buttonText || !buttonUrl || buttonText.length > 40 || buttonUrl.length > 2048) {
+      return json({ success: false, error: "Each button needs text (up to 40 characters) and a valid link." }, 400);
     }
-
     const safeUrl = getSafeHttpsUrl(buttonUrl);
-
-    if (!safeUrl) {
-      return json({
-        success: false,
-        error: "Button " + (i + 1) + " must have a valid HTTPS link."
-      }, 400);
-    }
-
-    buttons.push({
-      text: buttonText,
-      url: safeUrl
-    });
+    if (!safeUrl) return json({ success: false, error: "Button " + (i + 1) + " must have a valid HTTPS link." }, 400);
+    buttons.push({ text: buttonText, url: safeUrl });
   }
 
   if (subject.length < 3 || subject.length > 150) {
-    return json({
-      success: false,
-      error: "The subject must be between 3 and 150 characters."
-    }, 400);
+    return json({ success: false, error: "The subject must be between 3 and 150 characters." }, 400);
   }
-
   if (message.length < 5 || message.length > 15000) {
-    return json({
-      success: false,
-      error: "The message must be between 5 and 15,000 characters."
-    }, 400);
+    return json({ success: false, error: "The message must be between 5 and 15,000 characters." }, 400);
   }
-
-  const headers = {
-    "api-key": env.BREVO_API_KEY,
-    "Content-Type": "application/json",
-    "accept": "application/json"
-  };
-
-  const campaignName = "WF Pundit Newsletter - " + new Date().toISOString();
 
   try {
-    const createResponse = await fetch(
-      "https://api.brevo.com/v3/emailCampaigns",
-      {
-        method: "POST",
-        headers,
-        body: JSON.stringify({
-          name: campaignName,
-          subject,
-          sender: {
-            name: "WF Pundit",
-            email: "newsletter@wfpundit.uk"
-          },
-          replyTo: "support@wfpundit.uk",
-          recipients: {
-            listIds: [listId]
-          },
-          previewText: message.replace(/\s+/g, " ").slice(0, 140),
-          htmlContent: buildEmailHtml(message, buttons, template, musicUrl, videoUrl),
-          header: "[DEFAULT_HEADER]",
-          footer: "[DEFAULT_FOOTER]",
-          tag: "WF Pundit Newsletter",
-          ...(scheduledAt ? { scheduledAt } : {})
-        })
-      }
-    );
-
-    if (!createResponse.ok) {
-      const detail = await createResponse.text();
-      console.error("Brevo campaign creation failed:", detail);
-
-      return json({
-        success: false,
-        error: "Brevo could not create the newsletter campaign. Check that the WF Pundit sender is approved for campaigns in Brevo."
-      }, 502);
-    }
-
-    const campaign = await createResponse.json();
-    const campaignId = Number(campaign.id);
-
-    if (!Number.isSafeInteger(campaignId) || campaignId < 1) {
-      console.error("Brevo returned an invalid campaign response:", campaign);
-
-      return json({
-        success: false,
-        error: "Brevo created a campaign but did not return a valid campaign ID. Check Brevo before trying again."
-      }, 502);
-    }
-
+    let recipients;
     if (testOnly) {
-      const testResponse = await fetch(
-        "https://api.brevo.com/v3/emailCampaigns/" + campaignId + "/sendTest",
-        {
-          method: "POST",
-          headers,
-          body: JSON.stringify({ emailTo: [testEmail] })
-        }
-      );
-
-      if (!testResponse.ok) {
-        const detail = await testResponse.text();
-        console.error("Brevo test email failed:", detail);
-        return json({
-          success: false,
-          campaignCreated: true,
-          campaignId,
-          error: "Brevo created the campaign draft, but could not send the test email. Review the draft in Brevo before retrying."
-        }, 502);
+      recipients = [{ email: testEmail, first_name: "WF Pundit Test" }];
+    } else {
+      if (!env.DB) return json({ success: false, error: "Subscriber database is not configured." }, 500);
+      await ensureNewsletterSubscribersTable(env);
+      const result = await env.DB.prepare(`
+        SELECT email, first_name
+        FROM newsletter_subscribers
+        WHERE status = 'active'
+        ORDER BY id ASC
+        LIMIT 2000
+      `).all();
+      recipients = result.results || [];
+      if (!recipients.length) {
+        return json({ success: false, error: "There are no active newsletter subscribers to send to." }, 400);
       }
-
-      return json({
-        success: true,
-        testOnly: true,
-        campaignId,
-        testEmail,
-        message: "Test email sent to the specified address only. The subscriber list was not sent the campaign."
-      });
     }
 
-    if (scheduledAt) {
-      return json({
-        success: true,
-        scheduled: true,
-        scheduledAt,
-        campaignId,
-        message: "Newsletter campaign scheduled in Brevo."
-      });
-    }
+    const siteUrl = String(env.PUBLIC_SITE_URL || "https://www.wfpundit.uk").replace(/\\/$/, "");
+    let sent = 0;
+    const failures = [];
 
-    const sendResponse = await fetch(
-      "https://api.brevo.com/v3/emailCampaigns/" + campaignId + "/sendNow",
-      {
+    for (const recipient of recipients) {
+      const email = String(recipient.email || "").trim().toLowerCase();
+      if (!email) continue;
+      const firstName = String(recipient.first_name || "").trim().split(/\\s+/)[0] || "there";
+      const token = await createUnsubscribeToken(email, env);
+      const unsubscribeUrl = siteUrl + "/api/newsletter-unsubscribe?token=" + encodeURIComponent(token);
+      const personalised = personaliseMessage(message, firstName);
+      const html = buildEmailHtml(personalised, buttons, template, musicUrl, videoUrl)
+        .replace(/\\{\\{\\s*unsubscribe\\s*\\}\\}/gi, escapeHtml(unsubscribeUrl));
+      const text = personalised.replace(/\\[([^\\]]+)\\]\\((https:\\/\\/[^)\\s]+)\\)/g, "$1 ($2)") +
+        "\\n\\nUnsubscribe from WF Pundit: " + unsubscribeUrl;
+
+      const payload = {
+        from: env.RESEND_NEWSLETTER_FROM_EMAIL || "WF Pundit Newsletter <newsletter@wfpundit.uk>",
+        to: [email],
+        reply_to: "support@wfpundit.uk",
+        subject,
+        html,
+        text,
+        ...(scheduledAt ? { scheduled_at: scheduledAt } : {})
+      };
+
+      const response = await fetch("https://api.resend.com/emails", {
         method: "POST",
-        headers
+        headers: {
+          "Authorization": "Bearer " + env.RESEND_API_KEY,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) {
+        const detail = (await response.text()).slice(0, 400);
+        failures.push({ email, error: "Resend rejected the email (" + response.status + "): " + detail });
+      } else {
+        sent++;
       }
-    );
-
-    if (!sendResponse.ok) {
-      const detail = await sendResponse.text();
-      console.error("Brevo send-now failed:", detail);
-
-      return json({
-        success: false,
-        campaignCreated: true,
-        campaignId,
-        error: "The campaign was created as a draft, but Brevo did not accept the send request. Open Brevo to review campaign " + campaignId + " before trying again."
-      }, 502);
     }
 
     return json({
-      success: true,
-      scheduled: false,
-      campaignId,
-      message: "Newsletter submitted to Brevo."
-    });
+      success: failures.length === 0,
+      testOnly,
+      scheduled: Boolean(scheduledAt),
+      scheduledAt,
+      recipients: recipients.length,
+      sent,
+      failed: failures.length,
+      failures: failures.slice(0, 20),
+      message: testOnly
+        ? "Test email sent only to the address you specified. Subscribers were not contacted."
+        : scheduledAt
+          ? "Newsletter emails have been scheduled through Resend."
+          : "Newsletter emails have been submitted through Resend."
+    }, failures.length ? 207 : 200);
 
   } catch (error) {
     console.error("Admin newsletter send failed:", error);
-
-    return json({
-      success: false,
-      error: "The newsletter service could not be reached. Check Brevo before retrying to avoid sending a duplicate."
-    }, 502);
+    return json({ success: false, error: "The newsletter could not be sent through Resend. Check the sending configuration before retrying." }, 502);
   }
 }
