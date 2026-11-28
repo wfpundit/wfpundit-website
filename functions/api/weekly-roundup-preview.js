@@ -87,7 +87,7 @@ export async function onRequestPost({request,env}) {
       method:"POST",
       headers:{"Authorization":"Bearer "+env.RESEND_API_KEY,"Content-Type":"application/json"},
       body:JSON.stringify({
-        from:env.RESEND_NEWSLETTER_FROM_EMAIL||"WF Pundit Newsletter <newsletter@wfpundit.uk>",
+        from:env.RESEND_NEWSLETTER_FROM_EMAIL||env.RESEND_FROM_EMAIL||"WF Pundit Newsletter <newsletter@wfpundit.uk>",
         to:["support@wfpundit.uk"],
         reply_to:"support@wfpundit.uk",
         subject:"REVIEW REQUIRED: WF Pundit Weekly Roundup",
