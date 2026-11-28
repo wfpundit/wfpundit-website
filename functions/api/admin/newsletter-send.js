@@ -179,7 +179,7 @@ async function createUnsubscribeToken(email, env) {
 
 function personaliseMessage(value, firstName) {
   return String(value || "").replace(
-    /\\{\\{\\s*contact\\.FIRSTNAME\\|default:"there"\\s*\\}\\}/gi,
+    /\{\{\s*contact\.FIRSTNAME\|default:"there"\s*\}\}/gi,
     firstName || "there"
   );
 }
@@ -291,14 +291,14 @@ export async function onRequestPost({ request, env }) {
     for (const recipient of recipients) {
       const email = String(recipient.email || "").trim().toLowerCase();
       if (!email) continue;
-      const firstName = String(recipient.first_name || "").trim().split(/\\s+/)[0] || "there";
+      const firstName = String(recipient.first_name || "").trim().split(/\s+/)[0] || "there";
       const token = await createUnsubscribeToken(email, env);
       const unsubscribeUrl = siteUrl + "/api/newsletter-unsubscribe?token=" + encodeURIComponent(token);
       const personalised = personaliseMessage(message, firstName);
       const html = buildEmailHtml(personalised, buttons, template, musicUrl, videoUrl)
-        .replace(/\\{\\{\\s*unsubscribe\\s*\\}\\}/gi, escapeHtml(unsubscribeUrl));
-      const text = personalised.replace(/\\[([^\\]]+)\\]\\((https:\\/\\/[^)\\s]+)\\)/g, "$1 ($2)") +
-        "\\n\\nUnsubscribe from WF Pundit: " + unsubscribeUrl;
+        .replace(/\{\{\s*unsubscribe\s*\}\}/gi, escapeHtml(unsubscribeUrl));
+      const text = personalised.replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, "$1 ($2)") +
+        "\n\nUnsubscribe from WF Pundit: " + unsubscribeUrl;
 
       const payload = {
         from: env.RESEND_NEWSLETTER_FROM_EMAIL || "WF Pundit Newsletter <newsletter@wfpundit.uk>",
