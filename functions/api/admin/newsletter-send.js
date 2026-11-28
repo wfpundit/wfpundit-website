@@ -284,7 +284,7 @@ export async function onRequestPost({ request, env }) {
       }
     }
 
-    const siteUrl = String(env.PUBLIC_SITE_URL || "https://www.wfpundit.uk").replace(/\\/$/, "");
+    const siteUrl = String(env.PUBLIC_SITE_URL || "https://www.wfpundit.uk").replace(/\/$/, "");
     let sent = 0;
     const failures = [];
 
