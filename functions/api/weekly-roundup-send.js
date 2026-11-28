@@ -1,4 +1,5 @@
 import { json } from "./_auth.js";
+import { ensureNewsletterSubscribersTable } from "./_newsletter.js";
 
 function escapeHtml(value = "") {
   return String(value).replace(/[&<>"']/g, character => ({
@@ -232,6 +233,7 @@ export async function onRequestPost({ request, env }) {
       )
     `).run();
 
+    await ensureNewsletterSubscribersTable(env);
     const subscribersResult = await env.DB.prepare(`
       SELECT email, first_name
       FROM newsletter_subscribers
