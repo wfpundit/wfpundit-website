@@ -2303,6 +2303,12 @@ body.light-mode #facebook .social-feed-heading .section-kicker{color:#286eb2}
 }
 .newsletter-popup-form input:focus{border-color:#8fc5ff;box-shadow:0 0 0 3px #4389d933}
 .newsletter-popup-form input::placeholder{color:#91a7bf}
+.newsletter-popup-form input[readonly]{
+  background:#10243a;
+  border-color:#527ba5;
+  color:#d8eaff;
+  cursor:default;
+}
 .newsletter-popup-consent{display:flex;align-items:flex-start;gap:10px;color:#cbd9e9;font-size:11px;line-height:1.65}
 .newsletter-popup-consent input{flex:0 0 17px;width:17px;height:17px;margin:2px 0 0;accent-color:#4389d9}
 .newsletter-popup-submit{
@@ -2969,10 +2975,10 @@ Welcome to WF Pundit — your destination for women's football news, breaking st
     <button class="newsletter-popup-close" type="button" id="newsletterPopupClose" aria-label="Close newsletter invitation">×</button>
     <div class="newsletter-popup-brand">WF Pundit · Stay in the game</div>
     <h2 id="newsletterPopupTitle">Women's football, delivered to you.</h2>
-    <p class="newsletter-popup-copy">Be the first to hear about the stories, results and moments shaping the women's game. Join our newsletter in seconds — no account required.</p>
+    <p class="newsletter-popup-copy">Be the first to hear about the stories, results and moments shaping the women's game. Your WF Pundit account details are already filled in below.</p>
     <form class="newsletter-popup-form" id="newsletterPopupForm">
-      <input type="text" name="firstName" id="newsletterPopupFirstName" maxlength="80" placeholder="First name" autocomplete="given-name" required>
-      <input type="email" name="email" id="newsletterPopupEmail" maxlength="254" placeholder="Email address" autocomplete="email" required>
+      <input type="text" name="firstName" id="newsletterPopupFirstName" maxlength="80" placeholder="First name" autocomplete="given-name" readonly required>
+      <input type="email" name="email" id="newsletterPopupEmail" maxlength="254" placeholder="Email address" autocomplete="email" readonly required>
       <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
       <label class="newsletter-popup-consent">
         <input type="checkbox" name="consent" id="newsletterPopupConsent" required>
@@ -3338,17 +3344,46 @@ async function loadNewsletterStatus() {
     newsletterAccountEmail.textContent = email;
     newsletterSubscribedEmail.textContent = email;
 
-    newsletterUnsubscribeButton.hidden = false;
+    newsletterUnsubscribeButton.hidden = !result.subscribed;
     showNewsletterState(
       result.subscribed ? 'subscribed' : 'form'
     );
 
-    if (!result.subscribed) {
+    if (result.subscribed) {
+      try {
+        localStorage.removeItem('wf-registered-newsletter-popup-count:' + email);
+      } catch (e) {}
+    } else {
       const popupName = $('#newsletterPopupFirstName');
       const popupEmail = $('#newsletterPopupEmail');
-      if (popupName) popupName.value = firstName;
-      if (popupEmail) popupEmail.value = email;
-      startNewsletterPopupObserver(true);
+      if (popupName) {
+        popupName.value = firstName;
+        popupName.readOnly = true;
+        popupName.setAttribute('aria-readonly', 'true');
+      }
+      if (popupEmail) {
+        popupEmail.value = email;
+        popupEmail.readOnly = true;
+        popupEmail.setAttribute('aria-readonly', 'true');
+      }
+
+      // Registered readers who have not subscribed see the invitation
+      // automatically on every third homepage load/refresh.
+      const counterKey = 'wf-registered-newsletter-popup-count:' + email;
+      let refreshCount = 0;
+      try {
+        refreshCount = Number(localStorage.getItem(counterKey) || 0);
+        if (!Number.isFinite(refreshCount) || refreshCount < 0) refreshCount = 0;
+        refreshCount += 1;
+        if (refreshCount >= 3) {
+          localStorage.setItem(counterKey, '0');
+          setTimeout(openNewsletterPopup, 450);
+        } else {
+          localStorage.setItem(counterKey, String(refreshCount));
+        }
+      } catch (e) {
+        // If browser storage is unavailable, keep the newsletter form usable.
+      }
     }
 
   } catch (error) {
