@@ -39,7 +39,7 @@ export async function onRequestPost({request,env}) {
   if (request.headers.get("Authorization") !== "Bearer "+String(env.WEEKLY_ROUNDUP_CRON_SECRET||"") || !env.WEEKLY_ROUNDUP_CRON_SECRET) {
     return json({success:false,error:"Unauthorised."},401);
   }
-  if (!env.DB || !env.BREVO_API_KEY) return json({success:false,error:"Weekly roundup is not configured."},500);
+  if (!env.DB || !env.RESEND_API_KEY) return json({success:false,error:"Weekly roundup is not configured. Check RESEND_API_KEY."},500);
   try {
     const now = new Date();
     const weekKey = ukWeekKey(now);
@@ -83,19 +83,19 @@ export async function onRequestPost({request,env}) {
       <p style="font-size:12px;line-height:1.6;color:#718096;text-align:center">Opening the link will not send anything. You must confirm approval on the page. If you do not approve, no subscriber email will be sent.</p>
       <p style="font-size:12px;color:#718096">WF Pundit · support@wfpundit.uk</p>
       </main></body></html>`;
-    const response = await fetch("https://api.brevo.com/v3/smtp/email",{
+    const response = await fetch("https://api.resend.com/emails",{
       method:"POST",
-      headers:{"api-key":env.BREVO_API_KEY,"Content-Type":"application/json","accept":"application/json"},
+      headers:{"Authorization":"Bearer "+env.RESEND_API_KEY,"Content-Type":"application/json"},
       body:JSON.stringify({
-        sender:{name:"WF Pundit",email:env.NEWSLETTER_FROM_EMAIL||"support@wfpundit.uk"},
-        replyTo:{name:"WF Pundit Support",email:"support@wfpundit.uk"},
-        to:[{email:"support@wfpundit.uk",name:"WF Pundit Editor"}],
+        from:env.RESEND_NEWSLETTER_FROM_EMAIL||"WF Pundit Newsletter <newsletter@wfpundit.uk>",
+        to:["support@wfpundit.uk"],
+        reply_to:"support@wfpundit.uk",
         subject:"REVIEW REQUIRED: WF Pundit Weekly Roundup",
-        htmlContent:html,
-        textContent:"Private WF Pundit admin preview. Not sent to subscribers. Stories: "+articles.length+". Review and approve here: "+approvalUrl+"\nIf you do not approve, no subscriber email will be sent."
+        html,
+        text:"Private WF Pundit admin preview. Not sent to subscribers. Stories: "+articles.length+". Review and approve here: "+approvalUrl+"\nIf you do not approve, no subscriber email will be sent."
       })
     });
-    if (!response.ok) throw new Error("Brevo preview email failed ("+response.status+"): "+(await response.text()).slice(0,400));
+    if (!response.ok) throw new Error("Resend preview email failed ("+response.status+"): "+(await response.text()).slice(0,400));
     await env.DB.prepare(`
       INSERT INTO weekly_roundup_control (week_key,preview_sent_at,updated_at)
       VALUES (?,?,?)
