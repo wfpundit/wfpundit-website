@@ -3343,6 +3343,14 @@ async function loadNewsletterStatus() {
       result.subscribed ? 'subscribed' : 'form'
     );
 
+    if (!result.subscribed) {
+      const popupName = $('#newsletterPopupFirstName');
+      const popupEmail = $('#newsletterPopupEmail');
+      if (popupName) popupName.value = firstName;
+      if (popupEmail) popupEmail.value = email;
+      startNewsletterPopupObserver(true);
+    }
+
   } catch (error) {
     console.error('Newsletter status error:', error);
     showNewsletterState('error');
@@ -3424,7 +3432,7 @@ document.addEventListener('keydown',event=>{
 });
 
 let newsletterPopupObserver = null;
-function startNewsletterPopupObserver(){
+function startNewsletterPopupObserver(isRegisteredUnsubscribed = false){
   if(newsletterPopupObserver || !('IntersectionObserver' in window)) return;
   let alreadySeen = false;
   let alreadyJoined = false;
@@ -3432,7 +3440,7 @@ function startNewsletterPopupObserver(){
     alreadySeen = sessionStorage.getItem('wf-newsletter-popup-seen') === 'yes';
     alreadyJoined = localStorage.getItem('wf-public-newsletter-subscribed') === 'yes';
   } catch(e) {}
-  if(alreadySeen || alreadyJoined) return;
+  if(alreadySeen || (!isRegisteredUnsubscribed && alreadyJoined)) return;
   const newsletterSection = $('#about');
   if(!newsletterSection) return;
   newsletterPopupObserver = new IntersectionObserver(entries=>{
