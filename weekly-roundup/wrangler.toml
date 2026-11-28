@@ -3,7 +3,7 @@ main = "worker.js"
 compatibility_date = "2026-11-28"
 
 [triggers]
-# Both UTC slots preserve the intended UK local times across GMT and BST.
+# UK local preview and send times are handled by the worker across GMT and BST.
 crons = ["0 6 * * 1", "0 7 * * 1", "0 8 * * 1", "0 9 * * 1"]
 
 [observability]
