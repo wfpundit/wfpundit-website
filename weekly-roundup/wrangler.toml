@@ -1,0 +1,10 @@
+name = "wf-pundit-weekly-roundup"
+main = "worker.js"
+compatibility_date = "2026-11-28"
+
+[triggers]
+crons = ["0 8 * * 1"]
+
+[observability]
+enabled = true
+head_sampling_rate = 1
