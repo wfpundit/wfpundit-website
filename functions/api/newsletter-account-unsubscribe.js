@@ -1,4 +1,5 @@
 import { currentUser, json, validOrigin } from "./_auth.js";
+import { buildFeedbackSection } from "./_email-feedback.js";
 import { markNewsletterUnsubscribed } from "./_newsletter.js";
 
 export async function onRequestPost({ request, env }) {
@@ -104,6 +105,7 @@ export async function onRequestPost({ request, env }) {
                 <h2>Unsubscribe confirmed</h2>
                 <p>Your account email has been removed from the WF Pundit newsletter list.</p>
                 <p>You will no longer receive newsletter updates from us.</p>
+                ${buildFeedbackSection()}
                 <strong>WF Pundit</strong>
               </div>
             `,
