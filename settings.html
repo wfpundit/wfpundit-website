@@ -621,7 +621,7 @@ function showSettingsToast(message,type="success"){
 
 async function clearPreferences(){
   const button=$("clearPreferencesButton");
-  const confirmed=window.confirm("Clear your saved notification and reading preferences and return your theme to dark mode? Newsletter subscription preferences will remain unchanged.");
+  const confirmed=window.confirm("Clear your saved notification and reading preferences and return your theme to dark mode? Your newsletter subscription and email delivery choices will remain active, but shared competition/topic interests will reset to All Women's Football News.");
   if(!confirmed)return;
 
   const defaults={
@@ -655,7 +655,7 @@ async function clearPreferences(){
     applyTheme();
 
     showMessage("preferencesMessage",data.message||"Your preferences have been reset to their defaults.","success");
-    showSettingsToast("Preferences cleared. Notifications are enabled and your theme is back to dark mode.");
+    showSettingsToast("Preferences cleared. Notifications are enabled, your theme is back to dark mode and newsletter interest filters are reset to all news.");
   }catch(error){
     showMessage("preferencesMessage",error.message,"error");
     showSettingsToast("Could not clear preferences. "+error.message,"error");
