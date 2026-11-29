@@ -52,6 +52,17 @@ button:disabled{opacity:.6;cursor:wait}
 .switch-group{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
 .switch-label{display:flex;align-items:center;gap:7px;margin:0;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer}
 .switch-label input{width:17px;height:17px;accent-color:#48a3ff;cursor:pointer}
+.newsletter-status{display:inline-flex;align-items:center;padding:7px 11px;border:1px solid rgba(84,201,154,.35);border-radius:999px;background:rgba(84,201,154,.10);color:#54c99a;font-size:10px;font-weight:900;letter-spacing:1px}
+.newsletter-mode-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.newsletter-mode-choice{align-items:flex-start}
+.newsletter-mode-choice span{display:grid;gap:5px}
+.newsletter-mode-choice small{display:block;color:var(--muted);font-size:11px;font-weight:500;line-height:1.5}
+.newsletter-interest-panel{margin-top:17px;padding:16px;border:1px solid rgba(117,160,207,.17);border-radius:14px;background:rgba(6,16,29,.20)}
+body.light-mode .newsletter-interest-panel{background:rgba(237,243,250,.65)}
+.newsletter-interest-panel h3{font-size:13px;margin:0 0 12px}
+.newsletter-consent-wrap{margin-top:18px;padding:14px;border:1px solid rgba(117,160,207,.20);border-radius:12px;background:rgba(55,132,220,.07)}
+.newsletter-consent-wrap .switch-label{align-items:flex-start;line-height:1.6}
+.newsletter-consent-wrap input{margin-top:2px;flex-shrink:0}
 .preference-section{margin-top:22px}
 .preference-section h3{font-size:14px;margin:0 0 12px}
 .choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
@@ -142,6 +153,59 @@ body.light-mode footer{background:rgba(255,255,255,.45)}
       <div><strong>Colour theme</strong><small>Switch between dark and light mode.</small></div>
       <button id="appearanceButton" type="button">SWITCH THEME</button>
     </div>
+  </section>
+
+  <section class="panel" id="newsletterPreferencesPanel">
+    <h2>Newsletter Preferences</h2>
+    <p class="description">These are the same choices you make when joining the WF Pundit newsletter. Changes here update your existing newsletter preferences.</p>
+    <div class="setting-row">
+      <div><strong>Subscription status</strong><small id="newsletterStatusText">Checking your newsletter subscription…</small></div>
+      <span class="newsletter-status" id="newsletterStatusBadge">CHECKING</span>
+    </div>
+    <div class="preference-section">
+      <h3>What would you like to receive?</h3>
+      <div class="newsletter-mode-options">
+        <label class="choice newsletter-mode-choice">
+          <input type="radio" name="newsletterMode" value="all" checked>
+          <span><strong>All Women's Football News</strong><small>Every competition, major story and update.</small></span>
+        </label>
+        <label class="choice newsletter-mode-choice">
+          <input type="radio" name="newsletterMode" value="personal">
+          <span><strong>Choose My Interests</strong><small>Only the competitions and topics you select.</small></span>
+        </label>
+      </div>
+      <div class="newsletter-interest-panel" id="newsletterInterestPanel" hidden>
+        <h3>Competitions & topics</h3>
+        <div class="choice-grid" id="newsletterInterests">
+          <label class="choice"><input type="checkbox" value="wsl"> Women's Super League</label>
+          <label class="choice"><input type="checkbox" value="uwcl"> Women's Champions League</label>
+          <label class="choice"><input type="checkbox" value="nwsl"> NWSL</label>
+          <label class="choice"><input type="checkbox" value="liga-f"> Liga F</label>
+          <label class="choice"><input type="checkbox" value="bundesliga-women"> Frauen-Bundesliga</label>
+          <label class="choice"><input type="checkbox" value="serie-a-women"> Serie A Women</label>
+          <label class="choice"><input type="checkbox" value="women-championship"> Women's Championship</label>
+          <label class="choice"><input type="checkbox" value="international"> International tournaments</label>
+          <label class="choice"><input type="checkbox" value="transfers"> Transfers</label>
+          <label class="choice"><input type="checkbox" value="match-reports"> Match reports</label>
+          <label class="choice"><input type="checkbox" value="analysis-interviews"> Analysis & interviews</label>
+        </div>
+      </div>
+    </div>
+    <div class="preference-section">
+      <h3>Email delivery</h3>
+      <div class="choice-grid">
+        <label class="choice"><input type="checkbox" id="newsletterStoryAlerts"> New-story alerts</label>
+        <label class="choice"><input type="checkbox" id="newsletterWeeklyDigest"> Weekly women's football roundup</label>
+      </div>
+      <p class="note">You can turn either email type on or off without unsubscribing from the other.</p>
+    </div>
+    <div class="newsletter-consent-wrap" id="newsletterConsentWrap" hidden>
+      <label class="switch-label"><input type="checkbox" id="newsletterConsent"> I agree to receive WF Pundit newsletter emails. I understand I can unsubscribe at any time.</label>
+    </div>
+    <div class="preference-actions">
+      <button class="primary" id="saveNewsletterPreferencesButton" type="button">SAVE NEWSLETTER PREFERENCES</button>
+    </div>
+    <div class="message" id="newsletterPreferencesMessage" role="status" aria-live="polite"></div>
   </section>
 
   <section class="panel">
@@ -275,7 +339,7 @@ async function loadProfile(){
     }
     $("displayName").value=data.user.displayName||"";
     $("email").value=data.user.email||"";
-    await loadPreferences();
+    await Promise.all([loadPreferences(), loadNewsletterPreferences()]);
   }catch(error){showMessage("profileMessage",error.message,"error")}
 }
 
@@ -350,6 +414,85 @@ async function loadPreferences(){
   }catch(error){showMessage("preferencesMessage",error.message,"error")}
 }
 
+/* NEWSLETTER PREFERENCES — SAME D1 RECORD AS NEWSLETTER SIGNUP */
+let newsletterIsSubscribed = false;
+
+function syncNewsletterMode(){
+  const mode=document.querySelector('input[name="newsletterMode"]:checked')?.value||"all";
+  $("newsletterInterestPanel").hidden=mode!=="personal";
+}
+document.querySelectorAll('input[name="newsletterMode"]').forEach(input=>{
+  input.addEventListener("change",syncNewsletterMode);
+});
+
+async function loadNewsletterPreferences(){
+  try{
+    const data=await api("/api/newsletter-status");
+    newsletterIsSubscribed=Boolean(data.subscribed);
+    $("newsletterStatusBadge").textContent=newsletterIsSubscribed?"SUBSCRIBED":"NOT SUBSCRIBED";
+    $("newsletterStatusText").textContent=newsletterIsSubscribed
+      ?"Your WF Pundit newsletter subscription is active."
+      :"You are not currently subscribed. You can choose your preferences and subscribe here.";
+    $("newsletterConsentWrap").hidden=newsletterIsSubscribed;
+
+    const preferences=data.preferences||{};
+    document.querySelector('input[name="newsletterMode"][value="'+(preferences.allNews===false?"personal":"all")+'"]').checked=true;
+    const selected=Array.isArray(preferences.interests)?preferences.interests:[];
+    document.querySelectorAll("#newsletterInterests input[type='checkbox']").forEach(input=>{
+      input.checked=selected.includes(input.value);
+    });
+    $("newsletterStoryAlerts").checked=preferences.storyAlerts!==false;
+    $("newsletterWeeklyDigest").checked=preferences.weeklyDigest!==false;
+    syncNewsletterMode();
+  }catch(error){
+    $("newsletterStatusText").textContent=error.message||"Unable to load newsletter preferences.";
+    $("newsletterStatusBadge").textContent="UNAVAILABLE";
+    showMessage("newsletterPreferencesMessage",error.message,"error");
+  }
+}
+
+async function saveNewsletterPreferences(){
+  const button=$("saveNewsletterPreferencesButton");
+  const allNews=document.querySelector('input[name="newsletterMode"]:checked')?.value!=="personal";
+  const interests=Array.from(document.querySelectorAll("#newsletterInterests input[type='checkbox']:checked")).map(input=>input.value);
+  const consent=$("newsletterConsent").checked;
+
+  if(!newsletterIsSubscribed&&!consent){
+    showMessage("newsletterPreferencesMessage","Please confirm your consent before subscribing.","error");
+    return;
+  }
+
+  button.disabled=true;
+  button.textContent="SAVING…";
+  try{
+    const data=await api("/api/newsletter-subscribe",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        consent:true,
+        allNews,
+        interests,
+        storyAlerts:$("newsletterStoryAlerts").checked,
+        weeklyDigest:$("newsletterWeeklyDigest").checked
+      })
+    });
+    newsletterIsSubscribed=true;
+    $("newsletterStatusBadge").textContent="SUBSCRIBED";
+    $("newsletterStatusText").textContent="Your WF Pundit newsletter preferences are saved and your subscription is active.";
+    $("newsletterConsentWrap").hidden=true;
+    $("newsletterConsent").checked=false;
+    showMessage("newsletterPreferencesMessage",data.alreadySubscribed
+      ?"Your newsletter preferences have been updated."
+      :"You're subscribed! Your preferences have been saved.","success");
+  }catch(error){
+    showMessage("newsletterPreferencesMessage",error.message,"error");
+  }finally{
+    button.disabled=false;
+    button.textContent="SAVE NEWSLETTER PREFERENCES";
+  }
+}
+$("saveNewsletterPreferencesButton").addEventListener("click",saveNewsletterPreferences);
+
 /* SAVE PREFERENCES */
 async function savePreferences(){
   const button=$("savePreferencesButton");
@@ -393,7 +536,7 @@ function showSettingsToast(message,type="success"){
 
 async function clearPreferences(){
   const button=$("clearPreferencesButton");
-  const confirmed=window.confirm("Clear your saved notification and reading preferences and return your theme to dark mode?");
+  const confirmed=window.confirm("Clear your saved notification and reading preferences and return your theme to dark mode? Newsletter subscription preferences will remain unchanged.");
   if(!confirmed)return;
 
   const defaults={
