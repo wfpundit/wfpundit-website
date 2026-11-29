@@ -1,3 +1,5 @@
+import { buildFeedbackSection } from "./_email-feedback.js";
+
 const SITE_URL = "https://wfpundit.uk";
 
 function escapeHtml(value) {
@@ -71,6 +73,7 @@ export async function sendWelcomeEmail(env, email, displayName) {
           <p style="margin:25px 0 0;font-size:13px;line-height:1.75;color:#68798d;">Thanks for being part of the WF Pundit community. Here's to a season full of stories worth talking about.</p>
           <p style="margin:17px 0 0;font-size:13px;line-height:1.6;font-weight:700;color:#18324e;">The WF Pundit Team</p>
         </td></tr>
+        <tr><td style="padding:0 36px 28px;">${buildFeedbackSection()}</td></tr>
         <tr><td style="padding:19px 36px;background:#0b1b2d;border-top:1px solid #263c54;">
           <div style="font-size:10px;line-height:1.7;color:#9db0c5;">WF PUNDIT</div>
           <div style="margin-top:4px;font-size:10px;line-height:1.7;color:#71869d;">WOMEN'S FOOTBALL. EVERY STORY MATTERS.</div>
