@@ -1,4 +1,5 @@
 import { json } from "./_auth.js";
+import { buildFeedbackSection } from "./_email-feedback.js";
 
 function esc(value = "") {
   return String(value).replace(/[&<>"']/g, c => ({
@@ -81,6 +82,7 @@ export async function onRequestPost({request,env}) {
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table>
       <div style="margin:26px 0 12px;text-align:center"><a href="${esc(approvalUrl)}" style="display:inline-block;background:#2878dc;color:#fff;text-decoration:none;padding:14px 22px;border-radius:7px;font-weight:bold">REVIEW & APPROVE THIS EDITION</a></div>
       <p style="font-size:12px;line-height:1.6;color:#718096;text-align:center">Opening the link will not send anything. You must confirm approval on the page. If you do not approve, no subscriber email will be sent.</p>
+      ${buildFeedbackSection()}
       <p style="font-size:12px;color:#718096">WF Pundit · support@wfpundit.uk</p>
       </main></body></html>`;
     const response = await fetch("https://api.resend.com/emails",{
