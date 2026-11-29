@@ -261,6 +261,7 @@ export async function onRequestPost({ request, env }) {
       SELECT email, first_name, all_news, interests_json
       FROM newsletter_subscribers
       WHERE status = 'active' AND weekly_digest = 1
+        AND (paused_until IS NULL OR julianday(paused_until) <= julianday('now'))
       ORDER BY id ASC
     `).all();
     const subscribers = subscribersResult.results || [];
