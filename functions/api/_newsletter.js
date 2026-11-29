@@ -12,6 +12,18 @@ const ALLOWED_INTERESTS = new Set([
   "analysis-interviews"
 ]);
 
+async function addNewsletterColumnIfMissing(env, column, definition) {
+  try {
+    await env.DB.prepare(`
+      ALTER TABLE newsletter_subscribers
+      ADD COLUMN ${column} ${definition}
+    `).run();
+  } catch (error) {
+    const message = String(error?.message || error).toLowerCase();
+    if (!message.includes("duplicate column")) throw error;
+  }
+}
+
 export async function ensureNewsletterSubscribersTable(env) {
   await env.DB.prepare(`
     CREATE TABLE IF NOT EXISTS newsletter_subscribers (
@@ -31,6 +43,21 @@ export async function ensureNewsletterSubscribersTable(env) {
       unsubscribed_at TEXT
     )
   `).run();
+
+  // Safely add preference fields to older installations without deleting
+  // subscriber records or resetting any values already stored.
+  await addNewsletterColumnIfMissing(env, "account_id", "INTEGER");
+  await addNewsletterColumnIfMissing(env, "first_name", "TEXT NOT NULL DEFAULT ''");
+  await addNewsletterColumnIfMissing(env, "account_type", "TEXT NOT NULL DEFAULT 'guest'");
+  await addNewsletterColumnIfMissing(env, "all_news", "INTEGER NOT NULL DEFAULT 1");
+  await addNewsletterColumnIfMissing(env, "story_alerts", "INTEGER NOT NULL DEFAULT 1");
+  await addNewsletterColumnIfMissing(env, "weekly_digest", "INTEGER NOT NULL DEFAULT 1");
+  await addNewsletterColumnIfMissing(env, "interests_json", "TEXT NOT NULL DEFAULT '[]'");
+  await addNewsletterColumnIfMissing(env, "status", "TEXT NOT NULL DEFAULT 'active'");
+  await addNewsletterColumnIfMissing(env, "consent_at", "TEXT NOT NULL DEFAULT ''");
+  await addNewsletterColumnIfMissing(env, "created_at", "TEXT NOT NULL DEFAULT ''");
+  await addNewsletterColumnIfMissing(env, "updated_at", "TEXT NOT NULL DEFAULT ''");
+  await addNewsletterColumnIfMissing(env, "unsubscribed_at", "TEXT");
 
   await env.DB.prepare(`
     CREATE INDEX IF NOT EXISTS newsletter_subscribers_status_idx
