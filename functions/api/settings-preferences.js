@@ -1,5 +1,6 @@
 
 import { currentUser, json, readJson, validOrigin } from "./_auth.js";
+import { syncNewsletterFromReadingPreferences } from "./_newsletter.js";
 
 function parseList(value) {
   try {
@@ -196,6 +197,10 @@ export async function onRequestPost({ request, env }) {
       JSON.stringify(clubs),
       JSON.stringify(topics)
     ).run();
+
+    // Keep the competition/topic interests shared with the registered reader's
+    // newsletter profile. Email delivery switches remain independent.
+    await syncNewsletterFromReadingPreferences(env, user.id, competitions, topics);
 
     return json({
       success: true,
