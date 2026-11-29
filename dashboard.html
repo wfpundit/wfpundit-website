@@ -160,6 +160,73 @@ html{scroll-behavior:smooth;scroll-padding-top:135px}
 @media(max-width:760px){.dashboard-jumpbar{top:62px;padding:9px 14px;gap:6px}.dashboard-jumpbar a{font-size:9px;padding:8px 10px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
+
+/* HOMEPAGE-STYLE DASHBOARD NAVIGATION */
+.topbar{z-index:30;justify-content:flex-start}
+.dashboard-menu-button{
+  display:none;flex:0 0 auto;width:39px;height:39px;border:1px solid var(--line);
+  border-radius:9px;background:transparent;color:var(--text);font-size:21px;
+  line-height:1;cursor:pointer;align-items:center;justify-content:center;
+}
+.dashboard-jumpbar{
+  position:sticky;top:70px;z-index:25;display:flex;align-items:center;justify-content:center;
+  gap:5px;overflow:visible;padding:9px 14px;border-bottom:1px solid var(--line);
+  background:color-mix(in srgb,var(--panel) 96%,transparent);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+}
+.dashboard-jumpbar>a,.dashboard-settings-group>.jump-settings{
+  display:inline-flex;align-items:center;justify-content:center;min-height:34px;
+  padding:8px 10px;border:1px solid transparent;border-radius:8px;
+  color:var(--muted);font-size:10px;font-weight:850;text-decoration:none;white-space:nowrap;
+  transition:background .2s ease,border-color .2s ease,color .2s ease;
+}
+.dashboard-jumpbar>a:hover,.dashboard-settings-group>.jump-settings:hover,
+.dashboard-jumpbar>a:focus-visible,.dashboard-settings-group>.jump-settings:focus-visible{
+  color:var(--text);border-color:var(--line);background:var(--panel2);outline:none;
+}
+.dashboard-settings-group{position:relative;display:flex;align-items:center}
+.dashboard-settings-group>.jump-settings{color:var(--cyan);border-color:rgba(67,136,212,.35)}
+.dashboard-settings-submenu{
+  display:none;position:absolute;top:calc(100% + 5px);right:0;z-index:40;
+  min-width:205px;padding:7px;border:1px solid var(--line);border-radius:12px;
+  background:var(--panel);box-shadow:var(--shadow);
+}
+.dashboard-settings-group:hover .dashboard-settings-submenu,
+.dashboard-settings-group:focus-within .dashboard-settings-submenu{display:grid}
+.dashboard-settings-submenu a{
+  padding:10px;border-radius:7px;color:var(--muted);font-size:11px;font-weight:750;
+  text-decoration:none;white-space:nowrap;
+}
+.dashboard-settings-submenu a:hover{background:var(--panel2);color:var(--text)}
+html{scroll-behavior:smooth;scroll-padding-top:130px}
+@media(max-width:900px){
+  .topbar{position:sticky;top:0}
+  .dashboard-menu-button{display:inline-flex}
+  .dashboard-jumpbar{
+    display:none;position:fixed;top:62px;left:0;right:0;max-height:calc(100vh - 62px);
+    overflow-y:auto;align-items:stretch;justify-content:flex-start;flex-direction:column;
+    gap:4px;padding:13px 15px 18px;border-bottom:1px solid var(--line);
+    box-shadow:0 18px 35px rgba(0,0,0,.25);
+  }
+  .dashboard-jumpbar.open{display:flex}
+  .dashboard-jumpbar>a,.dashboard-settings-group>.jump-settings{
+    justify-content:flex-start;width:100%;min-height:43px;padding:12px;
+    border:1px solid var(--line);border-radius:9px;font-size:11px;
+  }
+  .dashboard-settings-group{display:block;width:100%}
+  .dashboard-settings-submenu{
+    display:grid;position:static;min-width:0;margin:5px 0 5px 12px;padding:5px;
+    border:0;border-left:2px solid var(--blue);border-radius:0;background:transparent;box-shadow:none;
+  }
+  .dashboard-settings-submenu a{padding:10px 12px;white-space:normal}
+}
+@media(max-width:480px){
+  .topbar{padding:0 12px}
+  .dashboard-menu-button{width:36px;height:36px}
+  .nav{margin-left:auto}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
 /* SECTION HEADINGS */
 .section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:30px 0 14px}
 .section-head h2{margin:0;font-size:19px;letter-spacing:-.4px}
@@ -353,7 +420,8 @@ button:disabled{opacity:.6;cursor:not-allowed}
 
 <body>
 
-<header class="topbar">
+<header class="topbar" id="dashboardNav">
+  <button class="dashboard-menu-button" id="dashboardMenuButton" type="button" aria-label="Open dashboard navigation" aria-expanded="false">☰</button>
   <a class="brand" href="/">WF <span>PUNDIT</span></a>
   <nav class="nav">
     <a class="home" href="/">HOME</a>
@@ -362,7 +430,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
   </nav>
 </header>
 
-<nav class="dashboard-jumpbar" aria-label="Dashboard sections">
+<nav class="dashboard-jumpbar" id="dashboardJumpbar" aria-label="Dashboard sections">
   <a href="#profileSection">My Profile</a>
   <a href="#latestSection">Latest Stories</a>
   <a href="#recommendationsSection">Recommended Stories</a>
@@ -370,8 +438,15 @@ button:disabled{opacity:.6;cursor:not-allowed}
   <a href="#commentsSection">Comments & Replies</a>
   <a href="/settings.html#storyPreferences">Content Preferences</a>
   <a href="/settings.html#notificationPreferences">Notifications</a>
-  <a href="/settings.html#newsletterPreferencesPanel">Newsletter</a>
-  <a class="jump-settings" href="/settings.html">Account Settings ⚙</a>
+  <div class="dashboard-settings-group">
+    <a class="jump-settings" href="/settings.html">Account Settings ⚙</a>
+    <div class="dashboard-settings-submenu">
+      <a href="/settings.html#profileSettings">Profile Information</a>
+      <a href="/settings.html#securitySettings">Security</a>
+      <a href="/settings.html#appearanceSettings">Appearance</a>
+      <a href="/settings.html#newsletterPreferencesPanel">Newsletter Preferences</a>
+    </div>
+  </div>
 </nav>
 
 <main>
@@ -505,6 +580,37 @@ button:disabled{opacity:.6;cursor:not-allowed}
 <footer>WF Pundit · Women's football, every day.</footer>
 
 <script>
+
+
+/* DASHBOARD NAVIGATION */
+const dashboardMenuButton=document.getElementById("dashboardMenuButton");
+const dashboardJumpbar=document.getElementById("dashboardJumpbar");
+function closeDashboardMenu(){
+  dashboardJumpbar.classList.remove("open");
+  dashboardMenuButton.setAttribute("aria-expanded","false");
+  dashboardMenuButton.setAttribute("aria-label","Open dashboard navigation");
+  dashboardMenuButton.textContent="☰";
+}
+dashboardMenuButton.addEventListener("click",()=>{
+  const open=dashboardJumpbar.classList.toggle("open");
+  dashboardMenuButton.setAttribute("aria-expanded",String(open));
+  dashboardMenuButton.setAttribute("aria-label",open?"Close dashboard navigation":"Open dashboard navigation");
+  dashboardMenuButton.textContent=open?"✕":"☰";
+});
+dashboardJumpbar.querySelectorAll("a").forEach(link=>{
+  link.addEventListener("click",()=>{
+    if(window.matchMedia("(max-width: 900px)").matches) closeDashboardMenu();
+  });
+});
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape") closeDashboardMenu();
+});
+document.addEventListener("click",event=>{
+  if(window.matchMedia("(max-width: 900px)").matches &&
+     dashboardJumpbar.classList.contains("open") &&
+     !dashboardJumpbar.contains(event.target) &&
+     !dashboardMenuButton.contains(event.target)) closeDashboardMenu();
+});
 
 /* THEME */
 const themeButton = document.getElementById("themeButton");
