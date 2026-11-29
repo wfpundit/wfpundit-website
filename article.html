@@ -207,6 +207,46 @@ h1{
 }
 .action-button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
 .action-button:disabled{opacity:.6;cursor:wait}
+.share-panel{
+  margin-top:26px;
+  padding:19px;
+  border:1px solid var(--line);
+  border-radius:13px;
+  background:var(--panel-soft);
+}
+.share-heading{margin:0 0 4px;font-size:15px;font-weight:950;letter-spacing:.01em}
+.share-description{margin:0 0 14px;color:var(--muted);font-size:12px}
+.share-buttons{display:flex;flex-wrap:wrap;gap:9px}
+.share-button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  min-height:40px;
+  padding:9px 13px;
+  border:1px solid transparent;
+  border-radius:8px;
+  color:#fff;
+  font-size:12px;
+  font-weight:900;
+  text-decoration:none;
+  transition:transform .18s,filter .18s;
+}
+.share-button:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.share-facebook{background:#1877f2}
+.share-x{background:#111827;border-color:#526071}
+.share-whatsapp{background:#168b50}
+.share-instagram{background:linear-gradient(115deg,#6944c6,#d83b83 55%,#f39a42)}
+.share-copy{background:#24364d;border-color:#526b89}
+.share-status{min-height:18px;margin:10px 0 0;color:var(--muted);font-size:11px}
+body.light-mode .share-panel{background:#f7f9fc}
+body.light-mode .share-x{background:#111827;color:#fff}
+body.light-mode .share-copy{background:#e8eef6;color:#245d9d;border-color:#b9cbe0}
+@media(max-width:600px){
+  .share-panel{padding:15px}
+  .share-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .share-button{width:100%;padding:10px 8px;font-size:11px}
+}
 .comments{
   margin-top:25px;
   padding:clamp(20px,4vw,32px);
@@ -448,6 +488,19 @@ body.light-mode .article-source a{color:#245d9d}
         <img id="articleImage" class="article-image" alt="" hidden>
         <div class="article-content" id="articleBody"></div>
 
+        <section class="share-panel" aria-labelledby="shareHeading">
+          <h2 class="share-heading" id="shareHeading">Share this story</h2>
+          <p class="share-description">Help more fans discover women's football news from WF Pundit.</p>
+          <div class="share-buttons">
+            <a class="share-button share-facebook" id="shareFacebook" href="#" target="_blank" rel="noopener noreferrer" aria-label="Share this article on Facebook">f&nbsp; Facebook</a>
+            <a class="share-button share-x" id="shareX" href="#" target="_blank" rel="noopener noreferrer" aria-label="Share this article on X, formerly Twitter">𝕏&nbsp; X / Twitter</a>
+            <a class="share-button share-whatsapp" id="shareWhatsApp" href="#" target="_blank" rel="noopener noreferrer" aria-label="Share this article on WhatsApp">◉&nbsp; WhatsApp</a>
+            <button class="share-button share-instagram" id="shareInstagram" type="button" aria-label="Share this article using your device share menu for Instagram">◎&nbsp; Instagram</button>
+            <button class="share-button share-copy" id="copyArticleLink" type="button">↗&nbsp; Copy link</button>
+          </div>
+          <p class="share-status" id="shareStatus" role="status" aria-live="polite">Instagram opens your device's share menu when supported.</p>
+        </section>
+
         <div class="article-actions">
           <button class="action-button primary" id="saveButton" type="button">☆ SAVE ARTICLE</button>
           <a class="action-button" href="/">← BACK TO NEWS</a>
@@ -510,6 +563,12 @@ const articleSource = document.getElementById("articleSource");
 const articleImage = document.getElementById("articleImage");
 const articleBody = document.getElementById("articleBody");
 const saveButton = document.getElementById("saveButton");
+const shareFacebook = document.getElementById("shareFacebook");
+const shareX = document.getElementById("shareX");
+const shareWhatsApp = document.getElementById("shareWhatsApp");
+const shareInstagram = document.getElementById("shareInstagram");
+const copyArticleLink = document.getElementById("copyArticleLink");
+const shareStatus = document.getElementById("shareStatus");
 const commentLoginPrompt = document.getElementById("commentLoginPrompt");
 const openCommentLogin = document.getElementById("openCommentLogin");
 const commentForm = document.getElementById("commentForm");
@@ -1132,6 +1191,69 @@ async function loadComments() {
   }
 }
 
+function getArticleShareUrl() {
+  return "https://www.wfpundit.uk/article.html?id=" + encodeURIComponent(articleId);
+}
+
+function setArticleShareLinks(article) {
+  const url = getArticleShareUrl();
+  const title = String(article.title || "Women's football news").trim();
+  const summary = String(article.summary || "Read this story on WF Pundit.").trim();
+  const shareText = title + " — " + summary;
+
+  shareFacebook.href = "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(url);
+  shareX.href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(title) + "&url=" + encodeURIComponent(url);
+  shareWhatsApp.href = "https://api.whatsapp.com/send?text=" + encodeURIComponent(shareText + " " + url);
+}
+
+async function copyArticleShareLink() {
+  const url = getArticleShareUrl();
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(url);
+    } else {
+      const field = document.createElement("textarea");
+      field.value = url;
+      field.setAttribute("readonly", "");
+      field.style.position = "fixed";
+      field.style.opacity = "0";
+      document.body.appendChild(field);
+      field.select();
+      const copied = document.execCommand("copy");
+      field.remove();
+      if (!copied) throw new Error("Copy unavailable");
+    }
+    shareStatus.textContent = "Article link copied. You can paste it anywhere.";
+  } catch (error) {
+    shareStatus.textContent = "Copy wasn't available. Please copy the article address from your browser.";
+  }
+}
+
+if (copyArticleLink) {
+  copyArticleLink.addEventListener("click", copyArticleShareLink);
+}
+
+if (shareInstagram) {
+  shareInstagram.addEventListener("click", async () => {
+    const url = getArticleShareUrl();
+    const title = document.getElementById("articleTitle").textContent || "WF Pundit";
+    const text = title + " — Read on WF Pundit";
+    if (navigator.share) {
+      try {
+        await navigator.share({ title, text, url });
+        shareStatus.textContent = "Share menu opened. Choose Instagram if it is available on your device.";
+      } catch (error) {
+        if (error && error.name !== "AbortError") {
+          shareStatus.textContent = "Your device couldn't open the share menu. Copy the link to share it on Instagram.";
+        }
+      }
+    } else {
+      await copyArticleShareLink();
+      shareStatus.textContent = "Link copied. Open Instagram and paste it into your story, bio or message.";
+    }
+  });
+}
+
 async function loadArticle() {
   if (!Number.isInteger(articleId) || articleId < 1) {
     articleStatus.textContent =
@@ -1169,6 +1291,7 @@ async function loadArticle() {
       formatDateTime(article.created_at);
 
     renderArticleSource(article);
+    setArticleShareLinks(article);
     renderArticleText(articleBody, article.content || "");
 
     if (article.image_url) {
