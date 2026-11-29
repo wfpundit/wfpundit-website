@@ -106,7 +106,15 @@ export async function onRequestGet({ request, env }) {
       loggedIn: true,
       firstName,
       email,
-      subscribed
+      subscribed,
+      // Older Brevo contacts without a saved D1 preference row start with
+      // the same defaults as the public signup form. No existing row is overwritten.
+      preferences: {
+        allNews: true,
+        storyAlerts: true,
+        weeklyDigest: true,
+        interests: []
+      }
     });
 
   } catch (error) {
