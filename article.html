@@ -236,13 +236,18 @@ body.light-mode .article-reaction[aria-pressed="true"]{background:#e3f1ff;color:
 .share-panel{
   position:absolute;z-index:40;left:50%;right:auto;bottom:calc(100% + 12px);translate:-50% 0;
   width:min(640px,calc(100vw - 36px));margin:0;padding:20px;
-  border:1px solid var(--line);border-radius:20px;
-  background:linear-gradient(145deg,var(--panel),var(--panel-soft));
-  box-shadow:0 22px 54px #0005;animation:sharePopupIn .18s ease-out;
+  position:relative;isolation:isolate;overflow:hidden;
+  border:1px solid #3978c8;border-radius:22px;
+  background:radial-gradient(ellipse at 50% -25%,#3978c866 0%,transparent 58%),linear-gradient(145deg,#101d32 0%,#0c1728 52%,#142b49 100%);
+  box-shadow:0 24px 65px #020817aa,0 0 0 1px #a9d3ff18 inset,0 0 34px #3978c82b;
+  animation:sharePopupIn .18s ease-out;
 }
-.share-panel-heading{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;margin:0 0 20px;padding:2px 0 16px;text-align:center;border-bottom:1px solid var(--line)}
-.share-panel-heading strong{font-size:16px;font-weight:950;letter-spacing:.015em}
-.share-panel-heading span{font-size:11px;color:var(--muted);letter-spacing:.04em}
+.share-panel::before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 15%,#a9d3ff0b 48%,transparent 78%)}
+.share-panel-heading{display:flex;align-items:center;justify-content:center;margin:0 0 16px;padding:3px 0 15px;text-align:center;border-bottom:1px solid #a9d3ff30}
+.share-panel-heading .share-panel-title{display:block;color:#d8eaff;font-size:13px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+body.light-mode .share-panel{background:radial-gradient(ellipse at 50% -25%,#9bcaff80 0%,transparent 58%),linear-gradient(145deg,#f8fbff 0%,#eaf3ff 55%,#dcecff 100%);border-color:#6da9e8;box-shadow:0 22px 55px #18395b2b,0 0 0 1px #fff inset}
+body.light-mode .share-panel-heading{border-bottom-color:#3978c83d}
+body.light-mode .share-panel-heading .share-panel-title{color:#174d83}
 @keyframes sharePopupIn{from{opacity:0;transform:translateY(7px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 .share-buttons{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));justify-items:stretch;gap:12px;max-width:560px;margin:0 auto}
 .share-button{
@@ -536,8 +541,7 @@ body.light-mode .article-source a{color:#245d9d}
                 </button>
                 <div class="share-panel" id="shareMenu" hidden>
                   <div class="share-panel-heading">
-                    <strong>Share this story</strong>
-                    <span>Choose an app</span>
+                    <span class="share-panel-title">Choose an app</span>
                   </div>
                   <div class="share-buttons">
                     <a class="share-button share-facebook" id="shareFacebook" href="#" target="_blank" rel="noopener noreferrer" aria-label="Share on Facebook" title="Facebook"><span class="share-icon"><img src="https://cdn.simpleicons.org/facebook/FFFFFF" alt=""></span><span>Facebook</span></a>
