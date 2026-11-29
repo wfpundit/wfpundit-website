@@ -276,6 +276,7 @@ export async function onRequestPost({ request, env }) {
         SELECT email, first_name
         FROM newsletter_subscribers
         WHERE status = 'active'
+          AND (paused_until IS NULL OR julianday(paused_until) <= julianday('now'))
         ORDER BY id ASC
         LIMIT 2000
       `).all();
