@@ -12,6 +12,31 @@ function escapeHtml(value) {
   })[character]);
 }
 
+async function createNewsletterUnsubscribeUrl(email, env, siteUrl) {
+  const secret = env.NEWSLETTER_UNSUBSCRIBE_SECRET || env.BREVO_API_KEY;
+  if (!secret) return "";
+  const payload = btoa(unescape(encodeURIComponent(JSON.stringify({
+    email: String(email || "").trim().toLowerCase(),
+    exp: Math.floor(Date.now() / 1000) + 31536000
+  })))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const signature = await crypto.subtle.sign(
+    "HMAC",
+    key,
+    new TextEncoder().encode(payload)
+  );
+  const encodedSignature = btoa(String.fromCharCode(...new Uint8Array(signature)))
+    .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+  return siteUrl + "/api/newsletter-unsubscribe?token=" +
+    encodeURIComponent(payload + "." + encodedSignature);
+}
+
 function getSafeArticleImageUrl(value, siteUrl) {
   try {
     const parsed = new URL(String(value || "").trim(), siteUrl);
@@ -94,6 +119,12 @@ async function sendArticleEmail(env, user, article, articleUrl) {
   const rawSiteUrl = (env.SITE_URL || "https://wfpundit.uk").replace(/\/+$/, "");
   const siteUrl = escapeHtml(rawSiteUrl);
   const articleImageUrl = getSafeArticleImageUrl(article.image_url, rawSiteUrl);
+  const unsubscribeUrl = user.newsletterSubscriber
+    ? await createNewsletterUnsubscribeUrl(user.email, env, rawSiteUrl)
+    : "";
+  const emailFooterLink = unsubscribeUrl
+    ? '<a href="' + escapeHtml(unsubscribeUrl) + '" style="color:#8fc2ff;">Unsubscribe from newsletter emails</a>'
+    : '<a href="' + escapeHtml(rawSiteUrl + "/settings.html") + '" style="color:#8fc2ff;">Manage email preferences</a>';
   const articleImageBlock = articleImageUrl ? `
                     <tr>
                       <td style="padding:0 30px;background:#ffffff;">
@@ -160,7 +191,8 @@ async function sendArticleEmail(env, user, article, articleUrl) {
                         <p style="margin:0 0 7px;color:#ffffff;font-size:13px;font-weight:700;">WF Pundit</p>
                         <p style="margin:0 0 8px;color:#b9c9df;font-size:11px;line-height:1.6;">Independent coverage of women’s football.</p>
                         <a href="${siteUrl}" style="color:#8fc2ff;font-size:12px;text-decoration:none;">wfpundit.uk</a>
-                        <p style="margin:14px 0 0;color:#8294ad;font-size:10px;line-height:1.5;">You are receiving this email because email story notifications are enabled for your WF Pundit account.</p>
+                        <p style="margin:14px 0 0;color:#8294ad;font-size:10px;line-height:1.5;">You are receiving this email because email story alerts are enabled in your WF Pundit preferences.</p>
+                        <p style="margin:10px 0 0;font-size:11px;">${emailFooterLink}</p>
                       </td>
                     </tr>
                   </table>
@@ -178,7 +210,8 @@ async function sendArticleEmail(env, user, article, articleUrl) {
         (article.summary || "A new story has just been published on WF Pundit.") +
         "\\n\\nRead the full story: " + articleUrl +
         "\\n\\nQuestions, feedback or suggestions? Email support@wfpundit.uk." +
-        "\\n\\nWF Pundit | wfpundit.uk"
+        "\\n\\nWF Pundit | wfpundit.uk" +
+        (unsubscribeUrl ? "\\nUnsubscribe: " + unsubscribeUrl : "\\nManage email preferences: " + rawSiteUrl + "/settings.html")
     })
   });
 
@@ -304,7 +337,7 @@ export async function notifyPublishedArticle(env, article) {
 
       const sent = await sendArticleEmail(
         env,
-        { email, display_name: subscriber.first_name || "Football fan" },
+        { email, display_name: subscriber.first_name || "Football fan", newsletterSubscriber: true },
         article,
         articleUrl
       );
