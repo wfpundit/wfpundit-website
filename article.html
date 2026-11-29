@@ -208,31 +208,34 @@ h1{
 .action-button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
 .action-button:disabled{opacity:.6;cursor:wait}
 .share-panel{
-  margin-top:26px;
-  padding:19px;
+  margin-top:22px;
+  padding:14px;
   border:1px solid var(--line);
-  border-radius:13px;
+  border-radius:12px;
   background:var(--panel-soft);
 }
-.share-heading{margin:0 0 4px;font-size:15px;font-weight:950;letter-spacing:.01em}
-.share-description{margin:0 0 14px;color:var(--muted);font-size:12px}
-.share-buttons{display:flex;flex-wrap:wrap;gap:9px}
+.share-heading{margin:0 0 3px;font-size:14px;font-weight:950;letter-spacing:.01em}
+.share-description{margin:0 0 10px;color:var(--muted);font-size:11px}
+.share-buttons{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .share-button{
   display:inline-flex;
   align-items:center;
   justify-content:center;
-  gap:7px;
-  min-height:40px;
-  padding:9px 13px;
+  gap:5px;
+  min-height:30px;
+  padding:5px 9px;
   border:1px solid transparent;
-  border-radius:8px;
+  border-radius:7px;
   color:#fff;
-  font-size:12px;
-  font-weight:900;
+  font-size:10px;
+  line-height:1.2;
+  font-weight:850;
   text-decoration:none;
+  white-space:nowrap;
   transition:transform .18s,filter .18s;
 }
 .share-button:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.share-button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 .share-facebook{background:#1877f2}
 .share-x{background:#111827;border-color:#526071}
 .share-whatsapp{background:#168b50}
@@ -246,14 +249,14 @@ h1{
 .share-native{background:#3978c8}
 .share-instagram{background:linear-gradient(115deg,#6944c6,#d83b83 55%,#f39a42)}
 .share-copy{background:#24364d;border-color:#526b89}
-.share-status{min-height:18px;margin:10px 0 0;color:var(--muted);font-size:11px}
+.share-status{min-height:16px;margin:8px 0 0;color:var(--muted);font-size:10px}
 body.light-mode .share-panel{background:#f7f9fc}
 body.light-mode .share-x{background:#111827;color:#fff}
 body.light-mode .share-copy{background:#e8eef6;color:#245d9d;border-color:#b9cbe0}
 @media(max-width:600px){
-  .share-panel{padding:15px}
-  .share-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-  .share-button{width:100%;padding:10px 8px;font-size:11px}
+  .share-panel{padding:12px}
+  .share-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .share-button{width:100%;min-height:29px;padding:5px 4px;font-size:9px;gap:4px}
 }
 .comments{
   margin-top:25px;
