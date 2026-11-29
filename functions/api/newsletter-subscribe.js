@@ -120,7 +120,7 @@ async function sendWelcomeEmail(email, firstName, unsubscribeUrl, env) {
       body: JSON.stringify({
         sender: {
           name: "WF Pundit",
-          email: "allwomenfootballupdatespundits@gmail.com"
+          email: "newsletter@wfpundit.uk"
         },
         to: [{
           email,
