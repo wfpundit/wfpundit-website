@@ -35,7 +35,7 @@ export async function onRequestGet({ request, env }) {
 
     await ensureNewsletterSubscribersTable(env);
     const savedPreferences = await env.DB.prepare(`
-      SELECT status, all_news, story_alerts, weekly_digest, interests_json
+      SELECT status, paused_until, all_news, story_alerts, weekly_digest, interests_json
       FROM newsletter_subscribers
       WHERE email = ?
       LIMIT 1
@@ -54,6 +54,8 @@ export async function onRequestGet({ request, env }) {
         firstName,
         email,
         subscribed: savedPreferences.status === "active",
+        paused: Boolean(savedPreferences.paused_until && Date.parse(savedPreferences.paused_until) > Date.now()),
+        pausedUntil: savedPreferences.paused_until || null,
         preferences: {
           allNews: Boolean(savedPreferences.all_news),
           storyAlerts: Boolean(savedPreferences.story_alerts),
@@ -107,6 +109,8 @@ export async function onRequestGet({ request, env }) {
       firstName,
       email,
       subscribed,
+      paused: false,
+      pausedUntil: null,
       // Older Brevo contacts without a saved D1 preference row start with
       // the same defaults as the public signup form. No existing row is overwritten.
       preferences: {
