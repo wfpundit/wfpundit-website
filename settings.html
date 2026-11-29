@@ -165,7 +165,7 @@ body.light-mode footer{background:rgba(255,255,255,.45)}
 
   <section class="panel" id="newsletterPreferencesPanel">
     <h2>Newsletter Preferences</h2>
-    <p class="description">Control what arrives in your inbox: all-news or selected email interests, story alerts and the weekly roundup. Competition and topic interests are shared with Reading Preferences, so changing them in either section keeps both in sync.</p>
+    <p class="description">Control what arrives in your inbox: all-news or selected email interests, story alerts and the weekly roundup. Competition and topic interests are shared with Story Preferences, so changing them in either section keeps both in sync.</p>
     <div class="setting-row">
       <div><strong>Subscription status</strong><small id="newsletterStatusText">Checking your newsletter subscription…</small></div>
       <span class="newsletter-status" id="newsletterStatusBadge">CHECKING</span>
@@ -602,7 +602,7 @@ async function savePreferences(){
       headers:{"Content-Type":"application/json"},
       body:JSON.stringify(preferences)
     });
-    showMessage("preferencesMessage",data.message||"Your notification and reading preferences have been saved successfully.","success");
+    showMessage("preferencesMessage",data.message||"Your notification and story preferences have been saved successfully.","success");
   }catch(error){showMessage("preferencesMessage",error.message,"error")}
   finally{button.disabled=false;button.textContent="SAVE ALL PREFERENCES"}
 }
@@ -621,7 +621,7 @@ function showSettingsToast(message,type="success"){
 
 async function clearPreferences(){
   const button=$("clearPreferencesButton");
-  const confirmed=window.confirm("Clear your saved notification and reading preferences and return your theme to dark mode? Your newsletter subscription and email delivery choices will remain active, but shared competition/topic interests will reset to All Women's Football News.");
+  const confirmed=window.confirm("Clear your saved notification and story preferences and return your theme to dark mode? Your newsletter subscription and email delivery choices will remain active, but shared competition/topic interests will reset to All Women's Football News.");
   if(!confirmed)return;
 
   const defaults={
