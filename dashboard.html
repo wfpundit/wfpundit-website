@@ -201,50 +201,6 @@ main{max-width:1180px;margin:0 auto;padding:25px 22px 60px}
 .article-link:hover,.comment-card .comment-actions a:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(40,111,189,.28)}
 .article-link span{font-size:15px}
 
-/* PERSONALISED STORY RECOMMENDATIONS */
-async function loadRecommendations(){
-  const host=document.getElementById("recommendedArticles");
-  const count=document.getElementById("recommendationCount");
-
-  try{
-    const data=await getJson("/api/recommended-stories");
-    host.replaceChildren();
-
-    if(!data.hasPreferences){
-      count.textContent="Not personalised yet";
-      const empty=document.createElement("div");
-      empty.className="status";
-      empty.textContent="Choose your favourite competitions, clubs and topics to see stories selected for you here.";
-      const link=document.createElement("a");
-      link.className="recommendations-setup-link";
-      link.href="/settings.html";
-      link.textContent="SET YOUR STORY PREFERENCES →";
-      host.append(empty,link);
-      return;
-    }
-
-    const articles=data.articles||[];
-    count.textContent=articles.length+" recommended";
-    if(!articles.length){
-      const empty=document.createElement("div");
-      empty.className="status";
-      empty.textContent="No matching stories have been published recently. Your recommendations will appear here when a story matches your interests.";
-      host.appendChild(empty);
-      return;
-    }
-
-    articles.forEach(article=>host.appendChild(articleCard(article)));
-  }catch(error){
-    host.replaceChildren();
-    const message=document.createElement("div");
-    message.className="status";
-    message.textContent=error.message||"Unable to load your recommendations.";
-    host.appendChild(message);
-    count.textContent="Unavailable";
-  }
-}
-
-
 /* SAVED ARTICLES */
 .saved-list{display:grid;gap:11px}
 .saved{padding:17px}
@@ -644,6 +600,50 @@ async function getJson(url, options = {}) {
   }
 
   return result;
+}
+
+
+/* PERSONALISED STORY RECOMMENDATIONS */
+async function loadRecommendations(){
+  const host=document.getElementById("recommendedArticles");
+  const count=document.getElementById("recommendationCount");
+
+  try{
+    const data=await getJson("/api/recommended-stories");
+    host.replaceChildren();
+
+    if(!data.hasPreferences){
+      count.textContent="Not personalised yet";
+      const empty=document.createElement("div");
+      empty.className="status";
+      empty.textContent="Choose your favourite competitions, clubs and topics to see stories selected for you here.";
+      const link=document.createElement("a");
+      link.className="recommendations-setup-link";
+      link.href="/settings.html";
+      link.textContent="SET YOUR STORY PREFERENCES →";
+      host.append(empty,link);
+      return;
+    }
+
+    const articles=data.articles||[];
+    count.textContent=articles.length+" recommended";
+    if(!articles.length){
+      const empty=document.createElement("div");
+      empty.className="status";
+      empty.textContent="No matching stories have been published recently. Your recommendations will appear here when a story matches your interests.";
+      host.appendChild(empty);
+      return;
+    }
+
+    articles.forEach(article=>host.appendChild(articleCard(article)));
+  }catch(error){
+    host.replaceChildren();
+    const message=document.createElement("div");
+    message.className="status";
+    message.textContent=error.message||"Unable to load your recommendations.";
+    host.appendChild(message);
+    count.textContent="Unavailable";
+  }
 }
 
 
