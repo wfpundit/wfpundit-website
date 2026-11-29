@@ -43,7 +43,7 @@ export async function onRequestGet({ request, env }) {
     }
 
     const result = await env.DB.prepare(`
-      SELECT *
+      SELECT id, title, summary, category, content, image_url, created_at
       FROM articles
       WHERE status = 'published'
       ORDER BY created_at DESC
