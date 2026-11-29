@@ -310,6 +310,65 @@ export function matchesNewsletterArticle(preferences = {}, article = {}) {
   });
 }
 
+
+const READING_PREFERENCE_TERMS = {
+  "Breaking News": ["breaking news", "breaking"],
+  "Player News": ["player news", "player update"],
+  "Injury Updates": ["injury", "injured", "fitness update", "ruled out", "returns from injury"],
+  "Academy Football": ["academy", "youth team", "youth football"],
+  "Awards": ["award", "player of the month", "team of the year"],
+  "Analysis": ["analysis", "tactical", "explained", "opinion"],
+  "Player Interviews": ["interview", "speaks", "said", "exclusive"],
+  "Première Ligue": ["premiere ligue", "division 1 feminine", "d1 arkema"],
+  "Serie A Femminile": ["serie a femminile", "serie a women", "italian women's league"],
+  "Bundesliga Women": ["bundesliga women", "frauen bundesliga", "google pixel frauen"],
+  "European Championships": ["european championships", "women's euros", "uefa women's euro", "euro 2025", "euro 2029"]
+};
+
+function normalizeSearchPhrase(value) {
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\\u0300-\\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+export function matchesReadingPreferences(preferences = {}, article = {}) {
+  const readList = value => {
+    if (Array.isArray(value)) return value;
+    try {
+      const parsed = JSON.parse(value || "[]");
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  };
+
+  const competitions = readList(preferences.competitions);
+  const topics = readList(preferences.topics);
+  const clubs = readList(preferences.clubs);
+  if (!competitions.length && !topics.length && !clubs.length) return false;
+
+  const newsletterKeys = newsletterInterestsFromReading(competitions, topics);
+  if (newsletterKeys.length && matchesNewsletterArticle({
+    all_news: 0,
+    interests: newsletterKeys
+  }, article)) return true;
+
+  const haystack = " " + searchableArticleText(article) + " ";
+  const selected = [...competitions, ...topics, ...clubs];
+
+  return selected.some(value => {
+    const label = String(value || "").trim();
+    const terms = READING_PREFERENCE_TERMS[label] || [label];
+    return terms.some(term => {
+      const normalized = normalizeSearchPhrase(term);
+      return normalized && haystack.includes(" " + normalized + " ");
+    });
+  });
+}
+
 export async function saveNewsletterSubscription(env, details) {
   await ensureNewsletterSubscribersTable(env);
 
