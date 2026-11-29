@@ -234,7 +234,7 @@ body.light-mode .article-reaction[aria-pressed="true"]{background:#e3f1ff;color:
 .article-engagement{position:relative}
 .share-area{position:static}
 .share-panel{
-  position:absolute;z-index:40;right:0;bottom:calc(100% + 12px);
+  position:absolute;z-index:40;left:50%;right:auto;bottom:calc(100% + 12px);translate:-50% 0;
   width:min(640px,calc(100vw - 36px));margin:0;padding:20px;
   border:1px solid var(--line);border-radius:20px;
   background:linear-gradient(145deg,var(--panel),var(--panel-soft));
@@ -243,8 +243,6 @@ body.light-mode .article-reaction[aria-pressed="true"]{background:#e3f1ff;color:
 .share-panel-heading{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;margin:0 0 20px;padding:2px 0 16px;text-align:center;border-bottom:1px solid var(--line)}
 .share-panel-heading strong{font-size:16px;font-weight:950;letter-spacing:.015em}
 .share-panel-heading span{font-size:11px;color:var(--muted);letter-spacing:.04em}
-.share-panel-heading strong{font-size:14px;letter-spacing:.01em}
-.share-panel-heading span{font-size:11px;color:var(--muted)}
 @keyframes sharePopupIn{from{opacity:0;transform:translateY(7px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 .share-buttons{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));justify-items:stretch;gap:12px;max-width:560px;margin:0 auto}
 .share-button{
@@ -276,9 +274,9 @@ body.light-mode .share-panel{background:linear-gradient(145deg,#fff,#f3f7fc)}
   .reaction-buttons{gap:6px}
   .article-reaction{min-height:32px;padding:6px 8px;font-size:10px}
   .share-trigger{width:34px;height:34px}
-  .share-panel{right:0;width:calc(100vw - 32px);max-width:640px;padding:15px}
-  .share-panel-heading{margin-bottom:12px}
-  .share-buttons{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px 4px}
+  .share-panel{left:50%;right:auto;translate:-50% 0;width:calc(100vw - 32px);max-width:640px;padding:15px}
+  .share-panel-heading{align-items:center;text-align:center;margin-bottom:12px}
+  .share-buttons{grid-template-columns:repeat(4,minmax(0,1fr));justify-items:stretch;gap:7px 4px;margin-left:auto;margin-right:auto}
   .share-button{min-height:76px;padding:8px 2px;font-size:9px}
   .share-icon{width:40px;height:40px}
 }
