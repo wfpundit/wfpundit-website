@@ -877,6 +877,7 @@ Official Club Website — https://example.com"></textarea>
     <p class="watermark-note">For a collected publisher image, this button attempts to load the image when the publisher allows it. If the publisher blocks access, upload your authorised image file instead.</p>
     <div id="previewWrap">
       <img id="preview" alt="Article image preview">
+      <p id="photoPreviewStatus" class="watermark-note" role="status" aria-live="polite">No featured photo selected.</p>
       <div id="wfWatermarkPreview" aria-hidden="true">
         <span>wf_pundit</span><span class="verified">✓</span>
       </div>
@@ -1559,14 +1560,50 @@ function showMessage(text, isError = false) {
 }
 
 let previewCanBeWatermarked = false;
+let localPhotoPreviewUrl = "";
 
-function setPreview(url) {
+function setPreview(url, fallbackUrl = "") {
   const preview = $("preview");
   const wrap = $("previewWrap");
   const mark = $("wfWatermarkPreview");
-  if (url) { preview.src = url; wrap.style.display = "block"; }
-  else { preview.removeAttribute("src"); wrap.style.display = "none"; }
-  mark.style.display = $("applyWfWatermark").checked && $("photoRightsConfirmed").checked && url && previewCanBeWatermarked ? "flex" : "none";
+  const status = $("photoPreviewStatus");
+
+  if (!url && !fallbackUrl) {
+    preview.removeAttribute("src");
+    wrap.style.display = "none";
+    if (status) status.textContent = "No featured photo selected.";
+    mark.style.display = "none";
+    return;
+  }
+
+  // Show the local file immediately. A remote URL is promoted only after
+  // the browser confirms that the uploaded image can actually be displayed.
+  const visibleUrl = fallbackUrl || url;
+  preview.onerror = null;
+  preview.onload = () => {
+    if (status) status.textContent = "Photo preview ready. Check this image before publishing.";
+  };
+  preview.src = visibleUrl;
+  wrap.style.display = "block";
+
+  if (url && fallbackUrl && url !== fallbackUrl) {
+    const remoteCheck = new Image();
+    remoteCheck.onload = () => {
+      preview.onerror = null;
+      preview.src = url;
+      if (status) status.textContent = "Uploaded photo preview ready. Check this image before publishing.";
+    };
+    remoteCheck.onerror = () => {
+      if (status) status.textContent = "Your photo is uploaded. The local preview is being kept because the public image URL did not load in this preview.";
+    };
+    remoteCheck.src = url;
+  } else {
+    preview.onerror = () => {
+      if (status) status.textContent = "This image could not be displayed. Please choose the photo again.";
+    };
+  }
+
+  mark.style.display = $("applyWfWatermark").checked && $("photoRightsConfirmed").checked && previewCanBeWatermarked ? "flex" : "none";
 }
 
 function updateWatermarkPreview() {
@@ -1686,9 +1723,11 @@ $("photo").addEventListener("change", () => {
   const file = $("photo").files[0];
 
   if (file) {
+    if (localPhotoPreviewUrl) URL.revokeObjectURL(localPhotoPreviewUrl);
+    localPhotoPreviewUrl = URL.createObjectURL(file);
     previewCanBeWatermarked = true;
-    setPreview(URL.createObjectURL(file));
-    uploadSelectedPhoto();
+    setPreview(localPhotoPreviewUrl);
+    uploadSelectedPhoto(file, $("uploadButton"), localPhotoPreviewUrl);
   }
 });
 
@@ -1748,7 +1787,7 @@ $("watermarkRemoteButton").addEventListener("click", async () => {
   }
 });
 
-async function uploadSelectedPhoto(sourceFile = $("photo").files[0], actionButton = $("uploadButton")) {
+async function uploadSelectedPhoto(sourceFile = $("photo").files[0], actionButton = $("uploadButton"), localPreviewUrl = localPhotoPreviewUrl) {
   if (!adminSessionReady) {
     showMessage("Administrator access is required.", true);
     return;
@@ -1790,9 +1829,10 @@ async function uploadSelectedPhoto(sourceFile = $("photo").files[0], actionButto
     }
 
     $("imageUrl").value = uploadedUrl;
+    // Keep the local preview visible unless the public uploaded URL loads.
     previewCanBeWatermarked = false;
-    setPreview(uploadedUrl);
-    showMessage($("applyWfWatermark").checked ? "Watermarked photo uploaded. The original file was not changed." : "Photo uploaded successfully.");
+    setPreview(uploadedUrl, localPreviewUrl);
+    showMessage($("applyWfWatermark").checked ? "Watermarked photo uploaded. Preview remains visible for your review." : "Photo uploaded successfully. Preview remains visible for your review.");
 
   } catch (error) {
     showMessage(error.message, true);
@@ -1839,6 +1879,10 @@ function resetForm() {
   syncSaveButtonLabel();
   $("source").value = "";
   $("cancelButton").classList.add("hidden");
+  if (localPhotoPreviewUrl) {
+    URL.revokeObjectURL(localPhotoPreviewUrl);
+    localPhotoPreviewUrl = "";
+  }
   setPreview("");
   updateSubcategories();
 }
