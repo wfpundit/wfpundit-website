@@ -93,6 +93,12 @@ export async function onRequest({ request, env, next }) {
             const safeDescription = escapeHtml(description);
             const safeImage = escapeHtml(image);
             const safeCanonical = escapeHtml(canonical);
+            const imagePath = image ? new URL(image).pathname.toLowerCase() : "";
+            const imageMimeType = /\.(?:jpe?g)$/.test(imagePath) ? "image/jpeg"
+              : imagePath.endsWith(".png") ? "image/png"
+              : imagePath.endsWith(".webp") ? "image/webp"
+              : imagePath.endsWith(".gif") ? "image/gif"
+              : "";
 
             document = document.replace(/<title>[\s\S]*?<\/title>/i, `<title>${safeTitle}</title>`);
             document = document.replace(/<meta\s+name=["']description["'][^>]*>/i, `<meta name="description" content="${safeDescription}">`);
@@ -120,13 +126,21 @@ export async function onRequest({ request, env, next }) {
 <meta property="og:title" content="${safeTitle}">
 <meta property="og:description" content="${safeDescription}">
 <meta property="og:url" content="${safeCanonical}">\n<meta property="og:locale" content="en_GB">
-${image ? `<meta property="og:image" content="${safeImage}">\n<meta property="og:image:secure_url" content="${safeImage}">\n<meta property="og:image:alt" content="Article photograph: ${escapeHtml(title)}">\n<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:image" content="${safeImage}">\n<meta name="twitter:image:alt" content="Article photograph: ${escapeHtml(title)}">` : `<meta name="twitter:card" content="summary">`}
+${image ? `<meta property="og:image" content="${safeImage}">\n<meta property="og:image:secure_url" content="${safeImage}">\n${imageMimeType ? `<meta property="og:image:type" content="${imageMimeType}">\n` : ""}<meta property="og:image:alt" content="Article photograph: ${escapeHtml(title)}">\n<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:image" content="${safeImage}">\n<meta name="twitter:image:alt" content="Article photograph: ${escapeHtml(title)}">` : `<meta name="twitter:card" content="summary">`}
 <meta name="twitter:title" content="${safeTitle}">
 <meta name="twitter:description" content="${safeDescription}">
 <script type="application/ld+json">${jsonLd}</script>`;
 
             document = document.replace(/<\/head>/i, seoTags + "\n</head>");
+            // The HTML body has changed, so discard validators and encoding/length
+            // headers calculated for the original static file. Keeping them can
+            // cause social crawlers or browsers to receive an invalid rewritten body.
             const headers = new Headers(response.headers);
+            headers.delete("content-length");
+            headers.delete("content-encoding");
+            headers.delete("content-md5");
+            headers.delete("content-range");
+            headers.delete("etag");
             headers.set("content-type", "text/html; charset=utf-8");
             headers.set("cache-control", "public, max-age=0, s-maxage=300");
             return new Response(document, {
