@@ -217,6 +217,18 @@ export async function notifyPublishedArticle(env, article) {
 
     const now = new Date().toISOString();
 
+    await ensureNewsletterSubscribersTable(env);
+    const activeSubscribersResult = await env.DB.prepare(`
+      SELECT email, first_name, all_news, story_alerts, interests_json
+      FROM newsletter_subscribers
+      WHERE status = 'active'
+      ORDER BY id ASC
+    `).all();
+    const activeSubscribers = activeSubscribersResult.results || [];
+    const activeSubscriberEmails = new Set(
+      activeSubscribers.map(row => String(row.email || "").trim().toLowerCase())
+    );
+
     for (const user of users.results || []) {
       if (Number(user.in_app) === 1) {
         await env.DB.prepare(`
@@ -238,11 +250,32 @@ export async function notifyPublishedArticle(env, article) {
           now
         ).run();
       }
+
+      // Keep the existing account email-notification setting for readers
+      // who are not newsletter subscribers. Active subscribers are handled
+      // below using their explicit newsletter story-alert preference.
+      const email = String(user.email || "").trim().toLowerCase();
+      if (Number(user.email_enabled) === 1 && email && !activeSubscriberEmails.has(email)) {
+        const claim = await env.DB.prepare(`
+          INSERT OR IGNORE INTO article_notification_deliveries (
+            user_id, article_id, channel, delivered_at
+          ) VALUES (?, ?, 'email', ?)
+        `).bind(user.id, article.id, now).run();
+
+        if (claim.meta.changes) {
+          const sent = await sendArticleEmail(env, user, article, articleUrl);
+          if (!sent) {
+            await env.DB.prepare(`
+              DELETE FROM article_notification_deliveries
+              WHERE user_id = ? AND article_id = ? AND channel = 'email'
+            `).bind(user.id, article.id).run();
+          }
+        }
+      }
     }
 
     // Email story alerts are controlled by the reader's newsletter preferences
     // stored in D1. This includes both guest subscribers and registered readers.
-    await ensureNewsletterSubscribersTable(env);
     await env.DB.prepare(`
       CREATE TABLE IF NOT EXISTS newsletter_article_deliveries (
         article_id INTEGER NOT NULL,
@@ -252,14 +285,9 @@ export async function notifyPublishedArticle(env, article) {
       )
     `).run();
 
-    const subscribers = await env.DB.prepare(`
-      SELECT email, first_name, all_news, story_alerts, interests_json
-      FROM newsletter_subscribers
-      WHERE status = 'active' AND story_alerts = 1
-      ORDER BY id ASC
-    `).all();
+    const subscribers = activeSubscribers.filter(row => Number(row.story_alerts) === 1);
 
-    for (const subscriber of subscribers.results || []) {
+    for (const subscriber of subscribers) {
       const email = String(subscriber.email || "").trim().toLowerCase();
       if (!email || !matchesNewsletterArticle({
         all_news: subscriber.all_news,
