@@ -30,6 +30,9 @@ export async function onRequestGet({ request, env }) {
         source,
         source_url,
         image_url,
+        gallery_json,
+        video_url,
+        video_type,
         category,
         author,
         created_at
