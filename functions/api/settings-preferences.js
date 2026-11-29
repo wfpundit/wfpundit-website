@@ -200,7 +200,7 @@ export async function onRequestPost({ request, env }) {
 
     // Keep the competition/topic interests shared with the registered reader's
     // newsletter profile. Email delivery switches remain independent.
-    await syncNewsletterFromReadingPreferences(env, user.id, competitions, topics);
+    await syncNewsletterFromReadingPreferences(env, user.id, user.email, competitions, topics);
 
     return json({
       success: true,
