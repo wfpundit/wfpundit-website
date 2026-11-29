@@ -208,11 +208,12 @@ h1{
 .action-button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
 .action-button:disabled{opacity:.6;cursor:wait}
 .article-engagement{
-  display:grid;gap:15px;margin-top:28px;padding-top:20px;
+  display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-top:28px;padding-top:20px;
   border-top:1px solid var(--line);
 }
+.article-reactions{min-width:0;flex:1 1 auto}
 .engagement-heading{margin:0 0 10px;font-size:13px;font-weight:900}
-.reaction-buttons{display:flex;flex-wrap:wrap;gap:7px}
+.reaction-buttons{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
 .article-reaction{
   display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:6px 10px;
   border:1px solid var(--line);border-radius:22px;background:var(--panel-soft);
@@ -222,45 +223,45 @@ h1{
 .article-reaction[aria-pressed="true"]{background:#214c79;border-color:#70b8f6;color:#fff}
 .article-reaction b{font-size:10px;color:var(--muted)}
 body.light-mode .article-reaction[aria-pressed="true"]{background:#e3f1ff;color:#174d83}
-.share-area{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:9px}
+.share-area{position:relative;display:inline-flex;align-items:center;flex:0 0 auto;margin-left:2px}
 .share-trigger{
-  display:inline-flex;align-items:center;gap:9px;min-height:37px;padding:7px 12px;
-  border:1px solid #4779aa;border-radius:9px;background:linear-gradient(135deg,rgba(49,119,197,.2),rgba(44,190,184,.1));
-  color:var(--text);font-size:12px;font-weight:900;box-shadow:0 4px 12px #0002;
+  display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;padding:0;
+  border:1px solid var(--line);border-radius:50%;background:var(--panel-soft);
+  color:var(--text);box-shadow:0 3px 10px #0002;transition:transform .18s,border-color .18s,color .18s;
 }
-.share-trigger svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.share-trigger:hover,.share-trigger[aria-expanded="true"]{border-color:var(--cyan);color:var(--cyan)}
-.share-trigger-chevron{font-size:14px;transition:transform .2s}
-.share-trigger[aria-expanded="true"] .share-trigger-chevron{transform:rotate(180deg)}
+.share-trigger svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.share-trigger:hover,.share-trigger[aria-expanded="true"]{transform:translateY(-1px);border-color:var(--cyan);color:var(--cyan)}
 .share-panel{
-  width:min(100%,570px);margin:0;padding:12px;border:1px solid var(--line);
-  border-radius:11px;background:var(--panel-soft);box-shadow:0 10px 26px #0002;
+  position:absolute;z-index:30;right:0;bottom:calc(100% + 10px);width:224px;margin:0;padding:12px;
+  border:1px solid var(--line);border-radius:16px;background:var(--panel);
+  box-shadow:0 14px 34px #0004;animation:sharePopupIn .16s ease-out;
 }
-.share-buttons{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+@keyframes sharePopupIn{from{opacity:0;transform:translateY(7px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.share-buttons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .share-button{
-  display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:30px;
-  padding:5px 9px;border:1px solid transparent;border-radius:7px;color:#fff;
-  font-size:10px;line-height:1.2;font-weight:850;text-decoration:none;white-space:nowrap;
-  transition:transform .18s,filter .18s;
+  display:flex;align-items:center;justify-content:center;width:38px;height:38px;margin:auto;padding:0;
+  border:1px solid transparent;border-radius:50%;color:#fff;font-size:15px;line-height:1;
+  font-weight:900;text-decoration:none;transition:transform .18s,filter .18s;
 }
-.share-button:hover{transform:translateY(-1px);filter:brightness(1.08)}
-.share-button:focus-visible,.share-trigger:focus-visible,.article-reaction:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.share-button:hover{transform:translateY(-2px) scale(1.06);filter:brightness(1.1)}
+.share-button:focus-visible,.share-trigger:focus-visible,.article-reaction:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
 .share-facebook{background:#1877f2}.share-x{background:#111827;border-color:#526071}
 .share-whatsapp{background:#168b50}.share-telegram{background:#229ed9}
 .share-linkedin{background:#0a66c2}.share-reddit{background:#ff4500}
 .share-pinterest{background:#bd081c}.share-threads{background:#292929;border-color:#555}
 .share-bluesky{background:#0879e8}.share-email{background:#52647b}
 .share-native{background:#3978c8}.share-copy{background:#24364d;border-color:#526b89}
-.share-status{min-height:16px;margin:8px 0 0;color:var(--muted);font-size:10px}
-body.light-mode .share-panel{background:#f7f9fc}
+.share-status{grid-column:1/-1;min-height:14px;margin:3px 0 0;color:var(--muted);font-size:10px;text-align:center}
+body.light-mode .share-panel{background:#fff}
 body.light-mode .share-x{background:#111827;color:#fff}
 body.light-mode .share-copy{background:#e8eef6;color:#245d9d;border-color:#b9cbe0}
 @media(max-width:600px){
+  .article-engagement{gap:10px}
   .reaction-buttons{gap:6px}
   .article-reaction{min-height:32px;padding:6px 8px;font-size:10px}
-  .share-panel{padding:10px}
-  .share-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-  .share-button{width:100%;min-height:29px;padding:5px 3px;font-size:9px;gap:3px}
+  .share-trigger{width:34px;height:34px}
+  .share-panel{right:0;width:216px;padding:11px}
+  .share-button{width:36px;height:36px}
 }
 .comments{
   margin-top:25px;
@@ -512,32 +513,30 @@ body.light-mode .article-source a{color:#245d9d}
               <button class="article-reaction" type="button" data-reaction="wow" aria-pressed="false"><span aria-hidden="true">😮</span><span>Wow</span><b id="reactionCountWow">0</b></button>
               <button class="article-reaction" type="button" data-reaction="laugh" aria-pressed="false"><span aria-hidden="true">😂</span><span>Haha</span><b id="reactionCountLaugh">0</b></button>
               <button class="article-reaction" type="button" data-reaction="support" aria-pressed="false"><span aria-hidden="true">🙌</span><span>Support</span><b id="reactionCountSupport">0</b></button>
+              <div class="share-area">
+                <button class="share-trigger" id="shareToggle" type="button" aria-label="Share this story" title="Share this story" aria-expanded="false" aria-controls="shareMenu">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4"></path></svg>
+                </button>
+                <div class="share-panel" id="shareMenu" hidden>
+                  <div class="share-buttons">
+                    <a class="share-button share-facebook" id="shareFacebook" href="#" target="_blank" rel="noopener noreferrer" aria-label="Share on Facebook" title="Facebook">f</a>
+                    <a class="share-button share-x" id="shareX" href="#" target="_blank" rel="noopener noreferrer" aria-label="Share on X" title="X">𝕏</a>
+                    <a class="share-button share-whatsapp" id="shareWhatsApp" href="#" target="_blank" rel="noopener noreferrer" aria-label="Share on WhatsApp" title="WhatsApp">◉</a>
+                    <a class="share-button share-telegram" id="shareTelegram" href="#" target="_blank" rel="noopener noreferrer" aria-label="Share on Telegram" title="Telegram">➤</a>
+                    <a class="share-button share-linkedin" id="shareLinkedIn" href="#" target="_blank" rel="noopener noreferrer" aria-label="Share on LinkedIn" title="LinkedIn">in</a>
+                    <a class="share-button share-reddit" id="shareReddit" href="#" target="_blank" rel="noopener noreferrer" aria-label="Share on Reddit" title="Reddit">●</a>
+                    <a class="share-button share-pinterest" id="sharePinterest" href="#" target="_blank" rel="noopener noreferrer" aria-label="Share on Pinterest" title="Pinterest">P</a>
+                    <a class="share-button share-threads" id="shareThreads" href="#" target="_blank" rel="noopener noreferrer" aria-label="Share on Threads" title="Threads">@</a>
+                    <a class="share-button share-bluesky" id="shareBluesky" href="#" target="_blank" rel="noopener noreferrer" aria-label="Share on Bluesky" title="Bluesky">☁</a>
+                    <a class="share-button share-email" id="shareEmail" href="#" aria-label="Share by email" title="Email">✉</a>
+                    <button class="share-button share-native" id="shareMoreApps" type="button" aria-label="More sharing apps" title="More apps">↗</button>
+                    <button class="share-button share-copy" id="copyArticleLink" type="button" aria-label="Copy article link" title="Copy link">⧉</button>
+                  </div>
+                  <p class="share-status" id="shareStatus" role="status" aria-live="polite">Choose an app to share this story.</p>
+                </div>
+              </div>
             </div>
             <p class="share-status" id="reactionStatus" role="status" aria-live="polite"></p>
-          </div>
-          <div class="share-area">
-            <button class="share-trigger" id="shareToggle" type="button" aria-expanded="false" aria-controls="shareMenu">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4"></path></svg>
-              <span>Share this story</span>
-              <span class="share-trigger-chevron" aria-hidden="true">⌄</span>
-            </button>
-            <div class="share-panel" id="shareMenu" hidden>
-              <div class="share-buttons">
-                <a class="share-button share-facebook" id="shareFacebook" href="#" target="_blank" rel="noopener noreferrer">f&nbsp; Facebook</a>
-                <a class="share-button share-x" id="shareX" href="#" target="_blank" rel="noopener noreferrer">𝕏&nbsp; X</a>
-                <a class="share-button share-whatsapp" id="shareWhatsApp" href="#" target="_blank" rel="noopener noreferrer">◉&nbsp; WhatsApp</a>
-                <a class="share-button share-telegram" id="shareTelegram" href="#" target="_blank" rel="noopener noreferrer">➤&nbsp; Telegram</a>
-                <a class="share-button share-linkedin" id="shareLinkedIn" href="#" target="_blank" rel="noopener noreferrer">in&nbsp; LinkedIn</a>
-                <a class="share-button share-reddit" id="shareReddit" href="#" target="_blank" rel="noopener noreferrer">●&nbsp; Reddit</a>
-                <a class="share-button share-pinterest" id="sharePinterest" href="#" target="_blank" rel="noopener noreferrer">P&nbsp; Pinterest</a>
-                <a class="share-button share-threads" id="shareThreads" href="#" target="_blank" rel="noopener noreferrer">@&nbsp; Threads</a>
-                <a class="share-button share-bluesky" id="shareBluesky" href="#" target="_blank" rel="noopener noreferrer">☁&nbsp; Bluesky</a>
-                <a class="share-button share-email" id="shareEmail" href="#">✉&nbsp; Email</a>
-                <button class="share-button share-native" id="shareMoreApps" type="button">↗&nbsp; More apps</button>
-                <button class="share-button share-copy" id="copyArticleLink" type="button">⧉&nbsp; Copy link</button>
-              </div>
-              <p class="share-status" id="shareStatus" role="status" aria-live="polite">Choose a platform or copy the article link.</p>
-            </div>
           </div>
         </section>
 
