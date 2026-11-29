@@ -232,11 +232,11 @@ body.light-mode .article-reaction[aria-pressed="true"]{background:#e3f1ff;color:
 .share-trigger svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .share-trigger:hover,.share-trigger[aria-expanded="true"]{transform:translateY(-1px);border-color:var(--cyan);color:var(--cyan)}
 .article-engagement{position:relative}
-.share-area{position:relative;display:inline-flex;align-items:center;flex:0 0 auto;margin-left:2px}
+.share-area{position:static}
 .share-panel{
-  position:absolute;z-index:40;right:0;left:auto;bottom:calc(100% + 12px);translate:0 0;
+  position:absolute;z-index:40;left:50%;right:auto;bottom:calc(100% + 12px);translate:-50% 0;
   width:min(640px,calc(100vw - 36px));margin:0;padding:20px;
-  position:absolute;isolation:isolate;overflow:hidden;
+  isolation:isolate;overflow:hidden;
   border:1px solid #3978c8;border-radius:22px;
   background:radial-gradient(ellipse at 50% -25%,#3978c866 0%,transparent 58%),linear-gradient(145deg,#101d32 0%,#0c1728 52%,#142b49 100%);
   box-shadow:0 24px 65px #020817aa,0 0 0 1px #a9d3ff18 inset,0 0 34px #3978c82b;
@@ -279,7 +279,7 @@ body.light-mode .share-panel{background:linear-gradient(145deg,#fff,#f3f7fc)}
   .reaction-buttons{gap:6px}
   .article-reaction{min-height:32px;padding:6px 8px;font-size:10px}
   .share-trigger{width:34px;height:34px}
-  .share-panel{right:0;left:auto;translate:0 0;width:min(640px,calc(100vw - 32px));max-width:640px;padding:15px}
+  .share-panel{left:50%;right:auto;translate:-50% 0;width:min(640px,calc(100vw - 32px));max-width:640px;padding:15px}
   .share-panel-heading{align-items:center;text-align:center;margin-bottom:12px}
   .share-buttons{grid-template-columns:repeat(4,minmax(0,1fr));justify-items:stretch;gap:7px 4px;margin-left:auto;margin-right:auto}
   .share-button{min-height:76px;padding:8px 2px;font-size:9px}
