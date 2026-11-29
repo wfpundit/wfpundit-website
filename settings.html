@@ -44,7 +44,8 @@ body.light-mode .settings-menu-list{background:rgba(255,255,255,.98);border-colo
     padding-left:18px;
     padding-right:18px;
   }
-  .settings-index{display:flex;align-items:center;min-width:0;flex:0 1 auto}
+  .brand{order:1;margin:0;white-space:nowrap;flex:0 0 auto}
+  .settings-index{order:2;display:flex;align-items:center;min-width:0;flex:0 1 auto}
   .settings-menu-toggle{display:none}
   .settings-menu-list,
   .settings-index.open .settings-menu-list{
@@ -66,11 +67,12 @@ body.light-mode .settings-menu-list{background:rgba(255,255,255,.98);border-colo
     border-radius:8px;background:rgba(84,201,154,.08);white-space:nowrap;
   }
   body.light-mode .settings-menu-list a.dashboard-return{border-color:rgba(42,157,112,.22)}
-  .brand{margin-left:auto;white-space:nowrap;flex:0 0 auto}
-  .nav{flex:0 0 auto;margin-left:4px}
+  .nav{order:3;flex:0 0 auto;margin-left:auto}
 }
 @media(max-width:900px){
-  .settings-index{display:flex;align-items:center}
+  .settings-index{order:1;display:flex;align-items:center}
+  .brand{order:2;margin:0 0 0 2px;white-space:nowrap;flex:0 0 auto}
+  .nav{order:3;margin-left:auto}
   .settings-menu-toggle{display:flex}
   .settings-menu-list{
     display:none;position:absolute;top:calc(100% + 12px);left:0;
