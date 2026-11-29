@@ -26,11 +26,21 @@ main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:48px 22px
 .eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:#72c8ff;box-shadow:0 0 12px #72c8ff}
 h1{margin:15px 0 9px;font-size:clamp(34px,6vw,52px);line-height:1.05;letter-spacing:-2px;text-shadow:0 8px 30px rgba(0,0,0,.24)}
 .intro{max-width:620px;color:var(--muted);font-size:15px;line-height:1.7;margin:0 0 34px}
-.settings-index{position:sticky;top:76px;z-index:15;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 26px;padding:12px;border:1px solid rgba(117,160,207,.20);border-radius:16px;background:rgba(10,23,40,.92);box-shadow:0 12px 30px rgba(0,0,0,.16);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
- body.light-mode .settings-index{background:rgba(255,255,255,.94);border-color:#dce6f1}
- .settings-index a{display:inline-flex;align-items:center;min-height:36px;padding:8px 11px;border:1px solid var(--line);border-radius:999px;color:var(--text);font-size:11px;font-weight:800;text-decoration:none;white-space:nowrap;transition:background .2s,border-color .2s,transform .2s}
- .settings-index a:hover{transform:translateY(-1px);border-color:rgba(117,190,255,.65);background:rgba(55,132,220,.13)}
- .settings-index a.dashboard-return{border-color:rgba(84,201,154,.35);color:#70d6ad;background:rgba(84,201,154,.08)}
+.settings-index{position:sticky;top:76px;z-index:15;margin:0 0 26px}
+.settings-menu-toggle{display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 15px;border:1px solid rgba(117,160,207,.28);border-radius:13px;background:rgba(10,23,40,.94);color:var(--text);font-size:12px;font-weight:900;letter-spacing:.5px;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.15);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+body.light-mode .settings-menu-toggle{background:rgba(255,255,255,.96);border-color:#dce6f1}
+.settings-hamburger{display:grid;gap:4px;width:20px}
+.settings-hamburger span{display:block;height:2px;width:20px;border-radius:3px;background:currentColor;transition:transform .2s,opacity .2s}
+.settings-menu-toggle[aria-expanded="true"] .settings-hamburger span:first-child{transform:translateY(6px) rotate(45deg)}
+.settings-menu-toggle[aria-expanded="true"] .settings-hamburger span:nth-child(2){opacity:0}
+.settings-menu-toggle[aria-expanded="true"] .settings-hamburger span:last-child{transform:translateY(-6px) rotate(-45deg)}
+.settings-menu-list{display:none;position:absolute;top:calc(100% + 9px);left:0;width:min(360px,100%);padding:9px;border:1px solid rgba(117,160,207,.25);border-radius:16px;background:rgba(10,23,40,.98);box-shadow:0 20px 48px rgba(0,0,0,.3);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+body.light-mode .settings-menu-list{background:rgba(255,255,255,.98);border-color:#dce6f1}
+.settings-index.open .settings-menu-list{display:grid;gap:5px}
+.settings-menu-list a{display:flex;align-items:center;min-height:43px;padding:11px 13px;border-radius:10px;color:var(--text);font-size:12px;font-weight:800;text-decoration:none;transition:background .18s,color .18s}
+.settings-menu-list a:hover{background:rgba(55,132,220,.15);color:var(--cyan)}
+.settings-menu-list a.dashboard-return{margin-top:5px;padding-top:14px;border-top:1px solid rgba(117,160,207,.24);border-radius:0 0 10px 10px;color:#70d6ad;background:rgba(84,201,154,.09);font-weight:950}
+.settings-menu-list a.dashboard-return:hover{background:rgba(84,201,154,.17);color:#8ce5c1}
  .panel{position:relative;overflow:hidden;padding:26px;margin-bottom:20px;background:linear-gradient(145deg,rgba(19,36,60,.96),rgba(12,25,44,.96));border:1px solid rgba(117,160,207,.20);border-radius:20px;box-shadow:0 18px 48px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.035);transition:transform .24s,border-color .24s,box-shadow .24s}
 body.light-mode .panel{background:linear-gradient(145deg,#fff,#f6f9fd);border-color:#dce6f1;box-shadow:0 16px 40px rgba(36,69,105,.08)}
 .panel::before{content:"";position:absolute;inset:0 18% auto 18%;height:1px;background:linear-gradient(90deg,transparent,rgba(121,201,255,.5),transparent);pointer-events:none}
@@ -103,7 +113,6 @@ body.light-mode footer{background:rgba(255,255,255,.45)}
 <header class="topbar">
   <a class="brand" href="/">WF <span>PUNDIT</span></a>
   <nav class="nav">
-    <a href="/dashboard.html">BACK TO DASHBOARD</a>
     <button id="themeButton" type="button">LIGHT MODE</button>
   </nav>
 </header>
@@ -113,14 +122,20 @@ body.light-mode footer{background:rgba(255,255,255,.45)}
   <h1>Account Settings</h1>
   <p class="intro">Manage your WF Pundit profile and preferences.</p>
 
-  <nav class="settings-index" aria-label="Account settings navigation">
-    <a class="dashboard-return" href="/dashboard.html">← Return to Dashboard</a>
-    <a href="#profileSettings">Profile Information</a>
-    <a href="#securitySettings">Security</a>
-    <a href="#notificationPreferences">Notifications</a>
-    <a href="#appearanceSettings">Appearance</a>
-    <a href="#newsletterPreferencesPanel">Newsletter Preferences</a>
-    <a href="#storyPreferences">Story Preferences</a>
+  <nav class="settings-index" id="settingsIndex" aria-label="Account settings navigation">
+    <button class="settings-menu-toggle" id="settingsMenuToggle" type="button" aria-expanded="false" aria-controls="settingsMenuList">
+      <span class="settings-hamburger" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span>ACCOUNT SETTINGS MENU</span>
+    </button>
+    <div class="settings-menu-list" id="settingsMenuList">
+      <a href="#profileSettings">Profile Information</a>
+      <a href="#securitySettings">Security</a>
+      <a href="#notificationPreferences">Notifications</a>
+      <a href="#appearanceSettings">Appearance</a>
+      <a href="#newsletterPreferencesPanel">Newsletter Preferences</a>
+      <a href="#storyPreferences">Story Preferences</a>
+      <a class="dashboard-return" href="/dashboard.html">← Return to My Dashboard</a>
+    </div>
   </nav>
 
   <section class="panel" id="profileSettings">
@@ -680,6 +695,29 @@ async function clearPreferences(){
   }
 }
 $("clearPreferencesButton").addEventListener("click",clearPreferences);
+
+/* ACCOUNT SETTINGS HAMBURGER NAVIGATION */
+const settingsIndex=$("settingsIndex");
+const settingsMenuToggle=$("settingsMenuToggle");
+function closeSettingsMenu(){
+  settingsIndex.classList.remove("open");
+  settingsMenuToggle.setAttribute("aria-expanded","false");
+}
+settingsMenuToggle.addEventListener("click",()=>{
+  const open=settingsIndex.classList.toggle("open");
+  settingsMenuToggle.setAttribute("aria-expanded",String(open));
+});
+settingsIndex.querySelectorAll(".settings-menu-list a").forEach(link=>{
+  link.addEventListener("click",()=>{
+    if(link.getAttribute("href").startsWith("#"))closeSettingsMenu();
+  });
+});
+document.addEventListener("click",event=>{
+  if(!settingsIndex.contains(event.target))closeSettingsMenu();
+});
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape")closeSettingsMenu();
+});
 
 /* START */
 loadProfile();
