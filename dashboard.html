@@ -142,6 +142,12 @@ main{max-width:1180px;margin:0 auto;padding:25px 22px 60px}
 .section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:30px 0 14px}
 .section-head h2{margin:0;font-size:19px;letter-spacing:-.4px}
 .section-head span{color:var(--muted);font-size:11px;text-align:right}
+.recommendations-section{margin:0 0 28px}
+.recommendations-intro{margin:-5px 0 13px;color:var(--muted);font-size:12px;line-height:1.6}
+.recommendations-section .article{min-height:190px}
+.recommendations-setup-link{display:inline-flex;margin-top:10px;color:var(--cyan);font-size:12px;font-weight:850;text-decoration:none}
+.recommendations-setup-link:hover{text-decoration:underline}
+
 
 /* PROFILE */
 .profile-section{margin-bottom:30px}
@@ -194,6 +200,50 @@ main{max-width:1180px;margin:0 auto;padding:25px 22px 60px}
 }
 .article-link:hover,.comment-card .comment-actions a:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(40,111,189,.28)}
 .article-link span{font-size:15px}
+
+/* PERSONALISED STORY RECOMMENDATIONS */
+async function loadRecommendations(){
+  const host=document.getElementById("recommendedArticles");
+  const count=document.getElementById("recommendationCount");
+
+  try{
+    const data=await getJson("/api/recommended-stories");
+    host.replaceChildren();
+
+    if(!data.hasPreferences){
+      count.textContent="Not personalised yet";
+      const empty=document.createElement("div");
+      empty.className="status";
+      empty.textContent="Choose your favourite competitions, clubs and topics to see stories selected for you here.";
+      const link=document.createElement("a");
+      link.className="recommendations-setup-link";
+      link.href="/settings.html";
+      link.textContent="SET YOUR STORY PREFERENCES →";
+      host.append(empty,link);
+      return;
+    }
+
+    const articles=data.articles||[];
+    count.textContent=articles.length+" recommended";
+    if(!articles.length){
+      const empty=document.createElement("div");
+      empty.className="status";
+      empty.textContent="No matching stories have been published recently. Your recommendations will appear here when a story matches your interests.";
+      host.appendChild(empty);
+      return;
+    }
+
+    articles.forEach(article=>host.appendChild(articleCard(article)));
+  }catch(error){
+    host.replaceChildren();
+    const message=document.createElement("div");
+    message.className="status";
+    message.textContent=error.message||"Unable to load your recommendations.";
+    host.appendChild(message);
+    count.textContent="Unavailable";
+  }
+}
+
 
 /* SAVED ARTICLES */
 .saved-list{display:grid;gap:11px}
@@ -414,6 +464,17 @@ button:disabled{opacity:.6;cursor:not-allowed}
     </div>
     <div id="latestArticles" class="grid">
       <div class="status">Loading your two latest stories…</div>
+    </div>
+  </section>
+
+  <section class="recommendations-section">
+    <div class="section-head">
+      <h2>Picked for you</h2>
+      <span id="recommendationCount">Based on your interests</span>
+    </div>
+    <p class="recommendations-intro">Stories matched to your favourite competitions, clubs and topics.</p>
+    <div id="recommendedArticles" class="grid">
+      <div class="status">Finding stories that match your interests…</div>
     </div>
   </section>
 
@@ -902,6 +963,7 @@ async function startDashboard() {
 
     await Promise.all([
       loadLatest(),
+      loadRecommendations(),
       loadSaved(),
       loadMyComments()
     ]);
