@@ -1,4 +1,5 @@
 import { json, readJson, sha256, validOrigin } from "./_auth.js";
+import { buildFeedbackSection } from "./_email-feedback.js";
 
 function toBase64Url(bytes) {
   let binary = "";
@@ -159,6 +160,7 @@ export async function onRequestPost({ request, env }) {
               </p>
               <p>This link expires in 30 minutes and can only be used once.</p>
               <p>If you didn't request this, you can ignore this email.</p>
+              ${buildFeedbackSection()}
             </div>
           `,
 
