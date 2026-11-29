@@ -1,5 +1,6 @@
 
 import { buildFeedbackSection } from "./_email-feedback.js";
+import { ensureNewsletterSubscribersTable, matchesNewsletterArticle } from "./_newsletter.js";
 
 function escapeHtml(value) {
   return String(value || "").replace(/[&<>"']/g, character => ({
@@ -237,38 +238,54 @@ export async function notifyPublishedArticle(env, article) {
           now
         ).run();
       }
+    }
 
-      if (
-        Number(user.email_enabled) === 1 &&
-        user.email
-      ) {
-        const claim = await env.DB.prepare(`
-          INSERT OR IGNORE INTO article_notification_deliveries (
-            user_id,
-            article_id,
-            channel,
-            delivered_at
-          )
-          VALUES (?, ?, 'email', ?)
-        `).bind(user.id, article.id, now).run();
+    // Email story alerts are controlled by the reader's newsletter preferences
+    // stored in D1. This includes both guest subscribers and registered readers.
+    await ensureNewsletterSubscribersTable(env);
+    await env.DB.prepare(`
+      CREATE TABLE IF NOT EXISTS newsletter_article_deliveries (
+        article_id INTEGER NOT NULL,
+        email TEXT NOT NULL,
+        delivered_at TEXT NOT NULL,
+        PRIMARY KEY (article_id, email)
+      )
+    `).run();
 
-        if (!claim.meta.changes) continue;
+    const subscribers = await env.DB.prepare(`
+      SELECT email, first_name, all_news, story_alerts, interests_json
+      FROM newsletter_subscribers
+      WHERE status = 'active' AND story_alerts = 1
+      ORDER BY id ASC
+    `).all();
 
-        const sent = await sendArticleEmail(
-          env,
-          user,
-          article,
-          articleUrl
-        );
+    for (const subscriber of subscribers.results || []) {
+      const email = String(subscriber.email || "").trim().toLowerCase();
+      if (!email || !matchesNewsletterArticle({
+        all_news: subscriber.all_news,
+        interests: subscriber.interests_json
+      }, article)) continue;
 
-        if (!sent) {
-          await env.DB.prepare(`
-            DELETE FROM article_notification_deliveries
-            WHERE user_id = ?
-              AND article_id = ?
-              AND channel = 'email'
-          `).bind(user.id, article.id).run();
-        }
+      const claim = await env.DB.prepare(`
+        INSERT OR IGNORE INTO newsletter_article_deliveries (
+          article_id, email, delivered_at
+        ) VALUES (?, ?, ?)
+      `).bind(article.id, email, now).run();
+
+      if (!claim.meta.changes) continue;
+
+      const sent = await sendArticleEmail(
+        env,
+        { email, display_name: subscriber.first_name || "Football fan" },
+        article,
+        articleUrl
+      );
+
+      if (!sent) {
+        await env.DB.prepare(`
+          DELETE FROM newsletter_article_deliveries
+          WHERE article_id = ? AND email = ?
+        `).bind(article.id, email).run();
       }
     }
 
