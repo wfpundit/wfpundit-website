@@ -36,7 +36,17 @@ export async function onRequest({ request, env, next }) {
             if (imageValue) {
               try {
                 const parsedImage = new URL(imageValue, "https://www.wfpundit.uk");
-                if (parsedImage.protocol === "https:") image = parsedImage.href;
+                if (parsedImage.protocol === "https:") {
+                  // Use the site's own public Pages asset URL for uploaded photos.
+                  const rawUploadsPrefix = "/wfpundit/wfpundit-website/main/uploads/";
+                  if (parsedImage.hostname === "raw.githubusercontent.com" &&
+                      parsedImage.pathname.startsWith(rawUploadsPrefix)) {
+                    image = "https://www.wfpundit.uk/uploads/" +
+                      parsedImage.pathname.slice(rawUploadsPrefix.length);
+                  } else {
+                    image = parsedImage.href;
+                  }
+                }
               } catch (error) {}
             }
             const rawPublished = String(article.created_at || "").trim().replace(" ", "T");
@@ -76,8 +86,8 @@ export async function onRequest({ request, env, next }) {
 <meta property="og:site_name" content="WF Pundit">
 <meta property="og:title" content="${safeTitle}">
 <meta property="og:description" content="${safeDescription}">
-<meta property="og:url" content="${safeCanonical}">
-${image ? `<meta property="og:image" content="${safeImage}">\n<meta property="og:image:secure_url" content="${safeImage}">\n<meta property="og:image:alt" content="${safeTitle}">\n<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:image" content="${safeImage}">\n<meta name="twitter:image:alt" content="${safeTitle}">` : `<meta name="twitter:card" content="summary">`}
+<meta property="og:url" content="${safeCanonical}">\n<meta property="og:locale" content="en_GB">
+${image ? `<meta property="og:image" content="${safeImage}">\n<meta property="og:image:secure_url" content="${safeImage}">\n<meta property="og:image:alt" content="Article photograph: ${escapeHtml(title)}">\n<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:image" content="${safeImage}">\n<meta name="twitter:image:alt" content="Article photograph: ${escapeHtml(title)}">` : `<meta name="twitter:card" content="summary">`}
 <meta name="twitter:title" content="${safeTitle}">
 <meta name="twitter:description" content="${safeDescription}">
 <script type="application/ld+json">${jsonLd}</script>`;
