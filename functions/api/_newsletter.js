@@ -162,17 +162,18 @@ export function newsletterInterestsFromReading(competitions = [], topics = []) {
     .map(([key]) => key);
 }
 
-export async function syncNewsletterFromReadingPreferences(env, userId, competitions = [], topics = []) {
+export async function syncNewsletterFromReadingPreferences(env, userId, email, competitions = [], topics = []) {
   const interests = newsletterInterestsFromReading(competitions, topics);
   await env.DB.prepare(`
     UPDATE newsletter_subscribers
     SET all_news = ?, interests_json = ?, updated_at = ?
-    WHERE account_id = ?
+    WHERE account_id = ? OR lower(email) = lower(?)
   `).bind(
     interests.length ? 0 : 1,
     JSON.stringify(interests),
     new Date().toISOString(),
-    userId
+    userId,
+    String(email || "").trim()
   ).run();
 }
 
