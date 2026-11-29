@@ -1,5 +1,6 @@
 import { json } from "./_auth.js";
 import { buildFeedbackSection } from "./_email-feedback.js";
+import { matchesNewsletterArticle } from "./_newsletter.js";
 import { ensureNewsletterSubscribersTable } from "./_newsletter.js";
 
 function escapeHtml(value = "") {
@@ -257,7 +258,7 @@ export async function onRequestPost({ request, env }) {
 
     await ensureNewsletterSubscribersTable(env);
     const subscribersResult = await env.DB.prepare(`
-      SELECT email, first_name
+      SELECT email, first_name, all_news, interests_json
       FROM newsletter_subscribers
       WHERE status = 'active' AND weekly_digest = 1
       ORDER BY id ASC
@@ -271,6 +272,20 @@ export async function onRequestPost({ request, env }) {
     for (const subscriber of subscribers) {
       const email = String(subscriber.email || "").trim().toLowerCase();
       if (!email) { skipped++; continue; }
+
+      const subscriberArticles = articles.filter(article =>
+        matchesNewsletterArticle({
+          all_news: subscriber.all_news,
+          interests: subscriber.interests_json
+        }, article)
+      );
+
+      // Do not send an empty or irrelevant roundup to a reader with
+      // selected interests that do not match this week's published stories.
+      if (!subscriberArticles.length) {
+        skipped++;
+        continue;
+      }
 
       const existing = await env.DB.prepare(`
         SELECT status FROM newsletter_digest_sends
@@ -297,7 +312,7 @@ export async function onRequestPost({ request, env }) {
       }
 
       try {
-        await sendDigestEmail(env, subscriber, articles, period, siteUrl);
+        await sendDigestEmail(env, subscriber, subscriberArticles, period, siteUrl);
         await env.DB.prepare(`
           UPDATE newsletter_digest_sends
           SET status = 'sent', sent_at = ?, updated_at = ?, error_message = ''
