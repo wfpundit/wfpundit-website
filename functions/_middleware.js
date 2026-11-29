@@ -11,7 +11,7 @@ export async function onRequest({ request, env, next }) {
   }
 
   // Protect the admin dashboard before Cloudflare Pages serves its static HTML.
-  if (/^\\/admin(?:\\.html)?\\/?$/i.test(url.pathname)) {
+  if (/^\/admin(?:\.html)?\/?$/i.test(url.pathname)) {
     let authorised = false;
     try {
       authorised = await isSiteAdmin(request, env);
