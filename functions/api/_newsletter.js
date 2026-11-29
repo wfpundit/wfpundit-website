@@ -74,6 +74,62 @@ export function normalizeNewsletterPreferences(data = {}) {
   };
 }
 
+
+const INTEREST_TERMS = {
+  "wsl": ["wsl", "women's super league", "barclays women's super league"],
+  "uwcl": ["uwcl", "women's champions league", "champions league"],
+  "nwsl": ["nwsl", "national women's soccer league"],
+  "liga-f": ["liga f", "liga-f", "spanish league"],
+  "bundesliga-women": ["frauen-bundesliga", "bundesliga women", "women's bundesliga", "google pixel frauen"],
+  "serie-a-women": ["serie a women", "serie a femminile", "italian women's league"],
+  "women-championship": ["women's championship", "women championship", "wsl championship"],
+  "international": ["international", "world cup", "euro", "olympics", "national team", "nations league"],
+  "transfers": ["transfer", "signing", "joins", "joined", "loan", "contract extension", "departure"],
+  "match-reports": ["match report", "full-time", "full time", "reaction", "match recap", "result"],
+  "analysis-interviews": ["analysis", "interview", "exclusive", "tactical", "opinion", "feature", "explained"]
+};
+
+function searchableArticleText(article = {}) {
+  return [
+    article.category,
+    article.competition,
+    article.league,
+    article.title,
+    article.summary,
+    article.content,
+    article.tags
+  ].flatMap(value => Array.isArray(value) ? value : [value || ""])
+    .join(" ")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+export function matchesNewsletterArticle(preferences = {}, article = {}) {
+  if (preferences.allNews === true || Number(preferences.all_news) === 1) return true;
+
+  let interests = preferences.interests;
+  if (typeof interests === "string") {
+    try { interests = JSON.parse(interests); } catch { interests = []; }
+  }
+  if (!Array.isArray(interests) || interests.length === 0) return false;
+
+  const haystack = searchableArticleText(article);
+  if (!haystack) return false;
+
+  return interests.some(value => {
+    const key = String(value || "").trim().toLowerCase();
+    const terms = INTEREST_TERMS[key] || [];
+    return terms.some(term => {
+      const normalized = term.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+      return normalized && (" " + haystack + " ").includes(" " + normalized + " ");
+    });
+  });
+}
+
 export async function saveNewsletterSubscription(env, details) {
   await ensureNewsletterSubscribersTable(env);
 
