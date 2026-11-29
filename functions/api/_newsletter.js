@@ -37,6 +37,7 @@ export async function ensureNewsletterSubscribersTable(env) {
       weekly_digest INTEGER NOT NULL DEFAULT 1,
       interests_json TEXT NOT NULL DEFAULT '[]',
       status TEXT NOT NULL DEFAULT 'active',
+      paused_until TEXT,
       consent_at TEXT NOT NULL,
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL,
@@ -54,6 +55,7 @@ export async function ensureNewsletterSubscribersTable(env) {
   await addNewsletterColumnIfMissing(env, "weekly_digest", "INTEGER NOT NULL DEFAULT 1");
   await addNewsletterColumnIfMissing(env, "interests_json", "TEXT NOT NULL DEFAULT '[]'");
   await addNewsletterColumnIfMissing(env, "status", "TEXT NOT NULL DEFAULT 'active'");
+  await addNewsletterColumnIfMissing(env, "paused_until", "TEXT");
   await addNewsletterColumnIfMissing(env, "consent_at", "TEXT NOT NULL DEFAULT ''");
   await addNewsletterColumnIfMissing(env, "created_at", "TEXT NOT NULL DEFAULT ''");
   await addNewsletterColumnIfMissing(env, "updated_at", "TEXT NOT NULL DEFAULT ''");
