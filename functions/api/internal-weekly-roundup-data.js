@@ -30,6 +30,7 @@ export async function onRequestGet({ request, env }) {
       FROM newsletter_subscribers
       WHERE status = 'active'
         AND weekly_digest = 1
+        AND (paused_until IS NULL OR julianday(paused_until) <= julianday('now'))
       ORDER BY id ASC
       LIMIT ? OFFSET ?
     `).bind(pageSize, page * pageSize).all();
