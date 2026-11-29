@@ -262,6 +262,8 @@ export async function onRequestPost({ request, env }) {
         id: articleId,
         title,
         summary: data.summary || "",
+        content: data.content || "",
+        category: data.category || "Women's Football",
         image_url: data.image_url || ""
       });
       await submitIndexNow(articleId);
@@ -379,6 +381,8 @@ export async function onRequestPut({ request, env }) {
           id,
           title,
           summary: data.summary || "",
+          content: data.content || "",
+          category: data.category || "Women's Football",
           image_url: data.image_url || ""
         });
       }
