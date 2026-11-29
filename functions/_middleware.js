@@ -43,7 +43,7 @@ export async function onRequest({ request, env, next }) {
 
   // Give article pages crawlable, article-specific metadata before the
   // browser or social crawler receives the HTML.
-  if (url.pathname === "/article.html" && /^\d+$/.test(url.searchParams.get("id") || "")) {
+  if (/^\/article(?:\.html)?\/?$/i.test(url.pathname) && /^\d+$/.test(url.searchParams.get("id") || "")) {
     const articleId = Number(url.searchParams.get("id"));
 
     if (Number.isSafeInteger(articleId) && articleId > 0 && env.DB) {
@@ -61,7 +61,7 @@ export async function onRequest({ request, env, next }) {
 
           if (contentType.includes("text/html")) {
             let document = await response.text();
-            const canonical = `https://www.wfpundit.uk/article.html?id=${article.id}`;
+            const canonical = `https://www.wfpundit.uk/article?id=${article.id}`;
             const title = String(article.title || "Women's Football News").trim();
             const description = String(article.summary || article.title || "Read the latest women's football news, reports and analysis from WF Pundit.").trim().slice(0, 300);
             let image = "";
