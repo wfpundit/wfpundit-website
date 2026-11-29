@@ -1,4 +1,5 @@
 import { json } from "./_auth.js";
+import { buildFeedbackSection } from "./_email-feedback.js";
 import { ensureNewsletterSubscribersTable } from "./_newsletter.js";
 
 function escapeHtml(value = "") {
@@ -135,6 +136,7 @@ function buildDigestHtml(articles, period, unsubscribeUrl, siteUrl) {
       <p style="font-size:14px;line-height:1.7;color:#42536a;margin:22px 0">Here are the latest stories published on WF Pundit over the past week, brought together in one quick read.</p>
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${cards}</table>
       <p style="font-size:13px;line-height:1.7;color:#526078;margin:4px 0 20px">Thank you for reading WF Pundit. Women's football. Every story matters.</p>
+      ${buildFeedbackSection()}
       <div style="border-top:1px solid #e5eaf1;padding-top:16px;text-align:center;font-size:11px;line-height:1.7;color:#718096">
         <strong style="color:#172033">WF Pundit</strong><br>
         Questions or feedback? <a href="mailto:support@wfpundit.uk" style="color:#2878dc">support@wfpundit.uk</a><br>
