@@ -138,6 +138,28 @@ main{max-width:1180px;margin:0 auto;padding:25px 22px 60px}
 @keyframes stageShimmer{0%,65%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
 @keyframes nameShimmer{0%,70%{left:-100%}100%{left:150%}}
 
+
+/* DASHBOARD QUICK NAVIGATION */
+.dashboard-jumpbar{
+  position:sticky;top:70px;z-index:19;display:flex;gap:7px;align-items:center;
+  overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;
+  padding:10px max(18px,calc((100% - 1180px)/2));
+  border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--panel) 94%,transparent);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+}
+.dashboard-jumpbar a{
+  flex:0 0 auto;padding:8px 11px;border:1px solid var(--line);border-radius:999px;
+  color:var(--muted);font-size:10px;font-weight:850;letter-spacing:.25px;
+  text-decoration:none;white-space:nowrap;transition:.2s ease;
+}
+.dashboard-jumpbar a:hover,.dashboard-jumpbar a:focus-visible{
+  color:var(--text);border-color:var(--blue);background:var(--panel2);outline:none;
+}
+.dashboard-jumpbar .jump-settings{color:var(--cyan);border-color:rgba(67,136,212,.45)}
+html{scroll-behavior:smooth;scroll-padding-top:135px}
+@media(max-width:760px){.dashboard-jumpbar{top:62px;padding:9px 14px;gap:6px}.dashboard-jumpbar a{font-size:9px;padding:8px 10px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
 /* SECTION HEADINGS */
 .section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:30px 0 14px}
 .section-head h2{margin:0;font-size:19px;letter-spacing:-.4px}
@@ -340,6 +362,18 @@ button:disabled{opacity:.6;cursor:not-allowed}
   </nav>
 </header>
 
+<nav class="dashboard-jumpbar" aria-label="Dashboard sections">
+  <a href="#profileSection">My Profile</a>
+  <a href="#latestSection">Latest Stories</a>
+  <a href="#recommendationsSection">Recommended Stories</a>
+  <a href="#savedSection">Saved Articles</a>
+  <a href="#commentsSection">Comments & Replies</a>
+  <a href="/settings.html#storyPreferences">Content Preferences</a>
+  <a href="/settings.html#notificationPreferences">Notifications</a>
+  <a href="/settings.html#newsletterPreferencesPanel">Newsletter</a>
+  <a class="jump-settings" href="/settings.html">Account Settings ⚙</a>
+</nav>
+
 <main>
 
   <section class="welcome">
@@ -395,7 +429,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
     <div class="carousel-dots" id="carouselDots" aria-label="Choose featured player"></div>
   </section>
 
-  <section class="profile-section">
+  <section class="profile-section" id="profileSection">
     <div class="section-head">
       <h2>My Profile</h2>
       <span>Your account details</span>
@@ -413,7 +447,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
     </div>
   </section>
 
-  <section class="latest-section">
+  <section class="latest-section" id="latestSection">
     <div class="section-head">
       <h2>Latest stories</h2>
       <span id="articleCount">Loading articles…</span>
@@ -423,7 +457,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
     </div>
   </section>
 
-  <section class="recommendations-section">
+  <section class="recommendations-section" id="recommendationsSection">
     <div class="section-head">
       <h2>Picked for you</h2>
       <span id="recommendationCount">Based on your interests</span>
@@ -434,7 +468,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
     </div>
   </section>
 
-  <section class="saved-section">
+  <section class="saved-section" id="savedSection">
     <div class="section-head">
       <h2>Saved articles</h2>
       <span id="savedCount"></span>
@@ -444,7 +478,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
     </div>
   </section>
 
-  <section class="comments-section">
+  <section class="comments-section" id="commentsSection">
     <div class="section-head">
       <h2>My Comments & Replies</h2>
       <span>Your conversations on WF Pundit</span>
