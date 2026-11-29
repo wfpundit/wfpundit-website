@@ -233,7 +233,7 @@ export async function onRequestPost({ request, env }) {
         body: JSON.stringify({
           sender: {
             name: "WF Pundit",
-            email: "allwomenfootballupdatespundits@gmail.com"
+            email: "newsletter@wfpundit.uk"
           },
           to: [{ email }],
           subject: "WF Pundit newsletter unsubscribe confirmation",
