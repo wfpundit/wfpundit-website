@@ -1561,6 +1561,7 @@ function showMessage(text, isError = false) {
 
 let previewCanBeWatermarked = false;
 let localPhotoPreviewUrl = "";
+let pendingPhotoFile = null;
 
 function setPreview(url, fallbackUrl = "") {
   const preview = $("preview");
@@ -1725,15 +1726,22 @@ $("photo").addEventListener("change", () => {
   if (file) {
     if (localPhotoPreviewUrl) URL.revokeObjectURL(localPhotoPreviewUrl);
     localPhotoPreviewUrl = URL.createObjectURL(file);
+    pendingPhotoFile = file;
     previewCanBeWatermarked = true;
     setPreview(localPhotoPreviewUrl);
-    uploadSelectedPhoto(file, $("uploadButton"), localPhotoPreviewUrl);
+    updateWatermarkPreview();
+    $("uploadButton").textContent = "UPLOAD SELECTED PHOTO";
+    showMessage("Photo selected. Choose your watermark options, review the preview, then upload.");
   }
 });
 
 /* PHOTO UPLOAD */
 
 $("uploadButton").addEventListener("click", () => {
+  if (pendingPhotoFile) {
+    uploadSelectedPhoto(pendingPhotoFile, $("uploadButton"), localPhotoPreviewUrl);
+    return;
+  }
   $("photo").click();
 });
 
@@ -1829,17 +1837,23 @@ async function uploadSelectedPhoto(sourceFile = $("photo").files[0], actionButto
     }
 
     $("imageUrl").value = uploadedUrl;
-    // Keep the local preview visible unless the public uploaded URL loads.
+    if (pendingPhotoFile === file) pendingPhotoFile = null;
+    // The uploaded image now contains the selected watermark (if enabled).
+    // Keep the local preview visible unless the public URL loads successfully.
     previewCanBeWatermarked = false;
     setPreview(uploadedUrl, localPreviewUrl);
-    showMessage($("applyWfWatermark").checked ? "Watermarked photo uploaded. Preview remains visible for your review." : "Photo uploaded successfully. Preview remains visible for your review.");
+    showMessage($("applyWfWatermark").checked ? "Watermarked photo uploaded successfully." : "Photo uploaded successfully.");
 
   } catch (error) {
     showMessage(error.message, true);
 
   } finally {
     button.disabled = false;
-    button.textContent = "CHOOSE & UPLOAD PHOTO";
+    if (button === $("uploadButton")) {
+      button.textContent = pendingPhotoFile ? "UPLOAD SELECTED PHOTO" : "SELECT PHOTO";
+    } else {
+      button.textContent = "WATERMARK AUTHORISED IMAGE URL";
+    }
   }
 }
 
@@ -1874,6 +1888,8 @@ function resetForm() {
   activeCollectedCandidateId = null;
   $("author").value = "WF Pundit";
   $("applyWfWatermark").checked = false;
+  pendingPhotoFile = null;
+  $("uploadButton").textContent = "SELECT PHOTO";
   $("wfWatermarkPreview").style.display = "none";
   $("formHeading").textContent = "Create New Article";
   syncSaveButtonLabel();
