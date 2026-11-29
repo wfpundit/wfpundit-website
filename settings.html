@@ -39,34 +39,91 @@ body.light-mode .settings-menu-list{background:rgba(255,255,255,.98);border-colo
 
 /* PREMIUM RESPONSIVE ACCOUNT NAVIGATION */
 @media(min-width:901px){
-  .topbar{gap:12px;padding-left:22px;padding-right:22px;justify-content:flex-start}
+  /* Give the desktop header two calm rows instead of squeezing every link
+     into one line: brand/actions above, settings navigation below. */
+  .topbar{
+    min-height:0;
+    padding:13px 28px 11px;
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:flex-start;
+    column-gap:18px;
+    row-gap:10px;
+  }
   .brand{order:1;margin:0;white-space:nowrap;flex:0 0 auto}
-  .settings-index{order:2;display:flex;align-items:center;min-width:0;flex:1 1 auto}
+  .nav{
+    order:2;
+    display:flex;
+    align-items:center;
+    gap:9px;
+    flex:0 0 auto;
+    margin-left:auto;
+  }
+  .nav a,.nav button{
+    min-height:38px;
+    padding:9px 14px;
+    border-radius:10px;
+    font-size:11px;
+    font-weight:850;
+  }
+  .settings-index{
+    order:3;
+    display:flex;
+    align-items:center;
+    flex:1 0 100%;
+    width:100%;
+    min-width:0;
+    padding-top:9px;
+    border-top:1px solid rgba(117,160,207,.13);
+  }
   .settings-menu-toggle{display:none}
   .settings-menu-list,
   .settings-index.open .settings-menu-list{
-    position:static;display:flex;align-items:center;justify-content:center;gap:5px;
-    width:100%;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;
-    backdrop-filter:none;-webkit-backdrop-filter:none;
+    position:static;
+    display:flex;
+    align-items:center;
+    justify-content:flex-start;
+    flex-wrap:wrap;
+    gap:7px;
+    width:100%;
+    padding:0;
+    border:0;
+    border-radius:0;
+    background:transparent;
+    box-shadow:none;
+    backdrop-filter:none;
+    -webkit-backdrop-filter:none;
   }
   .settings-menu-list a{
-    display:inline-flex;align-items:center;justify-content:center;min-height:36px;
-    padding:8px 9px;border:1px solid transparent;border-radius:8px;
-    font-size:10px;line-height:1.2;font-weight:850;white-space:nowrap;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:37px;
+    padding:9px 13px;
+    border:1px solid var(--line);
+    border-radius:9px;
+    background:rgba(255,255,255,.018);
+    font-size:11px;
+    line-height:1.25;
+    font-weight:850;
+    white-space:nowrap;
   }
   .settings-menu-list a:hover{
-    background:var(--panel2);border-color:var(--line);color:var(--cyan);
+    background:var(--panel2);
+    border-color:var(--blue);
+    color:var(--cyan);
     transform:translateY(-1px);
   }
   .settings-menu-list a.dashboard-return{
-    margin:0;padding:8px 10px;border:1px solid rgba(84,201,154,.22);
-    border-radius:8px;background:rgba(84,201,154,.08);white-space:nowrap;
+    margin:0;
+    padding:9px 13px;
+    border:1px solid rgba(84,201,154,.28);
+    border-radius:9px;
+    background:rgba(84,201,154,.08);
+    white-space:nowrap;
   }
   body.light-mode .settings-menu-list a.dashboard-return{border-color:rgba(42,157,112,.22)}
-  .nav{order:3;display:flex;align-items:center;gap:8px;flex:0 0 auto;margin-left:auto}
-  .nav a,.nav button{
-    min-height:36px;padding:9px 12px;border-radius:10px;font-size:11px;font-weight:850;
-  }
 }
 @media(max-width:900px){
   .topbar{min-height:62px;padding:0 12px;gap:8px;justify-content:flex-start}
