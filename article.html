@@ -236,6 +236,14 @@ h1{
 .share-facebook{background:#1877f2}
 .share-x{background:#111827;border-color:#526071}
 .share-whatsapp{background:#168b50}
+.share-telegram{background:#229ed9}
+.share-linkedin{background:#0a66c2}
+.share-reddit{background:#ff4500}
+.share-pinterest{background:#bd081c}
+.share-threads{background:#292929;border-color:#555}
+.share-bluesky{background:#0879e8}
+.share-email{background:#52647b}
+.share-native{background:#3978c8}
 .share-instagram{background:linear-gradient(115deg,#6944c6,#d83b83 55%,#f39a42)}
 .share-copy{background:#24364d;border-color:#526b89}
 .share-status{min-height:18px;margin:10px 0 0;color:var(--muted);font-size:11px}
@@ -490,15 +498,23 @@ body.light-mode .article-source a{color:#245d9d}
 
         <section class="share-panel" aria-labelledby="shareHeading">
           <h2 class="share-heading" id="shareHeading">Share this story</h2>
-          <p class="share-description">Help more fans discover women's football news from WF Pundit.</p>
+          <p class="share-description">Share this story with football fans across your favourite platforms.</p>
           <div class="share-buttons">
-            <a class="share-button share-facebook" id="shareFacebook" href="#" target="_blank" rel="noopener noreferrer" aria-label="Share this article on Facebook">f&nbsp; Facebook</a>
-            <a class="share-button share-x" id="shareX" href="#" target="_blank" rel="noopener noreferrer" aria-label="Share this article on X, formerly Twitter">𝕏&nbsp; X / Twitter</a>
-            <a class="share-button share-whatsapp" id="shareWhatsApp" href="#" target="_blank" rel="noopener noreferrer" aria-label="Share this article on WhatsApp">◉&nbsp; WhatsApp</a>
-            <button class="share-button share-instagram" id="shareInstagram" type="button" aria-label="Share this article using your device share menu for Instagram">◎&nbsp; Instagram</button>
-            <button class="share-button share-copy" id="copyArticleLink" type="button">↗&nbsp; Copy link</button>
+            <a class="share-button share-facebook" id="shareFacebook" href="#" target="_blank" rel="noopener noreferrer">f&nbsp; Facebook</a>
+            <a class="share-button share-x" id="shareX" href="#" target="_blank" rel="noopener noreferrer">𝕏&nbsp; X</a>
+            <a class="share-button share-whatsapp" id="shareWhatsApp" href="#" target="_blank" rel="noopener noreferrer">◉&nbsp; WhatsApp</a>
+            <a class="share-button share-telegram" id="shareTelegram" href="#" target="_blank" rel="noopener noreferrer">➤&nbsp; Telegram</a>
+            <a class="share-button share-linkedin" id="shareLinkedIn" href="#" target="_blank" rel="noopener noreferrer">in&nbsp; LinkedIn</a>
+            <a class="share-button share-reddit" id="shareReddit" href="#" target="_blank" rel="noopener noreferrer">●&nbsp; Reddit</a>
+            <a class="share-button share-pinterest" id="sharePinterest" href="#" target="_blank" rel="noopener noreferrer">P&nbsp; Pinterest</a>
+            <a class="share-button share-threads" id="shareThreads" href="#" target="_blank" rel="noopener noreferrer">@&nbsp; Threads</a>
+            <a class="share-button share-bluesky" id="shareBluesky" href="#" target="_blank" rel="noopener noreferrer">☁&nbsp; Bluesky</a>
+            <a class="share-button share-email" id="shareEmail" href="#">✉&nbsp; Email</a>
+            <button class="share-button share-instagram" id="shareInstagram" type="button">◎&nbsp; Instagram</button>
+            <button class="share-button share-native" id="shareMoreApps" type="button">↗&nbsp; More apps</button>
+            <button class="share-button share-copy" id="copyArticleLink" type="button">⧉&nbsp; Copy link</button>
           </div>
-          <p class="share-status" id="shareStatus" role="status" aria-live="polite">Instagram opens your device's share menu when supported.</p>
+          <p class="share-status" id="shareStatus" role="status" aria-live="polite">More apps opens your device share sheet, showing compatible apps installed on your device.</p>
         </section>
 
         <div class="article-actions">
@@ -566,6 +582,14 @@ const saveButton = document.getElementById("saveButton");
 const shareFacebook = document.getElementById("shareFacebook");
 const shareX = document.getElementById("shareX");
 const shareWhatsApp = document.getElementById("shareWhatsApp");
+const shareTelegram = document.getElementById("shareTelegram");
+const shareLinkedIn = document.getElementById("shareLinkedIn");
+const shareReddit = document.getElementById("shareReddit");
+const sharePinterest = document.getElementById("sharePinterest");
+const shareThreads = document.getElementById("shareThreads");
+const shareBluesky = document.getElementById("shareBluesky");
+const shareEmail = document.getElementById("shareEmail");
+const shareMoreApps = document.getElementById("shareMoreApps");
 const shareInstagram = document.getElementById("shareInstagram");
 const copyArticleLink = document.getElementById("copyArticleLink");
 const shareStatus = document.getElementById("shareStatus");
@@ -1200,10 +1224,27 @@ function setArticleShareLinks(article) {
   const title = String(article.title || "Women's football news").trim();
   const summary = String(article.summary || "Read this story on WF Pundit.").trim();
   const shareText = title + " — " + summary;
+  const encodedUrl = encodeURIComponent(url);
+  const encodedTitle = encodeURIComponent(title);
+  const encodedText = encodeURIComponent(shareText);
+  const imageValue = String(article.image_url || "").trim();
+  let imageUrl = "";
+  try {
+    imageUrl = imageValue ? new URL(imageValue, window.location.origin).href : "";
+  } catch (error) {}
 
-  shareFacebook.href = "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(url);
-  shareX.href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(title) + "&url=" + encodeURIComponent(url);
-  shareWhatsApp.href = "https://api.whatsapp.com/send?text=" + encodeURIComponent(shareText + " " + url);
+  shareFacebook.href = "https://www.facebook.com/sharer/sharer.php?u=" + encodedUrl;
+  shareX.href = "https://twitter.com/intent/tweet?text=" + encodedTitle + "&url=" + encodedUrl;
+  shareWhatsApp.href = "https://api.whatsapp.com/send?text=" + encodedText + "%20" + encodedUrl;
+  shareTelegram.href = "https://t.me/share/url?url=" + encodedUrl + "&text=" + encodedText;
+  shareLinkedIn.href = "https://www.linkedin.com/sharing/share-offsite/?url=" + encodedUrl;
+  shareReddit.href = "https://www.reddit.com/submit?url=" + encodedUrl + "&title=" + encodedTitle;
+  sharePinterest.href = "https://www.pinterest.com/pin/create/button/?url=" + encodedUrl +
+    (imageUrl ? "&media=" + encodeURIComponent(imageUrl) : "") +
+    "&description=" + encodedText;
+  shareThreads.href = "https://www.threads.net/intent/post?text=" + encodedText + "%20" + encodedUrl;
+  shareBluesky.href = "https://bsky.app/intent/compose?text=" + encodedText + "%20" + encodedUrl;
+  shareEmail.href = "mailto:?subject=" + encodedTitle + "&body=" + encodedText + "%0A%0A" + encodedUrl;
 }
 
 async function copyArticleShareLink() {
@@ -1233,26 +1274,27 @@ if (copyArticleLink) {
   copyArticleLink.addEventListener("click", copyArticleShareLink);
 }
 
-if (shareInstagram) {
-  shareInstagram.addEventListener("click", async () => {
-    const url = getArticleShareUrl();
-    const title = document.getElementById("articleTitle").textContent || "WF Pundit";
-    const text = title + " — Read on WF Pundit";
-    if (navigator.share) {
-      try {
-        await navigator.share({ title, text, url });
-        shareStatus.textContent = "Share menu opened. Choose Instagram if it is available on your device.";
-      } catch (error) {
-        if (error && error.name !== "AbortError") {
-          shareStatus.textContent = "Your device couldn't open the share menu. Copy the link to share it on Instagram.";
-        }
+async function openDeviceShareSheet() {
+  const url = getArticleShareUrl();
+  const title = document.getElementById("articleTitle").textContent || "WF Pundit";
+  const text = title + " — Read on WF Pundit";
+  if (navigator.share) {
+    try {
+      await navigator.share({ title, text, url });
+      shareStatus.textContent = "Your device share sheet has opened. Choose any compatible app available on your device.";
+    } catch (error) {
+      if (error && error.name !== "AbortError") {
+        shareStatus.textContent = "The share sheet could not be opened. Use one of the platform buttons or copy the link.";
       }
-    } else {
-      await copyArticleShareLink();
-      shareStatus.textContent = "Link copied. Open Instagram and paste it into your story, bio or message.";
     }
-  });
+  } else {
+    await copyArticleShareLink();
+    shareStatus.textContent = "Your browser does not support the share sheet. The article link has been copied.";
+  }
 }
+
+if (shareInstagram) shareInstagram.addEventListener("click", openDeviceShareSheet);
+if (shareMoreApps) shareMoreApps.addEventListener("click", openDeviceShareSheet);
 
 async function loadArticle() {
   if (!Number.isInteger(articleId) || articleId < 1) {
