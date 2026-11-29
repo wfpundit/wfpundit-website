@@ -153,6 +153,21 @@ function validateSourceInformation(sourceValue, sourceUrlValue) {
   };
 }
 
+
+function validateGallery(value) {
+ let items=value;if(typeof value==="string"){try{items=JSON.parse(value||"[]");}catch{throw new Error("The article photo gallery is invalid.");}}
+ if(!Array.isArray(items)||items.length>12)throw new Error("An article can contain up to 12 additional photographs.");
+ return items.map((item,index)=>{if(!item||typeof item.url!=="string")throw new Error("Gallery photo "+(index+1)+" is invalid.");let url;try{url=new URL(item.url);}catch{throw new Error("Gallery photo "+(index+1)+" has an invalid URL.");}if(url.protocol!=="https:")throw new Error("Gallery photo URLs must use HTTPS.");return {url:url.href,caption:String(item.caption||"").slice(0,160)};});
+}
+function validateVideoUrl(value,requestedType) {
+ const raw=String(value||"").trim();if(!raw)return {url:"",type:""};let url;try{url=new URL(raw);}catch{throw new Error("The video URL is invalid.");}
+ if(url.protocol!=="https:")throw new Error("Video URLs must use HTTPS.");
+ if(requestedType==="upload"&&url.hostname.toLowerCase()==="www.wfpundit.uk"&&url.pathname.startsWith("/api/media/"))return {url:url.href,type:"upload"};
+ const host=url.hostname.toLowerCase().replace(/^www\./,"");
+ if(["youtu.be","youtube.com","m.youtube.com","vimeo.com","player.vimeo.com"].includes(host))return {url:url.href,type:"embed"};
+ throw new Error("Use a YouTube or Vimeo link, or upload a video through WF Pundit's media storage.");
+}
+
 // LOAD ALL ARTICLES, INCLUDING DRAFTS
 export async function onRequestGet({ request, env }) {
   if (!(await adminAuthorised(request, env))) {
@@ -232,13 +247,16 @@ export async function onRequestPost({ request, env }) {
         source,
         source_url,
         image_url,
+        gallery_json,
+        video_url,
+        video_type,
         category,
         status,
         author,
         created_at,
         updated_at
       )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).bind(
       title,
       slug,
@@ -247,6 +265,9 @@ export async function onRequestPost({ request, env }) {
       sourceInformation.source,
       sourceInformation.sourceUrl,
       data.image_url || "",
+      JSON.stringify(validateGallery(data.gallery_json)),
+      validateVideoUrl(data.video_url, data.video_type).url,
+      validateVideoUrl(data.video_url, data.video_type).type,
       data.category || "Women's Football",
       status,
       data.author || "WF Pundit",
@@ -348,6 +369,9 @@ export async function onRequestPut({ request, env }) {
         source = ?,
         source_url = ?,
         image_url = ?,
+        gallery_json = ?,
+        video_url = ?,
+        video_type = ?,
         category = ?,
         status = ?,
         author = ?,
@@ -361,6 +385,9 @@ export async function onRequestPut({ request, env }) {
       sourceInformation.source,
       sourceInformation.sourceUrl,
       data.image_url || "",
+      JSON.stringify(validateGallery(data.gallery_json)),
+      validateVideoUrl(data.video_url, data.video_type).url,
+      validateVideoUrl(data.video_url, data.video_type).type,
       data.category || "Women's Football",
       status,
       data.author || "WF Pundit",
