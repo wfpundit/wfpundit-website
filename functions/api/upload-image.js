@@ -115,8 +115,7 @@ export async function onRequestPost({ request, env }) {
       }, 502);
     }
 
-    const imageUrl =
-      result.content && result.content.download_url;
+    const imageUrl = `https://www.wfpundit.uk/${path}`;
 
     if (!imageUrl) {
       return json({
