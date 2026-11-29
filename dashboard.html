@@ -187,12 +187,36 @@ html{scroll-behavior:smooth;scroll-padding-top:135px}
 }
 .dashboard-settings-group{position:relative;display:flex;align-items:center}
 .dashboard-settings-group>button.jump-settings{
-  gap:8px;color:var(--cyan);border-color:rgba(67,136,212,.35);background:transparent;
+  position:relative;gap:9px;min-height:38px;padding:8px 13px;
+  color:var(--text);border:1px solid rgba(79,158,235,.48);
+  border-radius:10px;
+  background:linear-gradient(135deg,rgba(49,119,197,.18),rgba(44,190,184,.09));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 4px 14px rgba(20,75,130,.10);
+  letter-spacing:.015em;
+}
+.dashboard-settings-group>button.jump-settings:hover,
+.dashboard-settings-group>button.jump-settings:focus-visible,
+.dashboard-settings-group.open>button.jump-settings{
+  color:var(--cyan);border-color:rgba(74,174,245,.75);
+  background:linear-gradient(135deg,rgba(49,119,197,.25),rgba(44,190,184,.15));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 5px 18px rgba(20,100,170,.18);
+}
+.dashboard-settings-group>button.jump-settings:focus-visible{
+  outline:2px solid var(--cyan);outline-offset:3px;
+}
+.dashboard-settings-group>button.jump-settings .settings-button-icon{
+  display:inline-grid;place-items:center;width:22px;height:22px;flex:0 0 22px;
+  border:1px solid rgba(92,174,238,.35);border-radius:7px;
+  background:rgba(68,145,215,.16);font-size:12px;
 }
 .dashboard-settings-group>button.jump-settings .settings-chevron{
-  display:inline-block;font-size:12px;transition:transform .2s ease;
+  display:inline-grid;place-items:center;width:19px;height:19px;margin-left:1px;
+  border-radius:6px;background:rgba(100,160,220,.12);
+  font-size:12px;transition:transform .22s ease,background .22s ease;
 }
-.dashboard-settings-group.open>button.jump-settings .settings-chevron{transform:rotate(180deg)}
+.dashboard-settings-group.open>button.jump-settings .settings-chevron{
+  transform:rotate(180deg);background:rgba(100,160,220,.22);
+}
 .dashboard-settings-submenu{
   display:none;position:absolute;top:calc(100% + 5px);right:0;z-index:40;
   min-width:215px;padding:7px;border:1px solid var(--line);border-radius:12px;
@@ -453,7 +477,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
   <div class="dashboard-settings-group" id="dashboardSettingsGroup">
     <button class="jump-settings" id="dashboardSettingsToggle" type="button"
       aria-expanded="false" aria-controls="dashboardSettingsSubmenu">
-      Account Settings <span aria-hidden="true">⚙</span><span class="settings-chevron" aria-hidden="true">⌄</span>
+      <span class="settings-button-icon" aria-hidden="true">⚙</span><span>Account Settings</span><span class="settings-chevron" aria-hidden="true">⌄</span>
     </button>
     <div class="dashboard-settings-submenu" id="dashboardSettingsSubmenu">
       <a href="/settings.html#profileSettings">Profile Information</a>
