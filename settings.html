@@ -39,48 +39,62 @@ body.light-mode .settings-menu-list{background:rgba(255,255,255,.98);border-colo
 
 /* PREMIUM RESPONSIVE ACCOUNT NAVIGATION */
 @media(min-width:901px){
-  .topbar{
-    gap:8px;
-    padding-left:18px;
-    padding-right:18px;
-  }
+  .topbar{gap:12px;padding-left:22px;padding-right:22px;justify-content:flex-start}
   .brand{order:1;margin:0;white-space:nowrap;flex:0 0 auto}
-  .settings-index{order:2;display:flex;align-items:center;min-width:0;flex:0 1 auto}
+  .settings-index{order:2;display:flex;align-items:center;min-width:0;flex:1 1 auto}
   .settings-menu-toggle{display:none}
   .settings-menu-list,
   .settings-index.open .settings-menu-list{
-    position:static;display:flex;align-items:center;gap:1px;width:auto;
-    padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;
+    position:static;display:flex;align-items:center;justify-content:center;gap:5px;
+    width:100%;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;
     backdrop-filter:none;-webkit-backdrop-filter:none;
   }
   .settings-menu-list a{
-    min-height:34px;padding:7px 6px;border:1px solid transparent;
-    border-radius:8px;font-size:9px;line-height:1.15;font-weight:850;
-    letter-spacing:-.12px;white-space:nowrap;
+    display:inline-flex;align-items:center;justify-content:center;min-height:36px;
+    padding:8px 9px;border:1px solid transparent;border-radius:8px;
+    font-size:10px;line-height:1.2;font-weight:850;white-space:nowrap;
   }
   .settings-menu-list a:hover{
     background:var(--panel2);border-color:var(--line);color:var(--cyan);
     transform:translateY(-1px);
   }
   .settings-menu-list a.dashboard-return{
-    margin:0;padding:7px 7px;border:1px solid rgba(84,201,154,.22);
+    margin:0;padding:8px 10px;border:1px solid rgba(84,201,154,.22);
     border-radius:8px;background:rgba(84,201,154,.08);white-space:nowrap;
   }
   body.light-mode .settings-menu-list a.dashboard-return{border-color:rgba(42,157,112,.22)}
-  .nav{order:3;flex:0 0 auto;margin-left:auto}
+  .nav{order:3;display:flex;align-items:center;gap:8px;flex:0 0 auto;margin-left:auto}
+  .nav a,.nav button{
+    min-height:36px;padding:9px 12px;border-radius:10px;font-size:11px;font-weight:850;
+  }
 }
 @media(max-width:900px){
+  .topbar{min-height:62px;padding:0 12px;gap:8px;justify-content:flex-start}
   .settings-index{order:1;display:flex;align-items:center}
-  .brand{order:2;margin:0 0 0 2px;white-space:nowrap;flex:0 0 auto}
-  .nav{order:3;margin-left:auto}
-  .settings-menu-toggle{display:flex}
+  .brand{order:2;margin:0 0 0 2px;white-space:nowrap;flex:0 0 auto;font-size:20px}
+  .nav{order:3;margin-left:auto;display:flex;gap:6px;align-items:center}
+  .nav button{min-height:36px;padding:8px 9px;border-radius:9px;font-size:10px}
+  .settings-menu-toggle{display:flex;width:36px;height:36px;border-radius:9px}
   .settings-menu-list{
-    display:none;position:absolute;top:calc(100% + 12px);left:0;
-    width:min(350px,calc(100vw - 26px));max-height:calc(100vh - 100px);
-    overflow-y:auto;
+    display:none;position:fixed;top:62px;left:0;right:0;width:100%;
+    max-height:calc(100vh - 62px);overflow-y:auto;align-items:stretch;
+    padding:13px 15px 18px;border:0;border-bottom:1px solid var(--line);
+    border-radius:0;background:var(--panel);box-shadow:0 18px 35px rgba(0,0,0,.25);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   }
-  .settings-index.open .settings-menu-list{display:grid;gap:5px}
-  .topbar{gap:12px}
+  .settings-index.open .settings-menu-list{display:grid;gap:4px}
+  .settings-menu-list a{
+    width:100%;min-height:43px;padding:12px;border:1px solid var(--line);
+    border-radius:9px;font-size:11px;font-weight:850;
+  }
+  .settings-menu-list a.dashboard-return{
+    margin-top:4px;padding:12px;border:1px solid rgba(84,201,154,.30);
+    border-radius:9px;
+  }
+}
+@media(max-width:420px){
+  .brand{font-size:18px}
+  .nav button{padding:8px 7px;font-size:9px}
 }
  .panel{position:relative;overflow:hidden;padding:26px;margin-bottom:20px;background:linear-gradient(145deg,rgba(19,36,60,.96),rgba(12,25,44,.96));border:1px solid rgba(117,160,207,.20);border-radius:20px;box-shadow:0 18px 48px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.035);transition:transform .24s,border-color .24s,box-shadow .24s}
 body.light-mode .panel{background:linear-gradient(145deg,#fff,#f6f9fd);border-color:#dce6f1;box-shadow:0 16px 40px rgba(36,69,105,.08)}
@@ -167,6 +181,7 @@ body.light-mode footer{background:rgba(255,255,255,.45)}
   <a class="brand" href="/">WF <span>PUNDIT</span></a>
   <nav class="nav">
     <button id="themeButton" type="button">LIGHT MODE</button>
+    <button id="logoutButton" type="button">LOG OUT</button>
   </nav>
 </header>
 
@@ -407,6 +422,22 @@ function toggleTheme(){
 $("themeButton").addEventListener("click",toggleTheme);
 $("appearanceButton").addEventListener("click",toggleTheme);
 applyTheme();
+
+/* LOG OUT — MATCH DASHBOARD SESSION FLOW */
+$("logoutButton").addEventListener("click",async()=>{
+  if(!window.confirm("Are you sure you want to log out?"))return;
+  const button=$("logoutButton");
+  button.disabled=true;
+  button.textContent="LOGGING OUT…";
+  try{
+    await api("/api/logout",{method:"POST"});
+    window.location.replace("/");
+  }catch(error){
+    window.alert(error.message||"Unable to log out. Please try again.");
+    button.disabled=false;
+    button.textContent="LOG OUT";
+  }
+});
 
 /* API */
 async function api(url,options={}){
