@@ -174,50 +174,62 @@ html{scroll-behavior:smooth;scroll-padding-top:135px}
   background:color-mix(in srgb,var(--panel) 96%,transparent);
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
 }
-.dashboard-jumpbar>a,.dashboard-settings-group>.jump-settings{
+.dashboard-jumpbar>a,.dashboard-jumpbar button.jump-settings{
   display:inline-flex;align-items:center;justify-content:center;min-height:34px;
   padding:8px 10px;border:1px solid transparent;border-radius:8px;
-  color:var(--muted);font-size:10px;font-weight:850;text-decoration:none;white-space:nowrap;
+  color:var(--muted);font-family:inherit;font-size:10px;font-weight:850;
+  text-decoration:none;white-space:nowrap;cursor:pointer;
   transition:background .2s ease,border-color .2s ease,color .2s ease;
 }
-.dashboard-jumpbar>a:hover,.dashboard-settings-group>.jump-settings:hover,
-.dashboard-jumpbar>a:focus-visible,.dashboard-settings-group>.jump-settings:focus-visible{
+.dashboard-jumpbar>a:hover,.dashboard-jumpbar button.jump-settings:hover,
+.dashboard-jumpbar>a:focus-visible,.dashboard-jumpbar button.jump-settings:focus-visible{
   color:var(--text);border-color:var(--line);background:var(--panel2);outline:none;
 }
 .dashboard-settings-group{position:relative;display:flex;align-items:center}
-.dashboard-settings-group>.jump-settings{color:var(--cyan);border-color:rgba(67,136,212,.35)}
+.dashboard-settings-group>button.jump-settings{
+  gap:8px;color:var(--cyan);border-color:rgba(67,136,212,.35);background:transparent;
+}
+.dashboard-settings-group>button.jump-settings .settings-chevron{
+  display:inline-block;font-size:12px;transition:transform .2s ease;
+}
+.dashboard-settings-group.open>button.jump-settings .settings-chevron{transform:rotate(180deg)}
 .dashboard-settings-submenu{
   display:none;position:absolute;top:calc(100% + 5px);right:0;z-index:40;
-  min-width:205px;padding:7px;border:1px solid var(--line);border-radius:12px;
+  min-width:215px;padding:7px;border:1px solid var(--line);border-radius:12px;
   background:var(--panel);box-shadow:var(--shadow);
 }
-.dashboard-settings-group:hover .dashboard-settings-submenu,
-.dashboard-settings-group:focus-within .dashboard-settings-submenu{display:grid}
+.dashboard-settings-group.open .dashboard-settings-submenu{display:grid}
 .dashboard-settings-submenu a{
-  padding:10px;border-radius:7px;color:var(--muted);font-size:11px;font-weight:750;
-  text-decoration:none;white-space:nowrap;
+  display:block;padding:10px;border-radius:7px;color:var(--muted);
+  font-size:11px;font-weight:750;text-decoration:none;white-space:nowrap;
 }
-.dashboard-settings-submenu a:hover{background:var(--panel2);color:var(--text)}
+.dashboard-settings-submenu a:hover,.dashboard-settings-submenu a:focus-visible{
+  background:var(--panel2);color:var(--text);outline:none;
+}
 html{scroll-behavior:smooth;scroll-padding-top:130px}
 @media(max-width:900px){
   .topbar{position:sticky;top:0}
   .dashboard-menu-button{display:inline-flex}
   .dashboard-jumpbar{
-    display:none;position:fixed;top:62px;left:0;right:0;max-height:calc(100vh - 62px);
-    overflow-y:auto;align-items:stretch;justify-content:flex-start;flex-direction:column;
+    display:none;position:fixed;top:62px;left:0;right:0;
+    max-height:calc(100vh - 62px);overflow-y:auto;overscroll-behavior:contain;
+    align-items:stretch;justify-content:flex-start;flex-direction:column;
     gap:4px;padding:13px 15px 18px;border-bottom:1px solid var(--line);
     box-shadow:0 18px 35px rgba(0,0,0,.25);
   }
   .dashboard-jumpbar.open{display:flex}
-  .dashboard-jumpbar>a,.dashboard-settings-group>.jump-settings{
+  .dashboard-jumpbar>a,.dashboard-jumpbar button.jump-settings{
     justify-content:flex-start;width:100%;min-height:43px;padding:12px;
     border:1px solid var(--line);border-radius:9px;font-size:11px;
+    background:transparent;text-align:left;
   }
   .dashboard-settings-group{display:block;width:100%}
   .dashboard-settings-submenu{
-    display:grid;position:static;min-width:0;margin:5px 0 5px 12px;padding:5px;
-    border:0;border-left:2px solid var(--blue);border-radius:0;background:transparent;box-shadow:none;
+    display:none;position:static;min-width:0;margin:5px 0 5px 12px;padding:5px;
+    border:0;border-left:2px solid var(--blue);border-radius:0;
+    background:transparent;box-shadow:none;
   }
+  .dashboard-settings-group.open .dashboard-settings-submenu{display:grid}
   .dashboard-settings-submenu a{padding:10px 12px;white-space:normal}
 }
 @media(max-width:480px){
@@ -438,13 +450,18 @@ button:disabled{opacity:.6;cursor:not-allowed}
   <a href="#commentsSection">Comments & Replies</a>
   <a href="/settings.html#storyPreferences">Content Preferences</a>
   <a href="/settings.html#notificationPreferences">Notifications</a>
-  <div class="dashboard-settings-group">
-    <a class="jump-settings" href="/settings.html">Account Settings ⚙</a>
-    <div class="dashboard-settings-submenu">
+  <div class="dashboard-settings-group" id="dashboardSettingsGroup">
+    <button class="jump-settings" id="dashboardSettingsToggle" type="button"
+      aria-expanded="false" aria-controls="dashboardSettingsSubmenu">
+      Account Settings <span aria-hidden="true">⚙</span><span class="settings-chevron" aria-hidden="true">⌄</span>
+    </button>
+    <div class="dashboard-settings-submenu" id="dashboardSettingsSubmenu">
       <a href="/settings.html#profileSettings">Profile Information</a>
       <a href="/settings.html#securitySettings">Security</a>
+      <a href="/settings.html#notificationPreferences">Notifications</a>
       <a href="/settings.html#appearanceSettings">Appearance</a>
       <a href="/settings.html#newsletterPreferencesPanel">Newsletter Preferences</a>
+      <a href="/settings.html#storyPreferences">Story Preferences</a>
     </div>
   </div>
 </nav>
@@ -585,8 +602,16 @@ button:disabled{opacity:.6;cursor:not-allowed}
 /* DASHBOARD NAVIGATION */
 const dashboardMenuButton=document.getElementById("dashboardMenuButton");
 const dashboardJumpbar=document.getElementById("dashboardJumpbar");
+const dashboardSettingsGroup=document.getElementById("dashboardSettingsGroup");
+const dashboardSettingsToggle=document.getElementById("dashboardSettingsToggle");
+
+function closeAccountSettingsSubmenu(){
+  dashboardSettingsGroup.classList.remove("open");
+  dashboardSettingsToggle.setAttribute("aria-expanded","false");
+}
 function closeDashboardMenu(){
   dashboardJumpbar.classList.remove("open");
+  closeAccountSettingsSubmenu();
   dashboardMenuButton.setAttribute("aria-expanded","false");
   dashboardMenuButton.setAttribute("aria-label","Open dashboard navigation");
   dashboardMenuButton.textContent="☰";
@@ -596,20 +621,30 @@ dashboardMenuButton.addEventListener("click",()=>{
   dashboardMenuButton.setAttribute("aria-expanded",String(open));
   dashboardMenuButton.setAttribute("aria-label",open?"Close dashboard navigation":"Open dashboard navigation");
   dashboardMenuButton.textContent=open?"✕":"☰";
+  if(!open)closeAccountSettingsSubmenu();
+});
+dashboardSettingsToggle.addEventListener("click",()=>{
+  const open=dashboardSettingsGroup.classList.toggle("open");
+  dashboardSettingsToggle.setAttribute("aria-expanded",String(open));
 });
 dashboardJumpbar.querySelectorAll("a").forEach(link=>{
   link.addEventListener("click",()=>{
-    if(window.matchMedia("(max-width: 900px)").matches) closeDashboardMenu();
+    closeAccountSettingsSubmenu();
+    if(window.matchMedia("(max-width: 900px)").matches)closeDashboardMenu();
   });
 });
 document.addEventListener("keydown",event=>{
-  if(event.key==="Escape") closeDashboardMenu();
+  if(event.key==="Escape"){
+    closeAccountSettingsSubmenu();
+    closeDashboardMenu();
+  }
 });
 document.addEventListener("click",event=>{
+  if(!dashboardSettingsGroup.contains(event.target))closeAccountSettingsSubmenu();
   if(window.matchMedia("(max-width: 900px)").matches &&
      dashboardJumpbar.classList.contains("open") &&
      !dashboardJumpbar.contains(event.target) &&
-     !dashboardMenuButton.contains(event.target)) closeDashboardMenu();
+     !dashboardMenuButton.contains(event.target))closeDashboardMenu();
 });
 
 /* THEME */
