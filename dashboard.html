@@ -164,18 +164,10 @@ html{scroll-behavior:smooth;scroll-padding-top:135px}
 /* HOMEPAGE-STYLE DASHBOARD NAVIGATION */
 .topbar{z-index:30;justify-content:flex-start}
 .dashboard-menu-button{
-  display:none;flex:0 0 auto;align-items:center;gap:12px;min-height:43px;
-  padding:9px 13px;border:1px solid var(--line);border-radius:12px;
-  background:var(--panel);color:var(--text);font-size:11px;font-weight:900;
-  letter-spacing:.45px;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.12);
-  transition:border-color .2s,background .2s,transform .2s;
+  display:none;flex:0 0 auto;width:39px;height:39px;border:1px solid var(--line);
+  border-radius:9px;background:transparent;color:var(--text);font-size:21px;
+  line-height:1;cursor:pointer;align-items:center;justify-content:center;
 }
-.dashboard-menu-button:hover{border-color:var(--blue);background:var(--panel2);transform:translateY(-1px)}
-.dashboard-menu-icon{display:grid;gap:4px;width:19px;flex:0 0 19px}
-.dashboard-menu-icon span{display:block;width:19px;height:2px;border-radius:3px;background:currentColor;transition:transform .2s,opacity .2s}
-.dashboard-menu-button[aria-expanded="true"] .dashboard-menu-icon span:first-child{transform:translateY(6px) rotate(45deg)}
-.dashboard-menu-button[aria-expanded="true"] .dashboard-menu-icon span:nth-child(2){opacity:0}
-.dashboard-menu-button[aria-expanded="true"] .dashboard-menu-icon span:last-child{transform:translateY(-6px) rotate(-45deg)}
 .dashboard-jumpbar{
   position:sticky;top:70px;z-index:25;display:flex;align-items:center;justify-content:center;
   gap:5px;overflow:visible;padding:9px 14px;border-bottom:1px solid var(--line);
@@ -429,7 +421,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
 <body>
 
 <header class="topbar" id="dashboardNav">
-  <button class="dashboard-menu-button" id="dashboardMenuButton" type="button" aria-label="Open dashboard navigation" aria-expanded="false" aria-controls="dashboardJumpbar"><span class="dashboard-menu-icon" aria-hidden="true"><span></span><span></span><span></span></span><span>DASHBOARD MENU</span></button>
+  <button class="dashboard-menu-button" id="dashboardMenuButton" type="button" aria-label="Open dashboard navigation" aria-expanded="false">☰</button>
   <a class="brand" href="/">WF <span>PUNDIT</span></a>
   <nav class="nav">
     <a class="home" href="/">HOME</a>
@@ -597,11 +589,13 @@ function closeDashboardMenu(){
   dashboardJumpbar.classList.remove("open");
   dashboardMenuButton.setAttribute("aria-expanded","false");
   dashboardMenuButton.setAttribute("aria-label","Open dashboard navigation");
+  dashboardMenuButton.textContent="☰";
 }
 dashboardMenuButton.addEventListener("click",()=>{
   const open=dashboardJumpbar.classList.toggle("open");
   dashboardMenuButton.setAttribute("aria-expanded",String(open));
   dashboardMenuButton.setAttribute("aria-label",open?"Close dashboard navigation":"Open dashboard navigation");
+  dashboardMenuButton.textContent=open?"✕":"☰";
 });
 dashboardJumpbar.querySelectorAll("a").forEach(link=>{
   link.addEventListener("click",()=>{
