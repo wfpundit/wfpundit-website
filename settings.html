@@ -60,6 +60,14 @@ button:disabled{opacity:.6;cursor:wait}
 .newsletter-interest-panel{margin-top:17px;padding:16px;border:1px solid rgba(117,160,207,.17);border-radius:14px;background:rgba(6,16,29,.20)}
 body.light-mode .newsletter-interest-panel{background:rgba(237,243,250,.65)}
 .newsletter-interest-panel h3{font-size:13px;margin:0 0 12px}
+.pause-controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.pause-controls select{min-height:42px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);font:inherit;font-size:12px}
+.pause-controls button{min-height:42px;padding:10px 13px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);font-size:11px;font-weight:850;cursor:pointer}
+.pause-controls button.pause-action{border-color:rgba(229,139,150,.45);color:#e58b96}
+.pause-controls button.resume-action{border-color:rgba(84,201,154,.45);color:#54c99a}
+.pause-controls button:disabled{opacity:.55;cursor:wait}
+.newsletter-pause-panel{margin-top:16px;padding:15px;border:1px solid rgba(117,160,207,.2);border-radius:13px;background:rgba(55,132,220,.055)}
+.newsletter-pause-panel .note{margin:8px 0 0}
 .newsletter-consent-wrap{margin-top:18px;padding:14px;border:1px solid rgba(117,160,207,.20);border-radius:12px;background:rgba(55,132,220,.07)}
 .newsletter-consent-wrap .switch-label{align-items:flex-start;line-height:1.6}
 .newsletter-consent-wrap input{margin-top:2px;flex-shrink:0}
@@ -206,6 +214,23 @@ body.light-mode footer{background:rgba(255,255,255,.45)}
       <button class="primary" id="saveNewsletterPreferencesButton" type="button">SAVE NEWSLETTER PREFERENCES</button>
     </div>
     <div class="message" id="newsletterPreferencesMessage" role="status" aria-live="polite"></div>
+    <div class="newsletter-pause-panel" id="newsletterPausePanel" hidden>
+      <div class="setting-row" style="border-top:0;padding-top:0">
+        <div>
+          <strong>Pause email news temporarily</strong>
+          <small id="newsletterPauseStatus">Choose how long you would like to take a break from WF Pundit news emails.</small>
+        </div>
+        <div class="pause-controls">
+          <select id="newsletterPauseDuration" aria-label="Email pause duration">
+            <option value="7">7 days</option>
+            <option value="30">30 days</option>
+          </select>
+          <button class="pause-action" id="pauseNewsletterButton" type="button">PAUSE EMAIL NEWS</button>
+          <button class="resume-action" id="resumeNewsletterButton" type="button" hidden>RESUME EMAIL NEWS</button>
+        </div>
+      </div>
+      <p class="note">This pauses newsletter, story-alert and weekly-roundup emails. Your account stays active, and essential account or security emails are not affected. You can resume updates at any time.</p>
+    </div>
   </section>
 
   <section class="panel">
@@ -416,6 +441,23 @@ async function loadPreferences(){
 
 /* NEWSLETTER PREFERENCES — SAME D1 RECORD AS NEWSLETTER SIGNUP */
 let newsletterIsSubscribed = false;
+let newsletterIsPaused = false;
+let newsletterPausedUntil = null;
+
+function updateNewsletterPauseUI(){
+  const panel=$("newsletterPausePanel");
+  panel.hidden=!newsletterIsSubscribed;
+  $("pauseNewsletterButton").hidden=!newsletterIsSubscribed||newsletterIsPaused;
+  $("resumeNewsletterButton").hidden=!newsletterIsSubscribed||!newsletterIsPaused;
+  if(newsletterIsPaused&&newsletterPausedUntil){
+    const date=new Date(newsletterPausedUntil);
+    const formatted=Number.isNaN(date.getTime())?newsletterPausedUntil:
+      new Intl.DateTimeFormat(undefined,{dateStyle:"medium",timeStyle:"short",hour12:false}).format(date);
+    $("newsletterPauseStatus").textContent="Your news emails are paused until "+formatted+". Resume them whenever you are ready.";
+  }else{
+    $("newsletterPauseStatus").textContent="Choose a temporary break from WF Pundit newsletter and news emails. Your account will remain active.";
+  }
+}
 
 function syncNewsletterMode(){
   const mode=document.querySelector('input[name="newsletterMode"]:checked')?.value||"all";
@@ -429,10 +471,15 @@ async function loadNewsletterPreferences(){
   try{
     const data=await api("/api/newsletter-status");
     newsletterIsSubscribed=Boolean(data.subscribed);
-    $("newsletterStatusBadge").textContent=newsletterIsSubscribed?"SUBSCRIBED":"NOT SUBSCRIBED";
-    $("newsletterStatusText").textContent=newsletterIsSubscribed
-      ?"Your WF Pundit newsletter subscription is active."
-      :"You are not currently subscribed. You can choose your preferences and subscribe here.";
+    newsletterIsPaused=Boolean(data.paused);
+    newsletterPausedUntil=data.pausedUntil||null;
+    $("newsletterStatusBadge").textContent=!newsletterIsSubscribed?"NOT SUBSCRIBED":newsletterIsPaused?"PAUSED":"SUBSCRIBED";
+    updateNewsletterPauseUI();
+    $("newsletterStatusText").textContent=!newsletterIsSubscribed
+      ?"You are not currently subscribed. You can choose your preferences and subscribe here."
+      :newsletterIsPaused
+        ?"Your subscription is active, but email news updates are temporarily paused."
+        :"Your WF Pundit newsletter subscription is active.";
     $("newsletterConsentWrap").hidden=newsletterIsSubscribed;
 
     const preferences=data.preferences||{};
@@ -492,6 +539,44 @@ async function saveNewsletterPreferences(){
   }
 }
 $("saveNewsletterPreferencesButton").addEventListener("click",saveNewsletterPreferences);
+
+async function setNewsletterPause(action){
+  const button=action==="pause"?$("pauseNewsletterButton"):$("resumeNewsletterButton");
+  const original=button.textContent;
+  button.disabled=true;
+  button.textContent=action==="pause"?"PAUSING…":"RESUMING…";
+  try{
+    const payload={action};
+    if(action==="pause")payload.days=Number($("newsletterPauseDuration").value);
+    const data=await api("/api/newsletter-pause",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(payload)
+    });
+    newsletterIsPaused=Boolean(data.paused);
+    newsletterPausedUntil=data.pausedUntil||null;
+    $("newsletterStatusBadge").textContent=newsletterIsPaused?"PAUSED":"SUBSCRIBED";
+    $("newsletterStatusText").textContent=newsletterIsPaused
+      ?"Your subscription is active, but email news updates are temporarily paused."
+      :"Your WF Pundit newsletter subscription is active.";
+    updateNewsletterPauseUI();
+    showMessage("newsletterPreferencesMessage",data.message||"Your email preferences have been updated.","success");
+  }catch(error){
+    showMessage("newsletterPreferencesMessage",error.message,"error");
+  }finally{
+    button.disabled=false;
+    button.textContent=original;
+  }
+}
+$("pauseNewsletterButton").addEventListener("click",()=>{
+  const days=Number($("newsletterPauseDuration").value);
+  if(!window.confirm("Pause WF Pundit news emails for "+days+" days? Your account and essential security emails will remain active."))return;
+  setNewsletterPause("pause");
+});
+$("resumeNewsletterButton").addEventListener("click",()=>{
+  if(!window.confirm("Resume your WF Pundit news emails now?"))return;
+  setNewsletterPause("resume");
+});
 
 /* SAVE PREFERENCES */
 async function savePreferences(){
