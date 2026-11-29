@@ -72,6 +72,156 @@ export async function ensureNewsletterSubscribersTable(env) {
   `).run();
 }
 
+
+const SHARED_NEWSLETTER_INTERESTS = {
+  "wsl": {
+    "competitions": [
+      "Women's Super League"
+    ],
+    "topics": []
+  },
+  "uwcl": {
+    "competitions": [
+      "Women's Champions League"
+    ],
+    "topics": []
+  },
+  "nwsl": {
+    "competitions": [
+      "NWSL"
+    ],
+    "topics": []
+  },
+  "liga-f": {
+    "competitions": [
+      "Liga F"
+    ],
+    "topics": []
+  },
+  "bundesliga-women": {
+    "competitions": [
+      "Bundesliga Women"
+    ],
+    "topics": []
+  },
+  "serie-a-women": {
+    "competitions": [
+      "Serie A Femminile"
+    ],
+    "topics": []
+  },
+  "women-championship": {
+    "competitions": [
+      "Women's Championship"
+    ],
+    "topics": []
+  },
+  "international": {
+    "competitions": [
+      "International Football",
+      "European Championships"
+    ],
+    "topics": [
+      "International Football"
+    ]
+  },
+  "transfers": {
+    "competitions": [],
+    "topics": [
+      "Transfers"
+    ]
+  },
+  "match-reports": {
+    "competitions": [],
+    "topics": [
+      "Match Reports"
+    ]
+  },
+  "analysis-interviews": {
+    "competitions": [],
+    "topics": [
+      "Analysis",
+      "Player Interviews"
+    ]
+  }
+};
+
+const SHARED_READING_VALUES = [...new Set(
+  Object.values(SHARED_NEWSLETTER_INTERESTS)
+    .flatMap(item => [...item.competitions, ...item.topics])
+)];
+
+export function newsletterInterestsFromReading(competitions = [], topics = []) {
+  const selectedCompetitions = new Set(competitions);
+  const selectedTopics = new Set(topics);
+  return Object.entries(SHARED_NEWSLETTER_INTERESTS)
+    .filter(([, values]) =>
+      values.competitions.some(value => selectedCompetitions.has(value)) ||
+      values.topics.some(value => selectedTopics.has(value))
+    )
+    .map(([key]) => key);
+}
+
+export async function syncNewsletterFromReadingPreferences(env, userId, competitions = [], topics = []) {
+  const interests = newsletterInterestsFromReading(competitions, topics);
+  await env.DB.prepare(`
+    UPDATE newsletter_subscribers
+    SET all_news = ?, interests_json = ?, updated_at = ?
+    WHERE account_id = ?
+  `).bind(
+    interests.length ? 0 : 1,
+    JSON.stringify(interests),
+    new Date().toISOString(),
+    userId
+  ).run();
+}
+
+export async function syncReadingFromNewsletterPreferences(env, userId, interests = []) {
+  const current = await env.DB.prepare(`
+    SELECT favourite_competitions, favourite_clubs, favourite_topics
+    FROM reading_preferences
+    WHERE user_id = ?
+  `).bind(userId).first();
+
+  const competitions = (() => {
+    try { return JSON.parse(current?.favourite_competitions || "[]"); } catch { return []; }
+  })();
+  const clubs = (() => {
+    try { return JSON.parse(current?.favourite_clubs || "[]"); } catch { return []; }
+  })();
+  const topics = (() => {
+    try { return JSON.parse(current?.favourite_topics || "[]"); } catch { return []; }
+  })();
+
+  const keepUnshared = values => values.filter(value => !SHARED_READING_VALUES.includes(value));
+  const nextCompetitions = new Set(keepUnshared(competitions));
+  const nextTopics = new Set(keepUnshared(topics));
+
+  for (const key of interests) {
+    const values = SHARED_NEWSLETTER_INTERESTS[key];
+    if (!values) continue;
+    values.competitions.forEach(value => nextCompetitions.add(value));
+    values.topics.forEach(value => nextTopics.add(value));
+  }
+
+  await env.DB.prepare(`
+    INSERT INTO reading_preferences (
+      user_id, favourite_competitions, favourite_clubs, favourite_topics, updated_at
+    )
+    VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)
+    ON CONFLICT(user_id) DO UPDATE SET
+      favourite_competitions = excluded.favourite_competitions,
+      favourite_clubs = excluded.favourite_clubs,
+      favourite_topics = excluded.favourite_topics,
+      updated_at = CURRENT_TIMESTAMP
+  `).bind(
+    userId,
+    JSON.stringify([...nextCompetitions]),
+    JSON.stringify(clubs),
+    JSON.stringify([...nextTopics])
+  ).run();
+}
+
 export function normalizeNewsletterPreferences(data = {}) {
   const allNews = data.allNews !== false;
   const rawInterests = Array.isArray(data.interests) ? data.interests : [];
