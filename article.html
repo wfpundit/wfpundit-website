@@ -495,6 +495,29 @@ body.light-mode .article-source a{color:#245d9d}
   .article-source-list{gap:7px 9px}
   .article-source-list li:not(:last-child)::after{margin-left:9px}
 }
+
+.article-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:22px 0}
+.article-gallery figure{margin:0;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:var(--panel-soft)}
+.article-gallery img{display:block;width:100%;max-height:420px;aspect-ratio:4/3;object-fit:cover}
+.article-gallery figcaption{padding:9px 11px;color:var(--muted);font-size:11px;line-height:1.5}
+.article-video{margin:24px 0;overflow:hidden;border:1px solid var(--line);border-radius:15px;background:#050b14}
+.article-video iframe,.article-video video{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
+.keep-reading{margin:28px 0;padding:clamp(18px,3vw,28px);border:1px solid var(--line);border-radius:17px;background:var(--panel)}
+.keep-reading-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:16px}
+.keep-reading-head h2{margin:0;font-size:clamp(20px,3vw,27px);letter-spacing:-.035em}
+.keep-reading-head p{margin:5px 0 0;color:var(--muted);font-size:12px}
+.story-stream{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.story-stream-card{overflow:hidden;border:1px solid var(--line);border-radius:13px;background:var(--panel-soft);color:var(--text);text-decoration:none;transition:transform .2s,border-color .2s}
+.story-stream-card:hover{transform:translateY(-3px);border-color:var(--cyan)}
+.story-stream-card img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#0a1424}
+.story-stream-copy{padding:13px}
+.story-stream-category{color:var(--cyan);font-size:9px;font-weight:900;letter-spacing:.1em;text-transform:uppercase}
+.story-stream-card h3{margin:7px 0;font-size:14px;line-height:1.4}
+.story-stream-card p{margin:0;color:var(--muted);font-size:11px;line-height:1.5}
+.story-stream-more{display:block;margin:17px auto 0}
+.story-stream-sentinel{height:1px}
+@media(max-width:560px){.article-gallery,.story-stream{grid-template-columns:1fr}.keep-reading-head{align-items:flex-start;flex-direction:column}}
+
 </style>
 </head>
 
@@ -525,6 +548,8 @@ body.light-mode .article-source a{color:#245d9d}
         <div class="article-source" id="articleSource" hidden></div>
 
         <img id="articleImage" class="article-image" alt="" hidden>
+        <div id="articleGallery" class="article-gallery" hidden></div>
+        <div id="articleVideo" class="article-video" hidden></div>
         <div class="article-content" id="articleBody"></div>
 
         <section class="article-engagement" aria-label="Article reactions and sharing">
@@ -575,6 +600,13 @@ body.light-mode .article-source a{color:#245d9d}
       </div>
     </div>
   </article>
+
+  <section class="keep-reading" id="keepReading" hidden aria-labelledby="keepReadingTitle">
+    <div class="keep-reading-head"><div><h2 id="keepReadingTitle">Keep reading</h2><p>More women's football stories from the WF Pundit newsroom.</p></div></div>
+    <div class="story-stream" id="storyStream"></div>
+    <div class="story-stream-sentinel" id="storyStreamSentinel" aria-hidden="true"></div>
+    <button class="action-button primary story-stream-more" id="loadMoreStories" type="button" hidden>LOAD MORE STORIES</button>
+  </section>
 
   <section class="comments" id="commentsSection" hidden>
     <h2>Comments</h2>
@@ -629,6 +661,8 @@ const articleDate = document.getElementById("articleDate");
 const articleSource = document.getElementById("articleSource");
 const articleImage = document.getElementById("articleImage");
 const articleBody = document.getElementById("articleBody");
+const articleGallery = document.getElementById("articleGallery");
+const articleVideo = document.getElementById("articleVideo");
 const saveButton = document.getElementById("saveButton");
 const shareFacebook = document.getElementById("shareFacebook");
 const shareX = document.getElementById("shareX");
@@ -1431,6 +1465,27 @@ async function openDeviceShareSheet() {
 if (shareInstagram) shareInstagram.addEventListener("click", openDeviceShareSheet);
 if (shareMoreApps) shareMoreApps.addEventListener("click", openDeviceShareSheet);
 
+
+function renderArticleMedia(article){
+ articleGallery.replaceChildren();articleGallery.hidden=true;let gallery=[];
+ try{gallery=Array.isArray(article.gallery_json)?article.gallery_json:JSON.parse(article.gallery_json||"[]");}catch{gallery=[];}
+ gallery.filter(item=>item&&typeof item.url==="string"&&getSafeHttpsUrl(item.url)).slice(0,12).forEach((item,index)=>{
+  const figure=document.createElement("figure"),img=document.createElement("img"),caption=document.createElement("figcaption");
+  img.src=getSafeHttpsUrl(item.url);img.alt=String(item.caption||article.title||"Women's football gallery photo");img.loading="lazy";
+  caption.textContent=String(item.caption||("Photo "+(index+1)));figure.append(img,caption);articleGallery.appendChild(figure);
+ });
+ articleGallery.hidden=!articleGallery.childElementCount;articleVideo.replaceChildren();articleVideo.hidden=true;
+ const raw=String(article.video_url||"").trim();if(!raw)return;let url;try{url=new URL(raw);}catch{return;}if(url.protocol!=="https:")return;
+ if(article.video_type==="upload"&&url.hostname.toLowerCase()==="www.wfpundit.uk"&&url.pathname.startsWith("/api/media/")){
+  const video=document.createElement("video");video.controls=true;video.playsInline=true;video.preload="metadata";video.src=url.href;video.setAttribute("aria-label","WF Pundit article video");articleVideo.appendChild(video);articleVideo.hidden=false;return;
+ }
+ const host=url.hostname.toLowerCase().replace(/^www\./,"");let embed="";
+ if(host==="youtu.be"){const id=url.pathname.split("/").filter(Boolean)[0];if(id&&/^[A-Za-z0-9_-]{6,20}$/.test(id))embed="https://www.youtube-nocookie.com/embed/"+id;}
+ else if(host==="youtube.com"||host==="m.youtube.com"){const id=url.searchParams.get("v");if(id&&/^[A-Za-z0-9_-]{6,20}$/.test(id))embed="https://www.youtube-nocookie.com/embed/"+id;else{const match=url.pathname.match(/^\/(?:embed|shorts)\/([A-Za-z0-9_-]{6,20})/);if(match)embed="https://www.youtube-nocookie.com/embed/"+match[1];}}
+ else if(host==="vimeo.com"||host==="player.vimeo.com"){const match=url.pathname.match(/\/(?:video\/)?(\d{6,12})/);if(match)embed="https://player.vimeo.com/video/"+match[1];}
+ if(!embed)return;const iframe=document.createElement("iframe");iframe.src=embed;iframe.title="WF Pundit video";iframe.loading="lazy";iframe.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";iframe.allowFullscreen=true;iframe.referrerPolicy="strict-origin-when-cross-origin";articleVideo.appendChild(iframe);articleVideo.hidden=false;
+}
+
 async function loadArticle() {
   if (!Number.isInteger(articleId) || articleId < 1) {
     articleStatus.textContent =
@@ -1470,6 +1525,7 @@ async function loadArticle() {
     renderArticleSource(article);
     setArticleShareLinks(article);
     renderArticleText(articleBody, article.content || "");
+    renderArticleMedia(article);
 
     if (article.image_url) {
       articleImage.src = article.image_url;
@@ -1575,9 +1631,38 @@ if (saveButton) {
   });
 }
 
+
+/* CONTINUOUS KEEP-READING STORY STREAM */
+let storyStreamItems=[];let storyStreamOffset=0;let storyStreamObserver=null;
+function appendStoryCards(){
+ const host=document.getElementById("storyStream"),button=document.getElementById("loadMoreStories");
+ const batch=storyStreamItems.slice(storyStreamOffset,storyStreamOffset+6);
+ batch.forEach(item=>{
+  const link=document.createElement("a");link.className="story-stream-card";link.href="/article.html?id="+encodeURIComponent(item.id);
+  const image=document.createElement("img");image.loading="lazy";image.alt=item.title||"Women's football story";if(item.image_url&&/^https:\/\//i.test(item.image_url))image.src=item.image_url;
+  const copy=document.createElement("div");copy.className="story-stream-copy";const category=document.createElement("span");category.className="story-stream-category";category.textContent=item.category||"Women's Football";
+  const title=document.createElement("h3");title.textContent=item.title||"Untitled story";const summary=document.createElement("p");summary.textContent=String(item.summary||"").slice(0,150);
+  copy.append(category,title,summary);link.append(image,copy);host.appendChild(link);
+ });
+ storyStreamOffset+=batch.length;button.hidden=storyStreamOffset>=storyStreamItems.length;
+ if(!storyStreamItems.length)document.getElementById("keepReading").hidden=true;
+}
+async function loadKeepReading(){
+ try{
+  const response=await fetch("/api/articles",{credentials:"same-origin",cache:"no-store"});const result=await readJsonResponse(response);
+  storyStreamItems=(result.articles||[]).filter(item=>Number(item.id)!==articleId).sort((a,b)=>String(b.created_at||"").localeCompare(String(a.created_at||"")));
+  if(!storyStreamItems.length)return;document.getElementById("keepReading").hidden=false;appendStoryCards();
+  const button=document.getElementById("loadMoreStories");button.addEventListener("click",appendStoryCards);
+  const sentinel=document.getElementById("storyStreamSentinel");
+  if("IntersectionObserver" in window){storyStreamObserver=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)&&storyStreamOffset<storyStreamItems.length)appendStoryCards();},{rootMargin:"500px 0px"});storyStreamObserver.observe(sentinel);}
+  else button.hidden=false;
+ }catch(error){console.warn("Keep-reading feed unavailable:",error);}
+}
+
 async function initialisePage() {
   await checkLogin();
   await loadArticle();
+  if(!articleStatus.classList.contains("error-message")) await loadKeepReading();
 }
 
 initialisePage();
