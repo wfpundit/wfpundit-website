@@ -207,56 +207,60 @@ h1{
 }
 .action-button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
 .action-button:disabled{opacity:.6;cursor:wait}
-.share-panel{
-  margin-top:22px;
-  padding:14px;
-  border:1px solid var(--line);
-  border-radius:12px;
-  background:var(--panel-soft);
+.article-engagement{
+  display:grid;gap:15px;margin-top:28px;padding-top:20px;
+  border-top:1px solid var(--line);
 }
-.share-heading{margin:0 0 3px;font-size:14px;font-weight:950;letter-spacing:.01em}
-.share-description{margin:0 0 10px;color:var(--muted);font-size:11px}
+.engagement-heading{margin:0 0 10px;font-size:13px;font-weight:900}
+.reaction-buttons{display:flex;flex-wrap:wrap;gap:7px}
+.article-reaction{
+  display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:6px 10px;
+  border:1px solid var(--line);border-radius:22px;background:var(--panel-soft);
+  color:var(--text);font-size:11px;font-weight:800;transition:background .18s,border-color .18s,transform .18s;
+}
+.article-reaction:hover{transform:translateY(-1px);border-color:#70b8f6}
+.article-reaction[aria-pressed="true"]{background:#214c79;border-color:#70b8f6;color:#fff}
+.article-reaction b{font-size:10px;color:var(--muted)}
+body.light-mode .article-reaction[aria-pressed="true"]{background:#e3f1ff;color:#174d83}
+.share-area{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:9px}
+.share-trigger{
+  display:inline-flex;align-items:center;gap:9px;min-height:37px;padding:7px 12px;
+  border:1px solid #4779aa;border-radius:9px;background:linear-gradient(135deg,rgba(49,119,197,.2),rgba(44,190,184,.1));
+  color:var(--text);font-size:12px;font-weight:900;box-shadow:0 4px 12px #0002;
+}
+.share-trigger svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.share-trigger:hover,.share-trigger[aria-expanded="true"]{border-color:var(--cyan);color:var(--cyan)}
+.share-trigger-chevron{font-size:14px;transition:transform .2s}
+.share-trigger[aria-expanded="true"] .share-trigger-chevron{transform:rotate(180deg)}
+.share-panel{
+  width:min(100%,570px);margin:0;padding:12px;border:1px solid var(--line);
+  border-radius:11px;background:var(--panel-soft);box-shadow:0 10px 26px #0002;
+}
 .share-buttons{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .share-button{
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  gap:5px;
-  min-height:30px;
-  padding:5px 9px;
-  border:1px solid transparent;
-  border-radius:7px;
-  color:#fff;
-  font-size:10px;
-  line-height:1.2;
-  font-weight:850;
-  text-decoration:none;
-  white-space:nowrap;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:30px;
+  padding:5px 9px;border:1px solid transparent;border-radius:7px;color:#fff;
+  font-size:10px;line-height:1.2;font-weight:850;text-decoration:none;white-space:nowrap;
   transition:transform .18s,filter .18s;
 }
 .share-button:hover{transform:translateY(-1px);filter:brightness(1.08)}
-.share-button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
-.share-facebook{background:#1877f2}
-.share-x{background:#111827;border-color:#526071}
-.share-whatsapp{background:#168b50}
-.share-telegram{background:#229ed9}
-.share-linkedin{background:#0a66c2}
-.share-reddit{background:#ff4500}
-.share-pinterest{background:#bd081c}
-.share-threads{background:#292929;border-color:#555}
-.share-bluesky{background:#0879e8}
-.share-email{background:#52647b}
-.share-native{background:#3978c8}
-.share-instagram{background:linear-gradient(115deg,#6944c6,#d83b83 55%,#f39a42)}
-.share-copy{background:#24364d;border-color:#526b89}
+.share-button:focus-visible,.share-trigger:focus-visible,.article-reaction:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.share-facebook{background:#1877f2}.share-x{background:#111827;border-color:#526071}
+.share-whatsapp{background:#168b50}.share-telegram{background:#229ed9}
+.share-linkedin{background:#0a66c2}.share-reddit{background:#ff4500}
+.share-pinterest{background:#bd081c}.share-threads{background:#292929;border-color:#555}
+.share-bluesky{background:#0879e8}.share-email{background:#52647b}
+.share-native{background:#3978c8}.share-copy{background:#24364d;border-color:#526b89}
 .share-status{min-height:16px;margin:8px 0 0;color:var(--muted);font-size:10px}
 body.light-mode .share-panel{background:#f7f9fc}
 body.light-mode .share-x{background:#111827;color:#fff}
 body.light-mode .share-copy{background:#e8eef6;color:#245d9d;border-color:#b9cbe0}
 @media(max-width:600px){
-  .share-panel{padding:12px}
+  .reaction-buttons{gap:6px}
+  .article-reaction{min-height:32px;padding:6px 8px;font-size:10px}
+  .share-panel{padding:10px}
   .share-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-  .share-button{width:100%;min-height:29px;padding:5px 4px;font-size:9px;gap:4px}
+  .share-button{width:100%;min-height:29px;padding:5px 3px;font-size:9px;gap:3px}
 }
 .comments{
   margin-top:25px;
@@ -499,25 +503,42 @@ body.light-mode .article-source a{color:#245d9d}
         <img id="articleImage" class="article-image" alt="" hidden>
         <div class="article-content" id="articleBody"></div>
 
-        <section class="share-panel" aria-labelledby="shareHeading">
-          <h2 class="share-heading" id="shareHeading">Share this story</h2>
-          <p class="share-description">Share this story with football fans across your favourite platforms.</p>
-          <div class="share-buttons">
-            <a class="share-button share-facebook" id="shareFacebook" href="#" target="_blank" rel="noopener noreferrer">f&nbsp; Facebook</a>
-            <a class="share-button share-x" id="shareX" href="#" target="_blank" rel="noopener noreferrer">𝕏&nbsp; X</a>
-            <a class="share-button share-whatsapp" id="shareWhatsApp" href="#" target="_blank" rel="noopener noreferrer">◉&nbsp; WhatsApp</a>
-            <a class="share-button share-telegram" id="shareTelegram" href="#" target="_blank" rel="noopener noreferrer">➤&nbsp; Telegram</a>
-            <a class="share-button share-linkedin" id="shareLinkedIn" href="#" target="_blank" rel="noopener noreferrer">in&nbsp; LinkedIn</a>
-            <a class="share-button share-reddit" id="shareReddit" href="#" target="_blank" rel="noopener noreferrer">●&nbsp; Reddit</a>
-            <a class="share-button share-pinterest" id="sharePinterest" href="#" target="_blank" rel="noopener noreferrer">P&nbsp; Pinterest</a>
-            <a class="share-button share-threads" id="shareThreads" href="#" target="_blank" rel="noopener noreferrer">@&nbsp; Threads</a>
-            <a class="share-button share-bluesky" id="shareBluesky" href="#" target="_blank" rel="noopener noreferrer">☁&nbsp; Bluesky</a>
-            <a class="share-button share-email" id="shareEmail" href="#">✉&nbsp; Email</a>
-            <button class="share-button share-instagram" id="shareInstagram" type="button">◎&nbsp; Instagram</button>
-            <button class="share-button share-native" id="shareMoreApps" type="button">↗&nbsp; More apps</button>
-            <button class="share-button share-copy" id="copyArticleLink" type="button">⧉&nbsp; Copy link</button>
+        <section class="article-engagement" aria-label="Article reactions and sharing">
+          <div class="article-reactions" aria-labelledby="reactionHeading">
+            <h2 class="engagement-heading" id="reactionHeading">React to this story</h2>
+            <div class="reaction-buttons" id="articleReactionButtons">
+              <button class="article-reaction" type="button" data-reaction="like" aria-pressed="false"><span aria-hidden="true">👍</span><span>Like</span><b id="reactionCountLike">0</b></button>
+              <button class="article-reaction" type="button" data-reaction="love" aria-pressed="false"><span aria-hidden="true">❤️</span><span>Love</span><b id="reactionCountLove">0</b></button>
+              <button class="article-reaction" type="button" data-reaction="wow" aria-pressed="false"><span aria-hidden="true">😮</span><span>Wow</span><b id="reactionCountWow">0</b></button>
+              <button class="article-reaction" type="button" data-reaction="laugh" aria-pressed="false"><span aria-hidden="true">😂</span><span>Haha</span><b id="reactionCountLaugh">0</b></button>
+              <button class="article-reaction" type="button" data-reaction="support" aria-pressed="false"><span aria-hidden="true">🙌</span><span>Support</span><b id="reactionCountSupport">0</b></button>
+            </div>
+            <p class="share-status" id="reactionStatus" role="status" aria-live="polite"></p>
           </div>
-          <p class="share-status" id="shareStatus" role="status" aria-live="polite">More apps opens your device share sheet, showing compatible apps installed on your device.</p>
+          <div class="share-area">
+            <button class="share-trigger" id="shareToggle" type="button" aria-expanded="false" aria-controls="shareMenu">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4"></path></svg>
+              <span>Share this story</span>
+              <span class="share-trigger-chevron" aria-hidden="true">⌄</span>
+            </button>
+            <div class="share-panel" id="shareMenu" hidden>
+              <div class="share-buttons">
+                <a class="share-button share-facebook" id="shareFacebook" href="#" target="_blank" rel="noopener noreferrer">f&nbsp; Facebook</a>
+                <a class="share-button share-x" id="shareX" href="#" target="_blank" rel="noopener noreferrer">𝕏&nbsp; X</a>
+                <a class="share-button share-whatsapp" id="shareWhatsApp" href="#" target="_blank" rel="noopener noreferrer">◉&nbsp; WhatsApp</a>
+                <a class="share-button share-telegram" id="shareTelegram" href="#" target="_blank" rel="noopener noreferrer">➤&nbsp; Telegram</a>
+                <a class="share-button share-linkedin" id="shareLinkedIn" href="#" target="_blank" rel="noopener noreferrer">in&nbsp; LinkedIn</a>
+                <a class="share-button share-reddit" id="shareReddit" href="#" target="_blank" rel="noopener noreferrer">●&nbsp; Reddit</a>
+                <a class="share-button share-pinterest" id="sharePinterest" href="#" target="_blank" rel="noopener noreferrer">P&nbsp; Pinterest</a>
+                <a class="share-button share-threads" id="shareThreads" href="#" target="_blank" rel="noopener noreferrer">@&nbsp; Threads</a>
+                <a class="share-button share-bluesky" id="shareBluesky" href="#" target="_blank" rel="noopener noreferrer">☁&nbsp; Bluesky</a>
+                <a class="share-button share-email" id="shareEmail" href="#">✉&nbsp; Email</a>
+                <button class="share-button share-native" id="shareMoreApps" type="button">↗&nbsp; More apps</button>
+                <button class="share-button share-copy" id="copyArticleLink" type="button">⧉&nbsp; Copy link</button>
+              </div>
+              <p class="share-status" id="shareStatus" role="status" aria-live="polite">Choose a platform or copy the article link.</p>
+            </div>
+          </div>
         </section>
 
         <div class="article-actions">
@@ -596,6 +617,12 @@ const shareMoreApps = document.getElementById("shareMoreApps");
 const shareInstagram = document.getElementById("shareInstagram");
 const copyArticleLink = document.getElementById("copyArticleLink");
 const shareStatus = document.getElementById("shareStatus");
+const shareToggle = document.getElementById("shareToggle");
+const shareMenu = document.getElementById("shareMenu");
+const reactionButtons = document.getElementById("articleReactionButtons");
+const reactionStatus = document.getElementById("reactionStatus");
+let articleReaction = null;
+
 const commentLoginPrompt = document.getElementById("commentLoginPrompt");
 const openCommentLogin = document.getElementById("openCommentLogin");
 const commentForm = document.getElementById("commentForm");
@@ -1033,6 +1060,7 @@ async function loadComments() {
               });
               await readJsonResponse(res);
               await loadComments();
+    await loadArticleReactions();
             } catch (error) {
               status.textContent = error.message || "Unable to update your comment.";
               save.disabled = false;
@@ -1255,6 +1283,72 @@ function setArticleShareLinks(article) {
   shareThreads.href = "https://www.threads.net/intent/post?text=" + encodedText + "%20" + encodedUrl;
   shareBluesky.href = "https://bsky.app/intent/compose?text=" + encodedText + "%20" + encodedUrl;
   shareEmail.href = "mailto:?subject=" + encodedTitle + "&body=" + encodedText + "%0A%0A" + encodedUrl;
+}
+
+function setShareMenu(open) {
+  if (!shareToggle || !shareMenu) return;
+  shareToggle.setAttribute("aria-expanded", open ? "true" : "false");
+  shareMenu.hidden = !open;
+}
+if (shareToggle) {
+  shareToggle.addEventListener("click", () => {
+    setShareMenu(shareToggle.getAttribute("aria-expanded") !== "true");
+  });
+  document.addEventListener("click", event => {
+    if (!event.target.closest(".share-area")) setShareMenu(false);
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") setShareMenu(false);
+  });
+}
+
+async function loadArticleReactions() {
+  if (!reactionButtons) return;
+  try {
+    const response = await fetch("/api/reactions?articleId=" + encodeURIComponent(articleId), {
+      credentials: "same-origin"
+    });
+    const result = await readJsonResponse(response);
+    articleReaction = result.my_reaction || null;
+    ["like","love","wow","laugh","support"].forEach(key => {
+      const count = document.getElementById("reactionCount" + key.charAt(0).toUpperCase() + key.slice(1));
+      const button = reactionButtons.querySelector('[data-reaction="' + key + '"]');
+      if (count) count.textContent = Number((result.counts || {})[key] || 0);
+      if (button) button.setAttribute("aria-pressed", articleReaction === key ? "true" : "false");
+    });
+  } catch (error) {
+    if (reactionStatus) reactionStatus.textContent = "Reactions are temporarily unavailable.";
+  }
+}
+
+if (reactionButtons) {
+  reactionButtons.addEventListener("click", async event => {
+    const button = event.target.closest("[data-reaction]");
+    if (!button) return;
+    if (!currentUser) {
+      openLoginModal();
+      return;
+    }
+    const selected = button.dataset.reaction;
+    const nextReaction = articleReaction === selected ? "remove" : selected;
+    button.disabled = true;
+    if (reactionStatus) reactionStatus.textContent = "Saving your reaction…";
+    try {
+      const response = await fetch("/api/reactions", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ articleId, reaction: nextReaction })
+      });
+      await readJsonResponse(response);
+      await loadArticleReactions();
+      if (reactionStatus) reactionStatus.textContent = nextReaction === "remove" ? "Your reaction was removed." : "Thanks for reacting to this story.";
+    } catch (error) {
+      if (reactionStatus) reactionStatus.textContent = error.message || "Unable to save your reaction.";
+    } finally {
+      button.disabled = false;
+    }
+  });
 }
 
 async function copyArticleShareLink() {
