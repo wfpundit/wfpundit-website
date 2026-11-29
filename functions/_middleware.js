@@ -1,3 +1,5 @@
+import { isSiteAdmin } from "./api/_auth.js";
+
 export async function onRequest({ request, env, next }) {
   const url = new URL(request.url);
 
@@ -6,6 +8,37 @@ export async function onRequest({ request, env, next }) {
     url.hostname = "www.wfpundit.uk";
     url.protocol = "https:";
     return Response.redirect(url.toString(), 301);
+  }
+
+  // Protect the admin dashboard before Cloudflare Pages serves its static HTML.
+  if (/^\\/admin(?:\\.html)?\\/?$/i.test(url.pathname)) {
+    let authorised = false;
+    try {
+      authorised = await isSiteAdmin(request, env);
+    } catch (error) {
+      console.error("WF Pundit admin page access check failed:", error);
+    }
+
+    if (!authorised) {
+      return new Response("Not Found", {
+        status: 404,
+        headers: {
+          "Content-Type": "text/plain; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Robots-Tag": "noindex, nofollow"
+        }
+      });
+    }
+
+    const adminResponse = await next();
+    const adminHeaders = new Headers(adminResponse.headers);
+    adminHeaders.set("X-Robots-Tag", "noindex, nofollow");
+    adminHeaders.set("Cache-Control", "private, no-store");
+    return new Response(adminResponse.body, {
+      status: adminResponse.status,
+      statusText: adminResponse.statusText,
+      headers: adminHeaders
+    });
   }
 
   // Give article pages crawlable, article-specific metadata before the
