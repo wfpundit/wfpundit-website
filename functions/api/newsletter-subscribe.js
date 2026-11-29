@@ -8,7 +8,8 @@ import {
 } from "./_auth.js";
 import {
   normalizeNewsletterPreferences,
-  saveNewsletterSubscription
+  saveNewsletterSubscription,
+  syncReadingFromNewsletterPreferences
 } from "./_newsletter.js";
 
 function escapeHtml(value) {
@@ -311,6 +312,16 @@ export async function onRequestPost({ request, env }) {
       accountId: user?.id || null,
       preferences
     });
+
+    // For registered readers, the newsletter interest selection is also their
+    // shared competition/topic reading profile. Guest subscriptions stay separate.
+    if (user?.id) {
+      await syncReadingFromNewsletterPreferences(
+        env,
+        user.id,
+        preferences.allNews ? [] : preferences.interests
+      );
+    }
 
     const token = await createUnsubscribeToken(email, env);
 
