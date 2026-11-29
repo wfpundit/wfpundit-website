@@ -315,11 +315,11 @@ export async function onRequestPost({ request, env }) {
 
     // For registered readers, the newsletter interest selection is also their
     // shared competition/topic reading profile. Guest subscriptions stay separate.
-    if (user?.id) {
+    if (user?.id && !preferences.allNews) {
       await syncReadingFromNewsletterPreferences(
         env,
         user.id,
-        preferences.allNews ? [] : preferences.interests
+        preferences.interests
       );
     }
 
