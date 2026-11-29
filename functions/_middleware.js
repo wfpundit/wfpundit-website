@@ -31,7 +31,14 @@ export async function onRequest({ request, env, next }) {
             const canonical = `https://www.wfpundit.uk/article.html?id=${article.id}`;
             const title = String(article.title || "Women's Football News").trim();
             const description = String(article.summary || article.title || "Read the latest women's football news, reports and analysis from WF Pundit.").trim().slice(0, 300);
-            const image = /^https:\/\//i.test(String(article.image_url || "")) ? String(article.image_url).trim() : "";
+            let image = "";
+            const imageValue = String(article.image_url || "").trim();
+            if (imageValue) {
+              try {
+                const parsedImage = new URL(imageValue, "https://www.wfpundit.uk");
+                if (parsedImage.protocol === "https:") image = parsedImage.href;
+              } catch (error) {}
+            }
             const rawPublished = String(article.created_at || "").trim().replace(" ", "T");
             const published = rawPublished
               ? new Date(/(?:Z|[+-]\d{2}:\d{2})$/i.test(rawPublished) ? rawPublished : rawPublished + "Z")
@@ -70,7 +77,7 @@ export async function onRequest({ request, env, next }) {
 <meta property="og:title" content="${safeTitle}">
 <meta property="og:description" content="${safeDescription}">
 <meta property="og:url" content="${safeCanonical}">
-${image ? `<meta property="og:image" content="${safeImage}">\n<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:image" content="${safeImage}">` : `<meta name="twitter:card" content="summary">`}
+${image ? `<meta property="og:image" content="${safeImage}">\n<meta property="og:image:secure_url" content="${safeImage}">\n<meta property="og:image:alt" content="${safeTitle}">\n<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:image" content="${safeImage}">\n<meta name="twitter:image:alt" content="${safeTitle}">` : `<meta name="twitter:card" content="summary">`}
 <meta name="twitter:title" content="${safeTitle}">
 <meta name="twitter:description" content="${safeDescription}">
 <script type="application/ld+json">${jsonLd}</script>`;
