@@ -677,6 +677,15 @@ body.light .media-upload-group{background:rgba(40,120,232,.035)}
 .video-preview-label{display:block;margin-bottom:8px;font-size:12px;font-weight:700;color:var(--muted)}
 @media(max-width:600px){.media-studio{border-radius:13px}.gallery-preview-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+/* EDITORIAL ARTICLE STRUCTURE */
+.editorial-field{margin:0 0 12px;padding:13px;border:1px solid var(--border);border-radius:11px;background:rgba(40,120,232,.035)}
+.editorial-field label{margin-top:0}
+.editorial-field .editor-help{margin-bottom:0}
+#summary{font-style:normal;line-height:1.65}
+#pullQuote{min-height:82px;font-style:italic;line-height:1.6}
+.editor-toolbar button[data-article-format]{background:linear-gradient(135deg,#254d78,#183451);border:1px solid #4776a8}
+@media(max-width:600px){.editor-toolbar button{flex:1 1 100%;min-height:40px}}
+
 /* PREMIUM MEDIA LIBRARY */
 .media-library{margin-top:18px;padding:15px;border:1px solid rgba(65,145,225,.3);border-radius:14px;background:rgba(8,18,34,.16)}
 .media-library-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -1507,18 +1516,28 @@ body.light .admin-topbar .theme-thumb{transform:translateX(12px)}
   <form id="articleForm">
     <input type="hidden" id="articleId">
 
-    <label for="title">Article Title</label>
-    <input id="title" required>
-
-    <label for="summary">Summary</label>
-    <textarea id="summary"></textarea>
-
-    <label for="content">Article Content</label>
+    <div class="editorial-field">
+      <label for="kicker">Kicker / Eyebrow</label>
+      <input id="kicker" maxlength="60" placeholder="e.g. WSL, BREAKING, TRANSFER NEWS">
+      <p class="editor-help">A short topic label displayed above the main headline. Leave blank to use the selected article category.</p>
+    </div>
+    <label for="title">Main Headline (H1)</label>
+    <input id="title" required maxlength="220" placeholder="Write the main article headline">
+    <label for="summary">Deck / Standfirst</label>
+    <textarea id="summary" rows="3" maxlength="500" placeholder="A concise secondary headline or summary beneath the main headline."></textarea>
+    <p class="editor-help">This is the short introduction readers see beneath the headline. It is not a section heading.</p>
+    <label for="pullQuote">Pull Quote (Optional)</label>
+    <textarea id="pullQuote" rows="3" maxlength="420" placeholder="A memorable quote, key statistic or standout line from the story."></textarea>
+    <p class="editor-help">Displayed as a highlighted editorial quote between the article media and the main story.</p>
+    <label for="content">Article Body</label>
     <div class="editor-toolbar">
+      <button type="button" data-article-format="h2">INSERT H2 SECTION</button>
+      <button type="button" data-article-format="h3">INSERT H3 SUBHEAD</button>
+      <button type="button" data-article-format="quote">INSERT BODY QUOTE</button>
       <button type="button" data-link-editor="content">ADD LINK TO SELECTED TEXT</button>
     </div>
-    <p class="editor-help">Select the exact words in your article, tap “Add Link”, then enter the HTTPS address. The selected words become a clickable link on the published article.</p>
-    <textarea id="content" rows="9"></textarea>
+    <p class="editor-help">Write the story in paragraphs. Use the buttons to add section headings and quotes, or type <strong>## Heading</strong> for H2, <strong>### Subheading</strong> for H3, and <strong>&gt; Quote text</strong> for an in-story quote. These are converted into proper accessible article elements when published.</p>
+    <textarea id="content" rows="12" placeholder="Write your article here..."></textarea>
 
     <label for="sourceExcerpt">Publisher Article Excerpt (Reference Only)</label>
     <textarea id="sourceExcerpt" rows="7" readonly
@@ -3013,6 +3032,8 @@ syncSaveButtonLabel();
 function resetForm() {
   form.reset();
   $("articleId").value = "";
+  $("kicker").value = "";
+  $("pullQuote").value = "";
   activeCollectedCandidateId = null;
   $("author").value = "WF Pundit";
   $("applyWfWatermark").checked = false;
@@ -3069,7 +3090,9 @@ form.addEventListener("submit", async event => {
 
   const article = {
     title: $("title").value.trim().toLocaleUpperCase(),
-    summary: $("summary").value,
+    kicker: $("kicker").value.trim(),
+    summary: $("summary").value.trim(),
+    pull_quote: $("pullQuote").value.trim(),
     content: $("content").value,
     source: sourceText,
     source_url: "",
@@ -3257,8 +3280,10 @@ function displayArticles(articles) {
 
 function editArticle(article) {
   $("articleId").value = article.id;
+  $("kicker").value = article.kicker || "";
   $("title").value = article.title || "";
   $("summary").value = article.summary || "";
+  $("pullQuote").value = article.pull_quote || "";
   $("content").value = article.content || "";
 
   $("source").value = article.source_url
@@ -3438,6 +3463,20 @@ function renderLinkedText(target, value) {
     }
   });
 }
+
+function insertArticleFormat(type){
+ const field=$("content");if(!field)return;
+ const prefix=type==="h2"?"## ":type==="h3"?"### ":"> ";
+ const start=field.selectionStart,end=field.selectionEnd,value=field.value;
+ const lineStart=value.lastIndexOf("\n",Math.max(0,start-1))+1;
+ const before=value.slice(0,lineStart),selected=value.slice(start,end),after=value.slice(end);
+ const leading=before.length>0&&!before.endsWith("\n\n");
+ const trailing=after.length>0&&!after.startsWith("\n");
+ const insertion=(leading?"\n":"")+prefix+selected+(trailing?"\n\n":"");
+ field.value=before+insertion+after;
+ const cursor=before.length+insertion.length;field.focus();field.setSelectionRange(cursor,cursor);
+}
+document.querySelectorAll("[data-article-format]").forEach(button=>button.addEventListener("click",()=>insertArticleFormat(button.dataset.articleFormat)));
 
 document.querySelectorAll("[data-link-editor]").forEach(button => {
   button.addEventListener("click", () => {
