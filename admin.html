@@ -1276,6 +1276,21 @@ body.light{
   .admin-topbar .theme-toggle{gap:5px;padding:5px 7px;font-size:9px}
 }
 
+
+/* Use compact, standard theme glyphs instead of oversized emoji */
+.admin-topbar .theme-icon{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  font-family:Arial,sans-serif;
+  font-size:11px;
+  line-height:1;
+  font-weight:700;
+}
+@media(max-width:760px){
+  .admin-topbar .theme-icon{font-size:9px}
+}
+
 </style>
 </head>
 
@@ -1293,7 +1308,7 @@ body.light{
 
     <span class="theme-track" aria-hidden="true">
       <span class="theme-thumb">
-        <span class="theme-icon" id="themeIcon">☀️</span>
+        <span class="theme-icon" id="themeIcon">☼</span>
       </span>
     </span>
 
@@ -2065,7 +2080,7 @@ function applyTheme(theme) {
 
   document.body.classList.toggle("light", isLight);
 
-  themeIcon.textContent = isLight ? "🌙" : "☀️";
+  themeIcon.textContent = isLight ? "☾" : "☼";
   themeLabel.textContent = isLight ? "Dark Mode" : "Light Mode";
 
   themeButton.setAttribute(
