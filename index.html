@@ -3126,10 +3126,10 @@ Welcome to WF Pundit — your destination for women's football news, breaking st
     <button class="newsletter-popup-close" type="button" id="newsletterPopupClose" aria-label="Close newsletter invitation">×</button>
     <div class="newsletter-popup-brand">WF Pundit · Stay in the game</div>
     <h2 id="newsletterPopupTitle">Women's football, delivered to you.</h2>
-    <p class="newsletter-popup-copy">Be the first to hear about the stories, results and moments shaping the women's game. Your WF Pundit account details are already filled in below.</p>
+    <p class="newsletter-popup-copy">Be the first to hear about the stories, results and moments shaping the women's game. Enter your details below to receive WF Pundit updates by email.</p>
     <form class="newsletter-popup-form" id="newsletterPopupForm">
-      <input type="text" name="firstName" id="newsletterPopupFirstName" maxlength="80" placeholder="First name" autocomplete="given-name" readonly required>
-      <input type="email" name="email" id="newsletterPopupEmail" maxlength="254" placeholder="Email address" autocomplete="email" readonly required>
+      <input type="text" name="firstName" id="newsletterPopupFirstName" maxlength="80" placeholder="First name" autocomplete="given-name" required>
+      <input type="email" name="email" id="newsletterPopupEmail" maxlength="254" placeholder="Email address" autocomplete="email" required>
       <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
       <label class="newsletter-popup-consent">
         <input type="checkbox" name="consent" id="newsletterPopupConsent" required>
@@ -3496,6 +3496,16 @@ async function loadNewsletterStatus() {
     }
 
     if (!result.loggedIn) {
+      // Public visitors must be able to enter their own newsletter details.
+      const popupName = $('#newsletterPopupFirstName');
+      const popupEmail = $('#newsletterPopupEmail');
+      [popupName, popupEmail].forEach(input => {
+        if (!input) return;
+        input.readOnly = false;
+        input.removeAttribute('readonly');
+        input.removeAttribute('aria-readonly');
+      });
+
       let alreadyJoined = false;
       try { alreadyJoined = localStorage.getItem('wf-public-newsletter-subscribed') === 'yes'; } catch (e) {}
       if (alreadyJoined) {
