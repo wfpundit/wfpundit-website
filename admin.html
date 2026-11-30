@@ -2016,10 +2016,26 @@ category.addEventListener("change", () => updateSubcategories());
 
 let readerAccountsCache=[];
 function readerCountryName(code){
-  const value=String(code||"").toUpperCase();
+  const value=String(code||"").trim().toUpperCase();
   if(!/^[A-Z]{2}$/.test(value))return "";
-  try{return new Intl.DisplayNames(["en"],{type:"region"}).of(value)||value;}
-  catch{return value;}
+  const commonNames={
+    NG:"Nigeria",GB:"United Kingdom",US:"United States",CA:"Canada",
+    GH:"Ghana",ZA:"South Africa",KE:"Kenya",UG:"Uganda",TZ:"Tanzania",
+    EG:"Egypt",MA:"Morocco",SN:"Senegal",CI:"Côte d’Ivoire",CM:"Cameroon",
+    FR:"France",DE:"Germany",ES:"Spain",IT:"Italy",PT:"Portugal",
+    NL:"Netherlands",BE:"Belgium",IE:"Ireland",CH:"Switzerland",
+    SE:"Sweden",NO:"Norway",DK:"Denmark",FI:"Finland",PL:"Poland",
+    UA:"Ukraine",TR:"Türkiye",AU:"Australia",NZ:"New Zealand",
+    IN:"India",PK:"Pakistan",BD:"Bangladesh",CN:"China",JP:"Japan",
+    KR:"South Korea",SG:"Singapore",MY:"Malaysia",ID:"Indonesia",
+    BR:"Brazil",AR:"Argentina",MX:"Mexico",CL:"Chile",CO:"Colombia",
+    AE:"United Arab Emirates",SA:"Saudi Arabia",QA:"Qatar"
+  };
+  try{
+    const name=new Intl.DisplayNames(["en"],{type:"region"}).of(value);
+    if(name&&name.toUpperCase()!==value)return name;
+  }catch{}
+  return commonNames[value]||"Country name unavailable";
 }
 function renderReaderAccounts(){
   const rows=$("readerAccountsRows");
