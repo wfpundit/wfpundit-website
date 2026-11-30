@@ -3492,7 +3492,7 @@ function insertArticleList(type){
  const actualEnd=lineEnd===-1?value.length:lineEnd;
  const lines=value.slice(lineStart,actualEnd).split("\n");
  const formatted=lines.map((line,index)=>{
-   const clean=line.replace(/^(?:[-*]\\s+|\\d+\\.\\s+)/,"");
+   const clean=line.replace(/^(?:[-*]\s+|\d+\.\s+)/,"");
    return (type==="number"?(index+1)+". ":"- ")+clean;
  }).join("\n");
  field.setRangeText(formatted,lineStart,actualEnd,"select");
