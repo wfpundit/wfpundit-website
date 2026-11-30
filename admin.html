@@ -644,6 +644,21 @@ label{font-size:12px;letter-spacing:.015em}
 }
 
 
+
+/* PREMIUM MULTI-MEDIA EDITOR */
+.media-studio{margin:22px 0;padding:clamp(16px,2.8vw,24px);border:1px solid rgba(65,145,225,.3);border-radius:16px;background:linear-gradient(145deg,rgba(40,120,232,.10),rgba(17,29,48,.28))}
+.media-studio-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:14px}
+.media-studio-heading h3{margin:5px 0;font-size:18px;font-weight:900;letter-spacing:-.025em}
+.media-kicker{color:#53c7ed;font-size:10px;font-weight:950;letter-spacing:.16em}
+.media-studio-icon{display:grid;place-items:center;flex:0 0 40px;height:40px;border-radius:12px;background:linear-gradient(145deg,#20b8d4,#1769e8);color:white;font-size:20px}
+.gallery-preview-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:10px;margin:12px 0}
+.gallery-preview-item{position:relative;overflow:hidden;border:1px solid var(--border);border-radius:11px;background:var(--input-bg)}
+.gallery-preview-item img{display:block;width:100%;height:105px;object-fit:cover}
+.gallery-preview-item span{display:block;padding:7px;font-size:10px;color:var(--muted);overflow-wrap:anywhere}
+.gallery-preview-item button{position:absolute;top:6px;right:6px;min-height:27px;padding:4px 8px;border-radius:7px;background:#b72c42;font-size:10px}
+#galleryPhotos,#articleVideoFile{padding:9px;min-height:auto}
+@media(max-width:600px){.media-studio{border-radius:13px}.gallery-preview-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 /* CHRISTMAS EMAIL PREVIEW — NATIVITY BACKDROP, BOKEH & GOLDEN SPARKLE */
 .wf-christmas-preview{position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba(238,202,125,.55);border-radius:16px;background:radial-gradient(circle at 12% 15%,rgba(255,220,142,.25),transparent 20%),radial-gradient(circle at 90% 22%,rgba(255,255,255,.16),transparent 18%),linear-gradient(145deg,#07172b,#102d49 58%,#411e2d);color:#fff;box-shadow:0 18px 38px rgba(7,18,36,.28)}
 .wf-christmas-heading{position:relative;z-index:2;padding:25px 18px 19px;text-align:center;background:linear-gradient(180deg,rgba(4,15,31,.34),rgba(4,15,31,.05))}
@@ -883,6 +898,23 @@ Official Club Website — https://example.com"></textarea>
         <span>wf_pundit</span><span class="verified">✓</span>
       </div>
     </div>
+
+
+    <section class="media-studio" aria-labelledby="mediaStudioHeading">
+      <div class="media-studio-heading"><div><span class="media-kicker">EDITORIAL MEDIA</span><h3 id="mediaStudioHeading">Photo gallery & video</h3><p class="editor-help">Add up to 12 extra photographs, then attach a YouTube/Vimeo embed or upload a video file.</p></div><span class="media-studio-icon">✦</span></div>
+      <label for="galleryPhotos">Additional article photographs</label>
+      <input id="galleryPhotos" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
+      <div class="actions"><button type="button" id="uploadGalleryButton">UPLOAD SELECTED PHOTOS</button></div>
+      <div id="galleryPreviewList" class="gallery-preview-list" aria-live="polite"><p class="muted">No additional photographs added yet.</p></div>
+      <label for="articleVideoUrl">YouTube or Vimeo video link</label>
+      <input id="articleVideoUrl" type="url" maxlength="2048" placeholder="https://www.youtube.com/watch?v=... or https://vimeo.com/...">
+      <p class="editor-help">Only YouTube and Vimeo video links are accepted for embeds.</p>
+      <label for="articleVideoFile">Or upload a video file</label>
+      <input id="articleVideoFile" type="file" accept="video/mp4,video/webm,video/quicktime">
+      <div class="actions"><button type="button" id="uploadVideoButton" class="secondary">UPLOAD VIDEO FILE</button></div>
+      <p id="videoUploadStatus" class="editor-help" role="status" aria-live="polite">Direct video uploads are securely stored with Cloudinary.</p>
+      <input type="hidden" id="articleVideoType" value="">
+    </section>
 
     <label for="imageUrl">Featured Image URL</label>
     <input id="imageUrl" type="url" placeholder="Uploaded image URL">
@@ -1858,7 +1890,56 @@ async function uploadSelectedPhoto(sourceFile = $("photo").files[0], actionButto
   }
 }
 
-/* KEEP THE PRIMARY ACTION IN SYNC WITH THE ARTICLE STATUS */
+
+/* MULTI-PHOTO GALLERY AND VIDEO MEDIA */
+let articleGallery=[];
+function renderGalleryPreview(){
+ const host=$("galleryPreviewList");host.replaceChildren();
+ if(!articleGallery.length){const empty=document.createElement("p");empty.className="muted";empty.textContent="No additional photographs added yet.";host.appendChild(empty);return;}
+ articleGallery.forEach((item,index)=>{
+  const card=document.createElement("div");card.className="gallery-preview-item";
+  const img=document.createElement("img");img.src=item.url;img.alt=item.caption||("Article gallery photo "+(index+1));img.loading="lazy";
+  const label=document.createElement("span");label.textContent=item.caption||("Gallery image "+(index+1));
+  const remove=document.createElement("button");remove.type="button";remove.textContent="REMOVE";remove.setAttribute("aria-label","Remove gallery image "+(index+1));
+  remove.addEventListener("click",()=>{articleGallery.splice(index,1);renderGalleryPreview();});
+  card.append(img,label,remove);host.appendChild(card);
+ });
+}
+$("uploadGalleryButton").addEventListener("click",async()=>{
+ if(!adminSessionReady){showMessage("Administrator access is required.",true);return;}
+ const files=[...$("galleryPhotos").files];
+ if(!files.length){showMessage("Choose one or more additional photographs first.",true);return;}
+ if(articleGallery.length+files.length>12){showMessage("An article can contain a maximum of 12 additional photographs.",true);return;}
+ const button=$("uploadGalleryButton");button.disabled=true;
+ try{
+  for(let i=0;i<files.length;i++){
+   const file=files[i];if(!/^image\/(jpeg|png|webp|gif)$/.test(file.type))throw new Error(file.name+" is not a supported image.");
+   const data=new FormData();data.append("photo",file,file.name);showMessage("Uploading gallery photo "+(i+1)+" of "+files.length+"…");
+   const response=await fetch("/api/upload-image",{method:"POST",credentials:"same-origin",body:data});const result=await response.json();
+   if(!response.ok||!result.success||!result.image_url)throw new Error(result.error||"A gallery photo could not be uploaded.");
+   articleGallery.push({url:result.image_url,caption:file.name.replace(/\.[^.]+$/,"").slice(0,120)});renderGalleryPreview();
+  }
+  $("galleryPhotos").value="";showMessage("Gallery photographs uploaded. Save the article to attach them.");
+ }catch(error){showMessage(error.message||"Gallery upload failed.",true);}
+ finally{button.disabled=false;}
+});
+$("uploadVideoButton").addEventListener("click",async()=>{
+ if(!adminSessionReady){showMessage("Administrator access is required.",true);return;}
+ const file=$("articleVideoFile").files[0];if(!file){showMessage("Choose an MP4, WebM or MOV video first.",true);return;}
+ if(!/^video\/(mp4|webm|quicktime)$/.test(file.type)){showMessage("Use an MP4, WebM or MOV video.",true);return;}
+ if(file.size>100*1024*1024){showMessage("Video uploads are limited to 100 MB.",true);return;}
+ const button=$("uploadVideoButton"),status=$("videoUploadStatus");button.disabled=true;button.textContent="UPLOADING VIDEO…";status.textContent="Uploading video to secure media storage…";
+ try{
+  const data=new FormData();data.append("video",file,file.name);
+  const response=await fetch("/api/upload-video",{method:"POST",credentials:"same-origin",body:data});const result=await response.json();
+  if(!response.ok||!result.success||!result.video_url)throw new Error(result.error||"Video upload failed.");
+  $("articleVideoUrl").value=result.video_url;$("articleVideoType").value="upload";status.textContent="Video uploaded and attached. Save the article to publish it.";showMessage("Video uploaded successfully.");
+ }catch(error){status.textContent=error.message||"Video upload failed.";showMessage(status.textContent,true);}
+ finally{button.disabled=false;button.textContent="UPLOAD VIDEO FILE";}
+});
+$("articleVideoUrl").addEventListener("input",()=>{if($("articleVideoUrl").value.trim())$("articleVideoType").value="embed";});
+
+/* KEEP THE PRIMARY ACTION IN SYNC WITH THE ARTICLE STATUS *//* KEEP THE PRIMARY ACTION IN SYNC WITH THE ARTICLE STATUS */
 
 function syncSaveButtonLabel() {
   const isPublished = $("status").value === "published";
@@ -1890,6 +1971,13 @@ function resetForm() {
   $("author").value = "WF Pundit";
   $("applyWfWatermark").checked = false;
   pendingPhotoFile = null;
+  articleGallery = [];
+  renderGalleryPreview();
+  $("galleryPhotos").value = "";
+  $("articleVideoUrl").value = "";
+  $("articleVideoFile").value = "";
+  $("articleVideoType").value = "";
+  $("videoUploadStatus").textContent = "Direct video uploads are securely stored with Cloudinary.";
   $("uploadButton").textContent = "SELECT PHOTO";
   $("wfWatermarkPreview").style.display = "none";
   $("formHeading").textContent = "Create New Article";
@@ -1939,6 +2027,9 @@ form.addEventListener("submit", async event => {
     source: sourceText,
     source_url: "",
     image_url: $("imageUrl").value.trim(),
+    gallery_json: JSON.stringify(articleGallery),
+    video_url: $("articleVideoUrl").value.trim(),
+    video_type: $("articleVideoType").value || ($("articleVideoUrl").value.trim() ? "embed" : ""),
     category: selectedCategory,
     author: $("author").value.trim() || "WF Pundit",
     status: $("status").value
@@ -2130,6 +2221,12 @@ function editArticle(article) {
   $("author").value = article.author || "WF Pundit";
   $("status").value = article.status || "draft";
   $("imageUrl").value = article.image_url || "";
+  try { articleGallery = Array.isArray(article.gallery_json) ? article.gallery_json : JSON.parse(article.gallery_json || "[]"); } catch { articleGallery = []; }
+  articleGallery = articleGallery.filter(item => item && typeof item.url === "string" && /^https:\/\//i.test(item.url)).slice(0,12);
+  renderGalleryPreview();
+  $("articleVideoUrl").value = article.video_url || "";
+  $("articleVideoType").value = article.video_type || (article.video_url ? "embed" : "");
+  $("videoUploadStatus").textContent = article.video_url ? "Video attached to this article." : "No video attached.";
 
   const knownCategories = [
     "Latest News",
