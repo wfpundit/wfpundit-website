@@ -1476,6 +1476,9 @@ function renderArticleMedia(article){
  });
  articleGallery.hidden=!articleGallery.childElementCount;articleVideo.replaceChildren();articleVideo.hidden=true;
  const raw=String(article.video_url||"").trim();if(!raw)return;let url;try{url=new URL(raw);}catch{return;}if(url.protocol!=="https:")return;
+ if(article.video_type==="upload"&&url.hostname.toLowerCase()==="res.cloudinary.com"&&url.pathname.includes("/video/upload/")){
+  const video=document.createElement("video");video.controls=true;video.playsInline=true;video.preload="metadata";video.src=url.href;video.setAttribute("aria-label","WF Pundit article video");articleVideo.appendChild(video);articleVideo.hidden=false;return;
+ }
  if(article.video_type==="upload"&&url.hostname.toLowerCase()==="www.wfpundit.uk"&&url.pathname.startsWith("/api/media/")){
   const video=document.createElement("video");video.controls=true;video.playsInline=true;video.preload="metadata";video.src=url.href;video.setAttribute("aria-label","WF Pundit article video");articleVideo.appendChild(video);articleVideo.hidden=false;return;
  }
