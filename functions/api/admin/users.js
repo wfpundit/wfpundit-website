@@ -94,9 +94,13 @@ export async function onRequestGet({ request, env }) {
              COALESCE(is_active, 1) AS is_active
       FROM reader_accounts
       WHERE email NOT LIKE 'deleted-account-%@deleted.wfpundit.invalid'
+        AND (? = '' OR lower(email) != lower(?))
       ORDER BY created_at DESC
       LIMIT 500
-    `).all();
+    `).bind(
+      String(env.SITE_ADMIN_EMAIL || '').trim(),
+      String(env.SITE_ADMIN_EMAIL || '').trim()
+    ).all();
     return json({ success: true, users: result.results || [] });
   } catch (error) {
     console.error("Admin reader list failed:", error);
@@ -129,6 +133,12 @@ export async function onRequestPost({ request, env }) {
     `).bind(userId).first();
     if (!user || String(user.email).endsWith("@deleted.wfpundit.invalid")) {
       return json({ success: false, error: "Reader account not found." }, 404);
+    }
+
+    // Protect the configured site administrator from all reader-management actions.
+    const protectedAdminEmail = String(env.SITE_ADMIN_EMAIL || "").trim().toLowerCase();
+    if (protectedAdminEmail && String(user.email || "").trim().toLowerCase() === protectedAdminEmail) {
+      return json({ success: false, error: "The site administrator account is protected and cannot be changed here." }, 403);
     }
 
     if (action === "reset_password") {
