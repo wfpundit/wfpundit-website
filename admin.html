@@ -1153,6 +1153,27 @@ body.light{
 .reader-email-state.pending{background:rgba(205,151,53,.12);color:#d9a64d}
 @media(max-width:700px){.reader-metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.reader-tools{grid-template-columns:1fr 1fr}.reader-tools label:nth-of-type(1){grid-column:1/-1;grid-row:1}.reader-tools input{grid-column:1/-1;grid-row:2}.reader-tools label:nth-of-type(2){grid-column:1;grid-row:3}.reader-tools select:nth-of-type(1){grid-column:1;grid-row:4}.reader-tools label:nth-of-type(3){grid-column:2;grid-row:3}.reader-tools select:nth-of-type(2){grid-column:2;grid-row:4}}
 
+
+/* MOBILE-ONLY NEWSROOM HAMBURGER NAVIGATION */
+.mobile-nav-toggle{display:none}
+@media(max-width:760px){
+ .mobile-nav-toggle{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;margin:0 0 10px;padding:0 16px;border:1px solid rgba(92,166,231,.32);border-radius:14px;background:linear-gradient(115deg,#142e4e,#102039);color:#f5f9ff;text-align:left;font-size:11px;font-weight:950;letter-spacing:.12em;box-shadow:0 9px 24px rgba(0,0,0,.16)}
+ .mobile-nav-toggle-icon{display:grid;gap:4px;width:20px}
+ .mobile-nav-toggle-icon i{display:block;width:19px;height:2px;border-radius:3px;background:#83d8fa;transition:transform .2s ease,opacity .2s ease}
+ .mobile-nav-toggle[aria-expanded="true"] .mobile-nav-toggle-icon i:first-child{transform:translateY(6px) rotate(45deg)}
+ .mobile-nav-toggle[aria-expanded="true"] .mobile-nav-toggle-icon i:nth-child(2){opacity:0}
+ .mobile-nav-toggle[aria-expanded="true"] .mobile-nav-toggle-icon i:last-child{transform:translateY(-6px) rotate(-45deg)}
+ .mobile-nav-chevron{margin-left:auto;color:#8bd7f6;font-size:20px;transition:transform .2s ease}
+ .mobile-nav-toggle[aria-expanded="true"] .mobile-nav-chevron{transform:rotate(180deg)}
+ #adminSectionNav{display:none;position:relative;top:auto;flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:5px;margin:0 0 16px;padding:9px;border:1px solid rgba(92,166,231,.25);border-radius:15px;background:var(--panel);box-shadow:0 18px 38px rgba(0,0,0,.24);overflow:visible;max-height:min(65vh,520px);overflow-y:auto}
+ #adminSectionNav.mobile-nav-open{display:flex}
+ #adminSectionNav .admin-section-nav-label{display:block;padding:9px 10px 5px}
+ #adminSectionNav a{display:flex;align-items:center;width:100%;min-height:46px;padding:0 13px;border:1px solid transparent;border-radius:10px;font-size:12px}
+ #adminSectionNav a[aria-current="location"]{border-color:rgba(75,157,230,.35);background:linear-gradient(110deg,rgba(39,126,221,.2),rgba(39,126,221,.07))}
+ #adminTools>.panel{scroll-margin-top:18px}
+}
+@media(min-width:761px){.mobile-nav-toggle{display:none!important}}
+
 </style>
 </head>
 
@@ -1210,6 +1231,10 @@ body.light{
 
 <div id="adminTools" hidden>
 
+<button type="button" class="mobile-nav-toggle" id="mobileNavToggle" aria-controls="adminSectionNav" aria-expanded="false">
+  <span class="mobile-nav-toggle-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+  <span>NEWSROOM MENU</span><span class="mobile-nav-chevron" aria-hidden="true">⌄</span>
+</button>
 <nav class="admin-section-nav" id="adminSectionNav" aria-label="Admin dashboard navigation">
   <div class="admin-section-nav-label">WORKSPACE</div>
   <a href="#visitorAnalyticsPanel" data-admin-nav="visitorAnalyticsPanel"><span aria-hidden="true">◫</span> Analytics</a>
@@ -1598,6 +1623,20 @@ Official Club Website — https://example.com"></textarea>
 const $ = id => document.getElementById(id);
 
 
+/* MOBILE HAMBURGER MENU */
+(function initialiseMobileAdminMenu(){
+ const nav=$("adminSectionNav"),toggle=$("mobileNavToggle");
+ if(!nav||!toggle)return;
+ const closeMenu=()=>{nav.classList.remove("mobile-nav-open");toggle.setAttribute("aria-expanded","false");};
+ toggle.addEventListener("click",()=>{
+  const open=toggle.getAttribute("aria-expanded")!=="true";
+  toggle.setAttribute("aria-expanded",String(open));
+  nav.classList.toggle("mobile-nav-open",open);
+ });
+ nav.querySelectorAll("a[data-admin-nav]").forEach(link=>link.addEventListener("click",closeMenu));
+ document.addEventListener("keydown",event=>{if(event.key==="Escape")closeMenu();});
+ window.addEventListener("resize",()=>{if(window.innerWidth>760)closeMenu();});
+})();
 /* DASHBOARD SECTION NAVIGATION */
 (function initialiseAdminSectionNavigation(){
   const nav=$("adminSectionNav");
