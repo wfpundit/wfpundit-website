@@ -107,7 +107,20 @@ function getCookie(request, name) {
   return "";
 }
 
+
+// Adds account status support without disrupting databases that have not yet
+// received the matching migration. The migration remains the normal setup path.
+export async function ensureAccountStatusColumn(env) {
+  try {
+    await env.DB.prepare("ALTER TABLE reader_accounts ADD COLUMN is_active INTEGER NOT NULL DEFAULT 1").run();
+  } catch (error) {
+    const message = String(error?.message || error).toLowerCase();
+    if (!message.includes("duplicate column") && !message.includes("already exists")) throw error;
+  }
+}
+
 export async function createSession(userId, env) {
+  await ensureAccountStatusColumn(env);
   const bytes = crypto.getRandomValues(new Uint8Array(32));
   const token = toBase64Url(bytes);
   const tokenHash = await sha256(token);
@@ -124,6 +137,7 @@ export async function createSession(userId, env) {
 }
 
 export async function currentUser(request, env) {
+  await ensureAccountStatusColumn(env);
   const token = getCookie(request, SESSION_COOKIE);
   if (!token || token.length > 100) return null;
 
@@ -132,7 +146,7 @@ export async function currentUser(request, env) {
     SELECT u.id, u.email, u.display_name, u.email_verified_at, u.created_at
     FROM reader_sessions s
     JOIN reader_accounts u ON u.id = s.user_id
-    WHERE s.token_hash = ? AND s.expires_at > ?
+    WHERE s.token_hash = ? AND s.expires_at > ? AND COALESCE(u.is_active, 1) = 1
     LIMIT 1
   `).bind(tokenHash, new Date().toISOString()).first();
 
