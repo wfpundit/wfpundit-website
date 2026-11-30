@@ -242,7 +242,9 @@ export async function onRequestPost({ request, env }) {
       (
         title,
         slug,
+        kicker,
         summary,
+        pull_quote,
         content,
         source,
         source_url,
@@ -256,11 +258,13 @@ export async function onRequestPost({ request, env }) {
         created_at,
         updated_at
       )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).bind(
       title,
       slug,
+      String(data.kicker || "").trim().slice(0, 60),
       data.summary || "",
+      String(data.pull_quote || "").trim().slice(0, 420),
       data.content || "",
       sourceInformation.source,
       sourceInformation.sourceUrl,
@@ -364,7 +368,9 @@ export async function onRequestPut({ request, env }) {
       UPDATE articles SET
         title = ?,
         slug = ?,
+        kicker = ?,
         summary = ?,
+        pull_quote = ?,
         content = ?,
         source = ?,
         source_url = ?,
@@ -380,7 +386,9 @@ export async function onRequestPut({ request, env }) {
     `).bind(
       title,
       slug,
+      String(data.kicker || "").trim().slice(0, 60),
       data.summary || "",
+      String(data.pull_quote || "").trim().slice(0, 420),
       data.content || "",
       sourceInformation.source,
       sourceInformation.sourceUrl,
