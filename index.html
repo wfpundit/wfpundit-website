@@ -2486,36 +2486,58 @@ body.light-mode .matchday-friendly-note{background:linear-gradient(90deg,#edf5fd
 </style>
 
 <style>
-/* WF PUNDIT — COMPACT PREMIUM CONTACT FEATURE */
-#contact.wf-contact-section{padding:22px 0 30px}
-#contact .wf-contact-card{display:grid;grid-template-columns:minmax(190px,.78fr) minmax(0,1.22fr);max-width:1040px;min-height:190px;margin:0 auto;overflow:hidden;border:1px solid rgba(112,164,218,.3);border-radius:16px;background:linear-gradient(115deg,#14263b,#0d1929 65%,#101f32);box-shadow:0 15px 38px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.06)}
-#contact .wf-contact-photo{position:relative;min-height:190px;overflow:hidden;background:#15283d}
-#contact .wf-contact-photo:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,18,31,.04),rgba(8,18,31,.12) 65%,#101d2e)}
-#contact .wf-contact-photo img{display:block;position:absolute;inset:0;width:100%;height:100%;min-height:190px;object-fit:cover;object-position:center 35%;filter:saturate(1.04)}
-#contact .wf-contact-copy{align-self:center;padding:22px 30px 22px 18px}
-#contact .wf-contact-eyebrow{display:flex;align-items:center;gap:8px;margin:0 0 8px;color:#9fc9f2;font-size:9px;font-weight:950;letter-spacing:.19em;text-transform:uppercase}
-#contact .wf-contact-eyebrow:before{content:"";width:20px;height:2px;border-radius:2px;background:#d5b77d}
-#contact .wf-contact-copy h2{margin:0 0 8px;color:#f7f9fc;font-size:clamp(21px,3vw,29px);font-weight:950;line-height:1.12;letter-spacing:-.7px}
-#contact .wf-contact-copy p{max-width:510px;margin:0;color:#b8c8da;font-size:12px;line-height:1.65}
-#contact .wf-contact-actions{display:flex;align-items:stretch;flex-wrap:wrap;gap:9px;margin-top:15px}
-#contact .wf-contact-item{display:flex;align-items:center;gap:10px;min-width:0;padding:9px 12px;border:1px solid rgba(142,183,224,.24);border-radius:10px;background:rgba(255,255,255,.045);color:#eaf2fb;text-decoration:none;transition:background .2s ease,border-color .2s ease,transform .2s ease}
-#contact .wf-contact-item:hover{transform:translateY(-2px);background:rgba(74,139,205,.13);border-color:rgba(142,183,224,.55)}
-#contact .wf-contact-icon{display:grid;place-items:center;width:31px;height:31px;flex:0 0 31px;border:1px solid rgba(132,183,232,.35);border-radius:9px;background:linear-gradient(145deg,rgba(73,143,211,.28),rgba(73,143,211,.08));color:#a9d3ff}
-#contact .wf-contact-icon svg{width:15px;height:15px;display:block}
-#contact .wf-contact-detail{display:flex;flex-direction:column;gap:2px;min-width:0}
-#contact .wf-contact-label{color:#91b5d9;font-size:8px;font-weight:900;letter-spacing:.13em;text-transform:uppercase}
-#contact .wf-contact-value{color:#f2f6fc;font-size:11px;font-weight:750;letter-spacing:.01em;overflow-wrap:anywhere}
-body.light-mode #contact .wf-contact-item{background:rgba(255,255,255,.72);border-color:#d2e0ee;color:#203b56}
-body.light-mode #contact .wf-contact-icon{background:#e6f1fc;color:#2867a8;border-color:#c8dced}
+/* WF PUNDIT — REFINED PREMIUM CONTACT FEATURE */
+#contact.wf-contact-section{padding:20px 0 27px}
+#contact .wf-contact-card{position:relative;display:grid;grid-template-columns:minmax(185px,.76fr) minmax(0,1.24fr);max-width:1020px;min-height:188px;margin:0 auto;overflow:hidden;border:1px solid rgba(126,174,222,.3);border-radius:17px;background:linear-gradient(112deg,#172d45 0%,#0d1b2c 62%,#12243a 100%);box-shadow:0 16px 38px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.07)}
+#contact .wf-contact-card:before{content:"";position:absolute;z-index:2;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#d6b77b 0%,#8bbce9 38%,rgba(139,188,233,0) 78%)}
+#contact .wf-contact-photo{position:relative;min-height:188px;overflow:hidden;background:#15283d}
+#contact .wf-contact-photo:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,18,31,.02) 0%,rgba(8,18,31,.12) 60%,#101d2e 100%),linear-gradient(0deg,rgba(8,18,31,.12),transparent 55%)}
+#contact .wf-contact-photo img{display:block;position:absolute;inset:0;width:100%;height:100%;min-height:188px;object-fit:cover;object-position:center 35%;filter:saturate(1.05)}
+#contact .wf-contact-copy{align-self:center;padding:22px 29px 22px 17px}
+#contact .wf-contact-eyebrow{display:flex;align-items:center;gap:8px;margin:0 0 8px;color:#a9cdef;font-size:9px;font-weight:900;letter-spacing:.18em;text-transform:uppercase}
+#contact .wf-contact-eyebrow:before{content:"";width:19px;height:2px;border-radius:2px;background:#d6b77b}
+#contact .wf-contact-copy h2{margin:0 0 8px;color:#f7f9fc;font-size:clamp(22px,3vw,29px);font-weight:900;line-height:1.12;letter-spacing:-.75px}
+#contact .wf-contact-copy p{max-width:500px;margin:0;color:#bdcada;font-size:12px;line-height:1.65}
+#contact .wf-contact-actions{display:flex;align-items:stretch;flex-wrap:wrap;gap:9px;margin-top:14px}
+#contact .wf-contact-item{display:flex;align-items:center;gap:10px;min-width:0;padding:9px 12px;border:1px solid rgba(145,187,229,.25);border-radius:11px;background:linear-gradient(135deg,rgba(255,255,255,.075),rgba(255,255,255,.025));color:#eaf2fb;text-decoration:none;transition:background .2s ease,border-color .2s ease,transform .2s ease,box-shadow .2s ease}
+#contact .wf-contact-item:hover{transform:translateY(-2px);background:rgba(74,139,205,.15);border-color:rgba(157,199,239,.62);box-shadow:0 7px 18px rgba(0,0,0,.13)}
+#contact .wf-contact-item:focus-visible{outline:2px solid #a9d3ff;outline-offset:3px}
+#contact .wf-contact-icon{display:grid;place-items:center;width:33px;height:33px;flex:0 0 33px;border:1px solid rgba(145,193,239,.42);border-radius:10px;background:linear-gradient(145deg,rgba(83,157,226,.3),rgba(83,157,226,.09));color:#b8dcff;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+#contact .wf-contact-icon svg{width:16px;height:16px;display:block}
+#contact .wf-contact-detail{display:flex;flex-direction:column;gap:3px;min-width:0}
+#contact .wf-contact-label{color:#9bbddd;font-size:8px;font-weight:900;letter-spacing:.14em;text-transform:uppercase}
+#contact .wf-contact-value{color:#f5f8fc;font-size:11px;font-weight:760;letter-spacing:.01em;overflow-wrap:anywhere}
+body.light-mode #contact .wf-contact-item{background:linear-gradient(135deg,#fff,#f5f9fd);border-color:#d1e0ee;color:#203b56;box-shadow:0 3px 10px rgba(40,76,112,.04)}
+body.light-mode #contact .wf-contact-icon{background:linear-gradient(145deg,#e4f1fd,#f5f9ff);color:#2867a8;border-color:#c8dced}
 body.light-mode #contact .wf-contact-label{color:#587b9e}
 body.light-mode #contact .wf-contact-value{color:#193650}
-body.light-mode #contact .wf-contact-card{background:linear-gradient(115deg,#f2f7fc,#e8f1fa);border-color:#d4e3f2;box-shadow:0 12px 30px rgba(40,76,112,.10)}
+body.light-mode #contact .wf-contact-card{background:linear-gradient(115deg,#f4f8fc,#eaf2fa);border-color:#d4e3f2;box-shadow:0 12px 30px rgba(40,76,112,.10)}
 body.light-mode #contact .wf-contact-copy h2{color:#14283d}
 body.light-mode #contact .wf-contact-copy p{color:#53677d}
-body.light-mode #contact .wf-contact-phone{color:#36516d}
-@media(max-width:620px){#contact.wf-contact-section{padding:14px 0 20px}#contact .wf-contact-card{grid-template-columns:112px minmax(0,1fr);min-height:164px;border-radius:13px}#contact .wf-contact-photo,#contact .wf-contact-photo img{min-height:164px}#contact .wf-contact-photo:after{background:linear-gradient(90deg,rgba(8,18,31,.02),rgba(8,18,31,.18),#101d2e)}#contact .wf-contact-copy{padding:15px 12px 15px 3px}#contact .wf-contact-eyebrow{font-size:8px;letter-spacing:.13em;margin-bottom:6px}#contact .wf-contact-copy h2{font-size:19px;margin-bottom:6px}#contact .wf-contact-copy p{font-size:10px;line-height:1.5}#contact .wf-contact-actions{gap:7px;margin-top:10px}#contact .wf-contact-item{gap:7px;padding:7px 8px;border-radius:8px}#contact .wf-contact-icon{width:27px;height:27px;flex-basis:27px;border-radius:7px}#contact .wf-contact-icon svg{width:13px;height:13px}#contact .wf-contact-label{font-size:7px}#contact .wf-contact-value{font-size:9px}}
-@media(max-width:360px){#contact .wf-contact-card{grid-template-columns:92px minmax(0,1fr)}#contact .wf-contact-copy{padding-right:9px}#contact .wf-contact-copy h2{font-size:17px}#contact .wf-contact-item{padding:6px 7px}#contact .wf-contact-value{font-size:8px}}
-@media(prefers-reduced-motion:reduce){#contact .wf-contact-email{transition:none}}
+@media(max-width:620px){
+#contact.wf-contact-section{padding:13px 0 19px}
+#contact .wf-contact-card{grid-template-columns:100px minmax(0,1fr);min-height:170px;border-radius:14px}
+#contact .wf-contact-photo,#contact .wf-contact-photo img{min-height:170px}
+#contact .wf-contact-photo:after{background:linear-gradient(90deg,rgba(8,18,31,.02),rgba(8,18,31,.2),#101d2e)}
+#contact .wf-contact-copy{padding:15px 11px 15px 2px}
+#contact .wf-contact-eyebrow{font-size:7px;letter-spacing:.12em;margin-bottom:6px}
+#contact .wf-contact-copy h2{font-size:19px;margin-bottom:6px}
+#contact .wf-contact-copy p{font-size:10px;line-height:1.5}
+#contact .wf-contact-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-top:9px}
+#contact .wf-contact-item{gap:8px;padding:6px 8px;border-radius:9px}
+#contact .wf-contact-icon{width:27px;height:27px;flex-basis:27px;border-radius:8px}
+#contact .wf-contact-icon svg{width:13px;height:13px}
+#contact .wf-contact-label{font-size:7px}
+#contact .wf-contact-value{font-size:9px}
+}
+@media(max-width:360px){
+#contact .wf-contact-card{grid-template-columns:86px minmax(0,1fr)}
+#contact .wf-contact-copy{padding-right:8px}
+#contact .wf-contact-copy h2{font-size:17px}
+#contact .wf-contact-item{padding:6px 7px}
+#contact .wf-contact-value{font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){#contact .wf-contact-item{transition:none}}
 </style>
 
 </head><body>
