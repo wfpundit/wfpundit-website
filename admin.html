@@ -800,6 +800,29 @@ a:focus-visible{
   .admin-greeting{font-size:11px;margin-bottom:12px}
 }
 
+
+/* PRIVACY-FIRST VISITOR ANALYTICS PANEL */
+#visitorAnalyticsPanel{grid-column:1/-1;border-color:rgba(68,157,225,.32);background:radial-gradient(ellipse at 100% 0%,rgba(43,132,220,.10),transparent 30rem),var(--panel)}
+.visitor-analytics-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.visitor-analytics-heading .muted{max-width:760px;line-height:1.65}
+.analytics-kicker{color:#58bde8;font-size:10px;font-weight:950;letter-spacing:.16em;margin-bottom:7px}
+.visitor-metric-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.visitor-metric{padding:17px;border:1px solid var(--border);border-radius:13px;background:rgba(100,145,195,.07);display:flex;flex-direction:column;gap:5px}
+.visitor-metric span{font-size:11px;font-weight:850;color:var(--muted)}
+.visitor-metric strong{font-size:clamp(25px,4vw,34px);letter-spacing:-.04em;line-height:1.1}
+.visitor-metric small{font-size:10px;color:var(--muted);line-height:1.5}
+.visitor-analytics-lower{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.visitor-data-block{min-width:0;padding:16px;border:1px solid var(--border);border-radius:13px;background:rgba(100,145,195,.035)}
+.visitor-data-block h3{margin:0 0 5px;font-size:14px;font-weight:900}
+.visitor-table-wrap{overflow-x:auto;max-width:100%}
+.visitor-table{width:100%;border-collapse:collapse;font-size:12px;text-align:left}
+.visitor-table th,.visitor-table td{padding:10px 8px;border-bottom:1px solid var(--border);vertical-align:top}
+.visitor-table th{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.visitor-table td:last-child,.visitor-table th:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:800;white-space:nowrap}
+.visitor-table tbody tr:last-child td{border-bottom:0}
+.visitor-privacy-note{margin:15px 0 0;padding:12px 14px;border-left:3px solid #36b8dc;border-radius:5px;background:rgba(43,132,220,.07);font-size:11px;line-height:1.7;color:var(--muted)}
+@media(max-width:700px){.visitor-analytics-heading{flex-direction:column}.visitor-analytics-heading button{width:100%}.visitor-metric-grid{grid-template-columns:1fr;gap:9px}.visitor-metric{display:grid;grid-template-columns:1fr auto;align-items:center}.visitor-metric small{grid-column:1/-1}.visitor-analytics-lower{grid-template-columns:1fr}}
+
 </style>
 </head>
 
@@ -853,6 +876,22 @@ a:focus-visible{
 </section>
 
 <div id="adminTools" hidden>
+
+<section class="panel visitor-analytics-panel" id="visitorAnalyticsPanel" aria-labelledby="visitorAnalyticsHeading">
+  <div class="visitor-analytics-heading"><div><div class="analytics-kicker">AUDIENCE INSIGHTS · CONSENT-BASED</div><h2 id="visitorAnalyticsHeading">Visitor Analytics</h2><p class="muted">Anonymous visitors who accepted optional analytics. Locations are approximate and may be affected by VPNs or mobile networks.</p></div><button type="button" class="secondary" id="refreshVisitorAnalyticsButton">REFRESH</button></div>
+  <p class="muted" id="visitorAnalyticsStatus" role="status" aria-live="polite">Loading visitor analytics…</p>
+  <div class="visitor-metric-grid">
+    <article class="visitor-metric"><span>Today</span><strong id="visitorToday">—</strong><small>Daily anonymous visitors</small></article>
+    <article class="visitor-metric"><span>Last 7 days</span><strong id="visitorWeek">—</strong><small>Daily unique counts added together</small></article>
+    <article class="visitor-metric"><span>Last 30 days</span><strong id="visitorMonth">—</strong><small>Daily unique counts added together</small></article>
+  </div>
+  <div class="visitor-analytics-lower">
+    <div class="visitor-data-block"><h3>Approximate visitor locations</h3><p class="editor-help">Grouped by country, region and city over the last 30 days.</p><div class="visitor-table-wrap"><table class="visitor-table"><thead><tr><th>Location</th><th>Visitors</th></tr></thead><tbody id="visitorLocationRows"><tr><td colspan="2">Waiting for data…</td></tr></tbody></table></div></div>
+    <div class="visitor-data-block"><h3>Daily visitors</h3><p class="editor-help">Daily totals for the last 14 days (UTC).</p><div class="visitor-table-wrap"><table class="visitor-table"><thead><tr><th>Date</th><th>Visitors</th></tr></thead><tbody id="visitorDailyRows"><tr><td colspan="2">Waiting for data…</td></tr></tbody></table></div></div>
+  </div>
+  <p class="visitor-privacy-note">Privacy safeguards: no raw IP addresses are saved in this analytics table; signed-in readers and administrators are excluded; visitor-level identifiers are hashed server-side and old records are deleted after 35 days. Only aggregate results are shown here.</p>
+</section>
+
 
 <section class="panel" id="collectedNewsPanel">
   <h2>Collected News</h2>
@@ -1568,6 +1607,58 @@ function updateSubcategories(selected = "") {
 
 category.addEventListener("change", () => updateSubcategories());
 
+
+async function loadVisitorAnalytics(){
+  const status=$("visitorAnalyticsStatus");
+  const refresh=$("refreshVisitorAnalyticsButton");
+  if(!status) return;
+  status.textContent="Loading privacy-conscious visitor statistics…";
+  if(refresh) refresh.disabled=true;
+  try{
+    const response=await fetch("/api/admin/analytics",{method:"GET",credentials:"same-origin",cache:"no-store"});
+    const result=await response.json();
+    if(!response.ok||!result.success) throw new Error(result.error||"Unable to load visitor analytics.");
+    $("visitorToday").textContent=Number(result.totals?.today||0).toLocaleString("en-GB");
+    $("visitorWeek").textContent=Number(result.totals?.sevenDays||0).toLocaleString("en-GB");
+    $("visitorMonth").textContent=Number(result.totals?.thirtyDays||0).toLocaleString("en-GB");
+    const locationRows=$("visitorLocationRows");
+    locationRows.replaceChildren();
+    const locations=Array.isArray(result.locations)?result.locations:[];
+    if(!locations.length){
+      const tr=document.createElement("tr"),td=document.createElement("td");
+      td.colSpan=2;td.textContent="No consented visitor data yet.";tr.appendChild(td);locationRows.appendChild(tr);
+    }else{
+      locations.forEach(item=>{
+        const tr=document.createElement("tr"),place=document.createElement("td"),count=document.createElement("td");
+        place.textContent=[item.city,item.region,item.country].filter(v=>v&&v!=="Unknown").join(", ")||"Location unavailable";
+        count.textContent=Number(item.visitors||0).toLocaleString("en-GB");
+        tr.append(place,count);locationRows.appendChild(tr);
+      });
+    }
+    const dailyRows=$("visitorDailyRows");
+    dailyRows.replaceChildren();
+    const daily=Array.isArray(result.daily)?result.daily:[];
+    if(!daily.length){
+      const tr=document.createElement("tr"),td=document.createElement("td");
+      td.colSpan=2;td.textContent="No daily visitor data yet.";tr.appendChild(td);dailyRows.appendChild(tr);
+    }else{
+      daily.forEach(item=>{
+        const tr=document.createElement("tr"),date=document.createElement("td"),count=document.createElement("td");
+        date.textContent=String(item.visit_date||"");
+        count.textContent=Number(item.visitors||0).toLocaleString("en-GB");
+        tr.append(date,count);dailyRows.appendChild(tr);
+      });
+    }
+    status.textContent="Updated just now · Counts include only anonymous visitors who accepted optional analytics. Data is retained for up to 35 days.";
+  }catch(error){
+    status.textContent=error.message||"Unable to load visitor analytics.";
+  }finally{
+    if(refresh) refresh.disabled=false;
+  }
+}
+
+$("refreshVisitorAnalyticsButton")?.addEventListener("click",loadVisitorAnalytics);
+
 let adminSessionReady = false;
 
 async function checkAdminSession() {
@@ -1606,6 +1697,7 @@ async function checkAdminSession() {
     }
 
     adminSessionReady = true;
+    loadVisitorAnalytics();
     toolsPanel.hidden = false;
     loadButton.disabled = false;
     status.textContent =

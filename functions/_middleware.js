@@ -1,5 +1,35 @@
 import { isSiteAdmin } from "./api/_auth.js";
 
+async function addVisitorAnalyticsScript(response) {
+  const contentType = response.headers.get("content-type") || "";
+  if (response.status !== 200 || !contentType.includes("text/html")) return response;
+
+  let document = await response.text();
+  if (!document.includes('/visitor-analytics.js')) {
+    const script = '<script src="/visitor-analytics.js" defer></script>';
+    if (/<\/body>/i.test(document)) {
+      document = document.replace(/<\/body>/i, script + "</body>");
+    } else {
+      document += script;
+    }
+  }
+
+  const headers = new Headers(response.headers);
+  headers.delete("content-length");
+  headers.delete("content-encoding");
+  headers.delete("content-md5");
+  headers.delete("content-range");
+  headers.delete("etag");
+  headers.set("content-type", "text/html; charset=utf-8");
+  headers.set("cache-control", "public, max-age=0, s-maxage=300");
+  return new Response(document, {
+    status: response.status,
+    statusText: response.statusText,
+    headers
+  });
+}
+
+
 export async function onRequest({ request, env, next }) {
   const url = new URL(request.url);
 
@@ -143,11 +173,11 @@ ${image ? `<meta property="og:image" content="${safeImage}">\n<meta property="og
             headers.delete("etag");
             headers.set("content-type", "text/html; charset=utf-8");
             headers.set("cache-control", "public, max-age=0, s-maxage=300");
-            return new Response(document, {
+            return addVisitorAnalyticsScript(new Response(document, {
               status: response.status,
               statusText: response.statusText,
               headers
-            });
+            }));
           }
 
           return response;
@@ -158,5 +188,5 @@ ${image ? `<meta property="og:image" content="${safeImage}">\n<meta property="og
     }
   }
 
-  return next();
+  return addVisitorAnalyticsScript(await next());
 }
