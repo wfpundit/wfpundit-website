@@ -2536,6 +2536,25 @@ body.light-mode .wf-contact-footnote{border-color:#dbe4ef;color:#6d7d91}
 </div>
 </div>
 
+<script>
+/* EARLY LOADING FAILSAFE — runs before the homepage's larger scripts */
+(()=>{
+  let revealed=false;
+  const revealPage=()=>{
+    if(revealed)return;
+    revealed=true;
+    document.body.classList.add('is-loaded');
+    const loader=document.getElementById('siteLoader');
+    if(loader){
+      loader.classList.add('hidden');
+      window.setTimeout(()=>loader.remove(),550);
+    }
+  };
+  window.addEventListener('load',()=>window.setTimeout(revealPage,250),{once:true});
+  window.setTimeout(revealPage,4000);
+})();
+</script>
+
 <!-- SLIM TOP LIVE TICKER -->
 <div class="topline" aria-label="WF Pundit live status and location">
 <div class="wrap">
