@@ -633,7 +633,9 @@ label{font-size:12px;letter-spacing:.015em}
   header{margin-bottom:16px}
   .admin-hero{border-radius:17px;padding:23px 19px}
   .admin-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-  .admin-shortcuts a{width:100%;padding:0 8px;font-size:10px}
+  .admin-shortcuts a{width:100%;min-height:60px;padding:9px}
+  .admin-shortcuts .shortcut-copy strong{font-size:10px}
+  .admin-shortcuts .shortcut-copy small{font-size:9px}
   #adminAccessPanel{align-items:flex-start}
   #adminAccessPanel .actions{width:100%}
   #adminAccessPanel .actions button{width:100%}
@@ -967,20 +969,16 @@ body.light{
   margin-top:24px;
 }
 .admin-shortcuts a{
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  min-height:41px;
-  padding:0 15px;
-  border:1px solid rgba(172,218,247,.24);
-  border-radius:11px;
-  background:rgba(255,255,255,.09);
-  color:#f5fbff;
-  text-decoration:none;
-  font-size:11px;
-  font-weight:850;
+  display:flex;align-items:center;justify-content:flex-start;gap:11px;
+  flex:1 1 190px;min-width:0;min-height:62px;padding:10px 13px;
+  border:1px solid rgba(172,218,247,.24);border-radius:12px;
+  background:rgba(255,255,255,.075);color:#f5fbff;text-decoration:none;
   transition:background .2s ease,transform .2s ease,border-color .2s ease;
 }
+.admin-shortcuts .shortcut-icon{display:grid;place-items:center;flex:0 0 34px;height:34px;border:1px solid rgba(144,211,247,.24);border-radius:10px;background:rgba(69,157,220,.16);color:#8bdcff;font-size:17px}
+.admin-shortcuts .shortcut-copy{display:grid;gap:4px;min-width:0;text-align:left}
+.admin-shortcuts .shortcut-copy strong{font-size:11px;font-weight:900;line-height:1.2}
+.admin-shortcuts .shortcut-copy small{color:rgba(229,242,255,.65);font-size:10px;font-weight:600;line-height:1.3}
 .admin-shortcuts a:hover{
   transform:translateY(-2px);
   border-color:rgba(172,218,247,.5);
@@ -1137,6 +1135,24 @@ body.light{
   .admin-shortcuts a{transition:none}
 }
 
+
+/* READER MANAGEMENT CENTRE */
+.reader-metrics-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:17px 0}
+.reader-metric{min-width:0;padding:15px;border:1px solid var(--border);border-radius:13px;background:linear-gradient(145deg,rgba(40,120,232,.11),rgba(40,120,232,.025))}
+.reader-metric span,.reader-metric small{display:block;color:var(--muted);font-size:11px;line-height:1.4}
+.reader-metric strong{display:block;margin:7px 0 5px;color:var(--text);font-size:26px;line-height:1;font-weight:950;font-variant-numeric:tabular-nums}
+.reader-tools{display:grid;grid-template-columns:minmax(180px,1.6fr) minmax(130px,1fr) minmax(145px,1fr);gap:7px 10px;align-items:end;margin:15px 0}
+.reader-tools label{margin:0 0 -2px;color:var(--muted);font-size:10px;font-weight:850;letter-spacing:.06em;text-transform:uppercase}
+.reader-tools input,.reader-tools select{min-width:0}
+.reader-tools input{grid-column:1}
+.reader-tools label:nth-of-type(2){grid-column:2;grid-row:1}
+.reader-tools select:nth-of-type(1){grid-column:2;grid-row:2}
+.reader-tools label:nth-of-type(3){grid-column:3;grid-row:1}
+.reader-tools select:nth-of-type(2){grid-column:3;grid-row:2}
+.reader-email-state{display:inline-flex;align-items:center;padding:5px 8px;border-radius:20px;background:rgba(42,154,116,.12);color:#42c99a;font-size:10px;font-weight:850;white-space:nowrap}
+.reader-email-state.pending{background:rgba(205,151,53,.12);color:#d9a64d}
+@media(max-width:700px){.reader-metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.reader-tools{grid-template-columns:1fr 1fr}.reader-tools label:nth-of-type(1){grid-column:1/-1;grid-row:1}.reader-tools input{grid-column:1/-1;grid-row:2}.reader-tools label:nth-of-type(2){grid-column:1;grid-row:3}.reader-tools select:nth-of-type(1){grid-column:1;grid-row:4}.reader-tools label:nth-of-type(3){grid-column:2;grid-row:3}.reader-tools select:nth-of-type(2){grid-column:2;grid-row:4}}
+
 </style>
 </head>
 
@@ -1167,11 +1183,14 @@ body.light{
   <div class="admin-eyebrow">WF PUNDIT · EDITORIAL CONTROL ROOM</div>
   <h2 id="adminHeroTitle">Your newsroom,<br>in control.</h2>
   <p>Shape the women’s football conversation. Review collected stories, publish your coverage and keep your readers informed — all from one place.</p>
-  <nav class="admin-shortcuts" aria-label="Admin dashboard shortcuts">
-    <a href="#collectedNewsPanel">Collected News</a>
-    <a href="#articleForm">Create Article</a>
-    <a href="#newsletterPanel">Newsletter</a>
-    <a href="#manageArticlesPanel">Manage Articles</a>
+  <nav class="admin-shortcuts" aria-label="All newsroom sections">
+    <a href="#visitorAnalyticsPanel"><span class="shortcut-icon" aria-hidden="true">◫</span><span class="shortcut-copy"><strong>Visitor Analytics</strong><small>Track audience reach</small></span></a>
+    <a href="#readerAccountsPanel"><span class="shortcut-icon" aria-hidden="true">♙</span><span class="shortcut-copy"><strong>Reader Accounts</strong><small>Support your community</small></span></a>
+    <a href="#collectedNewsPanel"><span class="shortcut-icon" aria-hidden="true">▤</span><span class="shortcut-copy"><strong>Collected News</strong><small>Review incoming stories</small></span></a>
+    <a href="#articleEditorPanel"><span class="shortcut-icon" aria-hidden="true">✎</span><span class="shortcut-copy"><strong>Create Article</strong><small>Publish your coverage</small></span></a>
+    <a href="#newsletterPreferencesPanel"><span class="shortcut-icon" aria-hidden="true">◎</span><span class="shortcut-copy"><strong>Audience & Preferences</strong><small>Understand reader choices</small></span></a>
+    <a href="#newsletterPanel"><span class="shortcut-icon" aria-hidden="true">✉</span><span class="shortcut-copy"><strong>Newsletter</strong><small>Keep readers informed</small></span></a>
+    <a href="#manageArticlesPanel"><span class="shortcut-icon" aria-hidden="true">▣</span><span class="shortcut-copy"><strong>Manage Articles</strong><small>Update published stories</small></span></a>
   </nav>
 </section>
 
@@ -1228,11 +1247,25 @@ body.light{
     </div>
     <button type="button" class="secondary" id="refreshReaderAccountsButton">REFRESH</button>
   </div>
+  <div class="reader-metrics-grid" aria-label="Reader account overview">
+    <article class="reader-metric"><span>Total readers</span><strong id="readerMetricTotal">—</strong><small>Accounts in this list</small></article>
+    <article class="reader-metric"><span>Active accounts</span><strong id="readerMetricActive">—</strong><small>Currently enabled</small></article>
+    <article class="reader-metric"><span>Email verified</span><strong id="readerMetricVerified">—</strong><small>Verified addresses</small></article>
+    <article class="reader-metric"><span>Countries reached</span><strong id="readerMetricCountries">—</strong><small>Detected country codes</small></article>
+  </div>
+  <div class="reader-tools">
+    <label for="readerAccountSearch">Search readers</label>
+    <input id="readerAccountSearch" type="search" placeholder="Search by name or email…" autocomplete="off">
+    <label for="readerCountryFilter">Country</label>
+    <select id="readerCountryFilter"><option value="">All countries</option></select>
+    <label for="readerStatusFilter">Account status</label>
+    <select id="readerStatusFilter"><option value="">All statuses</option><option value="active">Active</option><option value="deactivated">Deactivated</option><option value="verified">Email verified</option><option value="unverified">Not verified</option></select>
+  </div>
   <p class="muted" id="readerAccountsStatus" role="status" aria-live="polite">Load reader accounts to get started.</p>
   <div class="visitor-table-wrap">
     <table class="visitor-table">
-      <thead><tr><th>Reader</th><th>Country</th><th>Registered</th><th>Status</th><th>Account actions</th></tr></thead>
-      <tbody id="readerAccountsRows"><tr><td colspan="5">Reader accounts will appear here.</td></tr></tbody>
+      <thead><tr><th>Reader</th><th>Country</th><th>Registered (WAT)</th><th>Email status</th><th>Account status</th><th>Account actions</th></tr></thead>
+      <tbody id="readerAccountsRows"><tr><td colspan="6">Reader accounts will appear here.</td></tr></tbody>
     </table>
   </div>
   <p class="visitor-privacy-note">Account deletion anonymises the reader's profile and removes private account data. Existing public comments remain visible under “Deleted account” so conversations stay intact. Deactivation signs the reader out and blocks future sign-ins until reactivated.</p>
@@ -1981,59 +2014,106 @@ category.addEventListener("change", () => updateSubcategories());
 
 
 
+let readerAccountsCache=[];
+function readerCountryName(code){
+  const value=String(code||"").toUpperCase();
+  if(!/^[A-Z]{2}$/.test(value))return "";
+  try{return new Intl.DisplayNames(["en"],{type:"region"}).of(value)||value;}
+  catch{return value;}
+}
+function renderReaderAccounts(){
+  const rows=$("readerAccountsRows");
+  if(!rows)return;
+  const search=String($("readerAccountSearch")?.value||"").trim().toLowerCase();
+  const countryFilter=String($("readerCountryFilter")?.value||"");
+  const statusFilter=String($("readerStatusFilter")?.value||"");
+  const filtered=readerAccountsCache.filter(user=>{
+    const name=String(user.display_name||"").toLowerCase();
+    const email=String(user.email||"").toLowerCase();
+    const code=String(user.country_code||"").toUpperCase();
+    const active=Number(user.is_active)!==0;
+    const verified=Boolean(user.email_verified_at);
+    return (!search||name.includes(search)||email.includes(search))
+      &&(!countryFilter||code===countryFilter)
+      &&(!statusFilter||(statusFilter==="active"&&active)||(statusFilter==="deactivated"&&!active)||(statusFilter==="verified"&&verified)||(statusFilter==="unverified"&&!verified));
+  });
+  rows.replaceChildren();
+  if(!filtered.length){
+    const tr=document.createElement("tr"),td=document.createElement("td");
+    td.colSpan=6;td.textContent=readerAccountsCache.length?"No readers match these filters.":"No reader accounts found.";
+    tr.appendChild(td);rows.appendChild(tr);return;
+  }
+  filtered.forEach(user=>{
+    const tr=document.createElement("tr");
+    const reader=document.createElement("td");
+    const strong=document.createElement("strong");strong.textContent=user.display_name||"Reader";
+    const email=document.createElement("div");email.className="editor-help";email.textContent=user.email||"";
+    reader.append(strong,email);
+    const country=document.createElement("td");
+    country.textContent=readerCountryName(user.country_code)||"Not yet detected";
+    if(!user.country_code)country.className="muted";
+    const registered=document.createElement("td");
+    registered.textContent=user.created_at?new Date(user.created_at).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Lagos"}):"—";
+    const verification=document.createElement("td");
+    const verified=document.createElement("span");
+    verified.className="reader-email-state"+(user.email_verified_at?"":" pending");
+    verified.textContent=user.email_verified_at?"Verified":"Not verified";
+    verification.appendChild(verified);
+    const state=document.createElement("td");
+    state.textContent=Number(user.is_active)===0?"Deactivated":"Active";
+    const actions=document.createElement("td");
+    const group=document.createElement("div");group.style.cssText="display:flex;flex-wrap:wrap;gap:6px;min-width:220px";
+    const add=(action,label,style)=>{
+      const button=document.createElement("button");button.type="button";button.textContent=label;
+      button.className=style||"secondary";button.dataset.userAction=action;button.dataset.userId=String(user.id);
+      button.style.cssText="padding:7px 9px;font-size:10px;min-height:32px";
+      group.appendChild(button);
+    };
+    add("reset_password","SEND RESET LINK","secondary");
+    if(Number(user.is_active)===0)add("reactivate","REACTIVATE","secondary");
+    else add("deactivate","DEACTIVATE","secondary");
+    add("delete","DELETE ACCOUNT","secondary");
+    actions.appendChild(group);
+    tr.append(reader,country,registered,verification,state,actions);
+    rows.appendChild(tr);
+  });
+  const status=$("readerAccountsStatus");
+  if(status)status.textContent="Showing "+filtered.length+" of "+readerAccountsCache.length+" reader account"+(readerAccountsCache.length===1?"":"s")+".";
+}
 async function loadReaderAccounts(){
   const status=$("readerAccountsStatus");
-  const rows=$("readerAccountsRows");
   const refresh=$("refreshReaderAccountsButton");
-  if(!status||!rows)return;
+  if(!status)return;
   status.textContent="Loading reader accounts…";
   if(refresh)refresh.disabled=true;
   try{
     const response=await fetch("/api/admin/users",{credentials:"same-origin",cache:"no-store"});
     const result=await response.json();
     if(!response.ok||!result.success)throw new Error(result.error||"Unable to load reader accounts.");
-    rows.replaceChildren();
-    const users=Array.isArray(result.users)?result.users:[];
-    if(!users.length){
-      const tr=document.createElement("tr"),td=document.createElement("td");
-      td.colSpan=5;td.textContent="No reader accounts found.";tr.appendChild(td);rows.appendChild(tr);
-    }else{
-      users.forEach(user=>{
-        const tr=document.createElement("tr");
-        const reader=document.createElement("td");
-        const strong=document.createElement("strong");strong.textContent=user.display_name||"Reader";
-        const email=document.createElement("div");email.className="editor-help";email.textContent=user.email||"";
-        reader.append(strong,email);
-        const country=document.createElement("td");
-        const countryCode=String(user.country_code||"").toUpperCase();
-        if(/^[A-Z]{2}$/.test(countryCode)){
-          try{country.textContent=new Intl.DisplayNames(["en"],{type:"region"}).of(countryCode)||countryCode;}
-          catch{country.textContent=countryCode;}
-        }else{
-          country.textContent="Not yet detected";
-          country.className="muted";
-        }
-        const registered=document.createElement("td");registered.textContent=user.created_at?new Date(user.created_at).toLocaleDateString("en-GB"):"—";
-        const state=document.createElement("td");state.textContent=Number(user.is_active)===0?"Deactivated":"Active";
-        const actions=document.createElement("td");
-        const group=document.createElement("div");group.style.cssText="display:flex;flex-wrap:wrap;gap:6px;min-width:220px";
-        const add=(action,label,style)=>{
-          const button=document.createElement("button");button.type="button";button.textContent=label;
-          button.className=style||"secondary";button.dataset.userAction=action;button.dataset.userId=String(user.id);
-          button.style.cssText="padding:7px 9px;font-size:10px;min-height:32px";
-          group.appendChild(button);
-        };
-        add("reset_password","SEND RESET LINK","secondary");
-        if(Number(user.is_active)===0)add("reactivate","REACTIVATE","secondary");
-        else add("deactivate","DEACTIVATE","secondary");
-        add("delete","DELETE ACCOUNT","secondary");
-        actions.appendChild(group);tr.append(reader,country,registered,state,actions);rows.appendChild(tr);
-      });
+    readerAccountsCache=Array.isArray(result.users)?result.users:[];
+    const users=readerAccountsCache;
+    const countrySelect=$("readerCountryFilter");
+    if(countrySelect){
+      const selected=countrySelect.value;
+      countrySelect.replaceChildren(new Option("All countries",""));
+      const countries=[...new Set(users.map(user=>String(user.country_code||"").toUpperCase()).filter(code=>/^[A-Z]{2}$/.test(code)))].sort();
+      countries.forEach(code=>countrySelect.add(new Option(readerCountryName(code),code)));
+      countrySelect.value=countries.includes(selected)?selected:"";
     }
-    status.textContent="Showing "+users.length+" reader account"+(users.length===1?"":"s")+".";
+    const active=users.filter(user=>Number(user.is_active)!==0).length;
+    const verifiedCount=users.filter(user=>Boolean(user.email_verified_at)).length;
+    const countries=new Set(users.map(user=>String(user.country_code||"").toUpperCase()).filter(code=>/^[A-Z]{2}$/.test(code)));
+    $("readerMetricTotal").textContent=users.length.toLocaleString("en-GB");
+    $("readerMetricActive").textContent=active.toLocaleString("en-GB");
+    $("readerMetricVerified").textContent=verifiedCount.toLocaleString("en-GB");
+    $("readerMetricCountries").textContent=countries.size.toLocaleString("en-GB");
+    renderReaderAccounts();
   }catch(error){status.textContent=error.message||"Unable to load reader accounts.";}
   finally{if(refresh)refresh.disabled=false;}
 }
+$("readerAccountSearch")?.addEventListener("input",renderReaderAccounts);
+$("readerCountryFilter")?.addEventListener("change",renderReaderAccounts);
+$("readerStatusFilter")?.addEventListener("change",renderReaderAccounts);
 $("refreshReaderAccountsButton")?.addEventListener("click",loadReaderAccounts);
 $("readerAccountsRows")?.addEventListener("click",async event=>{
   const button=event.target.closest("[data-user-action]");
