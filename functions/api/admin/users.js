@@ -5,6 +5,8 @@ const DELETED_EMAIL = id => "deleted-account-" + id + "@deleted.wfpundit.invalid
 async function removePrivateAccountData(env, userId) {
   const statements = [
     ["DELETE FROM saved_articles WHERE user_id = ?", userId],
+    ["DELETE FROM notification_preferences WHERE user_id = ?", userId],
+    ["DELETE FROM reading_preferences WHERE user_id = ?", userId],
     ["DELETE FROM article_comment_reactions WHERE user_id = ?", userId],
     ["DELETE FROM notifications WHERE user_id = ?", userId],
     ["DELETE FROM reader_sessions WHERE user_id = ?", userId],
