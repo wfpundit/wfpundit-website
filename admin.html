@@ -739,6 +739,67 @@ label{font-size:12px;letter-spacing:.015em}
 @keyframes wfFireworkFlicker{0%,100%{opacity:.62;filter:brightness(.9)}50%{opacity:1;filter:brightness(1.6)}}
 @media(prefers-reduced-motion:reduce){.wf-newyear-bursts i,.wf-newyear-fireworks{animation:none}}
 
+
+/* PREMIUM DASHBOARD LAYOUT REFINEMENT — preserves existing copy and workflows */
+.admin-greeting{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  margin:0 0 15px;
+  padding:8px 12px;
+  border:1px solid rgba(144,197,245,.22);
+  border-radius:999px;
+  background:rgba(255,255,255,.075);
+  color:#e6f3ff;
+  font-size:12px;
+  font-weight:850;
+  letter-spacing:.015em;
+}
+.admin-greeting:before{
+  content:"";
+  width:7px;height:7px;border-radius:50%;
+  background:#45d6a0;
+  box-shadow:0 0 0 4px rgba(69,214,160,.12);
+}
+#adminTools{
+  display:grid;
+  grid-template-columns:repeat(12,minmax(0,1fr));
+  align-items:start;
+  gap:0 18px;
+}
+#adminTools[hidden]{display:none}
+#adminTools>.panel{min-width:0;width:100%}
+#collectedNewsPanel,#articleEditorPanel,#manageArticlesPanel{grid-column:1/-1}
+#newsletterPreferencesPanel,#newsletterPanel{grid-column:span 6}
+#adminAccessPanel{backdrop-filter:blur(12px)}
+#collectedNewsPanel,#manageArticlesPanel{
+  background:
+    radial-gradient(ellipse at 100% 0%,rgba(40,120,232,.075),transparent 26rem),
+    linear-gradient(145deg,rgba(255,255,255,.035),transparent 48%),var(--panel);
+}
+#articleEditorPanel{
+  border-color:rgba(69,151,235,.3);
+  background:
+    radial-gradient(ellipse at 100% 0%,rgba(35,125,224,.09),transparent 28rem),
+    linear-gradient(145deg,rgba(255,255,255,.035),transparent 48%),var(--panel);
+}
+#newsletterPreferencesPanel,#newsletterPanel{height:100%}
+#adminTools>.panel{scroll-margin-top:18px}
+.admin-shortcuts a:focus-visible,
+button:focus-visible,
+a:focus-visible{
+  outline:3px solid #65c8f2;
+  outline-offset:3px;
+}
+@media(max-width:850px){
+  #newsletterPreferencesPanel,#newsletterPanel{grid-column:1/-1}
+}
+@media(max-width:700px){
+  #adminTools{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+  #adminTools>.panel{grid-column:1/-1}
+  .admin-greeting{font-size:11px;margin-bottom:12px}
+}
+
 </style>
 </head>
 
@@ -765,6 +826,7 @@ label{font-size:12px;letter-spacing:.015em}
 </header>
 
 <section class="admin-hero" aria-labelledby="adminHeroTitle">
+  <div class="admin-greeting" id="adminGreeting">Good evening, Admin</div>
   <div class="admin-eyebrow">WF PUNDIT · EDITORIAL CONTROL ROOM</div>
   <h2 id="adminHeroTitle">Your newsroom,<br>in control.</h2>
   <p>Shape the women’s football conversation. Review collected stories, publish your coverage and keep your readers informed — all from one place.</p>
@@ -810,7 +872,7 @@ label{font-size:12px;letter-spacing:.015em}
   <div class="actions"><button type="button" class="secondary hidden" id="loadMoreCollectedNewsButton">LOAD MORE STORIES</button></div>
 </section>
 
-<section class="panel">
+<section class="panel" id="articleEditorPanel">
   <h2 id="formHeading">Create New Article</h2>
 
   <form id="articleForm">
@@ -1117,6 +1179,23 @@ Official Club Website — https://example.com"></textarea>
 
 <script>
 const $ = id => document.getElementById(id);
+
+
+function updateAdminGreeting(){
+  const target=$("adminGreeting");
+  if(!target) return;
+  const parts=new Intl.DateTimeFormat("en-GB",{
+    timeZone:"Europe/London",
+    hour:"2-digit",
+    hourCycle:"h23"
+  }).formatToParts(new Date());
+  const hour=Number((parts.find(part=>part.type==="hour")||{}).value||0);
+  const greeting=hour>=17||hour<5?"Good evening":hour>=12?"Good afternoon":"Good morning";
+  target.textContent=greeting+", Admin";
+}
+updateAdminGreeting();
+
+
 
 const category = $("category");
 const subcategory = $("subcategory");
