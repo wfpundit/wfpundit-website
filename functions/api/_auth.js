@@ -110,13 +110,22 @@ function getCookie(request, name) {
 
 // Adds account status support without disrupting databases that have not yet
 // received the matching migration. The migration remains the normal setup path.
+let accountStatusReady;
 export async function ensureAccountStatusColumn(env) {
-  try {
-    await env.DB.prepare("ALTER TABLE reader_accounts ADD COLUMN is_active INTEGER NOT NULL DEFAULT 1").run();
-  } catch (error) {
-    const message = String(error?.message || error).toLowerCase();
-    if (!message.includes("duplicate column") && !message.includes("already exists")) throw error;
+  if (!accountStatusReady) {
+    accountStatusReady = (async () => {
+      try {
+        await env.DB.prepare("ALTER TABLE reader_accounts ADD COLUMN is_active INTEGER NOT NULL DEFAULT 1").run();
+      } catch (error) {
+        const message = String(error?.message || error).toLowerCase();
+        if (!message.includes("duplicate column") && !message.includes("already exists")) throw error;
+      }
+    })().catch(error => {
+      accountStatusReady = null;
+      throw error;
+    });
   }
+  return accountStatusReady;
 }
 
 export async function createSession(userId, env) {
