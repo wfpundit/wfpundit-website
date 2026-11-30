@@ -162,10 +162,10 @@ function validateGallery(value) {
 function validateVideoUrl(value,requestedType) {
  const raw=String(value||"").trim();if(!raw)return {url:"",type:""};let url;try{url=new URL(raw);}catch{throw new Error("The video URL is invalid.");}
  if(url.protocol!=="https:")throw new Error("Video URLs must use HTTPS.");
- if(requestedType==="upload"&&url.hostname.toLowerCase()==="www.wfpundit.uk"&&url.pathname.startsWith("/api/media/"))return {url:url.href,type:"upload"};
+ if(requestedType==="upload"&&url.hostname.toLowerCase()==="res.cloudinary.com"&&url.pathname.includes("/video/upload/"))return {url:url.href,type:"upload"};
  const host=url.hostname.toLowerCase().replace(/^www\./,"");
  if(["youtu.be","youtube.com","m.youtube.com","vimeo.com","player.vimeo.com"].includes(host))return {url:url.href,type:"embed"};
- throw new Error("Use a YouTube or Vimeo link, or upload a video through WF Pundit's media storage.");
+ throw new Error("Use a YouTube or Vimeo link, or upload a video through WF Pundit's secure media storage.");
 }
 
 // LOAD ALL ARTICLES, INCLUDING DRAFTS
