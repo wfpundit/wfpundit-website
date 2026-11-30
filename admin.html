@@ -1157,7 +1157,7 @@ body.light{
 /* MOBILE-ONLY NEWSROOM HAMBURGER NAVIGATION */
 .mobile-nav-toggle{display:none}
 @media(max-width:760px){
- .mobile-nav-toggle{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;margin:0 0 10px;padding:0 16px;border:1px solid rgba(92,166,231,.32);border-radius:14px;background:linear-gradient(115deg,#142e4e,#102039);color:#f5f9ff;text-align:left;font-size:11px;font-weight:950;letter-spacing:.12em;box-shadow:0 9px 24px rgba(0,0,0,.16)}
+ .mobile-nav-toggle:not([hidden]){display:flex;align-items:center;gap:12px;width:100%;min-height:54px;margin:0 0 10px;padding:0 16px;border:1px solid rgba(92,166,231,.32);border-radius:14px;background:linear-gradient(115deg,#142e4e,#102039);color:#f5f9ff;text-align:left;font-size:11px;font-weight:950;letter-spacing:.12em;box-shadow:0 9px 24px rgba(0,0,0,.16)}
  .mobile-nav-toggle-icon{display:grid;gap:4px;width:20px}
  .mobile-nav-toggle-icon i{display:block;width:19px;height:2px;border-radius:3px;background:#83d8fa;transition:transform .2s ease,opacity .2s ease}
  .mobile-nav-toggle[aria-expanded="true"] .mobile-nav-toggle-icon i:first-child{transform:translateY(6px) rotate(45deg)}
@@ -1172,7 +1172,7 @@ body.light{
  #adminSectionNav a[aria-current="location"]{border-color:rgba(75,157,230,.35);background:linear-gradient(110deg,rgba(39,126,221,.2),rgba(39,126,221,.07))}
  #adminTools>.panel{scroll-margin-top:18px}
 }
-@media(min-width:761px){.mobile-nav-toggle{display:none!important}}
+@media(min-width:761px){.mobile-nav-toggle:not([hidden]){display:none!important}}
 
 </style>
 </head>
@@ -1198,6 +1198,11 @@ body.light{
     <span class="theme-label" id="themeLabel">Light Mode</span>
   </button>
 </header>
+
+<button type="button" class="mobile-nav-toggle" id="mobileNavToggle" aria-controls="adminSectionNav" aria-expanded="false" hidden>
+  <span class="mobile-nav-toggle-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+  <span>NEWSROOM MENU</span><span class="mobile-nav-chevron" aria-hidden="true">⌄</span>
+</button>
 
 <section class="admin-hero" aria-labelledby="adminHeroTitle">
   <div class="admin-greeting" id="adminGreeting">Good evening, Admin</div>
@@ -1231,10 +1236,6 @@ body.light{
 
 <div id="adminTools" hidden>
 
-<button type="button" class="mobile-nav-toggle" id="mobileNavToggle" aria-controls="adminSectionNav" aria-expanded="false">
-  <span class="mobile-nav-toggle-icon" aria-hidden="true"><i></i><i></i><i></i></span>
-  <span>NEWSROOM MENU</span><span class="mobile-nav-chevron" aria-hidden="true">⌄</span>
-</button>
 <nav class="admin-section-nav" id="adminSectionNav" aria-label="Admin dashboard navigation">
   <div class="admin-section-nav-label">WORKSPACE</div>
   <a href="#visitorAnalyticsPanel" data-admin-nav="visitorAnalyticsPanel"><span aria-hidden="true">◫</span> Analytics</a>
@@ -2223,7 +2224,7 @@ async function loadVisitorAnalytics(){
     }else{
       locations.forEach(item=>{
         const tr=document.createElement("tr"),place=document.createElement("td"),count=document.createElement("td");
-        place.textContent=item.country&&item.country!=="Unknown"?item.country:"Country unavailable";
+        place.textContent=item.country&&item.country!=="Unknown"?(readerCountryName(item.country)||item.country):"Country unavailable";
         count.textContent=Number(item.visitors||0).toLocaleString("en-GB");
         tr.append(place,count);locationRows.appendChild(tr);
       });
@@ -2257,11 +2258,13 @@ let adminSessionReady = false;
 async function checkAdminSession() {
   const status = $("adminAccessStatus");
   const toolsPanel = $("adminTools");
+  const mobileNavToggle = $("mobileNavToggle");
   const signInLink = $("adminSignInLink");
   const loadButton = $("loadButton");
 
   status.textContent = "Checking your WF Pundit account...";
   toolsPanel.hidden = true;
+  if(mobileNavToggle) mobileNavToggle.hidden = true;
   signInLink.hidden = true;
   loadButton.disabled = true;
 
@@ -2293,6 +2296,7 @@ async function checkAdminSession() {
     loadVisitorAnalytics();
     loadReaderAccounts();
     toolsPanel.hidden = false;
+    if(mobileNavToggle) mobileNavToggle.hidden = false;
     loadButton.disabled = false;
     status.textContent =
       "Administrator access verified for " + result.user.email + ".";
