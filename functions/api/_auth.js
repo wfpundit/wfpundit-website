@@ -128,6 +128,29 @@ export async function ensureAccountStatusColumn(env) {
   return accountStatusReady;
 }
 
+
+
+// Stores only Cloudflare's country code for reader-account support.
+// No IP address, city, or precise location is collected.
+let accountCountryReady;
+export async function ensureAccountCountryColumn(env) {
+  if (!accountCountryReady) {
+    accountCountryReady = (async () => {
+      try {
+        await env.DB.prepare("ALTER TABLE reader_accounts ADD COLUMN country_code TEXT").run();
+      } catch (error) {
+        const message = String(error?.message || error).toLowerCase();
+        if (!message.includes("duplicate column") && !message.includes("already exists")) throw error;
+      }
+    })().catch(error => { accountCountryReady = null; throw error; });
+  }
+  return accountCountryReady;
+}
+export function countryCodeFromRequest(request) {
+  const code = String(request.cf?.country || "").trim().toUpperCase();
+  return /^[A-Z]{2}$/.test(code) && code !== "XX" && code !== "T1" ? code : null;
+}
+
 export async function createSession(userId, env) {
   await ensureAccountStatusColumn(env);
   const bytes = crypto.getRandomValues(new Uint8Array(32));
