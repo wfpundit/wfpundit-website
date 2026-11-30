@@ -1,5 +1,5 @@
 
-import { json, validOrigin, readJson, hashPassword, createSession, ensureAccountStatusColumn } from "./_auth.js";
+import { json, validOrigin, readJson, hashPassword, createSession, ensureAccountStatusColumn, ensureAccountCountryColumn, countryCodeFromRequest } from "./_auth.js";
 import { sendWelcomeEmail } from "./_welcome-email.js";
 
 async function ensurePolicyConsentColumns(env) {
@@ -172,6 +172,7 @@ if (!origin || origin !== new URL(request.url).origin) {
   try {
     let newlyRegistered = false;
     await ensureAccountStatusColumn(env);
+    await ensureAccountCountryColumn(env);
     await ensurePolicyConsentColumns(env);
     let user = await env.DB.prepare(
       "SELECT id, email, display_name, is_active FROM reader_accounts WHERE google_sub = ? LIMIT 1"
@@ -203,17 +204,18 @@ if (!origin || origin !== new URL(request.url).origin) {
       const acceptedAt = new Date().toISOString();
       const result = await env.DB.prepare(`
         INSERT INTO reader_accounts (
-          email, password_hash, display_name, email_verified_at, google_sub,
+          email, password_hash, display_name, email_verified_at, google_sub, country_code,
           terms_accepted_at, privacy_acknowledged_at,
           policy_version, policy_consent_method
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `).bind(
         identity.email,
         passwordHash,
         identity.displayName || identity.email.split("@")[0],
         acceptedAt,
         identity.googleSub,
+        countryCodeFromRequest(request),
         acceptedAt,
         acceptedAt,
         "1.0",
@@ -230,6 +232,12 @@ if (!origin || origin !== new URL(request.url).origin) {
 
     if (user && Number(user.is_active) === 0) {
       return json({ error: "This account is temporarily deactivated. Please contact support@wfpundit.uk." }, 403);
+    }
+
+    const countryCode = countryCodeFromRequest(request);
+    if (countryCode) {
+      await env.DB.prepare("UPDATE reader_accounts SET country_code = ? WHERE id = ? AND (country_code IS NULL OR country_code = '')")
+        .bind(countryCode, user.id).run();
     }
 
     const session = await createSession(user.id, env);
