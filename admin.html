@@ -221,7 +221,7 @@ body.light .theme-toggle {
   border-radius:8px;
 }
 
-#title{font-weight:900;letter-spacing:.02em}
+#title{font-weight:900;letter-spacing:.02em;text-transform:uppercase}
 #summary{font-style:italic;line-height:1.65}
 .editor-toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:9px 0}
 .editor-toolbar button{background:linear-gradient(135deg,#2878dc,#1554a6);border:1px solid #5595e8;border-radius:9px;padding:10px 14px;font-size:12px;font-weight:900;box-shadow:0 5px 14px #0002}
@@ -2062,7 +2062,7 @@ form.addEventListener("submit", async event => {
   }
 
   const article = {
-    title: $("title").value.trim(),
+    title: $("title").value.trim().toLocaleUpperCase(),
     summary: $("summary").value,
     content: $("content").value,
     source: sourceText,
