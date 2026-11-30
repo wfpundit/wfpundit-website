@@ -2538,6 +2538,73 @@ body.light-mode #contact .wf-contact-copy p{color:#53677d}
 #contact .wf-contact-value{font-size:8px}
 }
 @media(prefers-reduced-motion:reduce){#contact .wf-contact-item{transition:none}}
+
+/* FINAL VISUAL POLISH — CSS ONLY; ALL CONTACT COPY REMAINS UNCHANGED */
+#contact .wf-contact-card{
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 88% 8%,rgba(91,157,218,.16),transparent 38%),
+    linear-gradient(112deg,#172d45 0%,#0d1b2c 62%,#12243a 100%);
+  transition:border-color .25s ease,box-shadow .25s ease;
+}
+#contact .wf-contact-card:hover{
+  border-color:rgba(150,194,235,.48);
+  box-shadow:0 20px 46px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.08);
+}
+#contact .wf-contact-photo img{
+  transition:transform .65s cubic-bezier(.2,.7,.2,1),filter .35s ease;
+}
+#contact .wf-contact-card:hover .wf-contact-photo img{
+  transform:scale(1.035);
+  filter:saturate(1.1) contrast(1.02);
+}
+#contact .wf-contact-copy{position:relative;z-index:1}
+#contact .wf-contact-eyebrow{width:max-content;max-width:100%}
+#contact .wf-contact-copy h2{
+  text-wrap:balance;
+  text-shadow:0 2px 16px rgba(0,0,0,.12);
+}
+#contact .wf-contact-copy p{ text-wrap:pretty }
+#contact .wf-contact-actions{align-items:stretch}
+#contact .wf-contact-item{
+  flex:0 1 auto;
+  min-height:53px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.045);
+}
+#contact .wf-contact-icon{
+  position:relative;
+  overflow:hidden;
+}
+#contact .wf-contact-icon:after{
+  content:"";
+  position:absolute;
+  inset:1px;
+  border-radius:inherit;
+  background:linear-gradient(135deg,rgba(255,255,255,.13),transparent 58%);
+  pointer-events:none;
+}
+#contact .wf-contact-item:hover .wf-contact-icon{
+  border-color:rgba(184,220,255,.72);
+  box-shadow:0 0 17px rgba(91,157,218,.17);
+}
+body.light-mode #contact .wf-contact-card{
+  background:
+    radial-gradient(ellipse at 88% 8%,rgba(87,151,210,.11),transparent 40%),
+    linear-gradient(115deg,#f4f8fc,#eaf2fa);
+}
+body.light-mode #contact .wf-contact-card:hover{
+  border-color:#b8d0e7;
+  box-shadow:0 16px 36px rgba(40,76,112,.14);
+}
+body.light-mode #contact .wf-contact-copy h2{text-shadow:none}
+@media(max-width:620px){
+  #contact .wf-contact-item{min-height:41px}
+  #contact .wf-contact-card:hover .wf-contact-photo img{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+  #contact .wf-contact-card,
+  #contact .wf-contact-photo img{transition:none}
+}
 </style>
 
 </head><body>
