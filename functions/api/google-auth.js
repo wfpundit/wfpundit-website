@@ -1,5 +1,5 @@
 
-import { json, validOrigin, readJson, hashPassword, createSession } from "./_auth.js";
+import { json, validOrigin, readJson, hashPassword, createSession, ensureAccountStatusColumn } from "./_auth.js";
 import { sendWelcomeEmail } from "./_welcome-email.js";
 
 async function ensurePolicyConsentColumns(env) {
@@ -171,9 +171,10 @@ if (!origin || origin !== new URL(request.url).origin) {
 
   try {
     let newlyRegistered = false;
+    await ensureAccountStatusColumn(env);
     await ensurePolicyConsentColumns(env);
     let user = await env.DB.prepare(
-      "SELECT id, email, display_name FROM reader_accounts WHERE google_sub = ? LIMIT 1"
+      "SELECT id, email, display_name, is_active FROM reader_accounts WHERE google_sub = ? LIMIT 1"
     ).bind(identity.googleSub).first();
 
     if (!user) {
@@ -225,6 +226,10 @@ if (!origin || origin !== new URL(request.url).origin) {
         email: identity.email,
         display_name: identity.displayName || identity.email.split("@")[0]
       };
+    }
+
+    if (user && Number(user.is_active) === 0) {
+      return json({ error: "This account is temporarily deactivated. Please contact support@wfpundit.uk." }, 403);
     }
 
     const session = await createSession(user.id, env);
