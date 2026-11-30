@@ -153,6 +153,15 @@ h1{
   background:var(--panel-soft);
 }
 
+/* EDITORIAL HEADLINE HIERARCHY */
+.article-kicker{display:inline-flex;margin:18px 0 0;color:var(--cyan);font-size:11px;font-weight:950;letter-spacing:.14em;text-transform:uppercase}
+.article-pull-quote{margin:28px 0;padding:20px 22px;border-left:4px solid var(--cyan);border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:linear-gradient(100deg,rgba(45,130,220,.12),rgba(45,130,220,.025))}
+.article-pull-quote blockquote{margin:0;color:var(--text);font-size:clamp(19px,3vw,25px);font-weight:850;line-height:1.45;letter-spacing:-.02em}
+.article-content h2{margin:34px 0 13px;color:var(--text);font-size:clamp(21px,3vw,27px);font-weight:900;line-height:1.25;letter-spacing:-.025em}
+.article-content h3{margin:25px 0 10px;color:var(--text);font-size:clamp(18px,2.5vw,21px);font-weight:850;line-height:1.3}
+.article-content p{margin:0 0 19px}
+.article-content blockquote{margin:22px 0;padding:14px 18px;border-left:3px solid var(--cyan);background:var(--panel-soft);color:var(--muted);font-size:17px;font-style:italic;font-weight:700;line-height:1.6}
+
 /* NORMAL, STRAIGHT ARTICLE TEXT */
 .article-content{
   display:block;
@@ -705,7 +714,7 @@ body.light-mode .article-reading-progress span{background:linear-gradient(90deg,
           <span class="article-brand-divider" aria-hidden="true"></span>
           <span>THE WOMEN'S GAME, COVERED</span>
         </div>
-        <span class="category" id="articleCategory"></span>
+        <span class="article-kicker" id="articleKicker" hidden></span>
         <h1 id="articleTitle"></h1>
         <p class="summary" id="articleSummary"></p>
 
@@ -719,6 +728,7 @@ body.light-mode .article-reading-progress span{background:linear-gradient(90deg,
         <img id="articleImage" class="article-image" alt="" hidden>
         <div id="articleGallery" class="article-gallery" hidden></div>
         <div id="articleVideo" class="article-video" hidden></div>
+        <figure class="article-pull-quote" id="articlePullQuote" hidden><blockquote id="articlePullQuoteText"></blockquote></figure>
         <div class="article-content" id="articleBody"></div>
 
         <section class="article-engagement" aria-label="Article reactions and sharing">
@@ -825,6 +835,9 @@ const commentsSection = document.getElementById("commentsSection");
 const articleCategory = document.getElementById("articleCategory");
 const articleTitle = document.getElementById("articleTitle");
 const articleSummary = document.getElementById("articleSummary");
+const articleKicker = document.getElementById("articleKicker");
+const articlePullQuote = document.getElementById("articlePullQuote");
+const articlePullQuoteText = document.getElementById("articlePullQuoteText");
 const articleAuthor = document.getElementById("articleAuthor");
 const articleDate = document.getElementById("articleDate");
 const articleSource = document.getElementById("articleSource");
@@ -1010,43 +1023,47 @@ function normalizeArticleText(value) {
 
 // Render Markdown-style links safely.
 // All ordinary text is inserted as text nodes, never as raw HTML.
-function renderArticleText(target, value) {
-  target.replaceChildren();
-
-  const text = normalizeArticleText(value);
+function appendSafeArticleInline(target, value) {
+  const text = String(value || "");
   const linkPattern = /\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g;
-
-  let lastIndex = 0;
-  let match;
-
+  let lastIndex = 0, match;
   while ((match = linkPattern.exec(text)) !== null) {
-    const before = text.slice(lastIndex, match.index);
-
-    if (before) {
-      target.appendChild(document.createTextNode(before));
-    }
-
+    if (match.index > lastIndex) target.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
     const safeUrl = getSafeHttpsUrl(match[2]);
-
     if (safeUrl && match[1].trim()) {
       const link = document.createElement("a");
-      link.href = safeUrl;
-      link.textContent = match[1];
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
+      link.href = safeUrl; link.textContent = match[1]; link.target = "_blank"; link.rel = "noopener noreferrer";
       target.appendChild(link);
-    } else {
-      target.appendChild(document.createTextNode(match[0]));
-    }
-
+    } else target.appendChild(document.createTextNode(match[0]));
     lastIndex = linkPattern.lastIndex;
   }
-
-  const remaining = text.slice(lastIndex);
-
-  if (remaining) {
-    target.appendChild(document.createTextNode(remaining));
+  if (lastIndex < text.length) target.appendChild(document.createTextNode(text.slice(lastIndex)));
+}
+function renderArticleText(target, value) {
+  target.replaceChildren();
+  const lines = normalizeArticleText(value).split("\n");
+  let paragraphLines = [];
+  function flushParagraph() {
+    if (!paragraphLines.length) return;
+    const paragraph = document.createElement("p");
+    paragraphLines.forEach((line,index) => {
+      if (index) paragraph.appendChild(document.createElement("br"));
+      appendSafeArticleInline(paragraph,line);
+    });
+    target.appendChild(paragraph); paragraphLines=[];
   }
+  lines.forEach(line => {
+    if (!line.trim()) { flushParagraph(); return; }
+    const h2=line.match(/^##\s+(.+)$/), h3=line.match(/^###\s+(.+)$/), quote=line.match(/^>\s?(.+)$/);
+    if (h2||h3||quote) {
+      flushParagraph();
+      const element=document.createElement(h2?"h2":h3?"h3":"blockquote");
+      appendSafeArticleInline(element,(h2||h3||quote)[1].trim());
+      target.appendChild(element); return;
+    }
+    paragraphLines.push(line);
+  });
+  flushParagraph();
 }
 
 // Parse the single source field into a maximum of four source entries.
@@ -1686,14 +1703,16 @@ async function loadArticle() {
       throw new Error("This article could not be found.");
     }
 
-    articleCategory.textContent =
-      article.category || "Women's Football";
+    articleKicker.textContent = article.kicker || article.category || "Women's Football";
+    articleKicker.hidden = !articleKicker.textContent.trim();
 
     articleTitle.textContent =
       article.title || "Untitled article";
 
-    articleSummary.textContent =
-      article.summary || "";
+    articleSummary.textContent = article.summary || "";
+    articleSummary.hidden = !articleSummary.textContent.trim();
+    articlePullQuoteText.textContent = article.pull_quote || "";
+    articlePullQuote.hidden = !articlePullQuoteText.textContent.trim();
 
     articleAuthor.textContent =
       article.author ? "By " + article.author : "";
