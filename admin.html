@@ -1277,46 +1277,46 @@ body.light{
 }
 
 
-/* Compact the theme control while keeping its original sun/moon emoji */
+/* Short, compact theme control; retain the original sun/moon emoji */
 .admin-topbar .theme-toggle{
-  min-height:34px;
-  padding:4px 8px;
-  gap:6px;
-  border-radius:10px;
-  font-size:10px;
-  box-shadow:0 3px 9px rgba(0,0,0,.14);
+  min-height:30px;
+  padding:3px 6px;
+  gap:4px;
+  border-radius:9px;
+  font-size:9px;
+  box-shadow:0 3px 8px rgba(0,0,0,.13);
 }
 .admin-topbar .theme-track{
-  width:34px;
-  height:19px;
-  flex:0 0 34px;
+  width:28px;
+  height:16px;
+  flex:0 0 28px;
 }
 .admin-topbar .theme-thumb{
   top:2px;
   left:2px;
-  width:13px;
-  height:13px;
+  width:10px;
+  height:10px;
 }
 .admin-topbar .theme-icon{
   display:inline-flex;
   align-items:center;
   justify-content:center;
   font-family:Arial,sans-serif;
-  font-size:9px;
+  font-size:8px;
   line-height:1;
 }
-body.light .admin-topbar .theme-thumb{transform:translateX(15px)}
+body.light .admin-topbar .theme-thumb{transform:translateX(12px)}
 @media(max-width:760px){
   .admin-topbar .theme-toggle{
-    min-height:32px;
-    padding:4px 7px;
-    gap:5px;
-    font-size:9px;
+    min-height:28px;
+    padding:3px 5px;
+    gap:3px;
+    font-size:8px;
   }
-  .admin-topbar .theme-track{width:30px;height:17px;flex-basis:30px}
-  .admin-topbar .theme-thumb{width:11px;height:11px}
-  body.light .admin-topbar .theme-thumb{transform:translateX(13px)}
-  .admin-topbar .theme-icon{font-size:8px}
+  .admin-topbar .theme-track{width:25px;height:15px;flex-basis:25px}
+  .admin-topbar .theme-thumb{width:9px;height:9px}
+  body.light .admin-topbar .theme-thumb{transform:translateX(10px)}
+  .admin-topbar .theme-icon{font-size:7px}
 }
 
 </style>
@@ -2109,7 +2109,7 @@ function applyTheme(theme) {
   document.body.classList.toggle("light", isLight);
 
   themeIcon.textContent = isLight ? "🌙" : "☀️";
-  themeLabel.textContent = isLight ? "Dark Mode" : "Light Mode";
+  themeLabel.textContent = isLight ? "Dark" : "Light";
 
   themeButton.setAttribute(
     "aria-label",
