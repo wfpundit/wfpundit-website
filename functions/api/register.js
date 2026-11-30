@@ -1,5 +1,5 @@
 
-import { createSession, hashPassword, json, readJson, validOrigin } from "./_auth.js";
+import { createSession, ensureAccountCountryColumn, countryCodeFromRequest, hashPassword, json, readJson, validOrigin } from "./_auth.js";
 import { sendWelcomeEmail } from "./_welcome-email.js";
 
 async function ensurePolicyConsentColumns(env) {
@@ -56,6 +56,7 @@ export async function onRequestPost({ request, env }) {
 
   try {
     await ensurePolicyConsentColumns(env);
+    await ensureAccountCountryColumn(env);
     const existingAccount = await env.DB.prepare(
       "SELECT id FROM reader_accounts WHERE lower(email) = ? LIMIT 1"
     ).bind(email).first();
@@ -72,13 +73,13 @@ export async function onRequestPost({ request, env }) {
     const acceptedAt = new Date().toISOString();
     const result = await env.DB.prepare(`
       INSERT INTO reader_accounts (
-        email, password_hash, display_name,
+        email, password_hash, display_name, country_code,
         terms_accepted_at, privacy_acknowledged_at,
         policy_version, policy_consent_method
       )
-      VALUES (?, ?, ?, ?, ?, ?, ?)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     `).bind(
-      email, passwordHash, displayName,
+      email, passwordHash, displayName, countryCodeFromRequest(request),
       acceptedAt, acceptedAt, "1.0", "email"
     ).run();
 
