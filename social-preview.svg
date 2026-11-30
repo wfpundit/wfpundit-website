@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+<title id="title">WF Pundit</title>
+<desc id="desc">WF Pundit — Your home for women's football news.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#081321"/>
+    <stop offset="1" stop-color="#142b46"/>
+  </linearGradient>
+  <radialGradient id="glow">
+    <stop offset="0" stop-color="#246bb5" stop-opacity=".34"/>
+    <stop offset="1" stop-color="#246bb5" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="rule" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#3978c8" stop-opacity="0"/>
+    <stop offset=".5" stop-color="#8fc5ff"/>
+    <stop offset="1" stop-color="#3978c8" stop-opacity="0"/>
+  </linearGradient>
+</defs>
+<rect width="1200" height="630" fill="url(#bg)"/>
+<circle cx="600" cy="270" r="420" fill="url(#glow)"/>
+<path d="M0 500H1200" stroke="#ffffff" stroke-opacity=".08"/>
+<g fill="none" stroke="#8db9e8" stroke-opacity=".10" stroke-width="2">
+  <circle cx="600" cy="270" r="230"/><circle cx="600" cy="270" r="280"/>
+  <path d="M600 0V630M0 270H1200"/>
+</g>
+<rect x="150" y="418" width="900" height="2" rx="1" fill="url(#rule)"/>
+<g font-family="Arial, Helvetica, sans-serif" font-weight="900" text-anchor="middle">
+  <text x="570" y="305" font-size="112" letter-spacing="-7" fill="#ffffff">wf_pundit</text>
+</g>
+<circle cx="934" cy="263" r="24" fill="#1689ff"/>
+<path d="M923 263l8 8 15-17" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="600" y="475" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="700" letter-spacing="4" fill="#b9d8fa">YOUR HOME FOR WOMEN'S FOOTBALL NEWS</text>
+<text x="600" y="535" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" letter-spacing="3" fill="#91a9c4">WWW.WFPUNDIT.UK</text>
+</svg>
