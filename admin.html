@@ -1530,13 +1530,19 @@ body.light .admin-topbar .theme-thumb{transform:translateX(12px)}
     <textarea id="pullQuote" rows="3" maxlength="420" placeholder="A memorable quote, key statistic or standout line from the story."></textarea>
     <p class="editor-help">Displayed as a highlighted editorial quote between the article media and the main story.</p>
     <label for="content">Article Body</label>
-    <div class="editor-toolbar">
+    <div class="editor-toolbar" role="toolbar" aria-label="Article text formatting">
+      <button type="button" data-inline-format="bold" title="Bold (Ctrl+B)"><strong>B</strong> BOLD</button>
+      <button type="button" data-inline-format="italic" title="Italic (Ctrl+I)"><em>I</em> ITALIC</button>
+      <button type="button" data-inline-format="underline" title="Underline"><u>U</u> UNDERLINE</button>
+      <button type="button" data-inline-format="strike" title="Strikethrough"><s>S</s> STRIKETHROUGH</button>
       <button type="button" data-article-format="h2">INSERT H2 SECTION</button>
       <button type="button" data-article-format="h3">INSERT H3 SUBHEAD</button>
       <button type="button" data-article-format="quote">INSERT BODY QUOTE</button>
+      <button type="button" data-article-list="bullet">BULLET LIST</button>
+      <button type="button" data-article-list="number">NUMBERED LIST</button>
       <button type="button" data-link-editor="content">ADD LINK TO SELECTED TEXT</button>
     </div>
-    <p class="editor-help">Write the story in paragraphs. Use the buttons to add section headings and quotes, or type <strong>## Heading</strong> for H2, <strong>### Subheading</strong> for H3, and <strong>&gt; Quote text</strong> for an in-story quote. These are converted into proper accessible article elements when published.</p>
+    <p class="editor-help">Select text and use the formatting buttons for bold, italic, underline or strikethrough. Use the list buttons to format selected lines. H2, H3, quotes and links remain available. Formatting is preserved when the article is published.</p>
     <textarea id="content" rows="12" placeholder="Write your article here..."></textarea>
 
     <label for="sourceExcerpt">Publisher Article Excerpt (Reference Only)</label>
@@ -3464,19 +3470,54 @@ function renderLinkedText(target, value) {
   });
 }
 
+function replaceArticleSelection(field, replacement, innerStart, innerEnd){
+ const start=field.selectionStart,end=field.selectionEnd;
+ field.setRangeText(replacement,start,end,"select");
+ field.focus();
+ if(Number.isInteger(innerStart)&&Number.isInteger(innerEnd))field.setSelectionRange(start+innerStart,start+innerEnd);
+ field.dispatchEvent(new Event("input",{bubbles:true}));
+}
+function insertInlineArticleFormat(type){
+ const field=$("content");if(!field)return;
+ const wrappers={bold:["**","**"],italic:["*","*"],underline:["++","++"],strike:["~~","~~"]};
+ const pair=wrappers[type];if(!pair)return;
+ const selected=field.value.slice(field.selectionStart,field.selectionEnd);
+ replaceArticleSelection(field,pair[0]+selected+pair[1],pair[0].length,pair[0].length+selected.length);
+}
+function insertArticleList(type){
+ const field=$("content");if(!field)return;
+ const start=field.selectionStart,end=field.selectionEnd,value=field.value;
+ const lineStart=value.lastIndexOf("\n",Math.max(0,start-1))+1;
+ const lineEnd=value.indexOf("\n",end);
+ const actualEnd=lineEnd===-1?value.length:lineEnd;
+ const lines=value.slice(lineStart,actualEnd).split("\n");
+ const formatted=lines.map((line,index)=>{
+   const clean=line.replace(/^(?:[-*]\\s+|\\d+\\.\\s+)/,"");
+   return (type==="number"?(index+1)+". ":"- ")+clean;
+ }).join("\n");
+ field.setRangeText(formatted,lineStart,actualEnd,"select");
+ field.focus();field.dispatchEvent(new Event("input",{bubbles:true}));
+}
 function insertArticleFormat(type){
  const field=$("content");if(!field)return;
  const prefix=type==="h2"?"## ":type==="h3"?"### ":"> ";
  const start=field.selectionStart,end=field.selectionEnd,value=field.value;
- const lineStart=value.lastIndexOf("\n",Math.max(0,start-1))+1;
  const before=value.slice(0,start),selected=value.slice(start,end),after=value.slice(end);
  const leading=before.length>0&&!before.endsWith("\n\n");
  const trailing=after.length>0&&!after.startsWith("\n");
  const insertion=(leading?"\n":"")+prefix+selected+(trailing?"\n\n":"");
  field.value=before+insertion+after;
  const cursor=before.length+insertion.length;field.focus();field.setSelectionRange(cursor,cursor);
+ field.dispatchEvent(new Event("input",{bubbles:true}));
 }
+document.querySelectorAll("[data-inline-format]").forEach(button=>button.addEventListener("click",()=>insertInlineArticleFormat(button.dataset.inlineFormat)));
+document.querySelectorAll("[data-article-list]").forEach(button=>button.addEventListener("click",()=>insertArticleList(button.dataset.articleList)));
 document.querySelectorAll("[data-article-format]").forEach(button=>button.addEventListener("click",()=>insertArticleFormat(button.dataset.articleFormat)));
+document.getElementById("content")?.addEventListener("keydown",event=>{
+ if((event.ctrlKey||event.metaKey)&&["b","i"].includes(event.key.toLowerCase())){
+   event.preventDefault();insertInlineArticleFormat(event.key.toLowerCase()==="b"?"bold":"italic");
+ }
+});
 
 document.querySelectorAll("[data-link-editor]").forEach(button => {
   button.addEventListener("click", () => {
