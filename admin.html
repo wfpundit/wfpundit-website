@@ -3469,7 +3469,7 @@ function insertArticleFormat(type){
  const prefix=type==="h2"?"## ":type==="h3"?"### ":"> ";
  const start=field.selectionStart,end=field.selectionEnd,value=field.value;
  const lineStart=value.lastIndexOf("\n",Math.max(0,start-1))+1;
- const before=value.slice(0,lineStart),selected=value.slice(start,end),after=value.slice(end);
+ const before=value.slice(0,start),selected=value.slice(start,end),after=value.slice(end);
  const leading=before.length>0&&!before.endsWith("\n\n");
  const trailing=after.length>0&&!after.startsWith("\n");
  const insertion=(leading?"\n":"")+prefix+selected+(trailing?"\n\n":"");
