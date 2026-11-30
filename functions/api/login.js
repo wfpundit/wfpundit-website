@@ -1,4 +1,4 @@
-import { createSession, ensureAccountStatusColumn, json, readJson, validOrigin, verifyPassword } from "./_auth.js";
+import { createSession, ensureAccountStatusColumn, ensureAccountCountryColumn, countryCodeFromRequest, json, readJson, validOrigin, verifyPassword } from "./_auth.js";
 
 export async function onRequestPost({ request, env }) {
   if (!validOrigin(request)) {
@@ -25,6 +25,7 @@ export async function onRequestPost({ request, env }) {
 
   try {
     await ensureAccountStatusColumn(env);
+    await ensureAccountCountryColumn(env);
     const user = await env.DB.prepare(`
       SELECT id, email, display_name, password_hash, is_active
       FROM reader_accounts
@@ -38,6 +39,12 @@ export async function onRequestPost({ request, env }) {
 
     if (Number(user.is_active) === 0) {
       return json({ success: false, error: "This account is temporarily deactivated. Please contact support@wfpundit.uk." }, 403);
+    }
+
+    const countryCode = countryCodeFromRequest(request);
+    if (countryCode) {
+      await env.DB.prepare("UPDATE reader_accounts SET country_code = ? WHERE id = ? AND (country_code IS NULL OR country_code = '')")
+        .bind(countryCode, user.id).run();
     }
 
     const session = await createSession(user.id, env);
