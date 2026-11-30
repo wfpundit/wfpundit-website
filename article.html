@@ -1026,17 +1026,29 @@ function normalizeArticleText(value) {
 // All ordinary text is inserted as text nodes, never as raw HTML.
 function appendSafeArticleInline(target, value) {
   const text = String(value || "");
-  const linkPattern = /\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g;
+  const pattern = /\[([^\]]+)\]\((https:\/\/[^)\s]+)\)|(\*\*[^*]+\*\*|\*[^*]+\*|\+\+[^+]+\+\+|~~[^~]+~~)/g;
   let lastIndex = 0, match;
-  while ((match = linkPattern.exec(text)) !== null) {
+  while ((match = pattern.exec(text)) !== null) {
     if (match.index > lastIndex) target.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
-    const safeUrl = getSafeHttpsUrl(match[2]);
-    if (safeUrl && match[1].trim()) {
-      const link = document.createElement("a");
-      link.href = safeUrl; link.textContent = match[1]; link.target = "_blank"; link.rel = "noopener noreferrer";
-      target.appendChild(link);
-    } else target.appendChild(document.createTextNode(match[0]));
-    lastIndex = linkPattern.lastIndex;
+    if (match[1] !== undefined) {
+      const safeUrl = getSafeHttpsUrl(match[2]);
+      if (safeUrl && match[1].trim()) {
+        const link = document.createElement("a");
+        link.href = safeUrl; link.textContent = match[1]; link.target = "_blank"; link.rel = "noopener noreferrer";
+        target.appendChild(link);
+      } else target.appendChild(document.createTextNode(match[0]));
+    } else {
+      const token = match[3];
+      const strong = token.startsWith("**");
+      const italic = !strong && token.startsWith("*");
+      const underline = token.startsWith("++");
+      const strike = token.startsWith("~~");
+      const tag = strong ? "strong" : italic ? "em" : underline ? "u" : strike ? "s" : "span";
+      const element = document.createElement(tag);
+      element.textContent = token.slice((strong || underline || strike) ? 2 : 1, (strong || underline || strike) ? -2 : -1);
+      target.appendChild(element);
+    }
+    lastIndex = pattern.lastIndex;
   }
   if (lastIndex < text.length) target.appendChild(document.createTextNode(text.slice(lastIndex)));
 }
@@ -1044,6 +1056,8 @@ function renderArticleText(target, value) {
   target.replaceChildren();
   const lines = normalizeArticleText(value).split("\n");
   let paragraphLines = [];
+  let listElement = null;
+  let listType = "";
   function flushParagraph() {
     if (!paragraphLines.length) return;
     const paragraph = document.createElement("p");
@@ -1053,18 +1067,32 @@ function renderArticleText(target, value) {
     });
     target.appendChild(paragraph); paragraphLines=[];
   }
+  function flushList() {
+    if (listElement) { target.appendChild(listElement); listElement=null; listType=""; }
+  }
   lines.forEach(line => {
-    if (!line.trim()) { flushParagraph(); return; }
+    if (!line.trim()) { flushParagraph(); flushList(); return; }
     const h2=line.match(/^##\s+(.+)$/), h3=line.match(/^###\s+(.+)$/), quote=line.match(/^>\s?(.+)$/);
+    const bullet=line.match(/^\s*[-*]\s+(.+)$/), numbered=line.match(/^\s*\d+\.\s+(.+)$/);
     if (h2||h3||quote) {
-      flushParagraph();
+      flushParagraph(); flushList();
       const element=document.createElement(h2?"h2":h3?"h3":"blockquote");
       appendSafeArticleInline(element,(h2||h3||quote)[1].trim());
       target.appendChild(element); return;
     }
+    if (bullet||numbered) {
+      flushParagraph();
+      const nextType=bullet?"ul":"ol";
+      if (listElement && listType!==nextType) flushList();
+      if (!listElement) { listElement=document.createElement(nextType); listType=nextType; }
+      const item=document.createElement("li");
+      appendSafeArticleInline(item,(bullet||numbered)[1]);
+      listElement.appendChild(item); return;
+    }
+    flushList();
     paragraphLines.push(line);
   });
-  flushParagraph();
+  flushParagraph(); flushList();
 }
 
 // Parse the single source field into a maximum of four source entries.
