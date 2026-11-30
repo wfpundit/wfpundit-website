@@ -24,13 +24,15 @@ export async function onRequestGet({ request, env }) {
       WHERE visit_date >= date('now', '-29 days')
     `).first();
 
+    await env.DB.prepare("UPDATE visitor_analytics SET region = 'Unknown', city = 'Unknown' WHERE region != 'Unknown' OR city != 'Unknown'").run();
+
     const locations = await env.DB.prepare(`
-      SELECT country, region, city, COUNT(*) AS visitors
+      SELECT country, COUNT(*) AS visitors
       FROM visitor_analytics
       WHERE visit_date >= date('now', '-29 days')
-      GROUP BY country, region, city
-      HAVING COUNT(*) >= 3
-      ORDER BY visitors DESC, country ASC, region ASC, city ASC
+      GROUP BY country
+      HAVING COUNT(*) >= 1
+      ORDER BY visitors DESC, country ASC
       LIMIT 30
     `).all();
 

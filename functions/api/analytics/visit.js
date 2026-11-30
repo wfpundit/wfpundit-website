@@ -28,7 +28,6 @@ export async function onRequestPost({ request, env }) {
     return json({ success: false, error: "Invalid analytics request." }, 400);
   }
 
-  if (body?.consent !== true) return json({ success: false, error: "Analytics consent is required." }, 400);
   const visitorId = String(body.visitorId || "");
   if (!/^[a-f0-9-]{36}$/i.test(visitorId)) {
     return json({ success: false, error: "Invalid anonymous visitor identifier." }, 400);
@@ -42,8 +41,8 @@ export async function onRequestPost({ request, env }) {
     return text ? text.slice(0, max) : "Unknown";
   };
   const country = clean(cf.country, 2).toUpperCase();
-  const region = clean(cf.region, 100);
-  const city = clean(cf.city, 100);
+  const region = "Unknown";
+  const city = "Unknown";
 
   try {
     await env.DB.prepare("DELETE FROM visitor_analytics WHERE visit_date < date('now', '-35 days')").run();

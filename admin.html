@@ -922,6 +922,7 @@ a:focus-visible{
 <nav class="admin-section-nav" id="adminSectionNav" aria-label="Admin dashboard navigation">
   <div class="admin-section-nav-label">WORKSPACE</div>
   <a href="#visitorAnalyticsPanel" data-admin-nav="visitorAnalyticsPanel"><span aria-hidden="true">◫</span> Analytics</a>
+  <a href="#readerAccountsPanel" data-admin-nav="readerAccountsPanel"><span aria-hidden="true">♙</span> Reader Accounts</a>
   <a href="#collectedNewsPanel" data-admin-nav="collectedNewsPanel"><span aria-hidden="true">▤</span> Collected News</a>
   <a href="#articleEditorPanel" data-admin-nav="articleEditorPanel"><span aria-hidden="true">✎</span> Article Editor</a>
   <a href="#newsletterPreferencesPanel" data-admin-nav="newsletterPreferencesPanel"><span aria-hidden="true">◎</span> Audience</a>
@@ -931,7 +932,7 @@ a:focus-visible{
 
 
 <section class="panel visitor-analytics-panel" id="visitorAnalyticsPanel" aria-labelledby="visitorAnalyticsHeading">
-  <div class="visitor-analytics-heading"><div><div class="analytics-kicker">AUDIENCE INSIGHTS · CONSENT-BASED</div><h2 id="visitorAnalyticsHeading">Visitor Analytics</h2><p class="muted">Anonymous visitors who accepted optional analytics. Locations are approximate and may be affected by VPNs or mobile networks.</p></div><button type="button" class="secondary" id="refreshVisitorAnalyticsButton">REFRESH</button></div>
+  <div class="visitor-analytics-heading"><div><div class="analytics-kicker">AUDIENCE INSIGHTS · COUNTRY-ONLY</div><h2 id="visitorAnalyticsHeading">Visitor Analytics</h2><p class="muted">Anonymous daily visitor counts grouped by approximate country. No city, region or raw IP address is stored in this analytics database.</p></div><button type="button" class="secondary" id="refreshVisitorAnalyticsButton">REFRESH</button></div>
   <p class="muted" id="visitorAnalyticsStatus" role="status" aria-live="polite">Loading visitor analytics…</p>
   <div class="visitor-metric-grid">
     <article class="visitor-metric"><span>Today</span><strong id="visitorToday">—</strong><small>Daily anonymous visitors</small></article>
@@ -939,12 +940,31 @@ a:focus-visible{
     <article class="visitor-metric"><span>Last 30 days</span><strong id="visitorMonth">—</strong><small>Daily unique counts added together</small></article>
   </div>
   <div class="visitor-analytics-lower">
-    <div class="visitor-data-block"><h3>Approximate visitor locations</h3><p class="editor-help">Grouped by country, region and city over the last 30 days.</p><div class="visitor-table-wrap"><table class="visitor-table"><thead><tr><th>Location</th><th>Visitors</th></tr></thead><tbody id="visitorLocationRows"><tr><td colspan="2">Waiting for data…</td></tr></tbody></table></div></div>
+    <div class="visitor-data-block"><h3>Visitors by country</h3><p class="editor-help">Approximate country totals over the last 30 days.</p><div class="visitor-table-wrap"><table class="visitor-table"><thead><tr><th>Country</th><th>Visitors</th></tr></thead><tbody id="visitorLocationRows"><tr><td colspan="2">Waiting for data…</td></tr></tbody></table></div></div>
     <div class="visitor-data-block"><h3>Daily visitors</h3><p class="editor-help">Daily totals for the last 14 days (UTC).</p><div class="visitor-table-wrap"><table class="visitor-table"><thead><tr><th>Date</th><th>Visitors</th></tr></thead><tbody id="visitorDailyRows"><tr><td colspan="2">Waiting for data…</td></tr></tbody></table></div></div>
   </div>
-  <p class="visitor-privacy-note">Privacy safeguards: no raw IP addresses are saved in this analytics table; signed-in readers and administrators are excluded; visitor-level identifiers are hashed server-side and old records are deleted after 35 days. Only aggregate results are shown here.</p>
+  <p class="visitor-privacy-note">Privacy safeguards: only country-level location is recorded; no raw IP addresses, city or region details are saved in this analytics table. Signed-in readers and administrators are excluded, daily visitor identifiers are hashed server-side, and old records are deleted after 35 days.</p>
+
 </section>
 
+<section class="panel" id="readerAccountsPanel" aria-labelledby="readerAccountsHeading">
+  <div class="visitor-analytics-heading">
+    <div>
+      <div class="analytics-kicker">READER RELATIONSHIPS · ACCOUNT SUPPORT</div>
+      <h2 id="readerAccountsHeading">Reader Accounts</h2>
+      <p class="muted">Manage reader accounts when someone contacts WF Pundit for assistance. Verify the request against the registered email address first. Password resets are sent securely to that registered address.</p>
+    </div>
+    <button type="button" class="secondary" id="refreshReaderAccountsButton">REFRESH</button>
+  </div>
+  <p class="muted" id="readerAccountsStatus" role="status" aria-live="polite">Load reader accounts to get started.</p>
+  <div class="visitor-table-wrap">
+    <table class="visitor-table">
+      <thead><tr><th>Reader</th><th>Registered</th><th>Status</th><th>Account actions</th></tr></thead>
+      <tbody id="readerAccountsRows"><tr><td colspan="4">Reader accounts will appear here.</td></tr></tbody>
+    </table>
+  </div>
+  <p class="visitor-privacy-note">Account deletion anonymises the reader's profile and removes private account data. Existing public comments remain visible under “Deleted account” so conversations stay intact. Deactivation signs the reader out and blocks future sign-ins until reactivated.</p>
+</section>
 
 <section class="panel" id="collectedNewsPanel">
   <h2>Collected News</h2>
@@ -1687,6 +1707,83 @@ function updateSubcategories(selected = "") {
 category.addEventListener("change", () => updateSubcategories());
 
 
+
+async function loadReaderAccounts(){
+  const status=$("readerAccountsStatus");
+  const rows=$("readerAccountsRows");
+  const refresh=$("refreshReaderAccountsButton");
+  if(!status||!rows)return;
+  status.textContent="Loading reader accounts…";
+  if(refresh)refresh.disabled=true;
+  try{
+    const response=await fetch("/api/admin/users",{credentials:"same-origin",cache:"no-store"});
+    const result=await response.json();
+    if(!response.ok||!result.success)throw new Error(result.error||"Unable to load reader accounts.");
+    rows.replaceChildren();
+    const users=Array.isArray(result.users)?result.users:[];
+    if(!users.length){
+      const tr=document.createElement("tr"),td=document.createElement("td");
+      td.colSpan=4;td.textContent="No reader accounts found.";tr.appendChild(td);rows.appendChild(tr);
+    }else{
+      users.forEach(user=>{
+        const tr=document.createElement("tr");
+        const reader=document.createElement("td");
+        const strong=document.createElement("strong");strong.textContent=user.display_name||"Reader";
+        const email=document.createElement("div");email.className="editor-help";email.textContent=user.email||"";
+        reader.append(strong,email);
+        const registered=document.createElement("td");registered.textContent=user.created_at?new Date(user.created_at).toLocaleDateString("en-GB"):"—";
+        const state=document.createElement("td");state.textContent=Number(user.is_active)===0?"Deactivated":"Active";
+        const actions=document.createElement("td");
+        const group=document.createElement("div");group.style.cssText="display:flex;flex-wrap:wrap;gap:6px;min-width:220px";
+        const add=(action,label,style)=>{
+          const button=document.createElement("button");button.type="button";button.textContent=label;
+          button.className=style||"secondary";button.dataset.userAction=action;button.dataset.userId=String(user.id);
+          button.style.cssText="padding:7px 9px;font-size:10px;min-height:32px";
+          group.appendChild(button);
+        };
+        add("reset_password","SEND RESET LINK","secondary");
+        if(Number(user.is_active)===0)add("reactivate","REACTIVATE","secondary");
+        else add("deactivate","DEACTIVATE","secondary");
+        add("delete","DELETE ACCOUNT","secondary");
+        actions.appendChild(group);tr.append(reader,registered,state,actions);rows.appendChild(tr);
+      });
+    }
+    status.textContent="Showing "+users.length+" reader account"+(users.length===1?"":"s")+".";
+  }catch(error){status.textContent=error.message||"Unable to load reader accounts.";}
+  finally{if(refresh)refresh.disabled=false;}
+}
+$("refreshReaderAccountsButton")?.addEventListener("click",loadReaderAccounts);
+$("readerAccountsRows")?.addEventListener("click",async event=>{
+  const button=event.target.closest("[data-user-action]");
+  if(!button||button.disabled)return;
+  const action=button.dataset.userAction;
+  const userId=Number(button.dataset.userId);
+  const row=button.closest("tr");
+  const email=row?.querySelector(".editor-help")?.textContent||"this reader";
+  const prompts={
+    reset_password:"Send a password-reset link to "+email+"?",
+    deactivate:"Temporarily deactivate "+email+"? They will be signed out.",
+    reactivate:"Reactivate "+email+"'s account?",
+    delete:"Permanently anonymise and remove private account data for "+email+"? Their public comments will remain under “Deleted account”."
+  };
+  if(!Number.isSafeInteger(userId)||!confirm(prompts[action]||"Continue with this account action?"))return;
+  button.disabled=true;button.textContent="PLEASE WAIT…";
+  try{
+    const response=await fetch("/api/admin/users",{
+      method:"POST",credentials:"same-origin",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({action,userId})
+    });
+    const result=await response.json();
+    if(!response.ok||!result.success)throw new Error(result.error||"Account action failed.");
+    $("readerAccountsStatus").textContent=result.message||"Account updated.";
+    await loadReaderAccounts();
+  }catch(error){
+    $("readerAccountsStatus").textContent=error.message||"Account action failed.";
+    button.disabled=false;button.textContent="TRY AGAIN";
+  }
+});
+
 async function loadVisitorAnalytics(){
   const status=$("visitorAnalyticsStatus");
   const refresh=$("refreshVisitorAnalyticsButton");
@@ -1705,11 +1802,11 @@ async function loadVisitorAnalytics(){
     const locations=Array.isArray(result.locations)?result.locations:[];
     if(!locations.length){
       const tr=document.createElement("tr"),td=document.createElement("td");
-      td.colSpan=2;td.textContent="No consented visitor data yet.";tr.appendChild(td);locationRows.appendChild(tr);
+      td.colSpan=2;td.textContent="No anonymous visitor data yet.";tr.appendChild(td);locationRows.appendChild(tr);
     }else{
       locations.forEach(item=>{
         const tr=document.createElement("tr"),place=document.createElement("td"),count=document.createElement("td");
-        place.textContent=[item.city,item.region,item.country].filter(v=>v&&v!=="Unknown").join(", ")||"Location unavailable";
+        place.textContent=item.country&&item.country!=="Unknown"?item.country:"Country unavailable";
         count.textContent=Number(item.visitors||0).toLocaleString("en-GB");
         tr.append(place,count);locationRows.appendChild(tr);
       });
@@ -1728,7 +1825,7 @@ async function loadVisitorAnalytics(){
         tr.append(date,count);dailyRows.appendChild(tr);
       });
     }
-    status.textContent="Updated just now · Counts include only anonymous visitors who accepted optional analytics. Data is retained for up to 35 days.";
+    status.textContent="Updated just now · Anonymous daily visits are grouped by country only. Data is retained for up to 35 days.";
   }catch(error){
     status.textContent=error.message||"Unable to load visitor analytics.";
   }finally{
@@ -1777,6 +1874,7 @@ async function checkAdminSession() {
 
     adminSessionReady = true;
     loadVisitorAnalytics();
+    loadReaderAccounts();
     toolsPanel.hidden = false;
     loadButton.disabled = false;
     status.textContent =

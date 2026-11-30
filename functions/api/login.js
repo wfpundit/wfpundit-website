@@ -1,4 +1,4 @@
-import { createSession, json, readJson, validOrigin, verifyPassword } from "./_auth.js";
+import { createSession, ensureAccountStatusColumn, json, readJson, validOrigin, verifyPassword } from "./_auth.js";
 
 export async function onRequestPost({ request, env }) {
   if (!validOrigin(request)) {
@@ -24,8 +24,9 @@ export async function onRequestPost({ request, env }) {
   }
 
   try {
+    await ensureAccountStatusColumn(env);
     const user = await env.DB.prepare(`
-      SELECT id, email, display_name, password_hash
+      SELECT id, email, display_name, password_hash, is_active
       FROM reader_accounts
       WHERE email = ?
       LIMIT 1
@@ -33,6 +34,10 @@ export async function onRequestPost({ request, env }) {
 
     if (!user || !(await verifyPassword(password, user.password_hash))) {
       return json({ success: false, error: "Incorrect email or password." }, 401);
+    }
+
+    if (Number(user.is_active) === 0) {
+      return json({ success: false, error: "This account is temporarily deactivated. Please contact support@wfpundit.uk." }, 403);
     }
 
     const session = await createSession(user.id, env);
