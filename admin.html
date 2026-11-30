@@ -647,6 +647,18 @@ label{font-size:12px;letter-spacing:.015em}
 
 
 
+
+/* MEDIA UPLOAD CENTRE — KEEP ALL ARTICLE MEDIA CONTROLS TOGETHER */
+.media-upload-group{min-width:0;margin-top:14px;padding:15px;border:1px solid var(--border);border-radius:13px;background:rgba(8,18,34,.22)}
+body.light .media-upload-group{background:rgba(40,120,232,.035)}
+.media-upload-group-heading{display:flex;align-items:center;gap:11px;margin-bottom:8px}
+.media-upload-number{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,#25b9d8,#1769e8);color:#fff;font-size:11px;font-weight:950}
+.media-upload-group-heading strong{display:block;font-size:13px;font-weight:900}
+.media-upload-group-heading p{margin:4px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
+.media-upload-group>label:first-of-type{margin-top:12px}
+.media-upload-group .actions{margin-top:10px}
+@media(max-width:600px){.media-upload-group{padding:12px;border-radius:11px}.media-upload-group .actions button{max-width:100%}}
+
 /* PREMIUM MULTI-MEDIA EDITOR */
 .media-studio{margin:22px 0;padding:clamp(16px,2.8vw,24px);border:1px solid rgba(65,145,225,.3);border-radius:16px;background:linear-gradient(145deg,rgba(40,120,232,.10),rgba(17,29,48,.28))}
 .media-studio-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:14px}
@@ -1536,54 +1548,78 @@ Official Club Website — https://example.com"></textarea>
     </select>
     <p class="editor-help">Choose <strong>Published</strong> to publish immediately after confirmation. Choose <strong>Draft</strong> to save without showing it to readers.</p>
 
-    <label for="photo">Featured Article Photo</label>
-    <input id="photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
-
-    <div class="actions">
-      <button type="button" id="uploadButton">CHOOSE &amp; UPLOAD PHOTO</button>
-    </div>
-
-    <label class="watermark-option" for="applyWfWatermark">
-      <input id="applyWfWatermark" type="checkbox">
-      Add WF Pundit watermark to this photo
-    </label>
-    <label class="watermark-option" for="photoRightsConfirmed">
-      <input id="photoRightsConfirmed" type="checkbox">
-      I own this photo or have permission to modify it
-    </label>
-    <p class="watermark-note">The watermark is embedded in a separate uploaded copy. Your original file stays unchanged. Only watermark photos you own or are authorised to modify.</p>
-    <div class="actions">
-      <button type="button" class="secondary" id="watermarkRemoteButton">WATERMARK AUTHORISED IMAGE URL</button>
-    </div>
-    <p class="watermark-note">For a collected publisher image, this button attempts to load the image when the publisher allows it. If the publisher blocks access, upload your authorised image file instead.</p>
-    <div id="previewWrap">
-      <img id="preview" alt="Article image preview">
-      <p id="photoPreviewStatus" class="watermark-note" role="status" aria-live="polite">No featured photo selected.</p>
-      <div id="wfWatermarkPreview" aria-hidden="true">
-        <span>wf_pundit</span><span class="verified">✓</span>
-      </div>
-    </div>
-
-
     <section class="media-studio" aria-labelledby="mediaStudioHeading">
-      <div class="media-studio-heading"><div><span class="media-kicker">EDITORIAL MEDIA</span><h3 id="mediaStudioHeading">Photo gallery & video</h3><p class="editor-help">Add up to 12 extra photographs, then attach a YouTube/Vimeo embed or upload a video file.</p></div><span class="media-studio-icon">✦</span></div>
-      <label for="galleryPhotos">Additional article photographs</label>
-      <input id="galleryPhotos" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
-      <div class="actions"><button type="button" id="uploadGalleryButton">UPLOAD SELECTED PHOTOS</button></div>
-      <div id="galleryPreviewList" class="gallery-preview-list" aria-live="polite"><p class="muted">No additional photographs added yet.</p></div>
-      <label for="articleVideoUrl">YouTube or Vimeo video link</label>
-      <input id="articleVideoUrl" type="url" maxlength="2048" placeholder="https://www.youtube.com/watch?v=... or https://vimeo.com/...">
-      <p class="editor-help">Only YouTube and Vimeo video links are accepted for embeds.</p>
-      <label for="articleVideoFile">Or upload a video file</label>
-      <input id="articleVideoFile" type="file" accept="video/mp4,video/webm,video/quicktime">
-      <div class="actions"><button type="button" id="uploadVideoButton" class="secondary">UPLOAD VIDEO FILE</button></div>
-      <p id="videoUploadStatus" class="editor-help" role="status" aria-live="polite">Direct video uploads are securely stored with Cloudinary.</p>
-      <div id="articleVideoPreview" class="video-preview" aria-live="polite" hidden></div>
-      <input type="hidden" id="articleVideoType" value="">
-    </section>
+      <div class="media-studio-heading">
+        <div>
+          <span class="media-kicker">EDITORIAL MEDIA</span>
+          <h3 id="mediaStudioHeading">Media Upload Centre</h3>
+          <p class="editor-help">Manage your featured photo, additional article photographs, videos and image URLs together in one place. All existing upload options are retained.</p>
+        </div>
+        <span class="media-studio-icon" aria-hidden="true">✦</span>
+      </div>
 
-    <label for="imageUrl">Featured Image URL</label>
-    <input id="imageUrl" type="url" placeholder="Uploaded image URL">
+      <div class="media-upload-group">
+        <div class="media-upload-group-heading">
+          <span class="media-upload-number">01</span>
+          <div><strong>Featured article photo</strong><p>Upload the main image displayed with your article.</p></div>
+        </div>
+        <label for="photo">Featured Article Photo</label>
+        <input id="photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+        <div class="actions">
+          <button type="button" id="uploadButton">CHOOSE &amp; UPLOAD PHOTO</button>
+        </div>
+        <label class="watermark-option" for="applyWfWatermark">
+          <input id="applyWfWatermark" type="checkbox">
+          Add WF Pundit watermark to this photo
+        </label>
+        <label class="watermark-option" for="photoRightsConfirmed">
+          <input id="photoRightsConfirmed" type="checkbox">
+          I own this photo or have permission to modify it
+        </label>
+        <p class="watermark-note">The watermark is embedded in a separate uploaded copy. Your original file stays unchanged. Only watermark photos you own or are authorised to modify.</p>
+        <div class="actions">
+          <button type="button" class="secondary" id="watermarkRemoteButton">WATERMARK AUTHORISED IMAGE URL</button>
+        </div>
+        <p class="watermark-note">For a collected publisher image, this button attempts to load the image when the publisher allows it. If the publisher blocks access, upload your authorised image file instead.</p>
+        <div id="previewWrap">
+          <img id="preview" alt="Article image preview">
+          <p id="photoPreviewStatus" class="watermark-note" role="status" aria-live="polite">No featured photo selected.</p>
+          <div id="wfWatermarkPreview" aria-hidden="true">
+            <span>wf_pundit</span><span class="verified">✓</span>
+          </div>
+        </div>
+        <label for="imageUrl">Featured Image URL</label>
+        <input id="imageUrl" type="url" placeholder="Uploaded image URL">
+        <p class="editor-help">The URL of the featured image is kept here and can also be populated when you upload a photo or select a collected story.</p>
+      </div>
+
+      <div class="media-upload-group">
+        <div class="media-upload-group-heading">
+          <span class="media-upload-number">02</span>
+          <div><strong>Additional article photographs</strong><p>Add and manage up to 12 extra images for the article gallery.</p></div>
+        </div>
+        <label for="galleryPhotos">Additional article photographs</label>
+        <input id="galleryPhotos" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
+        <div class="actions"><button type="button" id="uploadGalleryButton">UPLOAD SELECTED PHOTOS</button></div>
+        <div id="galleryPreviewList" class="gallery-preview-list" aria-live="polite"><p class="muted">No additional photographs added yet.</p></div>
+      </div>
+
+      <div class="media-upload-group">
+        <div class="media-upload-group-heading">
+          <span class="media-upload-number">03</span>
+          <div><strong>Article video</strong><p>Embed a YouTube/Vimeo video or upload a video file directly.</p></div>
+        </div>
+        <label for="articleVideoUrl">YouTube or Vimeo video link</label>
+        <input id="articleVideoUrl" type="url" maxlength="2048" placeholder="https://www.youtube.com/watch?v=... or https://vimeo.com/...">
+        <p class="editor-help">Only YouTube and Vimeo video links are accepted for embeds.</p>
+        <label for="articleVideoFile">Or upload a video file</label>
+        <input id="articleVideoFile" type="file" accept="video/mp4,video/webm,video/quicktime">
+        <div class="actions"><button type="button" id="uploadVideoButton" class="secondary">UPLOAD VIDEO FILE</button></div>
+        <p id="videoUploadStatus" class="editor-help" role="status" aria-live="polite">Direct video uploads are securely stored with Cloudinary.</p>
+        <div id="articleVideoPreview" class="video-preview" aria-live="polite" hidden></div>
+        <input type="hidden" id="articleVideoType" value="">
+      </div>
+    </section>
 
     <div class="actions">
       <button type="submit" id="saveButton">SAVE AS DRAFT</button>
