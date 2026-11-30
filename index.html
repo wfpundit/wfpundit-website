@@ -2774,7 +2774,6 @@ Welcome to WF Pundit — your destination for women's football news, breaking st
 
 <div class="carousel-controls">
 <button class="carousel-button" id="newsPrev" type="button" aria-label="Previous stories">‹</button>
-<span class="carousel-status" id="carouselStatus">0 / 0</span>
 <button class="carousel-button" id="newsNext" type="button" aria-label="Next stories">›</button>
 </div>
 
@@ -3115,7 +3114,7 @@ const empty=$('#empty');
 const newsGrid=$('#newsGrid');
 const newsPrev=$('#newsPrev');
 const newsNext=$('#newsNext');
-const carouselStatus=$('#carouselStatus');let active='all';
+let active='all';
 let newsAutoTimer=null;
 let userInteracting=false;
 let feedMessage='No published stories yet. New WF Pundit articles will appear here.';
@@ -3134,12 +3133,10 @@ const c=visibleNewsCards();
 const n=c.length;
 
 if(!n){
-carouselStatus.textContent='0 / 0';
 newsPrev.disabled=newsNext.disabled=true;
 return;
 }
 
-carouselStatus.textContent=Math.min(Math.round(newsGrid.scrollLeft/Math.max(newsStep(),1))+1,n)+' / '+n;
 newsPrev.disabled=newsNext.disabled=n<2;
 }
 
