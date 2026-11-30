@@ -1,36 +1,27 @@
 import { adminAuthorised } from "./_auth.js";
 
-
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "Content-Type": "application/json" }
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store"
+    }
   });
-}
-
-
-function bytesToBase64(bytes) {
-  let binary = "";
-  const chunkSize = 0x8000;
-
-  for (let i = 0; i < bytes.length; i += chunkSize) {
-    binary += String.fromCharCode(
-      ...bytes.subarray(i, i + chunkSize)
-    );
-  }
-
-  return btoa(binary);
 }
 
 export async function onRequestPost({ request, env }) {
   if (!(await adminAuthorised(request, env))) {
-    return json({ error: "Unauthorised" }, 401);
+    return json({ success: false, error: "Unauthorised" }, 401);
   }
 
-  if (!env.GITHUB_TOKEN) {
+  // The MEDIA_BUCKET binding points to the private R2 bucket. Objects are
+  // delivered publicly only through the configured media.wfpundit.uk domain.
+  if (!env.MEDIA_BUCKET || typeof env.MEDIA_BUCKET.put !== "function") {
     return json({
-      error: "Photo storage is not configured. Check GITHUB_TOKEN in Cloudflare Pages."
-    }, 500);
+      success: false,
+      error: "R2 photo storage is not configured. Check the MEDIA_BUCKET binding in Cloudflare Pages."
+    }, 503);
   }
 
   try {
@@ -38,7 +29,7 @@ export async function onRequestPost({ request, env }) {
     const file = form.get("photo");
 
     if (!file || typeof file.arrayBuffer !== "function") {
-      return json({ error: "Please choose a photo first." }, 400);
+      return json({ success: false, error: "Please choose a photo first." }, 400);
     }
 
     const allowedTypes = {
@@ -47,91 +38,65 @@ export async function onRequestPost({ request, env }) {
       "image/webp": "webp",
       "image/gif": "gif"
     };
-
     const extension = allowedTypes[file.type];
 
     if (!extension) {
       return json({
+        success: false,
         error: "Please use a JPG, PNG, WEBP, or GIF image."
       }, 400);
     }
 
-    // Maximum upload size: 24 MB
+    // Keep the existing admin upload limit while moving storage from GitHub to R2.
     const MAX_FILE_SIZE = 24 * 1024 * 1024;
+
+    if (file.size < 1) {
+      return json({ success: false, error: "The selected photo is empty." }, 400);
+    }
 
     if (file.size > MAX_FILE_SIZE) {
       return json({
+        success: false,
         error: "Please choose an image smaller than 24 MB."
-      }, 400);
+      }, 413);
     }
 
-    if (file.size === 0) {
-      return json({
-        error: "The selected photo is empty."
-      }, 400);
-    }
+    const filename = `wf-pundit-${Date.now()}-${crypto.randomUUID().replace(/-/g, "").slice(0, 12)}.${extension}`;
+    const objectKey = `uploads/${filename}`;
 
-    const bytes = new Uint8Array(await file.arrayBuffer());
-
-    const filename =
-      `wf-pundit-${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${extension}`;
-
-    const path = `uploads/${filename}`;
-
-    const githubResponse = await fetch(
-      `https://api.github.com/repos/wfpundit/wfpundit-website/contents/${path}`,
-      {
-        method: "PUT",
-        headers: {
-          "Authorization": `Bearer ${env.GITHUB_TOKEN}`,
-          "Accept": "application/vnd.github+json",
-          "X-GitHub-Api-Version": "2022-11-28",
-          "User-Agent": "WF-Pundit-Website",
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          message: `Add article image ${filename}`,
-          content: bytesToBase64(bytes),
-          branch: "main"
-        })
+    await env.MEDIA_BUCKET.put(objectKey, await file.arrayBuffer(), {
+      httpMetadata: {
+        contentType: file.type,
+        contentDisposition: "inline",
+        cacheControl: "public, max-age=31536000, immutable"
+      },
+      customMetadata: {
+        site: "WF Pundit",
+        originalName: String(file.name || "article-photo").slice(0, 180)
       }
-    );
+    });
 
-    const responseText = await githubResponse.text();
+    const mediaBaseUrl = String(
+      env.MEDIA_PUBLIC_BASE_URL || "https://media.wfpundit.uk"
+    ).trim().replace(/\/+$/, "");
 
-    let result = {};
-
-    try {
-      result = responseText ? JSON.parse(responseText) : {};
-    } catch {
-      result = { message: responseText.slice(0, 500) };
-    }
-
-    if (!githubResponse.ok) {
+    if (!/^https:\/\//i.test(mediaBaseUrl)) {
       return json({
-        error: `GitHub upload error (${githubResponse.status}): ${
-          result.message || "Unknown GitHub error"
-        }`
-      }, 502);
-    }
-
-    const imageUrl = `https://www.wfpundit.uk/${path}`;
-
-    if (!imageUrl) {
-      return json({
-        error: "GitHub saved the photo but did not return an image link."
-      }, 502);
+        success: false,
+        error: "The configured media domain must use HTTPS."
+      }, 500);
     }
 
     return json({
       success: true,
-      image_url: imageUrl
+      image_url: `${mediaBaseUrl}/${objectKey}`,
+      storage: "r2"
     });
-
   } catch (error) {
+    console.error("WF Pundit R2 photo upload failed:", error);
     return json({
-      error: "Photo upload failed: " +
-        (error.message || "Unknown server error")
+      success: false,
+      error: "Photo upload failed. Please try again."
     }, 500);
   }
 }
