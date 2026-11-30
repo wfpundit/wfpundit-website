@@ -1,6 +1,66 @@
 import { adminAuthorised, ensureAccountStatusColumn, hashPassword, json, readJson, validOrigin } from "../_auth.js";
+import { ensureNewsletterSubscribersTable } from "../_newsletter.js";
 
 const DELETED_EMAIL = id => "deleted-account-" + id + "@deleted.wfpundit.invalid";
+
+async function unlinkBrevoNewsletter(env, email) {
+  const listId = Number(env.BREVO_LIST_ID);
+  if (!env.BREVO_API_KEY || !Number.isSafeInteger(listId) || listId < 1 || !email) return;
+  const response = await fetch(
+    "https://api.brevo.com/v3/contacts/" + encodeURIComponent(email),
+    {
+      method: "PUT",
+      headers: {
+        "api-key": env.BREVO_API_KEY,
+        "Content-Type": "application/json",
+        "accept": "application/json"
+      },
+      body: JSON.stringify({ unlinkListIds: [listId] })
+    }
+  );
+  if (!response.ok && response.status !== 404) {
+    throw new Error("Brevo newsletter removal failed (" + response.status + "): " + (await response.text()).slice(0, 300));
+  }
+}
+
+async function removeNewsletterSubscription(env, userId, email) {
+  await ensureNewsletterSubscribersTable(env);
+  const subscriptions = await env.DB.prepare(
+    "SELECT email FROM newsletter_subscribers WHERE account_id = ? OR lower(email) = lower(?)"
+  ).bind(userId, email).all();
+
+  // Remove from the WF Pundit Brevo list as well as the D1 source of truth.
+  for (const item of subscriptions.results || []) {
+    try { await unlinkBrevoNewsletter(env, item.email); }
+    catch (error) { console.error("Brevo list removal warning:", error); }
+  }
+  await env.DB.prepare(
+    "DELETE FROM newsletter_subscribers WHERE account_id = ? OR lower(email) = lower(?)"
+  ).bind(userId, email).run();
+}
+
+async function cleanPreviouslyDeletedNewsletterSubscriptions(env) {
+  await ensureNewsletterSubscribersTable(env);
+  const oldSubscriptions = await env.DB.prepare(`
+    SELECT ns.email
+    FROM newsletter_subscribers ns
+    INNER JOIN reader_accounts ra ON ra.id = ns.account_id
+    WHERE ra.email LIKE 'deleted-account-%@deleted.wfpundit.invalid'
+  `).all();
+
+  for (const item of oldSubscriptions.results || []) {
+    try { await unlinkBrevoNewsletter(env, item.email); }
+    catch (error) { console.error("Brevo cleanup warning for previously deleted account:", error); }
+  }
+
+  await env.DB.prepare(`
+    DELETE FROM newsletter_subscribers
+    WHERE account_id IN (
+      SELECT id FROM reader_accounts
+      WHERE email LIKE 'deleted-account-%@deleted.wfpundit.invalid'
+    )
+  `).run();
+}
 
 async function removePrivateAccountData(env, userId) {
   const statements = [
@@ -28,14 +88,19 @@ export async function onRequestGet({ request, env }) {
   }
   try {
     await ensureAccountStatusColumn(env);
+    await cleanPreviouslyDeletedNewsletterSubscriptions(env);
     const result = await env.DB.prepare(`
       SELECT id, email, display_name, email_verified_at, created_at,
              COALESCE(is_active, 1) AS is_active
       FROM reader_accounts
       WHERE email NOT LIKE 'deleted-account-%@deleted.wfpundit.invalid'
+        AND (? = '' OR lower(email) != lower(?))
       ORDER BY created_at DESC
       LIMIT 500
-    `).all();
+    `).bind(
+      String(env.SITE_ADMIN_EMAIL || '').trim(),
+      String(env.SITE_ADMIN_EMAIL || '').trim()
+    ).all();
     return json({ success: true, users: result.results || [] });
   } catch (error) {
     console.error("Admin reader list failed:", error);
@@ -70,6 +135,12 @@ export async function onRequestPost({ request, env }) {
       return json({ success: false, error: "Reader account not found." }, 404);
     }
 
+    // Protect the configured site administrator from all reader-management actions.
+    const protectedAdminEmail = String(env.SITE_ADMIN_EMAIL || "").trim().toLowerCase();
+    if (protectedAdminEmail && String(user.email || "").trim().toLowerCase() === protectedAdminEmail) {
+      return json({ success: false, error: "The site administrator account is protected and cannot be changed here." }, 403);
+    }
+
     if (action === "reset_password") {
       const resetResponse = await fetch(new URL("/api/request-password-reset", request.url), {
         method: "POST",
@@ -97,6 +168,10 @@ export async function onRequestPost({ request, env }) {
       return json({ success: true, message: "The account has been reactivated." });
     }
 
+    // Remove newsletter delivery before anonymising the email. This covers
+    // both the D1 subscriber record and the WF Pundit Brevo mailing list.
+    await removeNewsletterSubscription(env, userId, user.email);
+
     // Preserve public conversation history. The reader row remains as an
     // anonymised author record so existing comments display "Deleted account".
     await removePrivateAccountData(env, userId);
@@ -108,7 +183,7 @@ export async function onRequestPost({ request, env }) {
       WHERE id = ?
     `).bind(DELETED_EMAIL(userId), replacementPassword, userId).run();
 
-    return json({ success: true, message: "The account has been anonymised and deactivated. Existing comments remain under “Deleted account”." });
+    return json({ success: true, message: "The account has been anonymised and deactivated. Its WF Pundit newsletter subscription has been removed. Existing comments remain under “Deleted account”." });
   } catch (error) {
     console.error("Admin reader account action failed:", error);
     return json({ success: false, error: "Unable to complete this account action." }, 500);
