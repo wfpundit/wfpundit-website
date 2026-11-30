@@ -1,4 +1,4 @@
-import { adminAuthorised, ensureAccountStatusColumn, hashPassword, json, readJson, validOrigin } from "../_auth.js";
+import { adminAuthorised, ensureAccountStatusColumn, ensureAccountCountryColumn, hashPassword, json, readJson, validOrigin } from "../_auth.js";
 
 const DELETED_EMAIL = id => "deleted-account-" + id + "@deleted.wfpundit.invalid";
 
@@ -28,14 +28,17 @@ export async function onRequestGet({ request, env }) {
   }
   try {
     await ensureAccountStatusColumn(env);
+    await ensureAccountCountryColumn(env);
+    const adminEmail = String(env.SITE_ADMIN_EMAIL || "").trim().toLowerCase();
     const result = await env.DB.prepare(`
-      SELECT id, email, display_name, email_verified_at, created_at,
+      SELECT id, email, display_name, email_verified_at, created_at, country_code,
              COALESCE(is_active, 1) AS is_active
       FROM reader_accounts
       WHERE email NOT LIKE 'deleted-account-%@deleted.wfpundit.invalid'
+        AND (? = '' OR lower(email) != ?)
       ORDER BY created_at DESC
       LIMIT 500
-    `).all();
+    `).bind(adminEmail, adminEmail).all();
     return json({ success: true, users: result.results || [] });
   } catch (error) {
     console.error("Admin reader list failed:", error);
