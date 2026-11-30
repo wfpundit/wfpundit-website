@@ -29,6 +29,7 @@ export async function onRequestGet({ request, env }) {
       FROM visitor_analytics
       WHERE visit_date >= date('now', '-29 days')
       GROUP BY country, region, city
+      HAVING COUNT(*) >= 3
       ORDER BY visitors DESC, country ASC, region ASC, city ASC
       LIMIT 30
     `).all();
