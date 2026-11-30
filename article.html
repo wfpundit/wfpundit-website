@@ -607,6 +607,77 @@ h1{
   .article-gallery img{transition:none}
 }
 
+
+/* REFINED READING EXPERIENCE */
+.site-header{isolation:isolate}
+.article-reading-progress{
+  position:absolute;left:0;right:0;bottom:0;height:3px;
+  overflow:hidden;background:color-mix(in srgb,var(--line) 75%,transparent);
+  pointer-events:none;
+}
+.article-reading-progress span{
+  display:block;width:100%;height:100%;transform:scaleX(0);
+  transform-origin:left center;
+  background:linear-gradient(90deg,var(--blue),#76c7ff);
+  box-shadow:0 0 12px color-mix(in srgb,var(--blue) 55%,transparent);
+  transition:transform .08s linear;
+}
+.article-brandline{min-height:30px}
+.article-brandmark{flex:0 0 27px}
+.article-image{
+  display:block;width:100%;height:auto;max-height:min(68vh,680px);
+  object-fit:contain;object-position:center;
+  background:var(--panel-soft);
+  outline:1px solid color-mix(in srgb,var(--line) 75%,transparent);
+  outline-offset:-1px;
+}
+.article-content{
+  max-width:760px;
+  margin:clamp(28px,4vw,42px) auto 0;
+  font-size:clamp(16px,1.45vw,18px);
+  line-height:1.92;
+  letter-spacing:.002em;
+}
+.article-content a{font-weight:700}
+.article-engagement,.article-actions{max-width:760px}
+.article-gallery figure{transition:border-color .2s,box-shadow .2s}
+.article-gallery figure:hover{
+  border-color:color-mix(in srgb,var(--blue) 65%,var(--line));
+  box-shadow:0 14px 30px #0004;
+}
+.comments{scroll-margin-top:90px}
+.comments h2{display:flex;align-items:center;gap:12px}
+.comments h2::after{
+  content:"";display:block;flex:1;height:1px;
+  background:linear-gradient(90deg,var(--blue),transparent);
+}
+.keep-reading{
+  position:relative;overflow:hidden;
+  border-color:color-mix(in srgb,var(--blue) 28%,var(--line));
+  background:
+    linear-gradient(145deg,color-mix(in srgb,var(--blue) 8%,transparent),transparent 42%),
+    var(--panel);
+}
+.keep-reading-head{align-items:center}
+.keep-reading-head h2{letter-spacing:-.045em}
+.story-stream-card{box-shadow:0 8px 22px #0002}
+.story-stream-card img{transition:transform .35s ease}
+.story-stream-card:hover img{transform:scale(1.025)}
+.story-stream-copy{padding:15px}
+.story-stream-card h3{font-size:15px;line-height:1.45}
+body.light-mode .article-reading-progress{background:#dbe5f0}
+body.light-mode .article-reading-progress span{background:linear-gradient(90deg,#2869b3,#65a9ed)}
+@media(max-width:640px){
+  .article-reading-progress{height:2px}
+  .article-content{font-size:16px;line-height:1.85;margin-top:26px}
+  .article-image{max-height:62vh}
+  .story-stream-copy{padding:13px}
+}
+@media(prefers-reduced-motion:reduce){
+  .article-reading-progress span,.article-gallery figure,.story-stream-card img{transition:none}
+  .story-stream-card:hover img{transform:none}
+}
+
 </style>
 </head>
 
@@ -616,6 +687,9 @@ h1{
   <div class="header-actions">
     <a class="back-link" href="/">← HOME</a>
     <button class="theme-toggle" id="themeToggle" type="button">☀️ Light Mode</button>
+  </div>
+  <div class="article-reading-progress" id="articleReadingProgress" role="progressbar" aria-label="Article reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <span id="articleReadingProgressFill"></span>
   </div>
 </header>
 
@@ -1564,10 +1638,17 @@ if (shareMoreApps) shareMoreApps.addEventListener("click", openDeviceShareSheet)
 function renderArticleMedia(article){
  articleGallery.replaceChildren();articleGallery.hidden=true;let gallery=[];
  try{gallery=Array.isArray(article.gallery_json)?article.gallery_json:JSON.parse(article.gallery_json||"[]");}catch{gallery=[];}
- gallery.filter(item=>item&&typeof item.url==="string"&&getSafeHttpsUrl(item.url)).slice(0,12).forEach((item,index)=>{
-  const figure=document.createElement("figure"),img=document.createElement("img"),caption=document.createElement("figcaption");
+ gallery.filter(item=>item&&typeof item.url==="string"&&getSafeHttpsUrl(item.url)).slice(0,12).forEach(item=>{
+  const figure=document.createElement("figure"),img=document.createElement("img");
   img.src=getSafeHttpsUrl(item.url);img.alt=String(item.caption||article.title||"Women's football gallery photo");img.loading="lazy";
-  caption.textContent=String(item.caption||("Photo "+(index+1)));figure.append(img,caption);articleGallery.appendChild(figure);
+  figure.appendChild(img);
+  const captionText=String(item.caption||"").trim();
+  if(captionText){
+   const caption=document.createElement("figcaption");
+   caption.textContent=captionText;
+   figure.appendChild(caption);
+  }
+  articleGallery.appendChild(figure);
  });
  articleGallery.hidden=!articleGallery.childElementCount;articleVideo.replaceChildren();articleVideo.hidden=true;
  const raw=String(article.video_url||"").trim();if(!raw)return;let url;try{url=new URL(raw);}catch{return;}if(url.protocol!=="https:")return;
@@ -1637,6 +1718,7 @@ async function loadArticle() {
     articleStatus.hidden = true;
     articleContent.hidden = false;
     commentsSection.hidden = false;
+    updateArticleReadingProgress();
 
     await loadComments();
 
@@ -1756,6 +1838,20 @@ async function loadKeepReading(){
   else button.hidden=false;
  }catch(error){console.warn("Keep-reading feed unavailable:",error);}
 }
+
+
+const articleReadingProgress = document.getElementById("articleReadingProgress");
+const articleReadingProgressFill = document.getElementById("articleReadingProgressFill");
+function updateArticleReadingProgress(){
+  if(!articleReadingProgress||!articleReadingProgressFill||!articleContent||articleContent.hidden)return;
+  const pageTop=articleContent.getBoundingClientRect().top+window.scrollY;
+  const pageHeight=Math.max(1,articleContent.offsetHeight-window.innerHeight);
+  const progress=Math.max(0,Math.min(1,(window.scrollY-pageTop)/pageHeight));
+  articleReadingProgressFill.style.transform="scaleX("+progress+")";
+  articleReadingProgress.setAttribute("aria-valuenow",String(Math.round(progress*100)));
+}
+window.addEventListener("scroll",updateArticleReadingProgress,{passive:true});
+window.addEventListener("resize",updateArticleReadingProgress);
 
 async function initialisePage() {
   await checkLogin();
