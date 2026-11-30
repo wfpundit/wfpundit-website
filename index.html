@@ -2484,6 +2484,49 @@ body.light-mode .matchday-friendly-note{background:linear-gradient(90deg,#edf5fd
   #latest .news-card,#latest .news-card .thumb img{transition:none}
 }
 </style>
+
+<style>
+/* WF PUNDIT PREMIUM HOMEPAGE CONTACT DESK */
+.wf-contact-section{padding-top:42px;padding-bottom:48px}
+.wf-contact-shell{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);min-height:420px;overflow:hidden;border:1px solid #31465f;border-radius:22px;background:linear-gradient(135deg,#14263a 0%,#0d1929 58%,#0a1421 100%);box-shadow:0 22px 55px rgba(0,0,0,.23),inset 0 1px 0 rgba(255,255,255,.06)}
+.wf-contact-photo{position:relative;min-height:420px;overflow:hidden;background:#101d2d}
+.wf-contact-photo img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:center}
+.wf-contact-photo-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,13,24,.12) 15%,rgba(5,13,24,.28) 48%,rgba(5,13,24,.91) 100%),linear-gradient(90deg,rgba(5,13,24,.08),rgba(5,13,24,.18))}
+.wf-contact-photo-label{position:absolute;top:22px;left:22px;display:flex;align-items:center;gap:9px;padding:9px 12px;border:1px solid #ffffff45;border-radius:5px;background:#071321a8;color:#f5f8fc;font-size:9px;font-weight:950;letter-spacing:.14em;backdrop-filter:blur(9px)}
+.wf-contact-live-dot{width:7px;height:7px;border-radius:50%;background:#56b4ff;box-shadow:0 0 10px #56b4ff;flex:none}
+.wf-contact-photo-caption{position:absolute;left:28px;right:25px;bottom:28px;color:#d9e8f8;font-size:12px;font-weight:800;line-height:1.65;letter-spacing:.2em;text-shadow:0 2px 12px #000}
+.wf-contact-photo-caption strong{color:#fff;font-size:clamp(20px,2.4vw,30px);letter-spacing:-.035em}
+.wf-contact-content{display:flex;flex-direction:column;justify-content:center;padding:clamp(26px,4vw,52px)}
+.wf-contact-content .section-kicker{color:#86bfff;font-size:10px;font-weight:950;letter-spacing:.19em}
+.wf-contact-content h2{margin:10px 0 12px;color:#fff;font-size:clamp(26px,3vw,38px);font-weight:950;line-height:1.08;letter-spacing:-.045em}
+.wf-contact-intro{max-width:490px;margin:0 0 23px;color:#b9c8da;font-size:13px;line-height:1.8}
+.wf-contact-details{display:grid;gap:10px}
+.wf-contact-detail{display:flex;align-items:center;gap:13px;min-width:0;padding:13px 14px;border:1px solid #ffffff1c;border-radius:12px;background:linear-gradient(110deg,#ffffff0c,#ffffff04);transition:border-color .2s,transform .2s,background .2s}
+.wf-contact-detail:hover{transform:translateY(-2px);border-color:#6ba9e7a6;background:#3978c81a}
+.wf-contact-icon{display:grid;place-items:center;width:39px;height:39px;flex:none;border-radius:11px;background:#3978c82b;color:#b8d9ff;font-size:20px}
+.wf-contact-detail-copy{display:grid;gap:2px;min-width:0}
+.wf-contact-detail-copy small{color:#8eb9e5;font-size:8px;font-weight:950;letter-spacing:.15em}
+.wf-contact-detail-copy strong{overflow-wrap:anywhere;color:#f6f9fd;font-size:14px;font-weight:850}
+.wf-contact-detail-copy em{color:#9eafc4;font-size:10px;font-style:normal}
+.wf-contact-arrow{margin-left:auto;color:#9fcaff;font-size:17px}
+.wf-contact-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:17px}
+.wf-contact-primary,.wf-contact-secondary{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:42px;padding:0 15px;border-radius:7px;font-size:9px;font-weight:950;letter-spacing:.08em;transition:transform .2s,filter .2s}
+.wf-contact-primary{background:linear-gradient(110deg,#3986d5,#2568b2);color:#fff;box-shadow:0 8px 20px #1767b544}
+.wf-contact-secondary{border:1px solid #6685a7;color:#dbeaff;background:#ffffff08}
+.wf-contact-primary:hover,.wf-contact-secondary:hover{transform:translateY(-2px);filter:brightness(1.12)}
+.wf-contact-footnote{margin:20px 0 0;padding-top:13px;border-top:1px solid #ffffff18;color:#8498b2;font-size:9px;letter-spacing:.045em}
+body.light-mode .wf-contact-shell{background:linear-gradient(135deg,#fff,#edf3fa);border-color:#d6e1ee;box-shadow:0 18px 45px rgba(28,54,82,.12)}
+body.light-mode .wf-contact-content h2{color:#17283c}
+body.light-mode .wf-contact-intro{color:#53657c}
+body.light-mode .wf-contact-detail{border-color:#d9e3ef;background:linear-gradient(110deg,#fff,#f4f8fc)}
+body.light-mode .wf-contact-detail-copy strong{color:#1b2b40}
+body.light-mode .wf-contact-detail-copy em{color:#64758a}
+body.light-mode .wf-contact-secondary{border-color:#c4d2e2;color:#2b4d73;background:#f7faff}
+body.light-mode .wf-contact-footnote{border-color:#dbe4ef;color:#6d7d91}
+@media(max-width:760px){.wf-contact-section{padding-top:25px;padding-bottom:30px}.wf-contact-shell{grid-template-columns:1fr;border-radius:17px}.wf-contact-photo{min-height:260px;aspect-ratio:16/9}.wf-contact-photo-label{top:14px;left:14px;font-size:8px}.wf-contact-photo-caption{left:18px;bottom:18px}.wf-contact-content{padding:25px 19px 23px}.wf-contact-content h2{font-size:29px}.wf-contact-actions{display:grid;grid-template-columns:1fr}.wf-contact-primary,.wf-contact-secondary{width:100%;box-sizing:border-box}}
+@media(prefers-reduced-motion:reduce){.wf-contact-detail,.wf-contact-primary,.wf-contact-secondary{transition:none}}
+</style>
+
 </head><body>
 
 <div class="site-loader" id="siteLoader">
@@ -2583,6 +2626,8 @@ LIVE
 <a href="#competitions">Competitions</a>
 <a href="#matchday">Matchday</a>
 <a href="#about">About</a>
+<a href="#contact">Contact</a>
+<a href="#contact">Contact</a>
 <button class="account-link homepage-mobile-logout" type="button" hidden>
   LOG OUT
 </button>
@@ -3033,6 +3078,40 @@ Welcome to WF Pundit — your destination for women's football news, breaking st
     <p class="newsletter-popup-note">Your email address will only be used for WF Pundit newsletter updates. You can unsubscribe whenever you wish.</p>
   </div>
 </div>
+
+<!-- WF PUNDIT CONTACT DESK -->
+<section class="wrap section wf-contact-section" id="contact" aria-labelledby="contactTitle">
+  <div class="wf-contact-shell">
+    <div class="wf-contact-photo">
+      <img src="https://media.wfpundit.uk/uploads/wf-pundit-1796053751987-93eeaa0e2b80.jpg" alt="WF Pundit editorial image" loading="lazy" decoding="async">
+      <div class="wf-contact-photo-shade"></div>
+      <div class="wf-contact-photo-label"><span class="wf-contact-live-dot"></span> THE WF PUNDIT CONTACT DESK</div>
+      <div class="wf-contact-photo-caption">WOMEN'S FOOTBALL.<br><strong>EVERY STORY MATTERS.</strong></div>
+    </div>
+    <div class="wf-contact-content">
+      <div class="section-kicker">WE'RE HERE TO HELP</div>
+      <h2 id="contactTitle">LET'S TALK FOOTBALL.</h2>
+      <p class="wf-contact-intro">Whether you have a question, need reader support or want to discuss working with WF Pundit, our team would be pleased to hear from you.</p>
+      <div class="wf-contact-details">
+        <a class="wf-contact-detail" href="mailto:support@wfpundit.uk">
+          <span class="wf-contact-icon" aria-hidden="true">✉</span>
+          <span class="wf-contact-detail-copy"><small>EMAIL OUR TEAM</small><strong>support@wfpundit.uk</strong><em>General enquiries &amp; reader support</em></span>
+          <span class="wf-contact-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="wf-contact-detail" href="tel:+447770781121">
+          <span class="wf-contact-icon" aria-hidden="true">☎</span>
+          <span class="wf-contact-detail-copy"><small>CALL WF PUNDIT</small><strong>+44 7770 781121</strong><em>Telephone enquiries</em></span>
+          <span class="wf-contact-arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <div class="wf-contact-actions">
+        <a class="wf-contact-primary" href="mailto:support@wfpundit.uk">SEND AN EMAIL <span aria-hidden="true">↗</span></a>
+        <a class="wf-contact-secondary" href="https://wa.me/447770781121" target="_blank" rel="noopener noreferrer">MESSAGE ON WHATSAPP <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="wf-contact-footnote">WF Pundit · Independent women's football coverage</p>
+    </div>
+  </div>
+</section>
 
 </main>
 
