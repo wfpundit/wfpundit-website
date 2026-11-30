@@ -8,7 +8,7 @@ async function addVisitorAnalyticsScript(response) {
   if (!document.includes('/visitor-analytics.js')) {
     const script = '<script src="/visitor-analytics.js" defer></script>';
     if (/<\/body>/i.test(document)) {
-      document = document.replace(/<\/body>/i, script + "\\n</body>");
+      document = document.replace(/<\/body>/i, script + "</body>");
     } else {
       document += script;
     }
