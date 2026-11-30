@@ -932,7 +932,7 @@ a:focus-visible{
 
 
 <section class="panel visitor-analytics-panel" id="visitorAnalyticsPanel" aria-labelledby="visitorAnalyticsHeading">
-  <div class="visitor-analytics-heading"><div><div class="analytics-kicker">AUDIENCE INSIGHTS · CONSENT-BASED</div><h2 id="visitorAnalyticsHeading">Visitor Analytics</h2><p class="muted">Anonymous daily visitor counts grouped by approximate country. No city, region or raw IP address is stored in this analytics database.</p></div><button type="button" class="secondary" id="refreshVisitorAnalyticsButton">REFRESH</button></div>
+  <div class="visitor-analytics-heading"><div><div class="analytics-kicker">AUDIENCE INSIGHTS · COUNTRY-ONLY</div><h2 id="visitorAnalyticsHeading">Visitor Analytics</h2><p class="muted">Anonymous daily visitor counts grouped by approximate country. No city, region or raw IP address is stored in this analytics database.</p></div><button type="button" class="secondary" id="refreshVisitorAnalyticsButton">REFRESH</button></div>
   <p class="muted" id="visitorAnalyticsStatus" role="status" aria-live="polite">Loading visitor analytics…</p>
   <div class="visitor-metric-grid">
     <article class="visitor-metric"><span>Today</span><strong id="visitorToday">—</strong><small>Daily anonymous visitors</small></article>
@@ -1802,7 +1802,7 @@ async function loadVisitorAnalytics(){
     const locations=Array.isArray(result.locations)?result.locations:[];
     if(!locations.length){
       const tr=document.createElement("tr"),td=document.createElement("td");
-      td.colSpan=2;td.textContent="No consented visitor data yet.";tr.appendChild(td);locationRows.appendChild(tr);
+      td.colSpan=2;td.textContent="No anonymous visitor data yet.";tr.appendChild(td);locationRows.appendChild(tr);
     }else{
       locations.forEach(item=>{
         const tr=document.createElement("tr"),place=document.createElement("td"),count=document.createElement("td");
