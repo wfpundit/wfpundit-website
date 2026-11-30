@@ -2484,6 +2484,34 @@ body.light-mode .matchday-friendly-note{background:linear-gradient(90deg,#edf5fd
   #latest .news-card,#latest .news-card .thumb img{transition:none}
 }
 </style>
+
+<style>
+/* WF PUNDIT — COMPACT PREMIUM CONTACT FEATURE */
+#contact.wf-contact-section{padding:22px 0 30px}
+#contact .wf-contact-card{display:grid;grid-template-columns:minmax(190px,.78fr) minmax(0,1.22fr);max-width:1040px;min-height:190px;margin:0 auto;overflow:hidden;border:1px solid rgba(112,164,218,.3);border-radius:16px;background:linear-gradient(115deg,#14263b,#0d1929 65%,#101f32);box-shadow:0 15px 38px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.06)}
+#contact .wf-contact-photo{position:relative;min-height:190px;overflow:hidden;background:#15283d}
+#contact .wf-contact-photo:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,18,31,.04),rgba(8,18,31,.12) 65%,#101d2e)}
+#contact .wf-contact-photo img{display:block;position:absolute;inset:0;width:100%;height:100%;min-height:190px;object-fit:cover;object-position:center 35%;filter:saturate(1.04)}
+#contact .wf-contact-copy{align-self:center;padding:22px 30px 22px 18px}
+#contact .wf-contact-eyebrow{display:flex;align-items:center;gap:8px;margin:0 0 8px;color:#9fc9f2;font-size:9px;font-weight:950;letter-spacing:.19em;text-transform:uppercase}
+#contact .wf-contact-eyebrow:before{content:"";width:20px;height:2px;border-radius:2px;background:#d5b77d}
+#contact .wf-contact-copy h2{margin:0 0 8px;color:#f7f9fc;font-size:clamp(21px,3vw,29px);font-weight:950;line-height:1.12;letter-spacing:-.7px}
+#contact .wf-contact-copy p{max-width:510px;margin:0;color:#b8c8da;font-size:12px;line-height:1.65}
+#contact .wf-contact-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:15px}
+#contact .wf-contact-email{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:39px;padding:0 16px;border:1px solid #78afe5;border-radius:7px;background:linear-gradient(135deg,#438bd0,#2867a8);box-shadow:0 7px 17px rgba(35,105,174,.25);color:#fff;text-decoration:none;font-size:10px;font-weight:950;letter-spacing:.08em;transition:transform .2s ease,filter .2s ease}
+#contact .wf-contact-email:hover{transform:translateY(-2px);filter:brightness(1.1)}
+#contact .wf-contact-email svg{width:14px;height:14px;flex:none}
+#contact .wf-contact-phone{color:#d1dceb;text-decoration:none;font-size:11px;font-weight:750;letter-spacing:.02em}
+#contact .wf-contact-phone:hover{color:#9fc9f2}
+body.light-mode #contact .wf-contact-card{background:linear-gradient(115deg,#f2f7fc,#e8f1fa);border-color:#d4e3f2;box-shadow:0 12px 30px rgba(40,76,112,.10)}
+body.light-mode #contact .wf-contact-copy h2{color:#14283d}
+body.light-mode #contact .wf-contact-copy p{color:#53677d}
+body.light-mode #contact .wf-contact-phone{color:#36516d}
+@media(max-width:620px){#contact.wf-contact-section{padding:14px 0 20px}#contact .wf-contact-card{grid-template-columns:112px minmax(0,1fr);min-height:164px;border-radius:13px}#contact .wf-contact-photo,#contact .wf-contact-photo img{min-height:164px}#contact .wf-contact-photo:after{background:linear-gradient(90deg,rgba(8,18,31,.02),rgba(8,18,31,.18),#101d2e)}#contact .wf-contact-copy{padding:15px 12px 15px 3px}#contact .wf-contact-eyebrow{font-size:8px;letter-spacing:.13em;margin-bottom:6px}#contact .wf-contact-copy h2{font-size:19px;margin-bottom:6px}#contact .wf-contact-copy p{font-size:10px;line-height:1.5}#contact .wf-contact-actions{gap:9px;margin-top:11px}#contact .wf-contact-email{min-height:35px;padding:0 11px;font-size:9px}#contact .wf-contact-phone{font-size:10px}}
+@media(max-width:360px){#contact .wf-contact-card{grid-template-columns:92px minmax(0,1fr)}#contact .wf-contact-copy{padding-right:9px}#contact .wf-contact-copy h2{font-size:17px}#contact .wf-contact-phone{font-size:9px}}
+@media(prefers-reduced-motion:reduce){#contact .wf-contact-email{transition:none}}
+</style>
+
 </head><body>
 
 <div class="site-loader" id="siteLoader">
@@ -2583,6 +2611,7 @@ LIVE
 <a href="#competitions">Competitions</a>
 <a href="#matchday">Matchday</a>
 <a href="#about">About</a>
+<a href="#contact">Contact</a>
 <button class="account-link homepage-mobile-logout" type="button" hidden>
   LOG OUT
 </button>
@@ -3033,6 +3062,27 @@ Welcome to WF Pundit — your destination for women's football news, breaking st
     <p class="newsletter-popup-note">Your email address will only be used for WF Pundit newsletter updates. You can unsubscribe whenever you wish.</p>
   </div>
 </div>
+
+
+<section class="section wf-contact-section" id="contact" aria-labelledby="wfContactTitle">
+  <div class="wrap">
+    <div class="wf-contact-card">
+      <div class="wf-contact-photo"><img src="https://media.wfpundit.uk/uploads/wf-pundit-1796053751987-93eeaa0e2b80.jpg" alt="WF Pundit contact feature" loading="lazy" decoding="async"></div>
+      <div class="wf-contact-copy">
+        <div class="wf-contact-eyebrow">WF Pundit · Get in touch</div>
+        <h2 id="wfContactTitle">Let's talk women's football.</h2>
+        <p>Have a story, a question or a partnership enquiry? Contact the WF Pundit team. We're always glad to hear from you.</p>
+        <div class="wf-contact-actions">
+          <a class="wf-contact-email" href="mailto:support@wfpundit.uk?subject=Contact%20WF%20Pundit" aria-label="Email WF Pundit">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.5 6.5h17v11h-17z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m4 7 8 6 8-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            EMAIL WF PUNDIT
+          </a>
+          <a class="wf-contact-phone" href="tel:+447770781121">+44 7770 781121</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 
 </main>
 
