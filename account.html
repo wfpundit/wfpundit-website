@@ -9,10 +9,26 @@
 :root{--bg:#0b1220;--panel:#131e2e;--line:#2a3a50;--text:#f5f7fb;--muted:#b9c6d8;--blue:#3978c8;--cyan:#a9d3ff}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;padding:25px 16px;display:grid;place-items:center;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-.account-wrap{width:min(600px,100%)}
+.account-wrap{width:min(960px,100%)}
 .brand{text-align:center;margin-bottom:25px;font-size:30px;font-weight:950;letter-spacing:-1px}
 .brand span{color:var(--cyan)}
-.card{padding:28px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 45px #0005}
+.card{display:block;padding:0;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 22px 60px #0006}
+.account-auth-layout{display:grid;grid-template-columns:minmax(260px,.82fr) minmax(0,1.18fr);min-height:620px}
+.account-feature{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;min-height:620px;overflow:hidden;padding:28px;background:#0b1b31}
+.account-feature img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 25%;z-index:-2}
+.account-feature:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(5,14,27,.04) 5%,rgba(5,14,27,.18) 38%,rgba(5,14,27,.96) 100%),linear-gradient(90deg,rgba(8,20,36,.1),rgba(8,20,36,.18))}
+.feature-kicker{display:inline-flex;align-self:flex-start;margin-bottom:12px;padding:7px 10px;border:1px solid rgba(178,214,255,.35);border-radius:999px;background:rgba(8,23,42,.55);color:#d9ecff;font-size:10px;font-weight:900;letter-spacing:.16em;text-transform:uppercase}
+.account-feature h2{max-width:320px;margin:0;color:#fff;font-size:clamp(27px,3vw,39px);line-height:1.06;letter-spacing:-.04em}
+.account-feature p{max-width:300px;margin:12px 0 0;color:#d3e0ef;font-size:13px;line-height:1.7}
+.photo-credit{margin-top:17px!important;color:#c0cfdf!important;font-size:10px!important;line-height:1.5!important}
+.photo-credit a{color:#fff;text-underline-offset:3px}
+.account-form-panel{min-width:0;padding:clamp(22px,4vw,38px)}
+.password-field{position:relative}
+.password-field input{padding-right:92px}
+.password-toggle{position:absolute;top:50%;right:8px;transform:translateY(-50%);min-width:72px;padding:8px 10px;border:1px solid #40536c;border-radius:7px;background:#17263a;color:#cfe5ff;font-size:10px;font-weight:900;letter-spacing:.08em;cursor:pointer}
+.password-toggle:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+body.light-mode .password-toggle{background:#edf4fc;color:#245d9d;border-color:#b9cce2}
+@media(max-width:700px){.account-auth-layout{grid-template-columns:1fr;min-height:0}.account-feature{min-height:250px;padding:22px}.account-feature img{object-position:center 28%}.account-feature h2{max-width:260px;font-size:27px}.account-feature p{max-width:270px;margin-top:7px}.photo-credit{margin-top:9px!important}.account-form-panel{padding:22px}}
 h1{margin:0 0 7px;font-size:25px}
 .intro{margin:0 0 23px;color:var(--muted);font-size:14px}
 .tabs{display:flex;gap:8px;margin-bottom:22px}
@@ -46,7 +62,7 @@ body.light-mode .tabs button,body.light-mode input,body.light-mode .saved-item{b
 body.light-mode label{color:#34445c}
 .policy-consent{display:flex;align-items:flex-start;gap:10px;margin:17px 0 19px;font-size:12px;line-height:1.65;color:var(--muted);font-weight:600}.policy-consent input{width:17px;height:17px;flex:0 0 17px;margin:2px 0 0;accent-color:#3978c8}.policy-consent a{color:var(--cyan);text-decoration:underline;text-underline-offset:3px}.policy-consent a:hover{color:#fff}
 [hidden]{display:none!important}
-@media(max-width:600px){.card{padding:20px}}
+@media(max-width:600px){.card{padding:0}}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -55,6 +71,15 @@ body.light-mode label{color:#34445c}
   <div class="brand">WF <span>PUNDIT</span></div>
 
   <section class="card">
+    <div class="account-auth-layout" id="accountAuthLayout">
+      <aside class="account-feature" aria-label="Women's football feature">
+        <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/20250510-Lucy_Bronze_%28cropped_-_portrait%29.jpg/500px-20250510-Lucy_Bronze_%28cropped_-_portrait%29.jpg?utm_campaign=index&amp;utm_content=thumbnail&amp;utm_source=commons.wikimedia.org" alt="Lucy Bronze, England footballer, pictured in a Chelsea training top" loading="eager" fetchpriority="high">
+        <span class="feature-kicker">The women's game, covered</span>
+        <h2>Every story starts with you.</h2>
+        <p>Join the WF Pundit community and stay close to the players, clubs and moments shaping women's football.</p>
+        <p class="photo-credit">Photo: <a href="https://commons.wikimedia.org/wiki/File:20250510-Lucy_Bronze_(cropped_-_portrait).jpg" target="_blank" rel="noopener">Lucy Bronze · Katie Chan</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></p>
+      </aside>
+      <div class="account-form-panel">
     <div id="accountForms">
       <h1>Reader Account</h1>
       <p class="intro">Join the WF Pundit community and stay connected with women's football.</p>
@@ -69,7 +94,7 @@ body.light-mode label{color:#34445c}
         <input id="loginEmail" type="email" autocomplete="email" required maxlength="254">
 
         <label for="loginPassword">Password</label>
-        <input id="loginPassword" type="password" autocomplete="current-password" required maxlength="128">
+        <div class="password-field"><input id="loginPassword" type="password" autocomplete="current-password" required maxlength="128"><button class="password-toggle" type="button" data-password-toggle="loginPassword" aria-label="Show password" aria-pressed="false">SHOW</button></div>
 
         <a href="#" class="forgot-link" id="forgotLink">Forgot password?</a>
 
@@ -95,10 +120,10 @@ body.light-mode label{color:#34445c}
         <input id="registerEmail" type="email" autocomplete="email" required maxlength="254">
 
         <label for="registerPassword">Create password</label>
-        <input id="registerPassword" type="password" autocomplete="new-password" required minlength="12" maxlength="128">
+        <div class="password-field"><input id="registerPassword" type="password" autocomplete="new-password" required minlength="12" maxlength="128"><button class="password-toggle" type="button" data-password-toggle="registerPassword" aria-label="Show password" aria-pressed="false">SHOW</button></div>
 
         <label for="confirmPassword">Confirm password</label>
-        <input id="confirmPassword" type="password" autocomplete="new-password" required minlength="12" maxlength="128">
+        <div class="password-field"><input id="confirmPassword" type="password" autocomplete="new-password" required minlength="12" maxlength="128"><button class="password-toggle" type="button" data-password-toggle="confirmPassword" aria-label="Show password" aria-pressed="false">SHOW</button></div>
 
         <label class="policy-consent" for="accountPolicyConsent">
           <input id="accountPolicyConsent" type="checkbox" required>
@@ -117,6 +142,8 @@ body.light-mode label{color:#34445c}
       </div>
 
       <div id="message" class="message" role="status" aria-live="polite"></div>
+    </div>
+      </div>
     </div>
 
     <div id="loggedIn" hidden>
@@ -156,6 +183,18 @@ const loggedIn = document.getElementById("loggedIn");
 const googleLoginArea = document.getElementById("googleLoginArea");
 const googleRegisterArea = document.getElementById("googleRegisterArea");
 const accountTabs = document.getElementById("accountTabs");
+
+document.querySelectorAll("[data-password-toggle]").forEach(toggle => {
+  toggle.addEventListener("click", () => {
+    const field = document.getElementById(toggle.dataset.passwordToggle);
+    if (!field) return;
+    const showing = field.type === "password";
+    field.type = showing ? "text" : "password";
+    toggle.textContent = showing ? "HIDE" : "SHOW";
+    toggle.setAttribute("aria-label", showing ? "Hide password" : "Show password");
+    toggle.setAttribute("aria-pressed", String(showing));
+  });
+});
 
 function showMessage(text, type = "error") {
   message.textContent = text;
