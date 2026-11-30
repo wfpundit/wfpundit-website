@@ -1231,8 +1231,8 @@ body.light{
   <p class="muted" id="readerAccountsStatus" role="status" aria-live="polite">Load reader accounts to get started.</p>
   <div class="visitor-table-wrap">
     <table class="visitor-table">
-      <thead><tr><th>Reader</th><th>Registered</th><th>Status</th><th>Account actions</th></tr></thead>
-      <tbody id="readerAccountsRows"><tr><td colspan="4">Reader accounts will appear here.</td></tr></tbody>
+      <thead><tr><th>Reader</th><th>Country</th><th>Registered</th><th>Status</th><th>Account actions</th></tr></thead>
+      <tbody id="readerAccountsRows"><tr><td colspan="5">Reader accounts will appear here.</td></tr></tbody>
     </table>
   </div>
   <p class="visitor-privacy-note">Account deletion anonymises the reader's profile and removes private account data. Existing public comments remain visible under “Deleted account” so conversations stay intact. Deactivation signs the reader out and blocks future sign-ins until reactivated.</p>
@@ -1996,7 +1996,7 @@ async function loadReaderAccounts(){
     const users=Array.isArray(result.users)?result.users:[];
     if(!users.length){
       const tr=document.createElement("tr"),td=document.createElement("td");
-      td.colSpan=4;td.textContent="No reader accounts found.";tr.appendChild(td);rows.appendChild(tr);
+      td.colSpan=5;td.textContent="No reader accounts found.";tr.appendChild(td);rows.appendChild(tr);
     }else{
       users.forEach(user=>{
         const tr=document.createElement("tr");
@@ -2004,6 +2004,15 @@ async function loadReaderAccounts(){
         const strong=document.createElement("strong");strong.textContent=user.display_name||"Reader";
         const email=document.createElement("div");email.className="editor-help";email.textContent=user.email||"";
         reader.append(strong,email);
+        const country=document.createElement("td");
+        const countryCode=String(user.country_code||"").toUpperCase();
+        if(/^[A-Z]{2}$/.test(countryCode)){
+          try{country.textContent=new Intl.DisplayNames(["en"],{type:"region"}).of(countryCode)||countryCode;}
+          catch{country.textContent=countryCode;}
+        }else{
+          country.textContent="Not yet detected";
+          country.className="muted";
+        }
         const registered=document.createElement("td");registered.textContent=user.created_at?new Date(user.created_at).toLocaleDateString("en-GB"):"—";
         const state=document.createElement("td");state.textContent=Number(user.is_active)===0?"Deactivated":"Active";
         const actions=document.createElement("td");
@@ -2018,7 +2027,7 @@ async function loadReaderAccounts(){
         if(Number(user.is_active)===0)add("reactivate","REACTIVATE","secondary");
         else add("deactivate","DEACTIVATE","secondary");
         add("delete","DELETE ACCOUNT","secondary");
-        actions.appendChild(group);tr.append(reader,registered,state,actions);rows.appendChild(tr);
+        actions.appendChild(group);tr.append(reader,country,registered,state,actions);rows.appendChild(tr);
       });
     }
     status.textContent="Showing "+users.length+" reader account"+(users.length===1?"":"s")+".";
