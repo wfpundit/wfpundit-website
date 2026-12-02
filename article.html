@@ -1033,7 +1033,7 @@ function normalizeArticleText(value) {
 // All ordinary text is inserted as text nodes, never as raw HTML.
 function appendSafeArticleInline(target, value) {
   const text = String(value || "");
-  const pattern = /\[([^\]]+)\]\((https:\/\/[^)\s]+)\)|(\[\[(?:color|highlight):#[0-9a-fA-F]{6}\]\][\s\S]*?\[\[\/(?:color|highlight)\]\]|\*\*[^*]+\*\*|\*[^*]+\*|\+\+[^+]+\+\+|~~[^~]+~~)/g;
+  const pattern = /\[([^\]]+)\]\((https:\/\/[^)\s]+)\)|(\[\[(?:highlight|background):#[0-9a-fA-F]{6}\]\][\s\S]*?\[\[\/(?:color|highlight)\]\]|\*\*[^*]+\*\*|\*[^*]+\*|\+\+[^+]+\+\+|~~[^~]+~~)/g;
   let lastIndex = 0, match;
   while ((match = pattern.exec(text)) !== null) {
     if (match.index > lastIndex) target.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
@@ -1046,17 +1046,20 @@ function appendSafeArticleInline(target, value) {
       } else target.appendChild(document.createTextNode(match[0]));
     } else {
       const token = match[3];
-      const colourMatch = token.match(/^\[\[(color|highlight):(#[0-9a-fA-F]{6})\]\]([\s\S]*)\[\[\/\1\]\]$/);
+      const colourMatch = token.match(/^\[\[(highlight|background):(#[0-9a-fA-F]{6})\]\]([\s\S]*)\[\[\/\1\]\]$/);
       if (colourMatch) {
         const span = document.createElement("span");
-        if (colourMatch[1] === "color") span.style.color = colourMatch[2];
-        else {
+        if (colourMatch[1] === "background") {
           span.style.backgroundColor = colourMatch[2];
           const hex = colourMatch[2].slice(1);
           const r=parseInt(hex.slice(0,2),16),g=parseInt(hex.slice(2,4),16),b=parseInt(hex.slice(4,6),16);
           const luminance=(0.2126*r+0.7152*g+0.0722*b)/255;
           span.style.color=luminance>0.58?"#172033":"#ffffff";
-          span.style.padding="0 .16em";span.style.borderRadius=".18em";
+          span.style.padding=".08em .28em";span.style.borderRadius=".22em";
+          span.style.boxDecorationBreak="clone";span.style.webkitBoxDecorationBreak="clone";
+        } else {
+          span.style.backgroundImage = "linear-gradient(transparent 58%," + colourMatch[2] + " 58%)";
+          span.style.padding="0 .08em";
           span.style.boxDecorationBreak="clone";span.style.webkitBoxDecorationBreak="clone";
         }
         span.textContent=colourMatch[3];target.appendChild(span);
