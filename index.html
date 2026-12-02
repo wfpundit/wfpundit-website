@@ -595,39 +595,32 @@ height:2px;
 background:var(--gold)
 }
 
-/* SUPPORT WF PUNDIT FEATURE */
+/* COMPACT SUPPORT WF PUNDIT PHOTO BANNER */
 .home-support-feature{
-position:relative;isolation:isolate;overflow:hidden;margin:0 0 22px;padding:clamp(16px,2.5vw,25px);
-border:1px solid rgba(126,177,229,.38);border-radius:17px;
-background:radial-gradient(ellipse at 92% 8%,rgba(83,151,221,.22),transparent 36%),linear-gradient(115deg,#172b43 0%,#101d30 58%,#0c1726 100%);
-box-shadow:0 15px 38px #0003
+position:relative;isolation:isolate;overflow:hidden;min-height:164px;margin:0 0 20px;
+display:flex;align-items:center;padding:22px 26px;border:1px solid rgba(150,194,238,.45);
+border-radius:15px;background:#101d30;box-shadow:0 12px 30px #0003
 }
-.home-support-feature:after{content:"";position:absolute;z-index:-1;width:230px;height:230px;right:-100px;bottom:-150px;border:1px solid #a9d3ff25;border-radius:50%;box-shadow:0 0 0 22px #a9d3ff08,0 0 0 48px #a9d3ff06}
-.home-support-inner{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,.8fr);align-items:center;gap:20px}
-.home-support-copy .support-eyebrow{display:inline-flex;align-items:center;gap:8px;color:#b9dcff;font-size:9px;font-weight:950;letter-spacing:.17em;text-transform:uppercase}
+.home-support-photo-layer{position:absolute;z-index:-2;inset:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:hidden}
+.home-support-photo{min-width:0;background:linear-gradient(145deg,#355b80,#172b43 60%,#0b1422)}
+.home-support-photo:nth-child(2){background:linear-gradient(145deg,#735263,#352b40 60%,#111827)}
+.home-support-photo:nth-child(3){background:linear-gradient(145deg,#806b45,#423a32 60%,#111827)}
+.home-support-photo:nth-child(4){background:linear-gradient(145deg,#426c60,#203e3b 60%,#101b29)}
+.home-support-feature:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,rgba(5,12,22,.94) 0%,rgba(7,16,29,.84) 43%,rgba(7,16,29,.52) 100%),linear-gradient(0deg,rgba(5,12,22,.45),transparent 70%)}
+.home-support-feature:after{content:"";position:absolute;z-index:-1;width:210px;height:210px;right:-95px;bottom:-145px;border:1px solid #a9d3ff38;border-radius:50%;box-shadow:0 0 0 22px #a9d3ff0b,0 0 0 48px #a9d3ff08;pointer-events:none}
+.home-support-copy{position:relative;z-index:1;max-width:690px}
+.home-support-copy .support-eyebrow{display:inline-flex;align-items:center;gap:8px;color:#c6e3ff;font-size:9px;font-weight:950;letter-spacing:.17em;text-transform:uppercase}
 .home-support-copy .support-eyebrow:before{content:"";width:19px;height:2px;background:#e0bd7c}
-.home-support-copy h2{margin:8px 0 7px;color:#fff;font-size:clamp(22px,3vw,32px);font-weight:950;line-height:1.05;letter-spacing:-.9px}
-.home-support-copy p{max-width:520px;margin:0;color:#c7d6e8;font-size:12px;line-height:1.6}
-.home-support-link{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:41px;margin-top:13px;padding:0 16px;border:1px solid #9bc8f2;border-radius:8px;background:linear-gradient(120deg,#4389d9,#2865aa);color:#fff;font-size:10px;font-weight:950;letter-spacing:.07em;box-shadow:0 7px 20px #1d65b544;transition:transform .2s,box-shadow .2s}
-.home-support-link:hover{transform:translateY(-2px);box-shadow:0 10px 25px #1d65b566}
-.home-support-players{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
-.home-support-player{position:relative;display:flex;min-height:112px;align-items:flex-end;overflow:hidden;padding:8px;border:1px solid #a9d3ff42;border-radius:10px;background:radial-gradient(ellipse at 50% 25%,#365f87 0%,#1c3856 48%,#101b2b 100%)}
-.home-support-player:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 28%,rgba(3,9,18,.82) 100%)}
-.home-support-player span{position:relative;color:#fff;font-size:8px;font-weight:950;line-height:1.25;letter-spacing:.06em;text-transform:uppercase}
-.home-support-player small{display:block;margin-top:4px;color:#c8dff7;font-size:7px;letter-spacing:.08em}
-.home-support-player:nth-child(2){background:radial-gradient(ellipse at 50% 25%,#6b4c58 0%,#3d2d43 48%,#171b2a 100%)}
-.home-support-player:nth-child(3){background:radial-gradient(ellipse at 50% 25%,#6d5838 0%,#3f3a35 48%,#171b2a 100%)}
-.home-support-player:nth-child(4){background:radial-gradient(ellipse at 50% 25%,#355b54 0%,#203d3b 48%,#111c29 100%)}
+.home-support-copy h2{margin:7px 0 6px;color:#fff;font-size:clamp(21px,3vw,31px);font-weight:1000;line-height:1.04;letter-spacing:-.8px;text-shadow:0 3px 15px #0008}
+.home-support-copy p{max-width:520px;margin:0;color:#e0eaf6;font-size:11px;line-height:1.5;font-weight:650}
+.home-support-link{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:36px;margin-top:11px;padding:0 14px;border:1px solid #a8d2fa;border-radius:7px;background:linear-gradient(120deg,#4389d9,#2865aa);color:#fff;font-size:9px;font-weight:950;letter-spacing:.07em;box-shadow:0 6px 18px #1d65b555;transition:transform .2s,box-shadow .2s}
+.home-support-link:hover{transform:translateY(-2px);box-shadow:0 9px 22px #1d65b577}
 @media(max-width:650px){
-.home-support-feature{padding:15px;border-radius:13px}
-.home-support-inner{grid-template-columns:1fr;gap:13px}
-.home-support-copy h2{font-size:24px}
-.home-support-copy p{font-size:11px}
-.home-support-players{gap:6px}
-.home-support-player{min-height:91px;padding:6px;border-radius:8px}
-.home-support-player span{font-size:7px}
-.home-support-player small{font-size:6px}
-.home-support-link{min-height:39px;margin-top:11px}
+.home-support-feature{min-height:154px;margin-bottom:17px;padding:17px 15px;border-radius:12px}
+.home-support-feature:before{background:linear-gradient(90deg,rgba(5,12,22,.94),rgba(7,16,29,.72)),linear-gradient(0deg,rgba(5,12,22,.35),transparent)}
+.home-support-copy h2{max-width:440px;font-size:22px;line-height:1.08}
+.home-support-copy p{max-width:350px;font-size:10px}
+.home-support-link{min-height:35px;margin-top:10px}
 }
 @media(prefers-reduced-motion:reduce){.home-support-link{transition:none}}
 
@@ -2834,19 +2827,17 @@ Welcome to WF Pundit — your destination for women's football news, breaking st
 </section>
 
 <section class="home-support-feature" aria-labelledby="homeSupportTitle">
-<div class="home-support-inner">
+<div class="home-support-photo-layer" aria-hidden="true">
+<div class="home-support-photo" data-player-photo="nwsl"></div>
+<div class="home-support-photo" data-player-photo="wsl"></div>
+<div class="home-support-photo" data-player-photo="liga-f"></div>
+<div class="home-support-photo" data-player-photo="frauen-bundesliga"></div>
+</div>
 <div class="home-support-copy">
-<span class="support-eyebrow">A place in the story</span>
-<h2 id="homeSupportTitle">Help women's football stories go further.</h2>
-<p>Your support helps WF Pundit improve its coverage, reader experience, football data and future matchday projects.</p>
+<span class="support-eyebrow">Stand with the women's game</span>
+<h2 id="homeSupportTitle">THE WOMEN'S GAME. OUR PASSION. YOUR SUPPORT.</h2>
+<p>Back the stories, voices and moments moving women's football forward.</p>
 <a class="home-support-link" href="/support.html">SUPPORT WF PUNDIT <span aria-hidden="true">→</span></a>
-</div>
-<div class="home-support-players" aria-label="Player photo spaces to be filled with authorised photographs">
-<div class="home-support-player"><span>PLAYER SPOTLIGHT<small>NWSL · USA</small></span></div>
-<div class="home-support-player"><span>PLAYER SPOTLIGHT<small>WSL · ENGLAND</small></span></div>
-<div class="home-support-player"><span>PLAYER SPOTLIGHT<small>LIGA F · SPAIN</small></span></div>
-<div class="home-support-player"><span>PLAYER SPOTLIGHT<small>FRAUEN-BUNDESLIGA</small></span></div>
-</div>
 </div>
 </section>
 
