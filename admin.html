@@ -3507,7 +3507,7 @@ function insertInlineArticleFormat(type){
 }
 function insertArticleList(type){
  const field=$("content");if(!field)return;const start=field.selectionStart,end=field.selectionEnd,value=field.value,lineStart=value.lastIndexOf("\n",Math.max(0,start-1))+1,lineEnd=value.indexOf("\n",end),actualEnd=lineEnd<0?value.length:lineEnd;
- const lines=value.slice(lineStart,actualEnd).split("\n"),formatted=lines.map((line,i)=>{const clean=line.replace(/^(?:[-*]\\s+|\\d+\\.\\s+)/,"");return (type==="number"?(i+1)+". ":"- ")+clean;}).join("\n");
+ const lines=value.slice(lineStart,actualEnd).split("\n"),formatted=lines.map((line,i)=>{const clean=line.replace(/^(?:[-*]\s+|\d+\.\s+)/,"");return (type==="number"?(i+1)+". ":"- ")+clean;}).join("\n");
  field.setRangeText(formatted,lineStart,actualEnd,"select");field.focus();field.dispatchEvent(new Event("input",{bubbles:true}));
 }
 function insertArticleFormat(type){
@@ -3522,7 +3522,7 @@ function applyArticleColour(kind,color){
 }
 function clearSelectedArticleFormatting(){
  const field=$("content");if(!field)return;const start=field.selectionStart,end=field.selectionEnd;if(start===end){showMessage("Select the text you want to clear first.",true);return;}
- const selected=field.value.slice(start,end),clean=selected.replace(/\\[\\[(?:color|highlight):#[0-9a-f]{6}\\]\\]/gi,"").replace(/\\[\\[\\/(?:color|highlight)\\]\\]/gi,"").replace(/\\*\\*|\\*|\\+\\+|~~/g,"");
+ const selected=field.value.slice(start,end),clean=selected.replace(/\[\[(?:color|highlight):#[0-9a-f]{6}\]\]/gi,"").replace(/\[\[\/(?:color|highlight)\]\]/gi,"").replace(/\*\*|\*|\+\+|~~/g,"");
  replaceArticleSelection(field,clean,0,clean.length,start,end);
 }
 document.getElementById("articleFormatMenu")?.addEventListener("change",event=>{
