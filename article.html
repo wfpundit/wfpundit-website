@@ -1033,7 +1033,7 @@ function normalizeArticleText(value) {
 // All ordinary text is inserted as text nodes, never as raw HTML.
 function appendSafeArticleInline(target, value) {
   const text = String(value || "");
-  const pattern = /\[([^\]]+)\]\((https:\/\/[^)\s]+)\)|(\[\[(?:highlight|background):#[0-9a-fA-F]{6}\]\][\s\S]*?\[\[\/(?:highlight|background)\]\]|\*\*[^*]+\*\*|\*[^*]+\*|\+\+[^+]+\+\+|~~[^~]+~~)/g;
+  const pattern = /\[([^\]]+)\]\((https:\/\/[^)\s]+)\)|(\[\[(?:color|highlight|background):#[0-9a-fA-F]{6}\]\][\s\S]*?\[\[\/(?:color|highlight|background)\]\]|\*\*[^*]+\*\*|\*[^*]+\*|\+\+[^+]+\+\+|~~[^~]+~~)/g;
   let lastIndex = 0, match;
   while ((match = pattern.exec(text)) !== null) {
     if (match.index > lastIndex) target.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
@@ -1046,10 +1046,10 @@ function appendSafeArticleInline(target, value) {
       } else target.appendChild(document.createTextNode(match[0]));
     } else {
       const token = match[3];
-      const colourMatch = token.match(/^\[\[(highlight|background):(#[0-9a-fA-F]{6})\]\]([\s\S]*)\[\[\/\1\]\]$/);
+      const colourMatch = token.match(/^\[\[(color|highlight|background):(#[0-9a-fA-F]{6})\]\]([\s\S]*)\[\[\/\1\]\]$/);
       if (colourMatch) {
         const span = document.createElement("span");
-        if (colourMatch[1] === "background") {
+        if (colourMatch[1] === "color") { span.style.color = colourMatch[2]; }\n        else if (colourMatch[1] === "background") {
           span.style.backgroundColor = colourMatch[2];
           const hex = colourMatch[2].slice(1);
           const r=parseInt(hex.slice(0,2),16),g=parseInt(hex.slice(2,4),16),b=parseInt(hex.slice(4,6),16);
