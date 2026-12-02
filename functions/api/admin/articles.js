@@ -154,10 +154,42 @@ function validateSourceInformation(sourceValue, sourceUrlValue) {
 }
 
 
+function validatePhotoSource(value,label) {
+  const raw=String(value||"").trim();
+  if(!raw)return "";
+  if(raw.length>2048)throw new Error(label+" URL is too long.");
+  let url;try{url=new URL(raw);}catch{throw new Error(label+" URL is invalid.");}
+  if(url.protocol!=="https:")throw new Error(label+" URL must use HTTPS.");
+  return url.href;
+}
 function validateGallery(value) {
- let items=value;if(typeof value==="string"){try{items=JSON.parse(value||"[]");}catch{throw new Error("The article photo gallery is invalid.");}}
- if(!Array.isArray(items)||items.length>12)throw new Error("An article can contain up to 12 additional photographs.");
- return items.map((item,index)=>{if(!item||typeof item.url!=="string")throw new Error("Gallery photo "+(index+1)+" is invalid.");let url;try{url=new URL(item.url);}catch{throw new Error("Gallery photo "+(index+1)+" has an invalid URL.");}if(url.protocol!=="https:")throw new Error("Gallery photo URLs must use HTTPS.");return {url:url.href,caption:String(item.caption||"").slice(0,160)};});
+  let media=value;
+  if(typeof value==="string"){try{media=JSON.parse(value||"[]");}catch{throw new Error("The article photo gallery is invalid.");}}
+  const legacyArray=Array.isArray(media);
+  const featured=legacyArray?{}:(media&&typeof media==="object"?(media.featured||{}):{});
+  const items=legacyArray?media:(media&&Array.isArray(media.items)?media.items:[]);
+  if(!Array.isArray(items)||items.length>12)throw new Error("An article can contain up to 12 additional photographs.");
+  const rightsAllowed=["","owned","licensed","open","pending"];
+  const cleanFeatured={
+    credit:String(featured.credit||"").trim().slice(0,180),
+    source:validatePhotoSource(featured.source,"Featured photo source"),
+    rightsStatus:rightsAllowed.includes(String(featured.rightsStatus||""))?String(featured.rightsStatus||""):""
+  };
+  const cleanItems=items.map((item,index)=>{
+    if(!item||typeof item.url!=="string")throw new Error("Gallery photo "+(index+1)+" is invalid.");
+    let url;try{url=new URL(item.url);}catch{throw new Error("Gallery photo "+(index+1)+" has an invalid URL.");}
+    if(url.protocol!=="https:")throw new Error("Gallery photo URLs must use HTTPS.");
+    const rightsStatus=String(item.rightsStatus||"");
+    if(!rightsAllowed.includes(rightsStatus))throw new Error("Gallery photo "+(index+1)+" has an invalid rights status.");
+    return {
+      url:url.href,
+      caption:String(item.caption||"").trim().slice(0,160),
+      credit:String(item.credit||"").trim().slice(0,180),
+      source:validatePhotoSource(item.source,"Gallery photo "+(index+1)+" source"),
+      rightsStatus
+    };
+  });
+  return {featured:cleanFeatured,items:cleanItems};
 }
 function validateVideoUrl(value,requestedType) {
  const raw=String(value||"").trim();if(!raw)return {url:"",type:""};let url;try{url=new URL(raw);}catch{throw new Error("The video URL is invalid.");}
