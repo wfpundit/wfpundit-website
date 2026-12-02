@@ -3138,6 +3138,19 @@ form.addEventListener("submit", async event => {
   }
 
   if (article.status === "published") {
+    const featuredRights = $("featuredPhotoRights").value;
+    const pendingPhotoRights = (article.image_url && featuredRights === "pending") ||
+      articleGallery.some(item => item.rightsStatus === "pending");
+    if (pendingPhotoRights) {
+      showMessage("This article has a photo marked as pending rights verification. Confirm permission or replace the image before publishing.", true);
+      return;
+    }
+    const unrecordedPhotoRights = (article.image_url && !featuredRights) ||
+      articleGallery.some(item => !item.rightsStatus);
+    if (unrecordedPhotoRights && !confirm(
+      "PHOTO RIGHTS CHECK\\n\\nOne or more images do not have a rights status recorded. Photo credit alone does not grant permission. Continue only if WF Pundit owns the image or has permission / a suitable licence to publish it."
+    )) return;
+
     const confirmed = confirm(
       "PUBLISH THIS ARTICLE NOW?\n\n" +
       "It will become visible to readers and publication notifications may be sent. " +
