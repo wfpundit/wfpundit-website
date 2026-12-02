@@ -1400,6 +1400,40 @@ body.light .admin-topbar .theme-thumb{transform:translateX(12px)}
 .article-live-preview .preview-body a{color:var(--accent);text-decoration:underline}
 .article-live-preview .preview-body ul,.article-live-preview .preview-body ol{padding-left:1.5em;margin:0 0 1.15em}
 @media(max-width:600px){.article-writing-tools{align-items:stretch}.article-writing-actions{width:100%}.article-writing-actions button{flex:1;min-width:112px}.article-word-count{padding:3px 1px}}
+
+/* SUPPORTER MANAGEMENT */
+#supporterManagementPanel{grid-column:1/-1;border-color:rgba(75,153,224,.34);background:radial-gradient(ellipse at 100% 0%,rgba(62,137,215,.11),transparent 28rem),var(--panel)}
+.support-admin-grid{display:grid;grid-template-columns:minmax(280px,.85fr) minmax(0,1.15fr);gap:15px;margin-top:16px}
+.support-admin-card{min-width:0;padding:16px;border:1px solid var(--border);border-radius:13px;background:rgba(100,145,195,.045)}
+.support-admin-card h3{margin:0 0 5px;font-size:16px}
+.support-admin-card>p{margin:0 0 14px;color:var(--muted);font-size:11px;line-height:1.55}
+.support-admin-form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.support-admin-field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.support-admin-field.full{grid-column:1/-1}
+.support-admin-field label{font-size:10px;font-weight:850;color:var(--muted)}
+.support-admin-field input,.support-admin-field select,.support-admin-field textarea{width:100%;min-width:0;min-height:39px;padding:9px 10px;border:1px solid var(--border);border-radius:8px;background:var(--input-bg,var(--panel));color:var(--text);font:inherit;font-size:12px}
+.support-admin-field textarea{min-height:68px;resize:vertical}
+.support-admin-checks{display:grid;gap:9px;margin:12px 0}
+.support-admin-check{display:flex;align-items:flex-start;gap:8px;color:var(--muted);font-size:10px;line-height:1.45}
+.support-admin-check input{margin:2px 0 0;accent-color:var(--accent);flex:none}
+.support-confirm-check{padding:10px;border:1px solid rgba(67,180,133,.35);border-radius:9px;background:rgba(38,151,103,.08);color:var(--text)}
+.support-submit{width:100%;min-height:42px;border:0;border-radius:8px;background:linear-gradient(120deg,#397fca,#245b9a);color:#fff;font-size:10px;font-weight:950;letter-spacing:.07em}
+.support-submit:disabled{opacity:.6;cursor:wait}
+.support-admin-status{min-height:18px;margin:10px 0 0;color:var(--muted);font-size:10px}
+.support-admin-topline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.support-unread{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:#d34b64;color:#fff;font-size:10px;font-weight:950}
+.support-activity-list{display:grid;gap:8px;max-height:330px;overflow:auto}
+.support-activity-item{padding:11px;border:1px solid var(--border);border-radius:9px;background:rgba(100,145,195,.055)}
+.support-activity-item.unread{border-color:rgba(74,157,229,.55);background:rgba(51,126,198,.1)}
+.support-activity-item strong{display:block;font-size:11px}
+.support-activity-item p{margin:4px 0;color:var(--muted);font-size:10px;line-height:1.5}
+.support-activity-item small{color:var(--muted);font-size:9px}
+.support-activity-item button{margin-top:7px;padding:5px 9px;border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--text);font-size:9px;font-weight:800}
+.support-contribution-table td{vertical-align:top}
+.support-nav-count{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;margin-left:5px;padding:0 4px;border-radius:99px;background:#d34b64;color:#fff;font-size:9px;font-weight:950}
+@media(max-width:850px){.support-admin-grid{grid-template-columns:1fr}}
+@media(max-width:520px){.support-admin-form{grid-template-columns:1fr}.support-admin-field.full{grid-column:auto}.support-admin-card{padding:12px}.support-admin-topline{align-items:flex-start}}
+
 </style>
 </head>
 
@@ -1450,6 +1484,7 @@ body.light .admin-topbar .theme-thumb{transform:translateX(12px)}
     <a class="home-shortcut" href="/" aria-label="Back to WF Pundit homepage"><span class="shortcut-icon" aria-hidden="true">⌂</span><span class="shortcut-copy"><strong>Home</strong></span></a>
     <a href="#visitorAnalyticsPanel"><span class="shortcut-icon" aria-hidden="true">◫</span><span class="shortcut-copy"><strong>Visitor Analytics</strong><small>Track audience reach</small></span></a>
     <a href="#readerAccountsPanel"><span class="shortcut-icon" aria-hidden="true">♙</span><span class="shortcut-copy"><strong>Reader Accounts</strong><small>Support your community</small></span></a>
+    <a href="#supporterManagementPanel"><span class="shortcut-icon" aria-hidden="true">♡</span><span class="shortcut-copy"><strong>Supporter Centre</strong><small>Contributions and activity</small></span></a>
     <a href="#collectedNewsPanel"><span class="shortcut-icon" aria-hidden="true">▤</span><span class="shortcut-copy"><strong>Collected News</strong><small>Review incoming stories</small></span></a>
     <a href="#articleEditorPanel"><span class="shortcut-icon" aria-hidden="true">✎</span><span class="shortcut-copy"><strong>Create Article</strong><small>Publish your coverage</small></span></a>
     <a href="#newsletterPreferencesPanel"><span class="shortcut-icon" aria-hidden="true">◎</span><span class="shortcut-copy"><strong>Audience & Preferences</strong><small>Understand reader choices</small></span></a>
@@ -1479,6 +1514,7 @@ body.light .admin-topbar .theme-thumb{transform:translateX(12px)}
   <div class="admin-section-nav-label">WORKSPACE</div>
   <a href="#visitorAnalyticsPanel" data-admin-nav="visitorAnalyticsPanel"><span aria-hidden="true">◫</span> Analytics</a>
   <a href="#readerAccountsPanel" data-admin-nav="readerAccountsPanel"><span aria-hidden="true">♙</span> Reader Accounts</a>
+  <a href="#supporterManagementPanel" data-admin-nav="supporterManagementPanel"><span aria-hidden="true">♡</span> Supporters <span class="support-nav-count" id="supportNavUnread" hidden>0</span></a>
   <a href="#collectedNewsPanel" data-admin-nav="collectedNewsPanel"><span aria-hidden="true">▤</span> Collected News</a>
   <a href="#articleEditorPanel" data-admin-nav="articleEditorPanel"><span aria-hidden="true">✎</span> Article Editor</a>
   <a href="#newsletterPreferencesPanel" data-admin-nav="newsletterPreferencesPanel"><span aria-hidden="true">◎</span> Audience</a>
@@ -1535,6 +1571,54 @@ body.light .admin-topbar .theme-thumb{transform:translateX(12px)}
     </table>
   </div>
   <p class="visitor-privacy-note">Account deletion anonymises the reader's profile and removes private account data. Existing public comments remain visible under “Deleted account” so conversations stay intact. Deactivation signs the reader out and blocks future sign-ins until reactivated.</p>
+</section>
+
+<section class="panel" id="supporterManagementPanel" aria-labelledby="supporterManagementHeading">
+  <div class="visitor-analytics-heading">
+    <div>
+      <div class="analytics-kicker">COMMUNITY SUPPORT · PRIVATE ADMIN RECORDS</div>
+      <h2 id="supporterManagementHeading">Supporter Centre</h2>
+      <p class="muted">Add a genuine contribution after it has been received, manage public recognition and review supporter activity. Private names and exact amounts stay inside this administrator area.</p>
+    </div>
+    <div class="support-admin-topline">
+      <span class="support-unread" id="supportUnreadCount" aria-label="Unread supporter notifications">0</span>
+      <button type="button" class="secondary" id="refreshSupportersButton">REFRESH</button>
+    </div>
+  </div>
+  <div class="support-admin-grid">
+    <section class="support-admin-card" aria-labelledby="addSupporterHeading">
+      <h3 id="addSupporterHeading">Add a confirmed supporter</h3>
+      <p>Only add a contribution once you have genuinely received and confirmed it. No payment channel needs to be recorded here.</p>
+      <form id="supporterEntryForm" class="support-admin-form">
+        <div class="support-admin-field full"><label for="supporterPrivateName">Supporter name (private admin record)</label><input id="supporterPrivateName" maxlength="80" autocomplete="off" required placeholder="Enter supporter name"></div>
+        <div class="support-admin-field"><label for="supporterCountry">Country</label><input id="supporterCountry" maxlength="80" required placeholder="e.g. United Kingdom"></div>
+        <div class="support-admin-field"><label for="supporterAmount">Contribution amount (private)</label><input id="supporterAmount" type="number" min="0.01" max="100000000" step="0.01" inputmode="decimal" required placeholder="e.g. 25.00"></div>
+        <div class="support-admin-field"><label for="supporterCurrency">Currency</label><select id="supporterCurrency" required><option value="GBP">GBP · £</option><option value="USD">USD · $</option><option value="EUR">EUR · €</option><option value="NGN">NGN · ₦</option><option value="CAD">CAD · $</option><option value="AUD">AUD · $</option></select></div>
+        <div class="support-admin-field"><label for="supporterNotificationAmount">Amount in admin notification</label><select id="supporterNotificationAmount"><option value="masked">Masked (e.g. £***)</option><option value="full">Show full amount to admin</option><option value="none">Do not include amount</option></select></div>
+        <div class="support-admin-field full"><label for="supporterMessage">Optional appreciation message</label><textarea id="supporterMessage" maxlength="180" placeholder="A short message for the supporter wall"></textarea></div>
+        <div class="support-admin-field full">
+          <div class="support-admin-checks">
+            <label class="support-admin-check"><input id="supporterAnonymous" type="checkbox"><span>Show as “Anonymous supporter” on the public wall.</span></label>
+            <label class="support-admin-check"><input id="supporterPublic" type="checkbox" checked><span>Include this supporter on the public supporter wall.</span></label>
+            <label class="support-admin-check support-confirm-check"><input id="supporterConfirmed" type="checkbox" required><span><strong>I confirm this is a genuine contribution already received.</strong> This confirmation is required before saving.</span></label>
+          </div>
+        </div>
+        <div class="support-admin-field full"><button class="support-submit" id="saveSupporterButton" type="submit">ADD CONFIRMED SUPPORTER</button><p class="support-admin-status" id="supporterFormStatus" role="status" aria-live="polite"></p></div>
+      </form>
+    </section>
+    <section class="support-admin-card" aria-labelledby="supportActivityHeading">
+      <div class="support-admin-topline"><div><h3 id="supportActivityHeading">Activity notifications</h3><p>New supporter entries appear here for your review.</p></div><button type="button" class="secondary" id="markSupportNotificationsReadButton">MARK ALL READ</button></div>
+      <div class="support-activity-list" id="supportActivityList" aria-live="polite"><p class="muted">Supporter notifications will appear here.</p></div>
+    </section>
+  </div>
+  <div class="visitor-analytics-heading" style="margin-top:20px"><div><h3>Contribution history</h3><p class="muted">Full names and amounts are visible only to authorised administrators. Amounts are never returned by the public supporter feed.</p></div></div>
+  <div class="visitor-table-wrap">
+    <table class="visitor-table support-contribution-table">
+      <thead><tr><th>Supporter</th><th>Country</th><th>Amount (private)</th><th>Public display</th><th>Message</th><th>Received</th></tr></thead>
+      <tbody id="supportContributionRows"><tr><td colspan="6">No supporter contributions have been recorded.</td></tr></tbody>
+    </table>
+  </div>
+  <p class="support-admin-status" id="supporterCentreStatus" role="status" aria-live="polite">Loading supporter centre…</p>
 </section>
 
 <section class="panel" id="collectedNewsPanel">
@@ -2618,6 +2702,7 @@ async function checkAdminSession() {
     adminSessionReady = true;
     loadVisitorAnalytics();
     loadReaderAccounts();
+    loadSupporterCentre();
     toolsPanel.hidden = false;
     if(mobileNavToggle) mobileNavToggle.hidden = false;
     if(mobileAdminNav) mobileAdminNav.hidden = false;
@@ -4140,6 +4225,110 @@ $("toggleArticlePreview")?.addEventListener("click",()=>toggleArticlePreview());
 $("focusArticleEditor")?.addEventListener("click",()=>{$("content")?.focus();$("content")?.scrollIntoView({behavior:"smooth",block:"center"});});
 ["content","title","summary","kicker"].forEach(id=>$(id)?.addEventListener("input",updateArticleWritingPreview));
 updateArticleWritingPreview();
+
+/* SUPPORTER CENTRE */
+let supporterCentreLoaded=false;
+function formatSupportAmount(minor,currency){
+  const amount=Number(minor||0)/100;
+  try{return new Intl.NumberFormat("en-GB",{style:"currency",currency:currency||"GBP"}).format(amount);}
+  catch{return (currency||"") + " " + amount.toFixed(2);}
+}
+function supportDate(value){
+  const date=new Date(value||"");
+  return Number.isNaN(date.getTime())?"—":date.toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"});
+}
+function setSupportUnread(count){
+  const total=Math.max(0,Number(count)||0);
+  ["supportUnreadCount","supportNavUnread"].forEach(id=>{
+    const el=$(id);if(!el)return;
+    el.textContent=total>99?"99+":String(total);
+    el.hidden=total===0;
+  });
+}
+async function loadSupporterCentre(){
+  if(!adminSessionReady)return;
+  const status=$("supporterCentreStatus"),refresh=$("refreshSupportersButton");
+  if(status)status.textContent="Loading supporter records…";
+  if(refresh)refresh.disabled=true;
+  try{
+    const response=await fetch("/api/admin/supporters",{credentials:"same-origin",cache:"no-store"});
+    const result=await response.json();
+    if(!response.ok||!result.success)throw new Error(result.error||"Unable to load supporter records.");
+    setSupportUnread(result.unread_count);
+    const activity=$("supportActivityList");activity.replaceChildren();
+    const notifications=Array.isArray(result.notifications)?result.notifications:[];
+    if(!notifications.length){const empty=document.createElement("p");empty.className="muted";empty.textContent="No supporter activity yet.";activity.appendChild(empty);}
+    notifications.forEach(item=>{
+      const card=document.createElement("article");card.className="support-activity-item"+(item.read_at?"":" unread");
+      const title=document.createElement("strong");title.textContent=item.title||"Supporter activity";
+      const message=document.createElement("p");message.textContent=item.message||"A supporter contribution was recorded.";
+      const date=document.createElement("small");date.textContent=supportDate(item.created_at);
+      card.append(title,message,date);
+      if(!item.read_at){const button=document.createElement("button");button.type="button";button.textContent="MARK AS READ";button.addEventListener("click",()=>updateSupportNotification("mark_read",item.id));card.appendChild(button);}
+      activity.appendChild(card);
+    });
+    const rows=$("supportContributionRows");rows.replaceChildren();
+    const contributions=Array.isArray(result.contributions)?result.contributions:[];
+    if(!contributions.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent="No genuine supporter contributions have been recorded yet.";tr.appendChild(td);rows.appendChild(tr);}
+    contributions.forEach(item=>{
+      const tr=document.createElement("tr");
+      const values=[
+        item.supporter_name||"—",
+        item.country_name||"—",
+        formatSupportAmount(item.amount_minor,item.currency),
+        Number(item.is_public)===1?(Number(item.is_anonymous)===1?"Anonymous supporter":item.public_name):"Not shown publicly",
+        item.message||"—",
+        supportDate(item.confirmed_at||item.created_at)
+      ];
+      values.forEach(value=>{const td=document.createElement("td");td.textContent=String(value);tr.appendChild(td);});
+      rows.appendChild(tr);
+    });
+    if(status)status.textContent="Supporter records loaded. Exact amounts and private names are visible only in this admin area.";
+    supporterCentreLoaded=true;
+  }catch(error){
+    if(status)status.textContent=error.message||"Unable to load supporter records.";
+  }finally{if(refresh)refresh.disabled=false;}
+}
+async function updateSupportNotification(action,id){
+  try{
+    const response=await fetch("/api/admin/supporters",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,id})});
+    const result=await response.json();
+    if(!response.ok||!result.success)throw new Error(result.error||"Unable to update notification.");
+    await loadSupporterCentre();
+  }catch(error){$("supporterCentreStatus").textContent=error.message||"Unable to update notification.";}
+}
+$("supporterEntryForm")?.addEventListener("submit",async event=>{
+  event.preventDefault();
+  if(!adminSessionReady){$("supporterFormStatus").textContent="Administrator access is required.";return;}
+  const button=$("saveSupporterButton"),status=$("supporterFormStatus");
+  const payload={
+    action:"add",
+    supporterName:$("supporterPrivateName").value.trim(),
+    countryName:$("supporterCountry").value.trim(),
+    amount:$("supporterAmount").value,
+    currency:$("supporterCurrency").value,
+    notificationAmountStyle:$("supporterNotificationAmount").value,
+    message:$("supporterMessage").value.trim(),
+    anonymous:$("supporterAnonymous").checked,
+    showPublicly:$("supporterPublic").checked,
+    confirmed:$("supporterConfirmed").checked
+  };
+  button.disabled=true;button.textContent="SAVING…";status.textContent="Saving confirmed supporter…";
+  try{
+    const response=await fetch("/api/admin/supporters",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    const result=await response.json();
+    if(!response.ok||!result.success)throw new Error(result.error||"Unable to add supporter.");
+    $("supporterEntryForm").reset();
+    $("supporterPublic").checked=true;
+    $("supporterCurrency").value="GBP";
+    $("supporterNotificationAmount").value="masked";
+    status.textContent=result.message||"Supporter added.";
+    await loadSupporterCentre();
+  }catch(error){status.textContent=error.message||"Unable to add supporter.";}
+  finally{button.disabled=false;button.textContent="ADD CONFIRMED SUPPORTER";}
+});
+$("refreshSupportersButton")?.addEventListener("click",loadSupporterCentre);
+$("markSupportNotificationsReadButton")?.addEventListener("click",()=>updateSupportNotification("mark_all_read"));
 
 /* BUTTON EVENTS */
 
