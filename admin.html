@@ -1360,17 +1360,22 @@ body.light .admin-topbar .theme-thumb{transform:translateX(12px)}
 
 
 /* MOBILE-FIRST COMPACT ARTICLE FORMATTING + PHOTO CREDITS */
-.editor-toolbar-compact{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:end;gap:9px;padding:10px;border:1px solid var(--border);border-radius:12px;background:rgba(40,120,232,.055)}
-.editor-toolbar-compact .format-select-wrap,.editor-toolbar-compact .format-color-wrap{display:flex;flex-direction:column;gap:5px;min-width:0;margin:0;color:var(--muted);font-size:10px;font-weight:800}
-.editor-toolbar-compact select{min-width:0;min-height:44px;padding:9px 10px;font-size:13px;font-weight:750}
-.editor-toolbar-compact .format-color-wrap input[type="color"]{width:48px;min-width:48px;height:44px;min-height:44px;padding:4px;cursor:pointer}
+.editor-toolbar-compact{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px;padding:11px;border:1px solid var(--border);border-radius:12px;background:rgba(40,120,232,.055)}
+.editor-toolbar-compact .format-select-wrap,.editor-toolbar-compact .format-color-wrap{display:flex;flex-direction:column;gap:6px;min-width:0;margin:0;color:var(--muted);font-size:10px;font-weight:800}
+.editor-toolbar-compact select{min-width:0;min-height:46px;padding:9px 11px;font-size:13px;font-weight:750}
+.format-color-group{display:flex;align-items:end;gap:10px;padding:0 2px}
+.editor-toolbar-compact .format-color-wrap{align-items:center;text-align:center;white-space:nowrap}
+.editor-toolbar-compact .format-color-wrap input[type="color"]{display:block;width:54px;min-width:54px;height:46px;min-height:46px;padding:4px;border:1px solid var(--border);border-radius:9px;background:var(--input-bg);cursor:pointer}
+.editor-toolbar-compact .format-color-wrap input[type="color"]::-webkit-color-swatch-wrapper{padding:2px}
+.editor-toolbar-compact .format-color-wrap input[type="color"]::-webkit-color-swatch{border:0;border-radius:5px}
+
 .photo-credit-fields{margin-top:13px;padding:13px;border:1px solid var(--border);border-radius:11px;background:rgba(40,120,232,.035)}
 .photo-credit-fields label:first-child{margin-top:0}.photo-credit-fields .editor-help{margin-bottom:0}
 .gallery-credit-card{display:flex;flex-direction:column;gap:0}.gallery-credit-card img{width:100%;height:125px;object-fit:cover}
 .gallery-credit-inputs{display:grid;gap:7px;padding:9px}
 .gallery-credit-inputs input,.gallery-credit-inputs select{width:100%;min-width:0;min-height:42px;padding:9px;font-size:12px}
 .gallery-credit-card .gallery-remove{position:static;width:calc(100% - 18px);margin:0 9px 9px;min-height:38px}
-@media(max-width:600px){.editor-toolbar-compact{grid-template-columns:minmax(0,1fr) 54px 54px;gap:7px;padding:9px}.editor-toolbar-compact .format-color-wrap{align-items:center;text-align:center}.editor-toolbar-compact select{font-size:12px;padding-left:8px}.photo-credit-fields{padding:11px}.gallery-credit-inputs{padding:8px}}
+@media(max-width:600px){.editor-toolbar-compact{grid-template-columns:minmax(0,1fr);gap:10px;padding:10px}.editor-toolbar-compact select{font-size:13px;padding-left:10px}.format-color-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.editor-toolbar-compact .format-color-wrap{align-items:stretch;text-align:left;white-space:normal}.editor-toolbar-compact .format-color-wrap input[type="color"]{width:100%;min-width:0;height:44px;min-height:44px}.photo-credit-fields{padding:11px}.gallery-credit-inputs{padding:8px}}
 
 /* NEWSROOM ARTICLE WRITING WORKSPACE */
 .article-writing-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 8px}
@@ -1567,8 +1572,10 @@ body.light .admin-topbar .theme-thumb{transform:translateX(12px)}
       <label class="format-select-wrap" for="articleFormatMenu"><span>Format</span><select id="articleFormatMenu" aria-label="Choose text formatting">
         <option value="" selected>Choose formatting…</option><option value="normal">Normal text</option><option value="bold">Bold</option><option value="italic">Italic</option><option value="underline">Underline</option><option value="strike">Strikethrough</option><option value="h2">H2 heading</option><option value="h3">H3 heading</option><option value="quote">Blockquote</option><option value="bullet">Bullet list</option><option value="number">Numbered list</option><option value="link">Add link</option><option value="clear">Clear selected formatting</option>
       </select></label>
-      <label class="format-color-wrap" for="articleTextColor"><span>Text colour</span><input id="articleTextColor" type="color" value="#ffffff" aria-label="Choose text colour"></label>
-      <label class="format-color-wrap" for="articleHighlightColor"><span>Highlight</span><input id="articleHighlightColor" type="color" value="#ffe58a" aria-label="Choose text background colour"></label>
+      <div class="format-color-group" role="group" aria-label="Text colour and highlight">
+        <label class="format-color-wrap" for="articleTextColor"><span>Text colour</span><input id="articleTextColor" type="color" value="#ffffff" aria-label="Choose text colour"></label>
+        <label class="format-color-wrap" for="articleHighlightColor"><span>Highlight</span><input id="articleHighlightColor" type="color" value="#ffe58a" aria-label="Choose text background colour"></label>
+      </div>
     </div>
     <p class="editor-help">Select text first, then choose a format or colour. On Android, tap and hold to select text. Use the preview to check the finished article layout.</p>
     <div class="article-writing-tools">
