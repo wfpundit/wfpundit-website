@@ -1358,6 +1358,19 @@ body.light .admin-topbar .theme-thumb{transform:translateX(12px)}
   .admin-topbar .theme-icon{font-size:7px}
 }
 
+
+/* MOBILE-FIRST COMPACT ARTICLE FORMATTING + PHOTO CREDITS */
+.editor-toolbar-compact{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:end;gap:9px;padding:10px;border:1px solid var(--border);border-radius:12px;background:rgba(40,120,232,.055)}
+.editor-toolbar-compact .format-select-wrap,.editor-toolbar-compact .format-color-wrap{display:flex;flex-direction:column;gap:5px;min-width:0;margin:0;color:var(--muted);font-size:10px;font-weight:800}
+.editor-toolbar-compact select{min-width:0;min-height:44px;padding:9px 10px;font-size:13px;font-weight:750}
+.editor-toolbar-compact .format-color-wrap input[type="color"]{width:48px;min-width:48px;height:44px;min-height:44px;padding:4px;cursor:pointer}
+.photo-credit-fields{margin-top:13px;padding:13px;border:1px solid var(--border);border-radius:11px;background:rgba(40,120,232,.035)}
+.photo-credit-fields label:first-child{margin-top:0}.photo-credit-fields .editor-help{margin-bottom:0}
+.gallery-credit-card{display:flex;flex-direction:column;gap:0}.gallery-credit-card img{width:100%;height:125px;object-fit:cover}
+.gallery-credit-inputs{display:grid;gap:7px;padding:9px}
+.gallery-credit-inputs input,.gallery-credit-inputs select{width:100%;min-width:0;min-height:42px;padding:9px;font-size:12px}
+.gallery-credit-card .gallery-remove{position:static;width:calc(100% - 18px);margin:0 9px 9px;min-height:38px}
+@media(max-width:600px){.editor-toolbar-compact{grid-template-columns:minmax(0,1fr) 54px 54px;gap:7px;padding:9px}.editor-toolbar-compact .format-color-wrap{align-items:center;text-align:center}.editor-toolbar-compact select{font-size:12px;padding-left:8px}.photo-credit-fields{padding:11px}.gallery-credit-inputs{padding:8px}}
 </style>
 </head>
 
@@ -1530,19 +1543,14 @@ body.light .admin-topbar .theme-thumb{transform:translateX(12px)}
     <textarea id="pullQuote" rows="3" maxlength="420" placeholder="A memorable quote, key statistic or standout line from the story."></textarea>
     <p class="editor-help">Displayed as a highlighted editorial quote between the article media and the main story.</p>
     <label for="content">Article Body</label>
-    <div class="editor-toolbar" role="toolbar" aria-label="Article text formatting">
-      <button type="button" data-inline-format="bold" title="Bold (Ctrl+B)"><strong>B</strong> BOLD</button>
-      <button type="button" data-inline-format="italic" title="Italic (Ctrl+I)"><em>I</em> ITALIC</button>
-      <button type="button" data-inline-format="underline" title="Underline"><u>U</u> UNDERLINE</button>
-      <button type="button" data-inline-format="strike" title="Strikethrough"><s>S</s> STRIKETHROUGH</button>
-      <button type="button" data-article-format="h2">INSERT H2 SECTION</button>
-      <button type="button" data-article-format="h3">INSERT H3 SUBHEAD</button>
-      <button type="button" data-article-format="quote">INSERT BODY QUOTE</button>
-      <button type="button" data-article-list="bullet">BULLET LIST</button>
-      <button type="button" data-article-list="number">NUMBERED LIST</button>
-      <button type="button" data-link-editor="content">ADD LINK TO SELECTED TEXT</button>
+    <div class="editor-toolbar editor-toolbar-compact" role="group" aria-label="Article formatting controls">
+      <label class="format-select-wrap" for="articleFormatMenu"><span>Format</span><select id="articleFormatMenu" aria-label="Choose text formatting">
+        <option value="">Normal text</option><option value="bold">Bold</option><option value="italic">Italic</option><option value="underline">Underline</option><option value="strike">Strikethrough</option><option value="h2">H2 heading</option><option value="h3">H3 heading</option><option value="quote">Blockquote</option><option value="bullet">Bullet list</option><option value="number">Numbered list</option><option value="link">Add link</option><option value="clear">Clear selected formatting</option>
+      </select></label>
+      <label class="format-color-wrap" for="articleTextColor"><span>Text colour</span><input id="articleTextColor" type="color" value="#ffffff" aria-label="Choose text colour"></label>
+      <label class="format-color-wrap" for="articleHighlightColor"><span>Highlight</span><input id="articleHighlightColor" type="color" value="#ffe58a" aria-label="Choose text background colour"></label>
     </div>
-    <p class="editor-help">Select text and use the formatting buttons for bold, italic, underline or strikethrough. Use the list buttons to format selected lines. H2, H3, quotes and links remain available. Formatting is preserved when the article is published.</p>
+    <p class="editor-help">Select text first, then choose a format or colour. On Android, tap and hold to select text.</p>
     <textarea id="content" rows="12" placeholder="Write your article here..."></textarea>
 
     <label for="sourceExcerpt">Publisher Article Excerpt (Reference Only)</label>
@@ -1634,6 +1642,13 @@ Official Club Website — https://example.com"></textarea>
         <label for="imageUrl">Featured Image URL</label>
         <input id="imageUrl" type="url" placeholder="Uploaded image URL">
         <p class="editor-help">The URL of the featured image is kept here and can also be populated when you upload a photo or select a collected story.</p>
+        <div class="photo-credit-fields">
+          <label for="featuredPhotoCredit">Photographer / Photo credit</label><input id="featuredPhotoCredit" maxlength="180" placeholder="e.g. Photo: Jane Smith">
+          <label for="featuredPhotoSource">Photo source URL (optional)</label><input id="featuredPhotoSource" type="url" maxlength="2048" placeholder="https://photographer-or-licence-source.example">
+          <label for="featuredPhotoRights">Image rights record</label>
+          <select id="featuredPhotoRights"><option value="">Choose rights status</option><option value="owned">Owned / created by WF Pundit</option><option value="licensed">Permission or licence obtained</option><option value="open">Public domain / open licence</option><option value="pending">Pending verification — do not publish</option></select>
+          <p class="editor-help">Record the photographer and source. Credit does not replace permission or a valid licence.</p>
+        </div>
       </div>
 
       <div class="media-upload-group">
@@ -2967,13 +2982,19 @@ function renderGalleryPreview(){
  const host=$("galleryPreviewList");host.replaceChildren();
  if(!articleGallery.length){const empty=document.createElement("p");empty.className="muted";empty.textContent="No additional photographs added yet.";host.appendChild(empty);return;}
  articleGallery.forEach((item,index)=>{
-  const card=document.createElement("div");card.className="gallery-preview-item";
+  const card=document.createElement("div");card.className="gallery-preview-item gallery-credit-card";
   const img=document.createElement("img");img.src=item.previewUrl||item.url;img.alt=item.caption||("Article gallery photo "+(index+1));img.loading="eager";
-  img.onerror=()=>{if(item.previewUrl&&img.src!==item.url){img.src=item.url;}else{img.alt="Preview unavailable — image URL could not be loaded.";img.style.display="none";const error=document.createElement("span");error.textContent="Upload complete, but image preview could not load.";card.insertBefore(error,card.firstChild);}};
-  const label=document.createElement("span");label.textContent=item.caption||("Gallery image "+(index+1));
-  const remove=document.createElement("button");remove.type="button";remove.textContent="REMOVE";remove.setAttribute("aria-label","Remove gallery image "+(index+1));
-  remove.addEventListener("click",()=>{if(item.previewUrl)item.previewUrl.startsWith("blob:")&&URL.revokeObjectURL(item.previewUrl);articleGallery.splice(index,1);renderGalleryPreview();});
-  card.append(img,label,remove);host.appendChild(card);
+  img.onerror=()=>{if(item.previewUrl&&img.src!==item.url)img.src=item.url;else img.style.display="none";};
+  const fields=document.createElement("div");fields.className="gallery-credit-inputs";
+  const input=(placeholder,value,type,max)=>{const el=document.createElement("input");el.type=type||"text";el.placeholder=placeholder;el.value=value||"";el.maxLength=max||180;el.setAttribute("aria-label",placeholder);el.addEventListener("input",()=>{if(type==="url")item.source=el.value;else if(placeholder.startsWith("Caption"))item.caption=el.value;else item.credit=el.value;});return el;};
+  const caption=input("Caption (optional)",item.caption,"text",160),credit=input("Photographer / photo credit",item.credit,"text",180),source=input("Photo source URL (optional)",item.source,"url",2048);
+  const rights=document.createElement("select");rights.setAttribute("aria-label","Image rights record");
+  [["","Choose rights status"],["owned","Owned by WF Pundit"],["licensed","Permission / licence obtained"],["open","Public domain / open licence"],["pending","Pending verification — do not publish"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;rights.appendChild(o);});
+  rights.value=item.rightsStatus||"";rights.addEventListener("change",()=>item.rightsStatus=rights.value);
+  fields.append(caption,credit,source,rights);
+  const remove=document.createElement("button");remove.type="button";remove.className="gallery-remove";remove.textContent="REMOVE PHOTO";remove.setAttribute("aria-label","Remove gallery image "+(index+1));
+  remove.addEventListener("click",()=>{if(item.previewUrl&&item.previewUrl.startsWith("blob:"))URL.revokeObjectURL(item.previewUrl);articleGallery.splice(index,1);renderGalleryPreview();});
+  card.append(img,fields,remove);host.appendChild(card);
  });
 }
 $("uploadGalleryButton").addEventListener("click",async()=>{
@@ -2989,7 +3010,7 @@ $("uploadGalleryButton").addEventListener("click",async()=>{
    const data=new FormData();data.append("photo",file,file.name);showMessage("Uploading gallery photo "+(i+1)+" of "+files.length+"…");
    const response=await fetch("/api/upload-image",{method:"POST",credentials:"same-origin",body:data});const result=await response.json();
    if(!response.ok||!result.success||!(result.image_url||result.url)){URL.revokeObjectURL(previewUrl);throw new Error(result.error||"A gallery photo could not be uploaded.");}
-   articleGallery.push({url:result.image_url||result.url,previewUrl,caption:file.name.replace(/\.[^.]+$/,"").slice(0,120)});renderGalleryPreview();
+   articleGallery.push({url:result.image_url||result.url,previewUrl,caption:file.name.replace(/\\.[^.]+$/,"").slice(0,120),credit:"",source:"",rightsStatus:""});renderGalleryPreview();
   }
   $("galleryPhotos").value="";showMessage("Gallery photographs uploaded and previewed. Save the article to attach them.");
  }catch(error){showMessage(error.message||"Gallery upload failed.",true);}
@@ -3103,7 +3124,7 @@ form.addEventListener("submit", async event => {
     source: sourceText,
     source_url: "",
     image_url: $("imageUrl").value.trim(),
-    gallery_json: JSON.stringify(articleGallery),
+    gallery_json: JSON.stringify({featured:{credit:$("featuredPhotoCredit").value.trim(),source:$("featuredPhotoSource").value.trim(),rightsStatus:$("featuredPhotoRights").value},items:articleGallery}),
     video_url: $("articleVideoUrl").value.trim(),
     video_type: $("articleVideoType").value || ($("articleVideoUrl").value.trim() ? "embed" : ""),
     category: selectedCategory,
@@ -3299,8 +3320,13 @@ function editArticle(article) {
   $("author").value = article.author || "WF Pundit";
   $("status").value = article.status || "draft";
   $("imageUrl").value = article.image_url || "";
-  try { articleGallery = Array.isArray(article.gallery_json) ? article.gallery_json : JSON.parse(article.gallery_json || "[]"); } catch { articleGallery = []; }
-  articleGallery = articleGallery.filter(item => item && typeof item.url === "string" && /^https:\/\//i.test(item.url)).slice(0,12);
+  let savedMedia = {};
+  try { savedMedia = typeof article.gallery_json === "string" ? JSON.parse(article.gallery_json || "[]") : (article.gallery_json || []); } catch { savedMedia = []; }
+  const savedFeatured = Array.isArray(savedMedia) ? {} : (savedMedia.featured || {});
+  articleGallery = (Array.isArray(savedMedia) ? savedMedia : (savedMedia.items || [])).filter(item => item && typeof item.url === "string" && /^https:\/\//i.test(item.url)).slice(0,12);
+  $("featuredPhotoCredit").value = savedFeatured.credit || "";
+  $("featuredPhotoSource").value = savedFeatured.source || "";
+  $("featuredPhotoRights").value = savedFeatured.rightsStatus || "";
   renderGalleryPreview();
   $("articleVideoUrl").value = article.video_url || "";
   $("articleVideoType").value = article.video_type || (article.video_url ? "embed" : "");
@@ -3470,54 +3496,42 @@ function renderLinkedText(target, value) {
   });
 }
 
-function replaceArticleSelection(field, replacement, innerStart, innerEnd){
- const start=field.selectionStart,end=field.selectionEnd;
- field.setRangeText(replacement,start,end,"select");
- field.focus();
- if(Number.isInteger(innerStart)&&Number.isInteger(innerEnd))field.setSelectionRange(start+innerStart,start+innerEnd);
- field.dispatchEvent(new Event("input",{bubbles:true}));
+function replaceArticleSelection(field,replacement,innerStart,innerEnd,startOverride,endOverride){
+ const start=Number.isInteger(startOverride)?startOverride:field.selectionStart,end=Number.isInteger(endOverride)?endOverride:field.selectionEnd;
+ field.setRangeText(replacement,start,end,"select");field.focus();if(Number.isInteger(innerStart)&&Number.isInteger(innerEnd))field.setSelectionRange(start+innerStart,start+innerEnd);field.dispatchEvent(new Event("input",{bubbles:true}));
 }
 function insertInlineArticleFormat(type){
- const field=$("content");if(!field)return;
- const wrappers={bold:["**","**"],italic:["*","*"],underline:["++","++"],strike:["~~","~~"]};
- const pair=wrappers[type];if(!pair)return;
- const selected=field.value.slice(field.selectionStart,field.selectionEnd);
- replaceArticleSelection(field,pair[0]+selected+pair[1],pair[0].length,pair[0].length+selected.length);
+ const field=$("content");if(!field)return;const pair={bold:["**","**"],italic:["*","*"],underline:["++","++"],strike:["~~","~~"]}[type];if(!pair)return;
+ const start=field.selectionStart,end=field.selectionEnd;if(start===end){showMessage("Select the text you want to format first.",true);field.focus();return;}
+ const selected=field.value.slice(start,end);replaceArticleSelection(field,pair[0]+selected+pair[1],pair[0].length,pair[0].length+selected.length,start,end);
 }
 function insertArticleList(type){
- const field=$("content");if(!field)return;
- const start=field.selectionStart,end=field.selectionEnd,value=field.value;
- const lineStart=value.lastIndexOf("\n",Math.max(0,start-1))+1;
- const lineEnd=value.indexOf("\n",end);
- const actualEnd=lineEnd===-1?value.length:lineEnd;
- const lines=value.slice(lineStart,actualEnd).split("\n");
- const formatted=lines.map((line,index)=>{
-   const clean=line.replace(/^(?:[-*]\s+|\d+\.\s+)/,"");
-   return (type==="number"?(index+1)+". ":"- ")+clean;
- }).join("\n");
- field.setRangeText(formatted,lineStart,actualEnd,"select");
- field.focus();field.dispatchEvent(new Event("input",{bubbles:true}));
+ const field=$("content");if(!field)return;const start=field.selectionStart,end=field.selectionEnd,value=field.value,lineStart=value.lastIndexOf("\n",Math.max(0,start-1))+1,lineEnd=value.indexOf("\n",end),actualEnd=lineEnd<0?value.length:lineEnd;
+ const lines=value.slice(lineStart,actualEnd).split("\n"),formatted=lines.map((line,i)=>{const clean=line.replace(/^(?:[-*]\\s+|\\d+\\.\\s+)/,"");return (type==="number"?(i+1)+". ":"- ")+clean;}).join("\n");
+ field.setRangeText(formatted,lineStart,actualEnd,"select");field.focus();field.dispatchEvent(new Event("input",{bubbles:true}));
 }
 function insertArticleFormat(type){
- const field=$("content");if(!field)return;
- const prefix=type==="h2"?"## ":type==="h3"?"### ":"> ";
- const start=field.selectionStart,end=field.selectionEnd,value=field.value;
- const before=value.slice(0,start),selected=value.slice(start,end),after=value.slice(end);
- const leading=before.length>0&&!before.endsWith("\n\n");
- const trailing=after.length>0&&!after.startsWith("\n");
- const insertion=(leading?"\n":"")+prefix+selected+(trailing?"\n\n":"");
- field.value=before+insertion+after;
- const cursor=before.length+insertion.length;field.focus();field.setSelectionRange(cursor,cursor);
- field.dispatchEvent(new Event("input",{bubbles:true}));
+ const field=$("content");if(!field)return;const prefix=type==="h2"?"## ":type==="h3"?"### ":"> ",start=field.selectionStart,end=field.selectionEnd,value=field.value,before=value.slice(0,start),selected=value.slice(start,end),after=value.slice(end);
+ const leading=before.length>0&&!before.endsWith("\n\n"),trailing=after.length>0&&!after.startsWith("\n"),insertion=(leading?"\n":"")+prefix+selected+(trailing?"\n\n":"");
+ field.value=before+insertion+after;const cursor=before.length+insertion.length;field.focus();field.setSelectionRange(cursor,cursor);field.dispatchEvent(new Event("input",{bubbles:true}));
 }
-document.querySelectorAll("[data-inline-format]").forEach(button=>button.addEventListener("click",()=>insertInlineArticleFormat(button.dataset.inlineFormat)));
-document.querySelectorAll("[data-article-list]").forEach(button=>button.addEventListener("click",()=>insertArticleList(button.dataset.articleList)));
-document.querySelectorAll("[data-article-format]").forEach(button=>button.addEventListener("click",()=>insertArticleFormat(button.dataset.articleFormat)));
-document.getElementById("content")?.addEventListener("keydown",event=>{
- if((event.ctrlKey||event.metaKey)&&["b","i"].includes(event.key.toLowerCase())){
-   event.preventDefault();insertInlineArticleFormat(event.key.toLowerCase()==="b"?"bold":"italic");
- }
+function applyArticleColour(kind,color){
+ const field=$("content");if(!field)return;const start=field.selectionStart,end=field.selectionEnd;if(start===end){showMessage("Select the text you want to colour first.",true);field.focus();return;}
+ const hex=/^#[0-9a-f]{6}$/i.test(color)?color.toLowerCase():"#ffffff",open=kind==="color"?"[[color:"+hex+"]]":"[[highlight:"+hex+"]]",close=kind==="color"?"[[/color]]":"[[/highlight]]",selected=field.value.slice(start,end);
+ replaceArticleSelection(field,open+selected+close,open.length,open.length+selected.length,start,end);
+}
+function clearSelectedArticleFormatting(){
+ const field=$("content");if(!field)return;const start=field.selectionStart,end=field.selectionEnd;if(start===end){showMessage("Select the text you want to clear first.",true);return;}
+ const selected=field.value.slice(start,end),clean=selected.replace(/\\[\\[(?:color|highlight):#[0-9a-f]{6}\\]\\]/gi,"").replace(/\\[\\[\\/(?:color|highlight)\\]\\]/gi,"").replace(/\\*\\*|\\*|\\+\\+|~~/g,"");
+ replaceArticleSelection(field,clean,0,clean.length,start,end);
+}
+document.getElementById("articleFormatMenu")?.addEventListener("change",event=>{
+ const type=event.target.value;event.target.value="";
+ if(["bold","italic","underline","strike"].includes(type))insertInlineArticleFormat(type);else if(["h2","h3","quote"].includes(type))insertArticleFormat(type);else if(type==="bullet"||type==="number")insertArticleList(type);else if(type==="link")insertLinkAtSelection($("content"));else if(type==="clear")clearSelectedArticleFormatting();
 });
+document.getElementById("articleTextColor")?.addEventListener("change",event=>applyArticleColour("color",event.target.value));
+document.getElementById("articleHighlightColor")?.addEventListener("change",event=>applyArticleColour("highlight",event.target.value));
+document.getElementById("content")?.addEventListener("keydown",event=>{if((event.ctrlKey||event.metaKey)&&["b","i"].includes(event.key.toLowerCase())){event.preventDefault();insertInlineArticleFormat(event.key.toLowerCase()==="b"?"bold":"italic");}});
 
 document.querySelectorAll("[data-link-editor]").forEach(button => {
   button.addEventListener("click", () => {
