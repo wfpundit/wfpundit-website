@@ -1401,6 +1401,7 @@ body.light .admin-topbar .theme-thumb{transform:translateX(12px)}
 .article-live-preview .preview-body ul,.article-live-preview .preview-body ol{padding-left:1.5em;margin:0 0 1.15em}
 @media(max-width:600px){.article-writing-tools{align-items:stretch}.article-writing-actions{width:100%}.article-writing-actions button{flex:1;min-width:112px}.article-word-count{padding:3px 1px}}
 
+.support-activity-toast{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:12px 14px;border:1px solid rgba(90,171,235,.48);border-radius:11px;background:linear-gradient(110deg,rgba(35,91,145,.28),rgba(22,42,65,.96));box-shadow:0 10px 25px rgba(0,0,0,.16)}.support-activity-toast[hidden]{display:none}.support-activity-toast strong{display:block;font-size:11px}.support-activity-toast p{margin:3px 0 0;color:var(--muted);font-size:10px}.support-toast-actions{display:flex;align-items:center;gap:6px;flex:none}.support-toast-actions button{padding:7px 9px;border:1px solid var(--border);border-radius:7px;background:transparent;color:var(--text);font-size:9px;font-weight:850}.support-toast-actions button:first-child{background:#2865a5;border-color:#4a91d3;color:#fff}@media(max-width:520px){.support-activity-toast{align-items:flex-start;flex-direction:column}.support-toast-actions{width:100%}.support-toast-actions button{flex:1}}
 /* SUPPORTER MANAGEMENT */
 #supporterManagementPanel{grid-column:1/-1;border-color:rgba(75,153,224,.34);background:radial-gradient(ellipse at 100% 0%,rgba(62,137,215,.11),transparent 28rem),var(--panel)}
 .support-admin-grid{display:grid;grid-template-columns:minmax(280px,.85fr) minmax(0,1.15fr);gap:15px;margin-top:16px}
@@ -1484,7 +1485,7 @@ body.light .admin-topbar .theme-thumb{transform:translateX(12px)}
     <a class="home-shortcut" href="/" aria-label="Back to WF Pundit homepage"><span class="shortcut-icon" aria-hidden="true">⌂</span><span class="shortcut-copy"><strong>Home</strong></span></a>
     <a href="#visitorAnalyticsPanel"><span class="shortcut-icon" aria-hidden="true">◫</span><span class="shortcut-copy"><strong>Visitor Analytics</strong><small>Track audience reach</small></span></a>
     <a href="#readerAccountsPanel"><span class="shortcut-icon" aria-hidden="true">♙</span><span class="shortcut-copy"><strong>Reader Accounts</strong><small>Support your community</small></span></a>
-    <a href="#supporterManagementPanel"><span class="shortcut-icon" aria-hidden="true">♡</span><span class="shortcut-copy"><strong>Supporter Centre</strong><small>Contributions and activity</small></span></a>
+    <a href="#supporterManagementPanel"><span class="shortcut-icon" aria-hidden="true">🔔</span><span class="shortcut-copy"><strong>Supporter Centre</strong><small>Contributions and activity</small></span></a>
     <a href="#collectedNewsPanel"><span class="shortcut-icon" aria-hidden="true">▤</span><span class="shortcut-copy"><strong>Collected News</strong><small>Review incoming stories</small></span></a>
     <a href="#articleEditorPanel"><span class="shortcut-icon" aria-hidden="true">✎</span><span class="shortcut-copy"><strong>Create Article</strong><small>Publish your coverage</small></span></a>
     <a href="#newsletterPreferencesPanel"><span class="shortcut-icon" aria-hidden="true">◎</span><span class="shortcut-copy"><strong>Audience & Preferences</strong><small>Understand reader choices</small></span></a>
@@ -1510,11 +1511,16 @@ body.light .admin-topbar .theme-thumb{transform:translateX(12px)}
 
 <div id="adminTools" hidden>
 
+<div class="support-activity-toast" id="supportActivityToast" role="status" aria-live="polite" hidden>
+  <div><strong>New supporter activity</strong><p id="supportActivityToastMessage">A supporter contribution has been recorded.</p></div>
+  <div class="support-toast-actions"><button type="button" id="viewSupportActivityButton">VIEW ACTIVITY</button><button type="button" id="dismissSupportActivityToast">DISMISS</button></div>
+</div>
+
 <nav class="admin-section-nav" id="adminSectionNav" aria-label="Admin dashboard navigation">
   <div class="admin-section-nav-label">WORKSPACE</div>
   <a href="#visitorAnalyticsPanel" data-admin-nav="visitorAnalyticsPanel"><span aria-hidden="true">◫</span> Analytics</a>
   <a href="#readerAccountsPanel" data-admin-nav="readerAccountsPanel"><span aria-hidden="true">♙</span> Reader Accounts</a>
-  <a href="#supporterManagementPanel" data-admin-nav="supporterManagementPanel"><span aria-hidden="true">♡</span> Supporters <span class="support-nav-count" id="supportNavUnread" hidden>0</span></a>
+  <a href="#supporterManagementPanel" data-admin-nav="supporterManagementPanel"><span aria-hidden="true">🔔</span> Supporters <span class="support-nav-count" id="supportNavUnread" hidden>0</span></a>
   <a href="#collectedNewsPanel" data-admin-nav="collectedNewsPanel"><span aria-hidden="true">▤</span> Collected News</a>
   <a href="#articleEditorPanel" data-admin-nav="articleEditorPanel"><span aria-hidden="true">✎</span> Article Editor</a>
   <a href="#newsletterPreferencesPanel" data-admin-nav="newsletterPreferencesPanel"><span aria-hidden="true">◎</span> Audience</a>
@@ -4237,6 +4243,14 @@ function supportDate(value){
   const date=new Date(value||"");
   return Number.isNaN(date.getTime())?"—":date.toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"});
 }
+function showSupportActivityToast(message){
+  const toast=$("supportActivityToast"),text=$("supportActivityToastMessage");
+  if(!toast||!text)return;
+  text.textContent=message||"A supporter contribution has been recorded.";
+  toast.hidden=false;
+}
+$("dismissSupportActivityToast")?.addEventListener("click",()=>{const toast=$("supportActivityToast");if(toast)toast.hidden=true;});
+$("viewSupportActivityButton")?.addEventListener("click",()=>{$("supporterManagementPanel")?.scrollIntoView({behavior:"smooth",block:"start"});});
 function setSupportUnread(count){
   const total=Math.max(0,Number(count)||0);
   ["supportUnreadCount","supportNavUnread"].forEach(id=>{
@@ -4255,6 +4269,9 @@ async function loadSupporterCentre(){
     const result=await response.json();
     if(!response.ok||!result.success)throw new Error(result.error||"Unable to load supporter records.");
     setSupportUnread(result.unread_count);
+    const latestUnread=(Array.isArray(result.notifications)?result.notifications:[]).find(item=>!item.read_at);
+    if(latestUnread)showSupportActivityToast(latestUnread.message||"A supporter contribution has been recorded.");
+    else if($("supportActivityToast"))$("supportActivityToast").hidden=true;
     const activity=$("supportActivityList");activity.replaceChildren();
     const notifications=Array.isArray(result.notifications)?result.notifications:[];
     if(!notifications.length){const empty=document.createElement("p");empty.className="muted";empty.textContent="No supporter activity yet.";activity.appendChild(empty);}
