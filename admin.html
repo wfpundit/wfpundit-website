@@ -1371,6 +1371,26 @@ body.light .admin-topbar .theme-thumb{transform:translateX(12px)}
 .gallery-credit-inputs input,.gallery-credit-inputs select{width:100%;min-width:0;min-height:42px;padding:9px;font-size:12px}
 .gallery-credit-card .gallery-remove{position:static;width:calc(100% - 18px);margin:0 9px 9px;min-height:38px}
 @media(max-width:600px){.editor-toolbar-compact{grid-template-columns:minmax(0,1fr) 54px 54px;gap:7px;padding:9px}.editor-toolbar-compact .format-color-wrap{align-items:center;text-align:center}.editor-toolbar-compact select{font-size:12px;padding-left:8px}.photo-credit-fields{padding:11px}.gallery-credit-inputs{padding:8px}}
+
+/* NEWSROOM ARTICLE WRITING WORKSPACE */
+.article-writing-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 8px}
+.article-writing-actions{display:flex;flex-wrap:wrap;gap:7px}
+.article-writing-actions button{min-height:42px;padding:9px 13px;font-size:12px}
+.article-writing-actions .secondary{border:1px solid var(--border)}
+.article-word-count{color:var(--muted);font-size:12px;font-weight:750;font-variant-numeric:tabular-nums}
+.article-live-preview{margin:12px 0 18px;padding:clamp(15px,3vw,26px);border:1px solid var(--border);border-radius:14px;background:var(--input-bg)}
+.article-live-preview[hidden]{display:none}
+.article-live-preview .preview-eyebrow{margin:0 0 8px;color:var(--accent);font-size:11px;font-weight:850;letter-spacing:.1em;text-transform:uppercase}
+.article-live-preview h2{margin:0 0 10px;font-size:clamp(23px,4vw,34px);line-height:1.15;overflow-wrap:anywhere}
+.article-live-preview .preview-summary{margin:0 0 18px;color:var(--muted);font-size:15px;line-height:1.6}
+.article-live-preview .preview-body{font-size:15px;line-height:1.8;overflow-wrap:anywhere}
+.article-live-preview .preview-body h2{margin:1.5em 0 .55em;font-size:1.35em}
+.article-live-preview .preview-body h3{margin:1.3em 0 .5em;font-size:1.15em}
+.article-live-preview .preview-body p{margin:0 0 1.15em}
+.article-live-preview .preview-body blockquote{margin:1.2em 0;padding:12px 16px;border-left:4px solid var(--accent);background:rgba(40,120,232,.09);font-weight:700}
+.article-live-preview .preview-body a{color:var(--accent);text-decoration:underline}
+.article-live-preview .preview-body ul,.article-live-preview .preview-body ol{padding-left:1.5em;margin:0 0 1.15em}
+@media(max-width:600px){.article-writing-tools{align-items:stretch}.article-writing-actions{width:100%}.article-writing-actions button{flex:1;min-width:112px}.article-word-count{padding:3px 1px}}
 </style>
 </head>
 
@@ -1550,7 +1570,20 @@ body.light .admin-topbar .theme-thumb{transform:translateX(12px)}
       <label class="format-color-wrap" for="articleTextColor"><span>Text colour</span><input id="articleTextColor" type="color" value="#ffffff" aria-label="Choose text colour"></label>
       <label class="format-color-wrap" for="articleHighlightColor"><span>Highlight</span><input id="articleHighlightColor" type="color" value="#ffe58a" aria-label="Choose text background colour"></label>
     </div>
-    <p class="editor-help">Select text first, then choose a format or colour. On Android, tap and hold to select text.</p>
+    <p class="editor-help">Select text first, then choose a format or colour. On Android, tap and hold to select text. Use the preview to check the finished article layout.</p>
+    <div class="article-writing-tools">
+      <div class="article-writing-actions">
+        <button type="button" class="secondary small" id="toggleArticlePreview" aria-expanded="false">Preview article</button>
+        <button type="button" class="secondary small" id="focusArticleEditor">Continue writing</button>
+      </div>
+      <span class="article-word-count" id="articleWordCount" aria-live="polite">0 words · 0 characters</span>
+    </div>
+    <section class="article-live-preview" id="articleLivePreview" hidden aria-label="Live article preview">
+      <p class="preview-eyebrow" id="articlePreviewKicker">WF Pundit</p>
+      <h2 id="articlePreviewTitle">Your article headline will appear here</h2>
+      <p class="preview-summary" id="articlePreviewSummary">Your article summary will appear here.</p>
+      <div class="preview-body" id="articlePreviewBody"><p>Your article text will appear here as you write.</p></div>
+    </section>
     <textarea id="content" rows="12" placeholder="Write your article here..."></textarea>
 
     <label for="sourceExcerpt">Publisher Article Excerpt (Reference Only)</label>
@@ -4039,6 +4072,58 @@ async function loadMediaLibrary(loadMore=false){
 $("refreshMediaLibrary")?.addEventListener("click",()=>loadMediaLibrary(false));
 $("loadMoreMedia")?.addEventListener("click",()=>loadMediaLibrary(true));
 $("mediaLibraryFilter")?.addEventListener("change",renderMediaLibrary);
+
+
+/* LIVE ARTICLE PREVIEW + EDITOR COUNTS */
+function appendPreviewInline(target,value){
+ const raw=String(value||"");
+ const pattern=/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)|(\[\[(?:color|highlight):#[0-9a-fA-F]{6}\]\][\s\S]*?\[\[\/(?:color|highlight)\]\]|\*\*[^*]+\*\*|\*[^*]+\*|\+\+[^+]+\+\+|~~[^~]+~~)/g;
+ let last=0,match;
+ while((match=pattern.exec(raw))!==null){
+  if(match.index>last)target.appendChild(document.createTextNode(raw.slice(last,match.index)));
+  if(match[1]!==undefined){
+   let url=null;try{const parsed=new URL(match[2]);if(parsed.protocol==="https:")url=parsed.href;}catch{}
+   if(url){const link=document.createElement("a");link.href=url;link.target="_blank";link.rel="noopener noreferrer";link.textContent=match[1];target.appendChild(link);}else target.appendChild(document.createTextNode(match[0]));
+  }else{
+   const token=match[3],colour=token.match(/^\[\[(color|highlight):(#[0-9a-fA-F]{6})\]\]([\s\S]*)\[\[\/\1\]\]$/);
+   if(colour){const span=document.createElement("span");if(colour[1]==="color")span.style.color=colour[2];else{span.style.backgroundColor=colour[2];span.style.color="#172033";span.style.padding="0 .16em";span.style.borderRadius=".18em";}span.textContent=colour[3];target.appendChild(span);}
+   else{const strong=token.startsWith("**"),underline=token.startsWith("++"),strike=token.startsWith("~~"),tag=strong?"strong":underline?"u":strike?"s":token.startsWith("*")?"em":"span",el=document.createElement(tag);el.textContent=token.slice((strong||underline||strike)?2:1,(strong||underline||strike)?-2:-1);target.appendChild(el);}
+  }
+  last=pattern.lastIndex;
+ }
+ if(last<raw.length)target.appendChild(document.createTextNode(raw.slice(last)));
+}
+function renderArticlePreviewBody(target,value){
+ target.replaceChildren();let paragraph=[],list=null,listTag="";
+ const flushParagraph=()=>{if(!paragraph.length)return;const p=document.createElement("p");paragraph.forEach((line,index)=>{if(index)p.appendChild(document.createElement("br"));appendPreviewInline(p,line);});target.appendChild(p);paragraph=[];};
+ const flushList=()=>{if(list){target.appendChild(list);list=null;listTag="";}};
+ String(value||"").replace(/\r\n?/g,"\n").split("\n").forEach(line=>{
+  if(!line.trim()){flushParagraph();flushList();return;}
+  const h2=line.match(/^##\s+(.+)$/),h3=line.match(/^###\s+(.+)$/),quote=line.match(/^>\s?(.+)$/),bullet=line.match(/^\s*[-*]\s+(.+)$/),numbered=line.match(/^\s*\d+\.\s+(.+)$/);
+  if(h2||h3||quote){flushParagraph();flushList();const el=document.createElement(h2?"h2":h3?"h3":"blockquote");appendPreviewInline(el,(h2||h3||quote)[1].trim());target.appendChild(el);return;}
+  if(bullet||numbered){flushParagraph();const next=bullet?"ul":"ol";if(list&&listTag!==next)flushList();if(!list){list=document.createElement(next);listTag=next;}const li=document.createElement("li");appendPreviewInline(li,(bullet||numbered)[1]);list.appendChild(li);return;}
+  flushList();paragraph.push(line);
+ });flushParagraph();flushList();
+}
+function updateArticleWritingPreview(){
+ const body=$("content"),title=$("title"),summary=$("summary"),kicker=$("kicker");if(!body)return;
+ const text=body.value.trim(),words=text?text.split(/\s+/).length:0,chars=body.value.length;
+ const count=$("articleWordCount");if(count)count.textContent=words.toLocaleString()+" words · "+chars.toLocaleString()+" characters";
+ const titleNode=$("articlePreviewTitle"),summaryNode=$("articlePreviewSummary"),kickerNode=$("articlePreviewKicker");
+ if(titleNode)titleNode.textContent=title?.value.trim()||"Your article headline will appear here";
+ if(summaryNode){summaryNode.textContent=summary?.value.trim()||"Your article summary will appear here";summaryNode.hidden=!summary?.value.trim();}
+ if(kickerNode){kickerNode.textContent=kicker?.value.trim()||"WF Pundit";kickerNode.hidden=!kicker?.value.trim();}
+ const previewBody=$("articlePreviewBody");if(previewBody){if(text)renderArticlePreviewBody(previewBody,body.value);else{const p=document.createElement("p");p.textContent="Your article text will appear here as you write.";previewBody.replaceChildren(p);}}
+}
+function toggleArticlePreview(force){
+ const panel=$("articleLivePreview"),button=$("toggleArticlePreview");if(!panel||!button)return;
+ const open=typeof force==="boolean"?force:panel.hidden;panel.hidden=!open;button.setAttribute("aria-expanded",String(open));button.textContent=open?"Hide preview":"Preview article";
+ if(open){updateArticleWritingPreview();panel.scrollIntoView({behavior:"smooth",block:"nearest"});}
+}
+$("toggleArticlePreview")?.addEventListener("click",()=>toggleArticlePreview());
+$("focusArticleEditor")?.addEventListener("click",()=>{$("content")?.focus();$("content")?.scrollIntoView({behavior:"smooth",block:"center"});});
+["content","title","summary","kicker"].forEach(id=>$(id)?.addEventListener("input",updateArticleWritingPreview));
+updateArticleWritingPreview();
 
 /* BUTTON EVENTS */
 
