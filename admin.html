@@ -1366,7 +1366,8 @@ body.light .admin-topbar .theme-thumb{transform:translateX(12px)}
 .format-color-group{display:flex;align-items:end;gap:10px;padding:0 2px}
 .editor-toolbar-compact .format-color-wrap{position:relative;display:grid;place-items:center;width:36px;height:36px;min-width:36px;border:1px solid var(--border);border-radius:9px;background:var(--input-bg);color:var(--text);cursor:pointer;overflow:hidden}
 .editor-toolbar-compact .format-color-wrap .color-tool-symbol{display:grid;place-items:center;width:100%;height:100%;font-size:19px;line-height:1;font-weight:850;pointer-events:none}
-.editor-toolbar-compact .format-color-wrap .color-tool-symbol.text-color-symbol{ text-decoration:underline;text-decoration-thickness:3px;text-decoration-color:var(--selected-color,#fff);text-underline-offset:4px}
+.editor-toolbar-compact .format-color-wrap .color-tool-symbol.highlight-color-symbol{background:linear-gradient(transparent 58%,var(--selected-color,#ffe58a) 58%);width:24px;height:25px}
+.editor-toolbar-compact .format-color-wrap .color-tool-symbol.background-color-symbol{width:23px;height:23px;border-radius:4px;background:var(--selected-color,#8ab4f8);color:#172033}
 .editor-toolbar-compact .format-color-wrap .color-tool-symbol.highlight-color-symbol{background:linear-gradient(transparent 54%,var(--selected-color,#ffe58a) 54%);width:24px;height:25px}
 .editor-toolbar-compact .format-color-wrap input[type="color"]{position:absolute;inset:0;width:100%;height:100%;min-height:0;padding:0;border:0;opacity:0;cursor:pointer}
 .editor-toolbar-compact .format-color-group{gap:6px}
@@ -1378,7 +1379,7 @@ body.light .admin-topbar .theme-thumb{transform:translateX(12px)}
 .gallery-credit-inputs{display:grid;gap:7px;padding:9px}
 .gallery-credit-inputs input,.gallery-credit-inputs select{width:100%;min-width:0;min-height:42px;padding:9px;font-size:12px}
 .gallery-credit-card .gallery-remove{position:static;width:calc(100% - 18px);margin:0 9px 9px;min-height:38px}
-@media(max-width:600px){.editor-toolbar-compact{grid-template-columns:minmax(0,1fr);gap:10px;padding:10px}.editor-toolbar-compact select{font-size:13px;padding-left:10px}.format-color-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.editor-toolbar-compact .format-color-wrap{align-items:center;text-align:center;white-space:nowrap;width:36px;height:36px;min-width:36px}.editor-toolbar-compact .format-color-wrap input[type="color"]{width:100%;min-width:0;height:100%;min-height:0}.photo-credit-fields{padding:11px}.gallery-credit-inputs{padding:8px}}
+@media(max-width:600px){.editor-toolbar-compact{grid-template-columns:minmax(0,1fr) auto;gap:7px;padding:9px}.editor-toolbar-compact select{font-size:13px;padding-left:10px}.format-color-group{display:flex;align-items:center;gap:5px}.editor-toolbar-compact .format-color-wrap{align-items:center;text-align:center;white-space:nowrap;width:36px;height:36px;min-width:36px}.editor-toolbar-compact .format-color-wrap input[type="color"]{width:100%;min-width:0;height:100%;min-height:0}.photo-credit-fields{padding:11px}.gallery-credit-inputs{padding:8px}}
 
 /* NEWSROOM ARTICLE WRITING WORKSPACE */
 .article-writing-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 8px}
@@ -1575,9 +1576,9 @@ body.light .admin-topbar .theme-thumb{transform:translateX(12px)}
       <label class="format-select-wrap" for="articleFormatMenu"><span>Format</span><select id="articleFormatMenu" aria-label="Choose text formatting">
         <option value="" selected>Choose formatting…</option><option value="normal">Normal text</option><option value="bold">Bold</option><option value="italic">Italic</option><option value="underline">Underline</option><option value="strike">Strikethrough</option><option value="h2">H2 heading</option><option value="h3">H3 heading</option><option value="quote">Blockquote</option><option value="bullet">Bullet list</option><option value="number">Numbered list</option><option value="link">Add link</option><option value="clear">Clear selected formatting</option>
       </select></label>
-      <div class="format-color-group" role="group" aria-label="Text colour and highlight">
-        <label class="format-color-wrap" for="articleTextColor" title="Text colour"><span class="color-tool-symbol text-color-symbol" aria-hidden="true">T</span><input id="articleTextColor" type="color" value="#ffffff" aria-label="Choose text colour"></label>
+      <div class="format-color-group" role="group" aria-label="Text highlight and background colour">
         <label class="format-color-wrap" for="articleHighlightColor" title="Text highlight"><span class="color-tool-symbol highlight-color-symbol" aria-hidden="true">T</span><input id="articleHighlightColor" type="color" value="#ffe58a" aria-label="Choose text highlight colour"></label>
+        <label class="format-color-wrap" for="articleBackgroundColor" title="Background colour"><span class="color-tool-symbol background-color-symbol" aria-hidden="true">T</span><input id="articleBackgroundColor" type="color" value="#8ab4f8" aria-label="Choose text background colour"></label>
       </div>
     </div>
     <p class="editor-help">Select text first, then choose a format or colour. On Android, tap and hold to select text. Use the preview to check the finished article layout.</p>
@@ -3582,20 +3583,20 @@ function insertArticleFormat(type){
 }
 function applyArticleColour(kind,color){
  const field=$("content");if(!field)return;const start=field.selectionStart,end=field.selectionEnd;if(start===end){showMessage("Select the text you want to colour first.",true);field.focus();return;}
- const hex=/^#[0-9a-f]{6}$/i.test(color)?color.toLowerCase():"#ffffff",open=kind==="color"?"[[color:"+hex+"]]":"[[highlight:"+hex+"]]",close=kind==="color"?"[[/color]]":"[[/highlight]]",selected=field.value.slice(start,end);
+ const hex=/^#[0-9a-f]{6}$/i.test(color)?color.toLowerCase():"#ffe58a",open=kind==="background"?"[[background:"+hex+"]]":"[[highlight:"+hex+"]]",close=kind==="background"?"[[/background]]":"[[/highlight]]",selected=field.value.slice(start,end);
  replaceArticleSelection(field,open+selected+close,open.length,open.length+selected.length,start,end);
 }
 function clearSelectedArticleFormatting(){
  const field=$("content");if(!field)return;const start=field.selectionStart,end=field.selectionEnd;if(start===end){showMessage("Select the text you want to clear first.",true);return;}
- const selected=field.value.slice(start,end),clean=selected.replace(/\[\[(?:color|highlight):#[0-9a-f]{6}\]\]/gi,"").replace(/\[\[\/(?:color|highlight)\]\]/gi,"").replace(/\*\*|\*|\+\+|~~/g,"");
+ const selected=field.value.slice(start,end),clean=selected.replace(/\[\[(?:color|highlight|background):#[0-9a-f]{6}\]\]/gi,"").replace(/\[\[\/(?:color|highlight|background)\]\]/gi,"").replace(/\*\*|\*|\+\+|~~/g,"");
  replaceArticleSelection(field,clean,0,clean.length,start,end);
 }
 document.getElementById("articleFormatMenu")?.addEventListener("change",event=>{
  const type=event.target.value;event.target.value="";
  if(type==="normal")insertArticleNormalText();else if(["bold","italic","underline","strike"].includes(type))insertInlineArticleFormat(type);else if(["h2","h3","quote"].includes(type))insertArticleFormat(type);else if(type==="bullet"||type==="number")insertArticleList(type);else if(type==="link")insertLinkAtSelection($("content"));else if(type==="clear")clearSelectedArticleFormatting();
 });
-document.getElementById("articleTextColor")?.addEventListener("change",event=>applyArticleColour("color",event.target.value));
 document.getElementById("articleHighlightColor")?.addEventListener("change",event=>applyArticleColour("highlight",event.target.value));
+document.getElementById("articleBackgroundColor")?.addEventListener("change",event=>applyArticleColour("background",event.target.value));
 document.getElementById("content")?.addEventListener("keydown",event=>{if((event.ctrlKey||event.metaKey)&&["b","i"].includes(event.key.toLowerCase())){event.preventDefault();insertInlineArticleFormat(event.key.toLowerCase()==="b"?"bold":"italic");}});
 
 document.querySelectorAll("[data-link-editor]").forEach(button => {
@@ -4089,7 +4090,7 @@ $("mediaLibraryFilter")?.addEventListener("change",renderMediaLibrary);
 /* LIVE ARTICLE PREVIEW + EDITOR COUNTS */
 function appendPreviewInline(target,value){
  const raw=String(value||"");
- const pattern=/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)|(\[\[(?:color|highlight):#[0-9a-fA-F]{6}\]\][\s\S]*?\[\[\/(?:color|highlight)\]\]|\*\*[^*]+\*\*|\*[^*]+\*|\+\+[^+]+\+\+|~~[^~]+~~)/g;
+ const pattern=/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)|(\[\[(?:highlight|background):#[0-9a-fA-F]{6}\]\][\s\S]*?\[\[\/(?:color|highlight)\]\]|\*\*[^*]+\*\*|\*[^*]+\*|\+\+[^+]+\+\+|~~[^~]+~~)/g;
  let last=0,match;
  while((match=pattern.exec(raw))!==null){
   if(match.index>last)target.appendChild(document.createTextNode(raw.slice(last,match.index)));
@@ -4097,8 +4098,8 @@ function appendPreviewInline(target,value){
    let url=null;try{const parsed=new URL(match[2]);if(parsed.protocol==="https:")url=parsed.href;}catch{}
    if(url){const link=document.createElement("a");link.href=url;link.target="_blank";link.rel="noopener noreferrer";link.textContent=match[1];target.appendChild(link);}else target.appendChild(document.createTextNode(match[0]));
   }else{
-   const token=match[3],colour=token.match(/^\[\[(color|highlight):(#[0-9a-fA-F]{6})\]\]([\s\S]*)\[\[\/\1\]\]$/);
-   if(colour){const span=document.createElement("span");if(colour[1]==="color")span.style.color=colour[2];else{span.style.backgroundColor=colour[2];span.style.color="#172033";span.style.padding="0 .16em";span.style.borderRadius=".18em";}span.textContent=colour[3];target.appendChild(span);}
+   const token=match[3],colour=token.match(/^\[\[(highlight|background):(#[0-9a-fA-F]{6})\]\]([\s\S]*)\[\[\/\1\]\]$/);
+   if(colour){const span=document.createElement("span");if(colour[1]==="background"){span.style.backgroundColor=colour[2];span.style.color="#172033";span.style.padding=".08em .28em";span.style.borderRadius=".22em";}else{span.style.backgroundImage="linear-gradient(transparent 58%,"+colour[2]+" 58%)";span.style.padding="0 .08em";}span.textContent=colour[3];target.appendChild(span);}
    else{const strong=token.startsWith("**"),underline=token.startsWith("++"),strike=token.startsWith("~~"),tag=strong?"strong":underline?"u":strike?"s":token.startsWith("*")?"em":"span",el=document.createElement(tag);el.textContent=token.slice((strong||underline||strike)?2:1,(strong||underline||strike)?-2:-1);target.appendChild(el);}
   }
   last=pattern.lastIndex;
