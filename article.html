@@ -1033,7 +1033,7 @@ function normalizeArticleText(value) {
 // All ordinary text is inserted as text nodes, never as raw HTML.
 function appendSafeArticleInline(target, value) {
   const text = String(value || "");
-  const pattern = /\[([^\]]+)\]\((https:\/\/[^)\s]+)\)|(\[\[(?:highlight|background):#[0-9a-fA-F]{6}\]\][\s\S]*?\[\[\/(?:color|highlight)\]\]|\*\*[^*]+\*\*|\*[^*]+\*|\+\+[^+]+\+\+|~~[^~]+~~)/g;
+  const pattern = /\[([^\]]+)\]\((https:\/\/[^)\s]+)\)|(\[\[(?:highlight|background):#[0-9a-fA-F]{6}\]\][\s\S]*?\[\[\/(?:highlight|background)\]\]|\*\*[^*]+\*\*|\*[^*]+\*|\+\+[^+]+\+\+|~~[^~]+~~)/g;
   let lastIndex = 0, match;
   while ((match = pattern.exec(text)) !== null) {
     if (match.index > lastIndex) target.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
