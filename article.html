@@ -689,6 +689,12 @@ body.light-mode .article-reading-progress span{background:linear-gradient(90deg,
   .story-stream-card:hover img{transform:none}
 }
 
+
+.article-image-credit{margin:-14px 0 22px;color:var(--muted);font-size:11px;line-height:1.5;font-weight:650}
+.article-image-credit a,.gallery-photo-source{color:var(--cyan);text-decoration:underline;text-underline-offset:2px}
+.article-gallery figcaption{display:grid;gap:4px;padding:9px 11px;color:var(--muted);font-size:11px;line-height:1.5}
+.gallery-photo-credit{font-weight:700}
+.article-content span[style*="background-color"]{box-decoration-break:clone;-webkit-box-decoration-break:clone}
 </style>
 </head>
 
@@ -728,6 +734,7 @@ body.light-mode .article-reading-progress span{background:linear-gradient(90deg,
         <div class="article-source" id="articleSource" hidden></div>
 
         <img id="articleImage" class="article-image" alt="" hidden>
+        <p id="articleImageCredit" class="article-image-credit" hidden></p>
         <div id="articleGallery" class="article-gallery" hidden></div>
         <div id="articleVideo" class="article-video" hidden></div>
         <figure class="article-pull-quote" id="articlePullQuote" hidden><blockquote id="articlePullQuoteText"></blockquote></figure>
@@ -1026,7 +1033,7 @@ function normalizeArticleText(value) {
 // All ordinary text is inserted as text nodes, never as raw HTML.
 function appendSafeArticleInline(target, value) {
   const text = String(value || "");
-  const pattern = /\[([^\]]+)\]\((https:\/\/[^)\s]+)\)|(\*\*[^*]+\*\*|\*[^*]+\*|\+\+[^+]+\+\+|~~[^~]+~~)/g;
+  const pattern = /\[([^\]]+)\]\((https:\/\/[^)\s]+)\)|(\[\[(?:color|highlight):#[0-9a-fA-F]{6}\]\][\s\S]*?\[\[\/(?:color|highlight)\]\]|\*\*[^*]+\*\*|\*[^*]+\*|\+\+[^+]+\+\+|~~[^~]+~~)/g;
   let lastIndex = 0, match;
   while ((match = pattern.exec(text)) !== null) {
     if (match.index > lastIndex) target.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
@@ -1039,14 +1046,30 @@ function appendSafeArticleInline(target, value) {
       } else target.appendChild(document.createTextNode(match[0]));
     } else {
       const token = match[3];
-      const strong = token.startsWith("**");
-      const italic = !strong && token.startsWith("*");
-      const underline = token.startsWith("++");
-      const strike = token.startsWith("~~");
-      const tag = strong ? "strong" : italic ? "em" : underline ? "u" : strike ? "s" : "span";
-      const element = document.createElement(tag);
-      element.textContent = token.slice((strong || underline || strike) ? 2 : 1, (strong || underline || strike) ? -2 : -1);
-      target.appendChild(element);
+      const colourMatch = token.match(/^\[\[(color|highlight):(#[0-9a-fA-F]{6})\]\]([\s\S]*)\[\[\/\1\]\]$/);
+      if (colourMatch) {
+        const span = document.createElement("span");
+        if (colourMatch[1] === "color") span.style.color = colourMatch[2];
+        else {
+          span.style.backgroundColor = colourMatch[2];
+          const hex = colourMatch[2].slice(1);
+          const r=parseInt(hex.slice(0,2),16),g=parseInt(hex.slice(2,4),16),b=parseInt(hex.slice(4,6),16);
+          const luminance=(0.2126*r+0.7152*g+0.0722*b)/255;
+          span.style.color=luminance>0.58?"#172033":"#ffffff";
+          span.style.padding="0 .16em";span.style.borderRadius=".18em";
+          span.style.boxDecorationBreak="clone";span.style.webkitBoxDecorationBreak="clone";
+        }
+        span.textContent=colourMatch[3];target.appendChild(span);
+      } else {
+        const strong = token.startsWith("**");
+        const italic = !strong && token.startsWith("*");
+        const underline = token.startsWith("++");
+        const strike = token.startsWith("~~");
+        const tag = strong ? "strong" : italic ? "em" : underline ? "u" : strike ? "s" : "span";
+        const element = document.createElement(tag);
+        element.textContent = token.slice((strong || underline || strike) ? 2 : 1, (strong || underline || strike) ? -2 : -1);
+        target.appendChild(element);
+      }
     }
     lastIndex = pattern.lastIndex;
   }
@@ -1682,21 +1705,37 @@ if (shareMoreApps) shareMoreApps.addEventListener("click", openDeviceShareSheet)
 
 
 function renderArticleMedia(article){
- articleGallery.replaceChildren();articleGallery.hidden=true;let gallery=[];
- try{gallery=Array.isArray(article.gallery_json)?article.gallery_json:JSON.parse(article.gallery_json||"[]");}catch{gallery=[];}
+ articleGallery.replaceChildren();articleGallery.hidden=true;let mediaData=[];
+ try{mediaData=Array.isArray(article.gallery_json)?article.gallery_json:JSON.parse(article.gallery_json||"[]");}catch{mediaData=[];}
+ const gallery=Array.isArray(mediaData)?mediaData:(Array.isArray(mediaData.items)?mediaData.items:[]);
+ const featured=Array.isArray(mediaData)?{}:(mediaData.featured||{});
+ const creditLine=document.getElementById("articleImageCredit");
+ if(creditLine){
+  creditLine.replaceChildren();
+  const credit=String(featured.credit||"").trim(),source=String(featured.source||"").trim();
+  if(credit)creditLine.appendChild(document.createTextNode("Photo: "+credit));
+  if(source){
+   if(credit)creditLine.appendChild(document.createTextNode(" · "));
+   const safeSource=getSafeHttpsUrl(source);
+   if(safeSource){const link=document.createElement("a");link.href=safeSource;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Photo source";creditLine.appendChild(link);}
+  }
+  creditLine.hidden=!creditLine.textContent.trim();
+ }
  gallery.filter(item=>item&&typeof item.url==="string"&&getSafeHttpsUrl(item.url)).slice(0,12).forEach(item=>{
   const figure=document.createElement("figure"),img=document.createElement("img");
   img.src=getSafeHttpsUrl(item.url);img.alt=String(item.caption||article.title||"Women's football gallery photo");img.loading="lazy";
   figure.appendChild(img);
-  const captionText=String(item.caption||"").trim();
-  if(captionText){
+  const captionText=String(item.caption||"").trim(),credit=String(item.credit||"").trim(),source=String(item.source||"").trim();
+  if(captionText||credit||source){
    const caption=document.createElement("figcaption");
-   caption.textContent=captionText;
+   if(captionText){const span=document.createElement("span");span.textContent=captionText;caption.appendChild(span);}
+   if(credit){const span=document.createElement("span");span.className="gallery-photo-credit";span.textContent="Photo: "+credit;caption.appendChild(span);}
+   if(source){const safeSource=getSafeHttpsUrl(source);if(safeSource){const link=document.createElement("a");link.href=safeSource;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Photo source";link.className="gallery-photo-source";caption.appendChild(link);}}
    figure.appendChild(caption);
   }
   articleGallery.appendChild(figure);
  });
- articleGallery.hidden=!articleGallery.childElementCount;articleVideo.replaceChildren();articleVideo.hidden=true;
+ articleGallery.hidden=!articleGallery.childElementCount;
  const raw=String(article.video_url||"").trim();if(!raw)return;let url;try{url=new URL(raw);}catch{return;}if(url.protocol!=="https:")return;
  if(article.video_type==="upload"&&url.hostname.toLowerCase()==="res.cloudinary.com"&&url.pathname.includes("/video/upload/")){
   const video=document.createElement("video");video.controls=true;video.playsInline=true;video.preload="metadata";video.src=url.href;video.setAttribute("aria-label","WF Pundit article video");articleVideo.appendChild(video);articleVideo.hidden=false;return;
