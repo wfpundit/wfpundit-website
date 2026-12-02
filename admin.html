@@ -4090,7 +4090,7 @@ $("mediaLibraryFilter")?.addEventListener("change",renderMediaLibrary);
 /* LIVE ARTICLE PREVIEW + EDITOR COUNTS */
 function appendPreviewInline(target,value){
  const raw=String(value||"");
- const pattern=/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)|(\[\[(?:highlight|background):#[0-9a-fA-F]{6}\]\][\s\S]*?\[\[\/(?:color|highlight)\]\]|\*\*[^*]+\*\*|\*[^*]+\*|\+\+[^+]+\+\+|~~[^~]+~~)/g;
+ const pattern=/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)|(\[\[(?:highlight|background):#[0-9a-fA-F]{6}\]\][\s\S]*?\[\[\/(?:highlight|background)\]\]|\*\*[^*]+\*\*|\*[^*]+\*|\+\+[^+]+\+\+|~~[^~]+~~)/g;
  let last=0,match;
  while((match=pattern.exec(raw))!==null){
   if(match.index>last)target.appendChild(document.createTextNode(raw.slice(last,match.index)));
