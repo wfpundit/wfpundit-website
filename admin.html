@@ -3109,6 +3109,7 @@ function resetForm() {
   $("uploadButton").textContent = "SELECT PHOTO";
   $("wfWatermarkPreview").style.display = "none";
   $("formHeading").textContent = "Create New Article";
+  updateArticleWritingPreview();
   syncSaveButtonLabel();
   $("source").value = "";
   $("cancelButton").classList.add("hidden");
@@ -3420,6 +3421,7 @@ function editArticle(article) {
 
   window.scrollTo({ top: 0, behavior: "smooth" });
 
+  updateArticleWritingPreview();
   showMessage("Editing article #" + article.id);
 }
 
