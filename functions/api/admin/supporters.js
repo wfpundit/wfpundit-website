@@ -70,7 +70,12 @@ function money(amountMinor, currency) {
 function notificationAmount(style, amountMinor, currency) {
   if (style === "none") return "";
   if (style === "full") return " Donated " + money(amountMinor, currency) + " to support WF Pundit.";
-  return " Donated " + currency + "*** to support WF Pundit.";
+  let symbol = currency + " ";
+  try {
+    symbol = new Intl.NumberFormat("en-GB", { style: "currency", currency, maximumFractionDigits: 0 })
+      .formatToParts(0).find(part => part.type === "currency")?.value || symbol;
+  } catch {}
+  return " Donated " + symbol + "*** to support WF Pundit.";
 }
 
 export async function onRequestGet({ request, env }) {
