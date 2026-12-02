@@ -4090,7 +4090,7 @@ $("mediaLibraryFilter")?.addEventListener("change",renderMediaLibrary);
 /* LIVE ARTICLE PREVIEW + EDITOR COUNTS */
 function appendPreviewInline(target,value){
  const raw=String(value||"");
- const pattern=/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)|(\[\[(?:highlight|background):#[0-9a-fA-F]{6}\]\][\s\S]*?\[\[\/(?:highlight|background)\]\]|\*\*[^*]+\*\*|\*[^*]+\*|\+\+[^+]+\+\+|~~[^~]+~~)/g;
+ const pattern=/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)|(\[\[(?:color|highlight|background):#[0-9a-fA-F]{6}\]\][\s\S]*?\[\[\/(?:color|highlight|background)\]\]|\*\*[^*]+\*\*|\*[^*]+\*|\+\+[^+]+\+\+|~~[^~]+~~)/g;
  let last=0,match;
  while((match=pattern.exec(raw))!==null){
   if(match.index>last)target.appendChild(document.createTextNode(raw.slice(last,match.index)));
@@ -4098,8 +4098,8 @@ function appendPreviewInline(target,value){
    let url=null;try{const parsed=new URL(match[2]);if(parsed.protocol==="https:")url=parsed.href;}catch{}
    if(url){const link=document.createElement("a");link.href=url;link.target="_blank";link.rel="noopener noreferrer";link.textContent=match[1];target.appendChild(link);}else target.appendChild(document.createTextNode(match[0]));
   }else{
-   const token=match[3],colour=token.match(/^\[\[(highlight|background):(#[0-9a-fA-F]{6})\]\]([\s\S]*)\[\[\/\1\]\]$/);
-   if(colour){const span=document.createElement("span");if(colour[1]==="background"){span.style.backgroundColor=colour[2];span.style.color="#172033";span.style.padding=".08em .28em";span.style.borderRadius=".22em";}else{span.style.backgroundImage="linear-gradient(transparent 58%,"+colour[2]+" 58%)";span.style.padding="0 .08em";}span.textContent=colour[3];target.appendChild(span);}
+   const token=match[3],colour=token.match(/^\[\[(color|highlight|background):(#[0-9a-fA-F]{6})\]\]([\s\S]*)\[\[\/\1\]\]$/);
+   if(colour){const span=document.createElement("span");if(colour[1]==="color"){span.style.color=colour[2];}else if(colour[1]==="background"){span.style.backgroundColor=colour[2];span.style.color="#172033";span.style.padding=".08em .28em";span.style.borderRadius=".22em";}else{span.style.backgroundImage="linear-gradient(transparent 58%,"+colour[2]+" 58%)";span.style.padding="0 .08em";}span.textContent=colour[3];target.appendChild(span);}
    else{const strong=token.startsWith("**"),underline=token.startsWith("++"),strike=token.startsWith("~~"),tag=strong?"strong":underline?"u":strike?"s":token.startsWith("*")?"em":"span",el=document.createElement(tag);el.textContent=token.slice((strong||underline||strike)?2:1,(strong||underline||strike)?-2:-1);target.appendChild(el);}
   }
   last=pattern.lastIndex;
