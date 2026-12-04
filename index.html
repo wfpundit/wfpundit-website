@@ -596,7 +596,7 @@ background:var(--gold)
 }
 
 /* PREMIUM, IMAGE-FREE SUPPORT FEATURE */
-.home-support-feature{position:relative;isolation:isolate;overflow:hidden;min-height:184px;margin:0 0 20px;display:grid;grid-template-columns:minmax(0,1fr) 180px;align-items:center;gap:20px;padding:23px 27px;border:1px solid #628bb4;border-radius:16px;background:radial-gradient(ellipse at 82% 20%,#5e9bd64d,transparent 34%),radial-gradient(ellipse at 4% 110%,#315d8a70,transparent 45%),linear-gradient(118deg,#1b3d60,#10243a 60%,#0b1727);box-shadow:0 14px 34px #0004}
+.home-support-feature{position:relative;isolation:isolate;overflow:hidden;min-height:158px;margin:0 0 20px;display:grid;grid-template-columns:minmax(0,1fr) 145px;align-items:center;gap:17px;padding:19px 23px;border:1px solid #628bb4;border-radius:16px;background:radial-gradient(ellipse at 82% 20%,#5e9bd64d,transparent 34%),radial-gradient(ellipse at 4% 110%,#315d8a70,transparent 45%),linear-gradient(118deg,#1b3d60,#10243a 60%,#0b1727);box-shadow:0 14px 34px #0004}
 .home-support-feature:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,#08152420,#07152538 68%,#07152508)}
 .home-support-feature:after{content:"";position:absolute;z-index:-1;width:220px;height:220px;right:-105px;top:-145px;border:1px solid #b8dcff3d;border-radius:50%;box-shadow:0 0 0 22px #b8dcff0a,0 0 0 48px #b8dcff08;pointer-events:none}
 .home-support-copy{position:relative;z-index:1;max-width:700px}
@@ -605,6 +605,7 @@ background:var(--gold)
 .home-support-copy h2{margin:8px 0 6px;color:#fff;font-size:clamp(21px,3vw,32px);font-weight:1000;line-height:1.04;letter-spacing:-.8px;text-shadow:0 3px 15px #0008}
 .home-support-copy p{max-width:520px;margin:0;color:#e0eaf6;font-size:11px;line-height:1.55;font-weight:650}
 .home-support-points{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.home-support-actions{display:flex;flex-wrap:wrap;align-items:center;gap:9px 15px;margin-top:11px}.home-support-secondary{display:inline-flex;align-items:center;min-height:35px;color:#d4e7f9;font-size:8px;font-weight:900;letter-spacing:.07em;text-decoration:underline;text-decoration-color:#8eb9df80;text-underline-offset:4px}.home-support-secondary:hover{color:#fff}.home-support-link{margin-top:0}
 .home-support-points span{padding:4px 8px;border:1px solid #a9d3ff42;border-radius:999px;background:#07172745;color:#d7eaff;font-size:8px;font-weight:800;letter-spacing:.03em}
 .home-support-link{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:37px;margin-top:12px;padding:0 15px;border:1px solid #b6d9fa;border-radius:8px;background:linear-gradient(120deg,#4b91df,#2865aa);color:#fff;font-size:9px;font-weight:950;letter-spacing:.07em;box-shadow:0 7px 20px #1d65b566;transition:transform .2s,box-shadow .2s}
 .home-support-link:hover{transform:translateY(-2px);box-shadow:0 10px 24px #1d65b588}
@@ -613,7 +614,7 @@ background:var(--gold)
 .home-support-pitch:before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px solid #c5e4ff35}
 .home-support-pitch:after{content:"";position:absolute;left:50%;top:50%;width:48px;height:48px;transform:translate(-50%,-50%);border:1px solid #c5e4ff35;border-radius:50%}
 .home-support-ball{position:relative;z-index:1;display:grid;place-items:center;width:59px;height:59px;border:1px solid #d9edff9c;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff,#c8e1f6 48%,#7198be);box-shadow:0 9px 25px #0006;color:#173651;font-size:29px}
-@media(max-width:650px){.home-support-feature{min-height:0;margin-bottom:17px;grid-template-columns:minmax(0,1fr) 82px;gap:10px;padding:17px 14px;border-radius:13px}.home-support-copy h2{font-size:20px;line-height:1.08}.home-support-copy p{font-size:10px}.home-support-points{gap:5px}.home-support-points span{font-size:7px;padding:4px 6px}.home-support-link{min-height:35px;margin-top:10px;padding:0 11px;font-size:8px}.home-support-art{min-height:104px}.home-support-pitch{inset:7px}.home-support-ball{width:43px;height:43px;font-size:22px}}
+@media(max-width:650px){.home-support-feature{min-height:0;margin-bottom:17px;grid-template-columns:minmax(0,1fr) 82px;gap:10px;padding:17px 14px;border-radius:13px}.home-support-copy h2{font-size:20px;line-height:1.08}.home-support-copy p{font-size:10px}.home-support-points{gap:5px}.home-support-points span{font-size:7px;padding:4px 6px}.home-support-link{min-height:35px;margin-top:0;padding:0 11px;font-size:8px}.home-support-actions{gap:7px 10px}.home-support-secondary{min-height:30px;font-size:7px}.home-support-art{min-height:104px}.home-support-pitch{inset:7px}.home-support-ball{width:43px;height:43px;font-size:22px}}
 @media(max-width:390px){.home-support-feature{grid-template-columns:minmax(0,1fr) 65px}.home-support-art{min-height:96px}.home-support-copy h2{font-size:18px}}
 @media(prefers-reduced-motion:reduce){.home-support-link{transition:none}}
 
@@ -3147,11 +3148,11 @@ Welcome to WF Pundit — your destination for women's football news, breaking st
 
 <section class="home-support-feature" aria-labelledby="homeSupportTitle">
 <div class="home-support-copy">
-<span class="support-eyebrow">Your support makes a difference</span>
-<h2 id="homeSupportTitle">SUPPORT WF PUNDIT. KEEP WOMEN'S FOOTBALL IN FOCUS.</h2>
-<p>Help fund independent women's football journalism, match coverage and a better experience for every reader.</p>
-<div class="home-support-points" aria-label="What your support backs"><span>INDEPENDENT COVERAGE</span><span>GLOBAL WOMEN'S GAME</span><span>READER SUPPORTED</span></div>
-<a class="home-support-link" href="/support.html">SUPPORT WF PUNDIT <span aria-hidden="true">→</span></a>
+<span class="support-eyebrow">Reader-backed journalism</span>
+<h2 id="homeSupportTitle">Back the Desk.</h2>
+<p>Help build the publishing, research and production foundations behind regular women's-football coverage.</p>
+<div class="home-support-points" aria-label="What your support backs"><span>HOSTING &amp; SITE UPKEEP</span><span>RESEARCH &amp; DATA</span><span>EDITING &amp; VISUALS</span></div>
+<div class="home-support-actions"><a class="home-support-link" href="/support.html">SUPPORT THE WORK <span aria-hidden="true">→</span></a><a class="home-support-secondary" href="/support.html#funding-breakdown">WHERE SUPPORT GOES ↓</a></div>
 </div>
 <div class="home-support-art" aria-hidden="true"><div class="home-support-pitch"></div><div class="home-support-ball">⚽</div></div>
 </section>
