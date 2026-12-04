@@ -695,6 +695,14 @@ body.light-mode .article-reading-progress span{background:linear-gradient(90deg,
 .article-gallery figcaption{display:grid;gap:4px;padding:9px 11px;color:var(--muted);font-size:11px;line-height:1.5}
 .gallery-photo-credit{font-weight:700}
 .article-content span[style*="background-color"]{box-decoration-break:clone;-webkit-box-decoration-break:clone}
+
+.article-support-note{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:760px;margin:26px auto 4px;padding:15px 17px;border:1px solid color-mix(in srgb,var(--blue) 45%,var(--line));border-left:3px solid var(--blue);border-radius:11px;background:linear-gradient(110deg,color-mix(in srgb,var(--blue) 13%,var(--panel)),var(--panel));}
+.article-support-kicker{color:var(--cyan);font-size:9px;font-weight:950;letter-spacing:.14em}
+.article-support-note p{margin:4px 0 0;color:var(--muted);font-size:11px;line-height:1.55}
+.article-support-note>a{flex:none;color:var(--cyan);font-size:9px;font-weight:950;letter-spacing:.06em;text-decoration:none}
+.article-support-note>a:hover{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:520px){.article-support-note{display:block;padding:13px}.article-support-note>a{display:inline-flex;margin-top:10px}}
+
 </style>
 </head>
 
@@ -785,6 +793,11 @@ body.light-mode .article-reading-progress span{background:linear-gradient(90deg,
           <button class="action-button primary" id="saveButton" type="button">☆ SAVE ARTICLE</button>
           <a class="action-button" href="/">← BACK TO NEWS</a>
         </div>
+
+        <aside class="article-support-note" aria-label="Support WF Pundit">
+          <div><span class="article-support-kicker">BACK THE DESK</span><p>Enjoyed this coverage? Help sustain the research, publishing and reporting behind more women's-football stories.</p></div>
+          <a href="/support.html">SUPPORT THE WORK <span aria-hidden="true">→</span></a>
+        </aside>
       </div>
     </div>
   </article>
