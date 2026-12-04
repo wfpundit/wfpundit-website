@@ -35,15 +35,31 @@ footer{padding:18px 0;border-top:1px solid var(--line);color:#91a5bd;font-size:9
 @media(max-width:760px){main{padding-top:15px}.hero{grid-template-columns:1fr;gap:14px;padding:19px;border-radius:15px}.hero-art{min-height:145px}.hero-pitch{inset:9px}.hero-ball{width:66px;height:66px;font-size:31px}.impact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.impact-card{min-height:145px;padding:13px}.section-heading{display:block}.section-heading p{margin-top:5px}.content-grid{grid-template-columns:1fr}.panel{padding:16px}}
 @media(max-width:420px){.wrap{width:calc(100% - 22px)}.nav{min-height:59px}.brand{font-size:20px}.home-link{padding:8px 9px;font-size:9px}.impact-card{min-height:150px}.impact-card h3{font-size:12px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.payment-placeholder{margin-top:15px;padding:13px 14px;border:1px dashed #6d91b5;border-radius:10px;background:linear-gradient(120deg,#24456555,#12253a);text-align:left}.payment-placeholder strong{display:block;color:#eaf5ff;font-size:12px;font-weight:950}.payment-placeholder p{margin:5px 0 0;color:#c5d8eb;font-size:10px;line-height:1.5}
 </style>
 </head>
 <body>
 <header><div class="wrap nav"><a class="brand" href="/"><span>wf_pundit</span><span class="verified" aria-label="Verified">✓</span></a><a class="home-link" href="/">← BACK TO WF PUNDIT</a></div></header>
 <main class="wrap">
 <section class="hero" aria-labelledby="supportTitle">
-<div class="hero-copy"><div class="kicker">Support the women's game</div><h1 id="supportTitle">Be part of <em>the story.</em></h1><p>Your support helps WF Pundit keep women's football in the spotlight — bringing readers closer to the players, clubs and moments shaping the global game.</p><span class="hero-note">VOLUNTARY SUPPORT · ALWAYS YOUR CHOICE</span></div>
+<div class="hero-copy"><div class="kicker">Support the women's game</div><h1 id="supportTitle">Support <em>WF Pundit.</em></h1><p>Help us keep independent women’s football journalism, match coverage and reader features moving forward. Choose a one-time or monthly contribution below.</p><span class="hero-note">VOLUNTARY SUPPORT · EVERY CONTRIBUTION IS YOUR CHOICE</span></div>
 <div class="hero-art" aria-hidden="true"><div class="hero-pitch"></div><div class="hero-ball">⚽</div><span class="hero-art-label">THE WOMEN'S GAME · IN FOCUS</span></div>
 </section>
+
+<div class="content-grid">
+<section class="panel" aria-labelledby="contributionTitle">
+<h2 id="contributionTitle">Choose your contribution</h2><p class="panel-intro">Select one-time or monthly support and choose a suggested amount or enter your own.</p>
+<span class="field-label">Contribution frequency</span><div class="choice-row" role="group" aria-label="Contribution frequency"><button class="choice" type="button" data-frequency="once" aria-pressed="true">ONE-TIME</button><button class="choice" type="button" data-frequency="monthly" aria-pressed="false">MONTHLY</button></div>
+<span class="field-label">Choose an amount</span><div class="amount-grid" role="group" aria-label="Suggested contribution amounts"><button class="amount" type="button" data-amount="100" aria-pressed="true">£100<small>ONE-TIME SUPPORT</small></button><button class="amount" type="button" data-amount="250" aria-pressed="false">£250<small>SUPPORT WF PUNDIT</small></button><button class="amount" type="button" data-amount="500" aria-pressed="false">£500<small>BACK OUR COVERAGE</small></button><button class="amount" type="button" data-amount="1000" aria-pressed="false">£1,000<small>MAKE A CONTRIBUTION</small></button></div>
+<div class="custom-wrap"><label class="field-label" for="customAmount">Or enter a different amount (£)</label><input class="custom-input" id="customAmount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="Enter your preferred amount"></div>
+<label class="privacy-choice"><input id="anonymousSupport" type="checkbox"><span><strong>Support anonymously</strong><br>Your contribution amount will never be shown publicly. If you choose public recognition, only your approved display name and message may appear.</span></label>
+<div class="preview-line"><span>Your selected preference</span><strong id="selectedPreference">£100 · One-time</strong></div>
+<div class="payment-placeholder" role="status"><strong>Secure payment options coming next</strong><p>Checkout is not connected yet, so payment details are not available and no payment can be made on this page.</p></div>
+</section>
+<aside class="side-stack">
+<section class="panel" aria-labelledby="supportersTitle"><h2 id="supportersTitle">Our supporters</h2><p class="panel-intro">A genuine thank-you to readers who choose to support WF Pundit.</p><div class="supporter-wall" id="supporterWall" aria-live="polite"><div class="feed-empty" role="status"><span class="feed-icon" aria-hidden="true">★</span><strong>Our supporter community starts here.</strong><p>Confirmed supporters will be recognised here when genuine contributions are recorded. No sample or fictional supporters are displayed.</p></div></div></section>
+
+</aside>
 
 <section class="section" aria-labelledby="impactTitle">
 <div class="section-heading"><h2 id="impactTitle">What your support helps make possible</h2><p>Contributions help sustain the work behind the coverage and the tools readers use.</p></div>
@@ -55,22 +71,6 @@ footer{padding:18px 0;border-top:1px solid var(--line);color:#91a5bd;font-size:9
 </div>
 </section>
 
-<div class="content-grid">
-<section class="panel" aria-labelledby="contributionTitle">
-<h2 id="contributionTitle">Choose how you'd like to support</h2><p class="panel-intro">Set your preferred contribution. This preview does not collect payments or payment details.</p>
-<span class="field-label">Contribution frequency</span><div class="choice-row" role="group" aria-label="Contribution frequency"><button class="choice" type="button" data-frequency="once" aria-pressed="true">ONE-TIME</button><button class="choice" type="button" data-frequency="monthly" aria-pressed="false">MONTHLY</button></div>
-<span class="field-label">Choose an amount</span><div class="amount-grid" role="group" aria-label="Suggested contribution amounts"><button class="amount" type="button" data-amount="100" aria-pressed="true">£100<small>ONE-TIME SUPPORT</small></button><button class="amount" type="button" data-amount="250" aria-pressed="false">£250<small>SUPPORT WF PUNDIT</small></button><button class="amount" type="button" data-amount="500" aria-pressed="false">£500<small>BACK OUR COVERAGE</small></button><button class="amount" type="button" data-amount="1000" aria-pressed="false">£1,000<small>MAKE A CONTRIBUTION</small></button></div>
-<div class="custom-wrap"><label class="field-label" for="customAmount">Or enter a different amount (£)</label><input class="custom-input" id="customAmount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="Enter your preferred amount"></div>
-<label class="privacy-choice"><input id="anonymousSupport" type="checkbox"><span><strong>Support anonymously</strong><br>Your contribution amount will never be shown publicly. If you choose public recognition, only your approved display name and message may appear.</span></label>
-<div class="preview-line"><span>Your selected preference</span><strong id="selectedPreference">£100 · One-time</strong></div>
-<button class="pending" type="button" disabled aria-disabled="true">PAYMENTS NOT OPEN YET</button><p class="pending-note">No payment provider is connected. No money can be contributed through this preview yet.</p>
-</section>
-<aside class="side-stack">
-<section class="panel" aria-labelledby="supportersTitle"><h2 id="supportersTitle">Our supporters</h2><p class="panel-intro">A genuine thank-you to readers who choose to support WF Pundit.</p><div class="supporter-wall" id="supporterWall" aria-live="polite"><div class="feed-empty" role="status"><span class="feed-icon" aria-hidden="true">★</span><strong>Our supporter community starts here.</strong><p>Confirmed supporters will be recognised here when genuine contributions are recorded. No sample or fictional supporters are displayed.</p></div></div></section>
-
-</aside>
-</div>
-</main>
 <footer><div class="wrap foot"><span>© <span id="year"></span> WF Pundit</span><span><a href="/privacy-policy.html">Privacy</a> · <a href="/terms-of-service.html">Terms</a> · <a href="mailto:support@wfpundit.uk">Contact</a></span></div></footer>
 <script>
 let publicSupporters=[];let supporterOffset=0;let supporterRotationStarted=false;
