@@ -13,7 +13,7 @@ export async function onRequestGet({ env }) {
     const urls = [
       `<url><loc>${SITE}/</loc></url>`,
       ...results.map(article => {
-        const loc = `${SITE}/article.html?id=${encodeURIComponent(article.id)}`;
+        const loc = `${SITE}/article?id=${encodeURIComponent(article.id)}`;
         const rawDate = String(article.created_at || "").trim();
         const normalizedDate = rawDate.replace(" ", "T");
         const date = normalizedDate
