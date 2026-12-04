@@ -35,7 +35,7 @@ function renderArticleInline(value) {
         : escapeHtml(match[0]);
     } else {
       const token = match[3];
-      const colourMatch = token.match(/^\\[\\[(color|highlight|background):(#[0-9a-fA-F]{6})\\]\\]([\\s\\S]*)\\[\\[\\/\\1\\]\\]$/);
+      const colourMatch = token.match(/^\[\[(color|highlight|background):(#[0-9a-fA-F]{6})\]\]([\s\S]*)\[\[\/\1\]\]$/);
       if (colourMatch) {
         const kind = colourMatch[1];
         const colour = colourMatch[2];
@@ -356,7 +356,7 @@ export async function onRequest({ request, env, next }) {
               ...(() => {
                 const rawModified = String(article.updated_at || article.created_at || "").trim().replace(" ", "T");
                 const modified = rawModified
-                  ? new Date(/(?:Z|[+-]\\d{2}:\\d{2})$/i.test(rawModified) ? rawModified : rawModified + "Z")
+                  ? new Date(/(?:Z|[+-]\d{2}:\d{2})$/i.test(rawModified) ? rawModified : rawModified + "Z")
                   : null;
                 return modified && !Number.isNaN(modified.getTime())
                   ? { "dateModified": modified.toISOString() }
