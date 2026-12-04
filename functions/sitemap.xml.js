@@ -7,14 +7,14 @@ function xmlEscape(value) {
 export async function onRequestGet({ env }) {
   try {
     const { results = [] } = await env.DB.prepare(
-      "SELECT id, created_at FROM articles WHERE status = ? ORDER BY created_at DESC"
+      "SELECT id, created_at, updated_at FROM articles WHERE status = ? ORDER BY created_at DESC"
     ).bind("published").all();
 
     const urls = [
       `<url><loc>${SITE}/</loc></url>`,
       ...results.map(article => {
-        const loc = `${SITE}/article.html?id=${encodeURIComponent(article.id)}`;
-        const rawDate = String(article.created_at || "").trim();
+        const loc = `${SITE}/article?id=${encodeURIComponent(article.id)}`;
+        const rawDate = String(article.updated_at || article.created_at || "").trim();
         const normalizedDate = rawDate.replace(" ", "T");
         const date = normalizedDate
           ? new Date(/(?:Z|[+-]\d{2}:\d{2})$/i.test(normalizedDate) ? normalizedDate : normalizedDate + "Z")
