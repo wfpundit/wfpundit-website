@@ -20,7 +20,7 @@ function safeHttpsUrl(value) {
 
 function renderArticleInline(value) {
   const source = String(value || "");
-  const pattern = /\[([^\]]+)\]\((https:\/\/[^)\s]+)\)|(\*\*[^*]+\*\*|\*[^*]+\*|\+\+[^+]+\+\+|~~[^~]+~~)/g;
+  const pattern = /\[([^\]]+)\]\((https:\/\/[^)\s]+)\)|(\[\[(?:color|highlight|background):#[0-9a-fA-F]{6}\]\][\s\S]*?\[\[\/(?:color|highlight|background)\]\]|\*\*[^*]+\*\*|\*[^*]+\*|\+\+[^+]+\+\+|~~[^~]+~~)/g;
   let output = "";
   let lastIndex = 0;
   let match;
@@ -35,12 +35,26 @@ function renderArticleInline(value) {
         : escapeHtml(match[0]);
     } else {
       const token = match[3];
-      const strong = token.startsWith("**");
-      const underline = token.startsWith("++");
-      const strike = token.startsWith("~~");
-      const tag = strong ? "strong" : underline ? "u" : strike ? "s" : "em";
-      const content = token.slice((strong || underline || strike) ? 2 : 1, (strong || underline || strike) ? -2 : -1);
-      output += "<" + tag + ">" + escapeHtml(content) + "</" + tag + ">";
+      const colourMatch = token.match(/^\\[\\[(color|highlight|background):(#[0-9a-fA-F]{6})\\]\\]([\\s\\S]*)\\[\\[\\/\\1\\]\\]$/);
+      if (colourMatch) {
+        const kind = colourMatch[1];
+        const colour = colourMatch[2];
+        const content = escapeHtml(colourMatch[3]);
+        if (kind === "color") {
+          output += '<span style="color:' + colour + '">' + content + "</span>";
+        } else if (kind === "background") {
+          output += '<span style="background-color:' + colour + ';padding:.08em .28em;border-radius:.22em;box-decoration-break:clone;-webkit-box-decoration-break:clone">' + content + "</span>";
+        } else {
+          output += '<span style="background-image:linear-gradient(transparent 58%,' + colour + ' 58%);padding:0 .08em;box-decoration-break:clone;-webkit-box-decoration-break:clone">' + content + "</span>";
+        }
+      } else {
+        const strong = token.startsWith("**");
+        const underline = token.startsWith("++");
+        const strike = token.startsWith("~~");
+        const tag = strong ? "strong" : underline ? "u" : strike ? "s" : "em";
+        const content = token.slice((strong || underline || strike) ? 2 : 1, (strong || underline || strike) ? -2 : -1);
+        output += "<" + tag + ">" + escapeHtml(content) + "</" + tag + ">";
+      }
     }
 
     lastIndex = pattern.lastIndex;
@@ -338,7 +352,16 @@ export async function onRequest({ request, env, next }) {
               ...(image ? { "image": [image] } : {}),
               "publisher": { "@type": "Organization", "name": "WF Pundit", "url": "https://www.wfpundit.uk/" },
               ...(article.author ? { "author": { "@type": "Person", "name": String(article.author) } } : {}),
-              ...(datePublished ? { "datePublished": datePublished } : {})
+              ...(datePublished ? { "datePublished": datePublished } : {}),
+              ...(() => {
+                const rawModified = String(article.updated_at || article.created_at || "").trim().replace(" ", "T");
+                const modified = rawModified
+                  ? new Date(/(?:Z|[+-]\\d{2}:\\d{2})$/i.test(rawModified) ? rawModified : rawModified + "Z")
+                  : null;
+                return modified && !Number.isNaN(modified.getTime())
+                  ? { "dateModified": modified.toISOString() }
+                  : {};
+              })()
             };
             const jsonLd = JSON.stringify(structuredData).replace(/</g, "\\u003c");
 
@@ -356,7 +379,7 @@ ${image ? `<meta property="og:image" content="${safeImage}">\n<meta property="og
 <script type="application/ld+json">${jsonLd}</script>`;
 
             document = document.replace(/<\/head>/i, seoTags + "\n</head>");
-            document = renderServerArticle(document, article);
+            document = renderServerArticle(document, { ...article, image_url: image });
             // The HTML body has changed, so discard validators and encoding/length
             // headers calculated for the original static file. Keeping them can
             // cause social crawlers or browsers to receive an invalid rewritten body.
