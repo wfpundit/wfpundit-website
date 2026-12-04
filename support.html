@@ -34,6 +34,11 @@ h1{max-width:620px;margin:12px 0 10px;font-size:clamp(32px,5vw,56px);line-height
 footer{padding:18px 0;border-top:1px solid var(--line);color:#91a5bd;font-size:9px}.foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.foot a{color:#c3d8ee}
 @media(max-width:760px){main{padding-top:15px}.hero{grid-template-columns:1fr;gap:14px;padding:19px;border-radius:15px}.hero-art{min-height:145px}.hero-pitch{inset:9px}.hero-ball{width:66px;height:66px;font-size:31px}.impact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.impact-card{min-height:145px;padding:13px}.section-heading{display:block}.section-heading p{margin-top:5px}.content-grid{grid-template-columns:1fr}.panel{padding:16px}}
 @media(max-width:420px){.wrap{width:calc(100% - 22px)}.nav{min-height:59px}.brand{font-size:20px}.home-link{padding:8px 9px;font-size:9px}.impact-card{min-height:150px}.impact-card h3{font-size:12px}}
+.share-support{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:13px;padding:13px 15px;border:1px solid #385777;border-radius:12px;background:linear-gradient(110deg,#172d45,#101c2b)}
+.share-support-copy{display:grid;gap:2px}.share-support-copy strong{color:#f3f8ff;font-size:12px}.share-support-copy span{color:#aebfd2;font-size:10px}
+.share-support-actions{display:flex;gap:8px;flex-wrap:wrap}.share-action{display:inline-flex;align-items:center;justify-content:center;min-height:37px;padding:8px 11px;border:1px solid #688db3;border-radius:8px;background:#1b3a59;color:#eaf5ff;font-size:9px;font-weight:950;letter-spacing:.035em;text-decoration:none}
+.share-action:hover{background:#28547d}.share-whatsapp{border-color:#4c9b83;background:#164b42}.share-whatsapp:hover{background:#1d6758}.share-feedback{min-width:1px;color:#a9d3ff;font-size:9px;font-weight:800}
+@media(max-width:600px){.share-support{display:grid;gap:10px}.share-support-actions{display:grid;grid-template-columns:1fr 1fr}.share-action{min-height:42px;padding:8px 6px;font-size:8px}.share-feedback:empty{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .payment-placeholder{margin-top:15px;padding:13px 14px;border:1px dashed #6d91b5;border-radius:10px;background:linear-gradient(120deg,#24456555,#12253a);text-align:left}.payment-placeholder strong{display:block;color:#eaf5ff;font-size:12px;font-weight:950}.payment-placeholder p{margin:5px 0 0;color:#c5d8eb;font-size:10px;line-height:1.5}
 
@@ -60,6 +65,15 @@ footer{padding:18px 0;border-top:1px solid var(--line);color:#91a5bd;font-size:9
 <section class="hero" aria-labelledby="supportTitle">
 <div class="hero-copy"><div class="kicker">Reader-supported women's football journalism</div><h1 id="supportTitle">Back the <em>Desk.</em></h1><p>Help build a steadier foundation for WF Pundit: reliable publishing, deeper women's-football research, match coverage and clearer data-led stories. Every contribution is voluntary.</p><span class="hero-note">READER SUPPORT · EDITORIAL INDEPENDENCE ALWAYS</span></div>
 <div class="hero-art" aria-hidden="true"><div class="hero-pitch"></div><div class="hero-ball">⚽</div><span class="hero-art-label">THE WOMEN'S GAME · IN FOCUS</span></div>
+</section>
+
+<section class="share-support" aria-label="Share the WF Pundit support page">
+  <div class="share-support-copy"><strong>Help spread the word</strong><span>Share the WF Pundit support page with fellow women's-football fans.</span></div>
+  <div class="share-support-actions">
+    <button class="share-action share-copy" id="copySupportLink" type="button">⧉ Copy support link</button>
+    <a class="share-action share-whatsapp" id="shareSupportWhatsApp" href="https://wa.me/?text=Support%20independent%20women%27s%20football%20journalism%20with%20WF%20Pundit%3A%20https%3A%2F%2Fwfpundit.uk%2Fsupport.html" target="_blank" rel="noopener noreferrer">↗ Share on WhatsApp</a>
+  </div>
+  <span class="share-feedback" id="shareSupportFeedback" role="status" aria-live="polite"></span>
 </section>
 
 <section class="promise-panel" aria-label="Editorial independence">
@@ -151,7 +165,11 @@ async function loadPublicSupporters(){
 (function(){
 const frequencyButtons=[...document.querySelectorAll('[data-frequency]')],amountButtons=[...document.querySelectorAll('[data-amount]')],customAmount=document.getElementById('customAmount'),preference=document.getElementById('selectedPreference'),anonymous=document.getElementById('anonymousSupport');let frequency='once',amount=100;
 function update(){const custom=customAmount.value.trim(),parsed=Number(custom),chosen=custom!==''&&Number.isFinite(parsed)&&parsed>0?parsed:amount,formatted=new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP',maximumFractionDigits:2}).format(chosen);preference.textContent=formatted+' · '+(frequency==='monthly'?'Monthly':'One-time')+(anonymous.checked?' · Anonymous':'');frequencyButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.frequency===frequency)));amountButtons.forEach(b=>{const value=Number(frequency==='monthly'?b.dataset.monthlyAmount:b.dataset.amount);b.querySelector('.amount-value').textContent=new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP',maximumFractionDigits:0}).format(value);b.querySelector('.amount-caption').textContent=frequency==='monthly'?'MONTHLY SUPPORT':'ONE-TIME CONTRIBUTION';b.setAttribute('aria-pressed',String(custom===''&&value===amount));});}
-frequencyButtons.forEach(b=>b.addEventListener('click',()=>{frequency=b.dataset.frequency;customAmount.value='';amount=frequency==='monthly'?10:100;update();}));amountButtons.forEach(b=>b.addEventListener('click',()=>{amount=Number(frequency==='monthly'?b.dataset.monthlyAmount:b.dataset.amount);customAmount.value='';update();}));customAmount.addEventListener('input',update);anonymous.addEventListener('change',update);document.getElementById('year').textContent=String(new Date().getFullYear());update();loadPublicSupporters();
+frequencyButtons.forEach(b=>b.addEventListener('click',()=>{frequency=b.dataset.frequency;customAmount.value='';amount=frequency==='monthly'?10:100;update();}));amountButtons.forEach(b=>b.addEventListener('click',()=>{amount=Number(frequency==='monthly'?b.dataset.monthlyAmount:b.dataset.amount);customAmount.value='';update();}));customAmount.addEventListener('input',update);anonymous.addEventListener('change',update);document.getElementById('year').textContent=String(new Date().getFullYear());
+const copyButton=document.getElementById('copySupportLink'),shareFeedback=document.getElementById('shareSupportFeedback'),supportUrl='https://wfpundit.uk/support.html';
+copyButton.addEventListener('click',async()=>{try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(supportUrl);}else{const temp=document.createElement('textarea');temp.value=supportUrl;temp.setAttribute('readonly','');temp.style.position='fixed';temp.style.opacity='0';document.body.appendChild(temp);temp.select();const copied=document.execCommand('copy');temp.remove();if(!copied)throw new Error('Copy unavailable');}shareFeedback.textContent='Link copied! You can paste it on any social platform.';}catch(error){shareFeedback.textContent='Copy was unavailable. You can copy this link: '+supportUrl;}});
+document.getElementById('shareSupportWhatsApp').href='https://wa.me/?text='+encodeURIComponent("Support independent women's football journalism with WF Pundit: "+supportUrl);
+update();loadPublicSupporters();
 })();
 </script>
 </body>
