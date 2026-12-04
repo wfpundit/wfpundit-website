@@ -603,6 +603,13 @@ background:var(--gold)
 .home-support-copy .support-eyebrow{display:inline-flex;align-items:center;gap:8px;color:#c6e3ff;font-size:9px;font-weight:950;letter-spacing:.17em;text-transform:uppercase}
 .home-support-copy .support-eyebrow:before{content:"";width:19px;height:2px;background:#e0bd7c}
 .home-support-copy h2{margin:8px 0 6px;color:#fff;font-size:clamp(21px,3vw,32px);font-weight:1000;line-height:1.04;letter-spacing:-.8px;text-shadow:0 3px 15px #0008}
+.home-support-copy h2{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.support-spotlight-badge{position:relative;isolation:isolate;display:inline-grid;place-items:center;flex:none;width:25px;height:25px;overflow:hidden;border:1px solid #b9e1ff;border-radius:50% 50% 48% 50%;background:linear-gradient(145deg,#69bdff 0%,#2388ed 48%,#1259b5 100%);box-shadow:0 0 0 3px #63b5ff20,0 0 13px #45a5ff80,0 3px 8px #061b35aa;color:#fff;font-size:16px;font-weight:1000;line-height:1;vertical-align:middle;animation:supportBadgeGlow 3.2s ease-in-out infinite}
+.support-spotlight-badge:after{content:"";position:absolute;inset:-45% -75%;z-index:-0;background:linear-gradient(105deg,transparent 38%,#ffffffa8 49%,#ffffff12 56%,transparent 66%);transform:translateX(-115%) rotate(12deg);animation:supportBadgeShimmer 4.8s ease-in-out infinite}
+.support-spotlight-badge span{position:relative;z-index:1;text-shadow:0 1px 2px #06417a}
+@keyframes supportBadgeGlow{0%,100%{box-shadow:0 0 0 3px #63b5ff18,0 0 10px #45a5ff65,0 3px 8px #061b35aa;transform:scale(1)}50%{box-shadow:0 0 0 5px #63b5ff22,0 0 17px #45a5ff9c,0 3px 10px #061b35aa;transform:scale(1.045)}}
+@keyframes supportBadgeShimmer{0%,62%,100%{transform:translateX(-115%) rotate(12deg)}78%{transform:translateX(115%) rotate(12deg)}}
+
 .home-support-copy p{max-width:520px;margin:0;color:#e0eaf6;font-size:11px;line-height:1.55;font-weight:650}
 .home-support-points{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
 .home-support-actions{display:flex;flex-wrap:wrap;align-items:center;gap:9px 15px;margin-top:11px}.home-support-secondary{display:inline-flex;align-items:center;min-height:35px;color:#d4e7f9;font-size:8px;font-weight:900;letter-spacing:.07em;text-decoration:underline;text-decoration-color:#8eb9df80;text-underline-offset:4px}.home-support-secondary:hover{color:#fff}.home-support-link{margin-top:0}
@@ -616,7 +623,7 @@ background:var(--gold)
 .home-support-ball{position:relative;z-index:1;display:grid;place-items:center;width:59px;height:59px;border:1px solid #d9edff9c;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff,#c8e1f6 48%,#7198be);box-shadow:0 9px 25px #0006;color:#173651;font-size:29px}
 @media(max-width:650px){.home-support-feature{min-height:0;margin-bottom:17px;grid-template-columns:minmax(0,1fr) 82px;gap:10px;padding:17px 14px;border-radius:13px}.home-support-copy h2{font-size:20px;line-height:1.08}.home-support-copy p{font-size:10px}.home-support-points{gap:5px}.home-support-points span{font-size:7px;padding:4px 6px}.home-support-link{min-height:35px;margin-top:0;padding:0 11px;font-size:8px}.home-support-actions{gap:7px 10px}.home-support-secondary{min-height:30px;font-size:7px}.home-support-art{min-height:104px}.home-support-pitch{inset:7px}.home-support-ball{width:43px;height:43px;font-size:22px}}
 @media(max-width:390px){.home-support-feature{grid-template-columns:minmax(0,1fr) 65px}.home-support-art{min-height:96px}.home-support-copy h2{font-size:18px}}
-@media(prefers-reduced-motion:reduce){.home-support-link{transition:none}}
+@media(prefers-reduced-motion:reduce){.home-support-link{transition:none}.support-spotlight-badge,.support-spotlight-badge:after{animation:none!important}}
 
 /* PLAYER FEATURE */
 .player-banner{
@@ -3149,7 +3156,7 @@ Welcome to WF Pundit — your destination for women's football news, breaking st
 <section class="home-support-feature" aria-labelledby="homeSupportTitle">
 <div class="home-support-copy">
 <span class="support-eyebrow">Reader-backed journalism</span>
-<h2 id="homeSupportTitle">Back the Desk.</h2>
+<h2 id="homeSupportTitle">Back the Desk. <span class="support-spotlight-badge" role="img" aria-label="WF Pundit support spotlight" title="WF Pundit support spotlight"><span aria-hidden="true">✓</span></span></h2>
 <p>Help build the publishing, research and production foundations behind regular women's-football coverage.</p>
 <div class="home-support-points" aria-label="What your support backs"><span>HOSTING &amp; SITE UPKEEP</span><span>RESEARCH &amp; DATA</span><span>EDITING &amp; VISUALS</span></div>
 <div class="home-support-actions"><a class="home-support-link" href="/support.html">SUPPORT THE WORK <span aria-hidden="true">→</span></a><a class="home-support-secondary" href="/support.html#funding-breakdown">WHERE SUPPORT GOES ↓</a></div>
