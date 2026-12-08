@@ -222,6 +222,12 @@ body.light .theme-toggle {
 }
 
 #title{font-weight:900;letter-spacing:.02em;text-transform:uppercase}
+.slug-editor-field{margin:14px 0 18px;padding:13px;border:1px solid var(--border);border-radius:11px;background:rgba(40,120,232,.045)}
+.slug-editor-row{display:flex;gap:9px;align-items:stretch}
+.slug-editor-row input{min-width:0;flex:1;font-size:13px}
+.slug-editor-row button{flex:0 0 auto;white-space:nowrap;font-size:11px;padding:10px 12px}
+.slug-preview{margin:8px 0 0;color:var(--muted);font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+@media(max-width:520px){.slug-editor-row{flex-direction:column}.slug-editor-row button{width:100%}}
 #summary{font-style:italic;line-height:1.65}
 .editor-toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:9px 0}
 .editor-toolbar button{background:linear-gradient(135deg,#2878dc,#1554a6);border:1px solid #5595e8;border-radius:9px;padding:10px 14px;font-size:12px;font-weight:900;box-shadow:0 5px 14px #0002}
@@ -1568,6 +1574,15 @@ body.light .admin-topbar .theme-thumb{transform:translateX(12px)}
     </div>
     <label for="title">Main Headline (H1)</label>
     <input id="title" required maxlength="220" placeholder="Write the main article headline">
+    <div class="slug-editor-field">
+      <label for="slug">Article URL slug</label>
+      <div class="slug-editor-row">
+        <input id="slug" maxlength="180" autocomplete="off" spellcheck="false" placeholder="Automatically generated from the headline">
+        <button type="button" class="secondary small" id="regenerateSlugButton">REGENERATE</button>
+      </div>
+      <p class="editor-help">New articles get a slug automatically. Existing article slugs stay unchanged when you edit the headline. You can edit or regenerate the slug before saving.</p>
+      <p class="slug-preview" id="slugPreview" aria-live="polite">Article link preview will appear here.</p>
+    </div>
     <label for="summary">Deck / Standfirst</label>
     <textarea id="summary" rows="3" maxlength="500" placeholder="A concise secondary headline or summary beneath the main headline."></textarea>
     <p class="editor-help">This is the short introduction readers see beneath the headline. It is not a section heading.</p>
@@ -2007,6 +2022,46 @@ const subcategory = $("subcategory");
 const form = $("articleForm");
 const message = $("message");
 
+let slugWasManuallyEdited = false;
+
+function createArticleSlug(value) {
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\\u0300-\\u036f]/g, "")
+    .toLowerCase()
+    .trim()
+    .replace(/&/g, " and ")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 180)
+    .replace(/-+$/g, "");
+}
+
+function updateSlugPreview() {
+  const slug = $("slug").value.trim();
+  $("slugPreview").textContent = slug
+    ? "Article link: https://www.wfpundit.uk/article.html?slug=" + encodeURIComponent(slug)
+    : "Article link preview will appear here.";
+}
+
+$("title").addEventListener("input", () => {
+  if (!$("articleId").value && !slugWasManuallyEdited) {
+    $("slug").value = createArticleSlug($("title").value);
+  }
+  updateSlugPreview();
+});
+
+$("slug").addEventListener("input", () => {
+  slugWasManuallyEdited = true;
+  updateSlugPreview();
+});
+
+$("regenerateSlugButton").addEventListener("click", () => {
+  $("slug").value = createArticleSlug($("title").value);
+  slugWasManuallyEdited = true;
+  updateSlugPreview();
+});
+
 /* COLLECTED NEWS: LOAD TEST CANDIDATES INTO THE EXISTING EDITOR */
 
 $("loadCollectedNewsButton").addEventListener("click", loadCollectedNews);
@@ -2192,6 +2247,9 @@ async function loadCollectedNews() {
         $("articleId").value = "";
         activeCollectedCandidateId = Number(candidate.id) || null;
         $("title").value = decodeFeedEntities(candidate.title || "").toLocaleUpperCase();
+        $("slug").value = createArticleSlug($("title").value);
+        slugWasManuallyEdited = false;
+        updateSlugPreview();
         $("summary").value = decodeFeedEntities(candidate.description || "");
         $("content").value = buildAutomaticDraft({
           title: decodeFeedEntities(candidate.title),
@@ -3106,6 +3164,9 @@ syncSaveButtonLabel();
 function resetForm() {
   form.reset();
   $("articleId").value = "";
+  $("slug").value = "";
+  slugWasManuallyEdited = false;
+  updateSlugPreview();
   $("kicker").value = "";
   $("pullQuote").value = "";
   activeCollectedCandidateId = null;
@@ -3165,6 +3226,7 @@ form.addEventListener("submit", async event => {
 
   const article = {
     title: $("title").value.trim().toLocaleUpperCase(),
+    slug: $("slug").value.trim() || createArticleSlug($("title").value),
     kicker: $("kicker").value.trim(),
     summary: $("summary").value.trim(),
     pull_quote: $("pullQuote").value.trim(),
@@ -3370,6 +3432,9 @@ function editArticle(article) {
   $("articleId").value = article.id;
   $("kicker").value = article.kicker || "";
   $("title").value = article.title || "";
+  $("slug").value = article.slug || createArticleSlug(article.title || "");
+  slugWasManuallyEdited = true;
+  updateSlugPreview();
   $("summary").value = article.summary || "";
   $("pullQuote").value = article.pull_quote || "";
   $("content").value = article.content || "";
