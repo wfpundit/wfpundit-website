@@ -197,6 +197,7 @@ ${image ? `<meta property="og:image" content="${safeImage}">\n<meta property="og
       } catch (error) {
         console.error("WF Pundit article SEO middleware:", error);
       }
+  }
 
   return addVisitorAnalyticsScript(await next());
 }
