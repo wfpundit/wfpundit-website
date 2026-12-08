@@ -11,15 +11,18 @@ function json(data, status = 200) {
 export async function onRequestGet({ request, env }) {
   try {
     const url = new URL(request.url);
+    const requestedSlug = String(url.searchParams.get("slug") || "").trim();
     const id = Number(url.searchParams.get("id"));
 
-    if (!Number.isSafeInteger(id) || id < 1) {
+    if (!requestedSlug && (!Number.isSafeInteger(id) || id < 1)) {
       return json({
         success: false,
-        error: "A valid article ID is required."
+        error: "A valid article slug or ID is required."
       }, 400);
     }
 
+    const lookupColumn = requestedSlug ? "slug" : "id";
+    const lookupValue = requestedSlug || id;
     const article = await env.DB.prepare(`
       SELECT
         id,
@@ -39,9 +42,9 @@ export async function onRequestGet({ request, env }) {
         author,
         created_at
       FROM articles
-      WHERE id = ? AND status = ?
+      WHERE ${lookupColumn} = ? AND status = ?
       LIMIT 1
-    `).bind(id, "published").first();
+    `).bind(lookupValue, "published").first();
 
     if (!article) {
       return json({
