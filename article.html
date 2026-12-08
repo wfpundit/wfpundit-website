@@ -835,7 +835,8 @@ body.light-mode .article-reading-progress span{background:linear-gradient(90deg,
 
 <script>
 const params = new URLSearchParams(window.location.search);
-const articleId = Number(params.get("id"));
+let articleId = Number(params.get("id")) || 0;
+let articleSlug = String(params.get("slug") || "").trim();
 
 const themeToggle = document.getElementById("themeToggle");
 const articleStatus = document.getElementById("articleStatus");
@@ -1552,7 +1553,9 @@ async function loadComments() {
 }
 
 function getArticleShareUrl() {
-  return "https://www.wfpundit.uk/article.html?id=" + encodeURIComponent(articleId);
+  return articleSlug
+    ? "https://www.wfpundit.uk/article.html?slug=" + encodeURIComponent(articleSlug)
+    : "https://www.wfpundit.uk/article.html?id=" + encodeURIComponent(articleId);
 }
 
 function setArticleShareLinks(article) {
@@ -1755,7 +1758,7 @@ function renderArticleMedia(article){
 }
 
 async function loadArticle() {
-  if (!Number.isInteger(articleId) || articleId < 1) {
+  if (!articleSlug && (!Number.isInteger(articleId) || articleId < 1)) {
     articleStatus.textContent =
       "No article was selected. Please return to the homepage.";
     articleStatus.classList.add("error-message");
@@ -1763,10 +1766,10 @@ async function loadArticle() {
   }
 
   try {
-    const response = await fetch(
-      "/api/article?id=" + encodeURIComponent(articleId),
-      { credentials: "same-origin" }
-    );
+    const articleRequest = articleSlug
+      ? "/api/article?slug=" + encodeURIComponent(articleSlug)
+      : "/api/article?id=" + encodeURIComponent(articleId);
+    const response = await fetch(articleRequest, { credentials: "same-origin" });
 
     const result = await readJsonResponse(response);
     const article = result.article;
@@ -1774,6 +1777,31 @@ async function loadArticle() {
     if (!article) {
       throw new Error("This article could not be found.");
     }
+
+    articleId = Number(article.id);
+    articleSlug = String(article.slug || articleSlug || "").trim();
+
+    document.title = (article.title || "Women's Football News") + " | WF Pundit";
+    const description = String(article.summary || article.content || "Read this women's football story on WF Pundit.")
+      .replace(/<[^>]*>/g, " ")
+      .replace(/\\s+/g, " ")
+      .trim()
+      .slice(0, 155);
+    let descriptionTag = document.querySelector('meta[name="description"]');
+    if (!descriptionTag) {
+      descriptionTag = document.createElement("meta");
+      descriptionTag.name = "description";
+      document.head.appendChild(descriptionTag);
+    }
+    descriptionTag.content = description;
+
+    let canonicalTag = document.querySelector('link[rel="canonical"]');
+    if (!canonicalTag) {
+      canonicalTag = document.createElement("link");
+      canonicalTag.rel = "canonical";
+      document.head.appendChild(canonicalTag);
+    }
+    canonicalTag.href = getArticleShareUrl();
 
     articleKicker.textContent = article.kicker || article.category || "Women's Football";
     articleKicker.hidden = !articleKicker.textContent.trim();
@@ -1909,7 +1937,7 @@ function appendStoryCards(){
  const host=document.getElementById("storyStream"),button=document.getElementById("loadMoreStories");
  const batch=storyStreamItems.slice(storyStreamOffset,storyStreamOffset+6);
  batch.forEach(item=>{
-  const link=document.createElement("a");link.className="story-stream-card";link.href="/article.html?id="+encodeURIComponent(item.id);
+  const link=document.createElement("a");link.className="story-stream-card";link.href=item.slug?"/article.html?slug="+encodeURIComponent(item.slug):"/article.html?id="+encodeURIComponent(item.id);
   const image=document.createElement("img");image.loading="lazy";image.alt=item.title||"Women's football story";if(item.image_url&&/^https:\/\//i.test(item.image_url))image.src=item.image_url;
   const copy=document.createElement("div");copy.className="story-stream-copy";const category=document.createElement("span");category.className="story-stream-category";category.textContent=item.category||"Women's Football";
   const title=document.createElement("h3");title.textContent=item.title||"Untitled story";const summary=document.createElement("p");summary.textContent=String(item.summary||"").slice(0,150);
