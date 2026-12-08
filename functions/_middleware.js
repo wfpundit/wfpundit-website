@@ -73,17 +73,27 @@ export async function onRequest({ request, env, next }) {
 
   // Give article pages crawlable, article-specific metadata before the
   // browser or social crawler receives the HTML.
-  if (/^\/article(?:\.html)?\/?$/i.test(url.pathname) && /^\d+$/.test(url.searchParams.get("id") || "")) {
-    const articleId = Number(url.searchParams.get("id"));
+  const requestedSlug = String(url.searchParams.get("slug") || "").trim();
+  const requestedId = Number(url.searchParams.get("id"));
+  const hasValidSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(requestedSlug) && requestedSlug.length <= 180;
+  const hasValidId = /^\d+$/.test(url.searchParams.get("id") || "") &&
+    Number.isSafeInteger(requestedId) && requestedId > 0;
 
-    if (Number.isSafeInteger(articleId) && articleId > 0 && env.DB) {
-      try {
-        const article = await env.DB.prepare(`
-          SELECT id, title, summary, image_url, author, created_at, category
-          FROM articles
-          WHERE id = ? AND status = ?
-          LIMIT 1
-        `).bind(articleId, "published").first();
+  if (/^\/article(?:\.html)?\/?$/i.test(url.pathname) && (hasValidSlug || hasValidId) && env.DB) {
+    try {
+      const article = hasValidSlug
+        ? await env.DB.prepare(`
+            SELECT id, slug, title, summary, image_url, author, created_at, category
+            FROM articles
+            WHERE slug = ? AND status = ?
+            LIMIT 1
+          `).bind(requestedSlug, "published").first()
+        : await env.DB.prepare(`
+            SELECT id, slug, title, summary, image_url, author, created_at, category
+            FROM articles
+            WHERE id = ? AND status = ?
+            LIMIT 1
+          `).bind(requestedId, "published").first();
 
         if (article) {
           const response = await next();
@@ -91,7 +101,9 @@ export async function onRequest({ request, env, next }) {
 
           if (contentType.includes("text/html")) {
             let document = await response.text();
-            const canonical = `https://www.wfpundit.uk/article?id=${article.id}`;
+            const canonical = article.slug
+              ? `https://www.wfpundit.uk/article.html?slug=${encodeURIComponent(article.slug)}`
+              : `https://www.wfpundit.uk/article.html?id=${article.id}`;
             const title = String(article.title || "Women's Football News").trim();
             const description = String(article.summary || article.title || "Read the latest women's football news, reports and analysis from WF Pundit.").trim().slice(0, 300);
             let image = "";
