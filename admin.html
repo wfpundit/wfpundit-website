@@ -1430,6 +1430,18 @@ body.light .admin-topbar .theme-thumb{transform:translateX(12px)}
 .visitor-daily-details[open] summary{margin-bottom:8px}
 @media(max-width:700px){#visitorAnalyticsPanel{padding:13px}#visitorAnalyticsPanel .visitor-analytics-heading{flex-direction:row;align-items:center}#visitorAnalyticsPanel .visitor-analytics-heading button{width:auto;flex:0 0 auto;padding:8px 10px;min-height:34px}#visitorAnalyticsPanel .visitor-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#visitorAnalyticsPanel .visitor-metric{display:flex;align-items:flex-start;padding:9px 7px;min-width:0}#visitorAnalyticsPanel .visitor-metric span{font-size:9px}#visitorAnalyticsPanel .visitor-metric strong{font-size:21px}#visitorAnalyticsPanel .visitor-metric small{font-size:8px;line-height:1.3}#visitorAnalyticsPanel .visitor-analytics-compact{grid-template-columns:1fr;gap:8px}#visitorAnalyticsPanel .visitor-data-block{padding:9px}}
 
+
+/* FOUR-COLUMN ANALYTICS SUMMARY — collapses cleanly on smaller screens */
+#visitorAnalyticsPanel .visitor-metric-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+#visitorAnalyticsPanel .visitor-analytics-compact{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1050px){
+  #visitorAnalyticsPanel .visitor-metric-grid,
+  #visitorAnalyticsPanel .visitor-analytics-compact{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:700px){
+  #visitorAnalyticsPanel .visitor-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #visitorAnalyticsPanel .visitor-analytics-compact{grid-template-columns:1fr}
+}
 </style>
 </head>
 
