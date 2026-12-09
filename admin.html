@@ -1442,6 +1442,14 @@ body.light .admin-topbar .theme-thumb{transform:translateX(12px)}
   #visitorAnalyticsPanel .visitor-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   #visitorAnalyticsPanel .visitor-analytics-compact{grid-template-columns:1fr}
 }
+
+/* ADMIN PHONE PUSH SETTINGS */
+.admin-push-settings{margin-top:16px;padding:17px;border:1px solid rgba(65,153,225,.34);border-radius:13px;background:rgba(40,120,232,.055)}
+.admin-push-settings h3{margin:0 0 5px;font-size:16px;font-weight:900}
+.admin-push-settings .muted{max-width:780px;line-height:1.6}
+.admin-push-settings .actions{margin:12px 0 5px;gap:8px}
+.admin-push-settings .actions button{min-height:42px;font-size:11px}
+@media(max-width:560px){.admin-push-settings .actions{display:grid;grid-template-columns:1fr}.admin-push-settings .actions button{width:100%}}
 </style>
 </head>
 
@@ -1547,7 +1555,20 @@ body.light .admin-topbar .theme-thumb{transform:translateX(12px)}
     <div class="visitor-data-block"><h3>Browsers</h3><div class="visitor-table-wrap"><table class="visitor-table"><thead><tr><th>Browser</th><th>Visits</th></tr></thead><tbody id="visitorBrowserRows"><tr><td colspan="2">Waiting for data…</td></tr></tbody></table></div></div>
   </div>
   <details class="visitor-daily-details"><summary>View daily visitor totals · last 14 days (UTC)</summary><div class="visitor-table-wrap"><table class="visitor-table"><thead><tr><th>Date</th><th>Visits</th></tr></thead><tbody id="visitorDailyRows"><tr><td colspan="2">Waiting for data…</td></tr></tbody></table></div></details>
-  <p class="visitor-privacy-note">Privacy safeguards: anonymous browser identifiers are hashed per day. Raw IP addresses are not stored in analytics. Approximate country and state/region are shown only when Cloudflare provides them; city-level or precise location is not collected. Signed-in readers and administrators are excluded, and analytics records are retained for 35 days.</p>
+  <p class="visitor-privacy-note">Privacy safeguards: browser identifiers are hashed per day. Raw IP addresses are not stored in analytics. Approximate country and state/region are shown only when Cloudflare provides them; city-level or precise location is not collected. Administrator visits are excluded. Registered reader display names may appear in admin-only visitor alerts; anonymous visitors are not identified. Analytics records are retained for 35 days.</p>
+  <div class="admin-push-settings" id="adminPushSettings">
+    <div>
+      <div class="analytics-kicker">ANDROID · BROWSER PUSH</div>
+      <h3>Visitor notifications on your phone</h3>
+      <p class="muted">Receive an Android notification when a new browser visits WF Pundit. A repeat visit from the same browser on the same day will not create another alert.</p>
+    </div>
+    <div class="actions">
+      <button type="button" id="enableVisitorPushButton">ENABLE PHONE ALERTS</button>
+      <button type="button" class="secondary" id="testVisitorPushButton" disabled>SEND TEST ALERT</button>
+      <button type="button" class="secondary" id="disableVisitorPushButton" disabled>TURN OFF</button>
+    </div>
+    <p class="muted" id="visitorPushStatus" role="status" aria-live="polite">Checking notification support…</p>
+  </div>
 </section>
 
 <section class="panel" id="readerAccountsPanel" aria-labelledby="readerAccountsHeading">
@@ -2639,6 +2660,80 @@ async function loadVisitorAnalytics(){
 }
 $("refreshVisitorAnalyticsButton")?.addEventListener("click",loadVisitorAnalytics);
 
+/* ADMIN WEB PUSH — SUBSCRIBE THIS PHONE TO NEW VISITOR ALERTS */
+let visitorPushPublicKey = "";
+let visitorPushRegistration = null;
+let visitorPushSubscription = null;
+function decodePushKey(value){
+  const padding="=".repeat((4-value.length%4)%4);
+  const raw=atob((value||"").replace(/-/g,"+").replace(/_/g,"/")+padding);
+  return Uint8Array.from(raw,char=>char.charCodeAt(0));
+}
+async function postPushAction(payload){
+  const response=await fetch("/api/admin/push-subscriptions",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(payload)});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||!result.success)throw new Error(result.error||"Could not update phone notification settings.");
+  return result;
+}
+async function loadPushNotificationSettings(){
+  const status=$("visitorPushStatus"),enable=$("enableVisitorPushButton"),test=$("testVisitorPushButton"),disable=$("disableVisitorPushButton");
+  if(!status||!adminSessionReady)return;
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){
+    status.textContent="This browser does not support web push notifications. Open WF Pundit in Chrome on Android.";
+    enable.disabled=true;return;
+  }
+  try{
+    const response=await fetch("/api/admin/push-subscriptions",{method:"GET",credentials:"same-origin",cache:"no-store"});
+    const result=await response.json();
+    if(!response.ok||!result.success)throw new Error(result.error||"Could not load notification settings.");
+    if(!result.configured||!result.publicKey){
+      status.textContent="The notification controls are ready, but the secure Web Push keys still need to be added to Cloudflare Pages settings.";
+      enable.disabled=true;return;
+    }
+    visitorPushPublicKey=result.publicKey;
+    visitorPushRegistration=await navigator.serviceWorker.register("/sw.js",{scope:"/"});
+    visitorPushSubscription=await visitorPushRegistration.pushManager.getSubscription();
+    if(visitorPushSubscription){
+      await postPushAction({action:"subscribe",...visitorPushSubscription.toJSON()});
+      status.textContent="This phone is subscribed to visitor alerts. You can send a test notification or turn alerts off.";
+      test.disabled=false;disable.disabled=false;enable.disabled=true;
+    }else{
+      status.textContent=Notification.permission==="denied"?"Notifications are blocked in this browser. Change the site notification permission in Chrome settings.":"This phone is not subscribed yet. Enable alerts to receive notifications outside the website.";
+      enable.disabled=Notification.permission==="denied";test.disabled=true;disable.disabled=true;
+    }
+  }catch(error){status.textContent=error.message||"Notification settings could not be loaded.";enable.disabled=false;}
+}
+async function enableVisitorPush(){
+  const status=$("visitorPushStatus"),button=$("enableVisitorPushButton");button.disabled=true;status.textContent="Requesting notification permission…";
+  try{
+    if(Notification.permission!=="granted"){
+      const permission=await Notification.requestPermission();
+      if(permission!=="granted")throw new Error("Notification permission was not granted. You can enable it in Chrome site settings.");
+    }
+    if(!visitorPushRegistration)visitorPushRegistration=await navigator.serviceWorker.register("/sw.js",{scope:"/"});
+    visitorPushSubscription=await visitorPushRegistration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decodePushKey(visitorPushPublicKey)});
+    const result=await postPushAction({action:"subscribe",...visitorPushSubscription.toJSON()});
+    status.textContent=result.message||"Phone alerts enabled.";
+    $("testVisitorPushButton").disabled=false;$("disableVisitorPushButton").disabled=false;button.disabled=true;
+  }catch(error){status.textContent=error.message||"Could not enable phone notifications.";button.disabled=false;}
+}
+async function testVisitorPush(){
+  const status=$("visitorPushStatus"),button=$("testVisitorPushButton");
+  if(!visitorPushSubscription)return;button.disabled=true;status.textContent="Sending a test notification…";
+  try{const result=await postPushAction({action:"test",endpoint:visitorPushSubscription.endpoint});status.textContent=result.message||"Test notification sent.";}catch(error){status.textContent=error.message||"Test notification failed.";}finally{button.disabled=false;}
+}
+async function disableVisitorPush(){
+  const status=$("visitorPushStatus");
+  try{
+    if(visitorPushSubscription){await postPushAction({action:"unsubscribe",endpoint:visitorPushSubscription.endpoint});await visitorPushSubscription.unsubscribe();}
+    visitorPushSubscription=null;$("enableVisitorPushButton").disabled=false;$("testVisitorPushButton").disabled=true;$("disableVisitorPushButton").disabled=true;
+    status.textContent="Visitor alerts are turned off on this phone.";
+  }catch(error){status.textContent=error.message||"Could not turn off notifications."}
+}
+$("enableVisitorPushButton")?.addEventListener("click",enableVisitorPush);
+$("testVisitorPushButton")?.addEventListener("click",testVisitorPush);
+$("disableVisitorPushButton")?.addEventListener("click",disableVisitorPush);
+
 let adminSessionReady = false;
 
 async function checkAdminSession() {
@@ -2680,6 +2775,7 @@ async function checkAdminSession() {
 
     adminSessionReady = true;
     loadVisitorAnalytics();
+    loadPushNotificationSettings();
     loadReaderAccounts();
     toolsPanel.hidden = false;
     if(mobileNavToggle) mobileNavToggle.hidden = false;
