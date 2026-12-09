@@ -1284,6 +1284,7 @@ body.light{
  #adminSectionNav a{display:flex;align-items:center;width:100%;min-height:46px;padding:0 13px;border:1px solid transparent;border-radius:10px;font-size:12px}
  #adminSectionNav a[aria-current="location"]{border-color:rgba(75,157,230,.35);background:linear-gradient(110deg,rgba(39,126,221,.2),rgba(39,126,221,.07))}
  #adminTools>.panel{scroll-margin-top:18px}
+  #articleEditorPanel{scroll-margin-top:84px}
 }
 /* The mobile dropdown is a separate copy so it can sit immediately below the top toggle. */
 .mobile-admin-nav{display:none}
@@ -3482,7 +3483,7 @@ function editArticle(article) {
   syncSaveButtonLabel();
   $("cancelButton").classList.remove("hidden");
 
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  $("articleEditorPanel").scrollIntoView({ behavior: "smooth", block: "start" });
 
   updateArticleWritingPreview();
   showMessage("Editing article #" + article.id);
