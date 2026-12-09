@@ -1,30 +1,63 @@
-/* WF PUNDIT — AUTOMATIC COUNTRY-ONLY ANONYMOUS VISITOR COUNTS */
+/* WF PUNDIT — ANONYMOUS DAILY BROWSER ANALYTICS */
 (() => {
   "use strict";
-  const DAILY_ID_KEY = "wf_pundit_daily_country_analytics_id";
 
-  function dailyVisitorId() {
-    const today = new Date().toISOString().slice(0, 10);
+  const VISITOR_ID_KEY = "wf_pundit_anonymous_browser_id";
+  const LEGACY_DAILY_ID_KEY = "wf_pundit_daily_country_analytics_id";
+  const UUID_PATTERN = /^[a-f0-9-]{36}$/i;
+
+  function createVisitorId() {
     try {
-      const saved = localStorage.getItem(DAILY_ID_KEY) || "";
-      const parts = saved.split("|");
-      if (parts[0] === today && /^[a-f0-9-]{36}$/i.test(parts[1] || "")) return parts[1];
-      const id = typeof crypto.randomUUID === "function"
-        ? crypto.randomUUID()
-        : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, char => {
-            const random = crypto.getRandomValues(new Uint8Array(1))[0] & 15;
-            return (char === "x" ? random : (random & 3) | 8).toString(16);
-          });
-      localStorage.setItem(DAILY_ID_KEY, today + "|" + id);
-      return id;
+      if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
+      const bytes = crypto.getRandomValues(new Uint8Array(16));
+      bytes[6] = (bytes[6] & 15) | 64;
+      bytes[8] = (bytes[8] & 63) | 128;
+      const hex = Array.from(bytes, value => value.toString(16).padStart(2, "0")).join("");
+      return hex.slice(0, 8) + "-" + hex.slice(8, 12) + "-" +
+        hex.slice(12, 16) + "-" + hex.slice(16, 20) + "-" + hex.slice(20);
     } catch {
-      return typeof crypto.randomUUID === "function" ? crypto.randomUUID() : "";
+      return "";
     }
   }
 
-  async function recordAnonymousVisit() {
-    const visitorId = dailyVisitorId();
+  function getOrCreateVisitorId(storage) {
+    try {
+      const saved = storage.getItem(VISITOR_ID_KEY) || "";
+      if (UUID_PATTERN.test(saved)) return saved;
+
+      // Reuse the previous daily identifier when upgrading, so returning
+      // browsers do not receive a new identity just because this script changed.
+      const legacy = storage.getItem(LEGACY_DAILY_ID_KEY) || "";
+      const legacyId = legacy.split("|")[1] || "";
+      const id = UUID_PATTERN.test(legacyId) ? legacyId : createVisitorId();
+      if (!id) return "";
+      storage.setItem(VISITOR_ID_KEY, id);
+      return id;
+    } catch {
+      return "";
+    }
+  }
+
+  function browserVisitorId() {
+    // Prefer a persistent browser identifier. If local storage is blocked,
+    // session storage is a limited fallback; if both are blocked, skip counting
+    // rather than creating a different ID on every page load.
+    try {
+      const id = getOrCreateVisitorId(window.localStorage);
+      if (id) return id;
+    } catch {}
+
+    try {
+      return getOrCreateVisitorId(window.sessionStorage);
+    } catch {
+      return "";
+    }
+  }
+
+  async function recordAnonymousPageView() {
+    const visitorId = browserVisitorId();
     if (!visitorId) return;
+
     try {
       await fetch("/api/analytics/visit", {
         method: "POST",
@@ -39,8 +72,8 @@
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", recordAnonymousVisit, { once: true });
+    document.addEventListener("DOMContentLoaded", recordAnonymousPageView, { once: true });
   } else {
-    recordAnonymousVisit();
+    recordAnonymousPageView();
   }
 })();
