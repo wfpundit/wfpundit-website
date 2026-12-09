@@ -831,7 +831,7 @@ body.light .media-upload-group{background:rgba(40,120,232,.035)}
     linear-gradient(145deg,rgba(255,255,255,.035),transparent 48%),var(--panel);
 }
 #newsletterPreferencesPanel,#newsletterPanel{height:100%}
-#adminTools>.panel{scroll-margin-top:18px}
+#adminTools>.panel{scroll-margin-top:76px}
 .admin-shortcuts a:focus-visible,
 button:focus-visible,
 a:focus-visible{
@@ -1270,7 +1270,7 @@ body.light{
 /* MOBILE-ONLY NEWSROOM HAMBURGER NAVIGATION */
 .mobile-nav-toggle{display:none}
 @media(max-width:760px){
- .mobile-nav-toggle:not([hidden]){display:flex;align-items:center;gap:12px;width:100%;min-height:54px;margin:0 0 10px;padding:0 16px;border:1px solid rgba(92,166,231,.32);border-radius:14px;background:linear-gradient(115deg,#142e4e,#102039);color:#f5f9ff;text-align:left;font-size:11px;font-weight:950;letter-spacing:.12em;box-shadow:0 9px 24px rgba(0,0,0,.16)}
+ .mobile-nav-toggle:not([hidden]){position:sticky;top:env(safe-area-inset-top,0px);z-index:1000;display:flex;align-items:center;gap:12px;width:100%;min-height:54px;margin:0 0 10px;padding:0 16px;border:1px solid rgba(92,166,231,.32);border-radius:14px;background:linear-gradient(115deg,#142e4e,#102039);color:#f5f9ff;text-align:left;font-size:11px;font-weight:950;letter-spacing:.12em;box-shadow:0 9px 24px rgba(0,0,0,.16)}
  .mobile-nav-toggle-icon{display:grid;gap:4px;width:20px}
  .mobile-nav-toggle-icon i{display:block;width:19px;height:2px;border-radius:3px;background:#83d8fa;transition:transform .2s ease,opacity .2s ease}
  .mobile-nav-toggle[aria-expanded="true"] .mobile-nav-toggle-icon i:first-child{transform:translateY(6px) rotate(45deg)}
@@ -1412,7 +1412,7 @@ body.light .admin-topbar .theme-thumb{transform:translateX(12px)}
 <body>
 <div class="container">
 
-<header class="admin-topbar">
+<header class="admin-topbar" id="adminDashboardTop">
   <h1>WF Pundit Admin</h1>
 
   <button type="button"
@@ -1437,6 +1437,7 @@ body.light .admin-topbar .theme-thumb{transform:translateX(12px)}
 </button>
 <nav class="mobile-admin-nav" id="mobileAdminNav" aria-label="Mobile admin dashboard navigation" hidden>
   <a href="/" aria-label="Go to WF Pundit homepage">⌂ <span>Home</span></a>
+  <a href="#adminDashboardTop" aria-label="Return to top of admin dashboard">↑ <span>Back to Top</span></a>
   <a href="#visitorAnalyticsPanel">◫ <span>Analytics</span></a>
   <a href="#readerAccountsPanel">♙ <span>Reader Accounts</span></a>
   <a href="#collectedNewsPanel">▤ <span>Collected News</span></a>
