@@ -1,0 +1,31 @@
+/* WF Pundit admin visitor push notifications */
+self.addEventListener("push", event => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch {}
+  const title = String(data.title || "WF Pundit · New visitor").slice(0, 90);
+  const options = {
+    body: String(data.body || "A new reader has visited WF Pundit.").slice(0, 220),
+    tag: String(data.tag || "wf-pundit-new-visitor"),
+    renotify: true,
+    data: { url: String(data.url || "/admin.html").slice(0, 300) }
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  const raw = event.notification.data && event.notification.data.url || "/admin.html";
+  const target = new URL(raw, self.location.origin);
+  if (target.origin !== self.location.origin) return;
+  event.waitUntil((async () => {
+    const clientsList = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const client of clientsList) {
+      if (new URL(client.url).origin === self.location.origin) {
+        await client.focus();
+        if (client.navigate) await client.navigate(target.href);
+        return;
+      }
+    }
+    await self.clients.openWindow(target.href);
+  })());
+});

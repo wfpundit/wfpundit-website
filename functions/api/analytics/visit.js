@@ -1,4 +1,5 @@
 import { currentUser, isSiteAdmin, json, sha256, validOrigin } from "../_auth.js";
+import { notifyAdminDevices } from "../_webpush.js";
 
 function classifyDevice(userAgent) {
   const ua = String(userAgent || "").toLowerCase();
@@ -20,14 +21,45 @@ function classifyBrowser(userAgent) {
   return "Other";
 }
 
+function isLikelyBot(userAgent) {
+  return /bot\b|crawler|spider|headless|preview|lighthouse|pagespeed|uptimerobot|monitoring|slurp|facebookexternalhit|bingpreview|googleother|gptbot|claudebot|bytespider|semrushbot|ahrefsbot|dotbot|mj12bot|yandexbot|baiduspider|duckduckbot|applebot|twitterbot|linkedinbot|telegrambot|whatsapp/i.test(String(userAgent || ""));
+}
+
+let pageViewsColumnReady;
+async function ensurePageViewsColumn(env) {
+  if (!pageViewsColumnReady) {
+    pageViewsColumnReady = (async () => {
+      const schema = await env.DB.prepare("PRAGMA table_info(visitor_analytics)").all();
+      const columns = new Set((schema?.results || []).map(column => column.name));
+      if (!columns.has("page_views")) {
+        try {
+          await env.DB.prepare("ALTER TABLE visitor_analytics ADD COLUMN page_views INTEGER NOT NULL DEFAULT 0").run();
+        } catch (error) {
+          const message = String(error?.message || error).toLowerCase();
+          if (!message.includes("duplicate column") && !message.includes("already exists")) throw error;
+        }
+      }
+    })().catch(error => {
+      pageViewsColumnReady = null;
+      throw error;
+    });
+  }
+  return pageViewsColumnReady;
+}
+
 export async function onRequestPost({ request, env }) {
   if (!env.DB) return json({ success: false, error: "Analytics storage is unavailable." }, 503);
   if (!validOrigin(request)) return json({ success: false, error: "Invalid request origin." }, 403);
   const fetchSite = request.headers.get("Sec-Fetch-Site");
   if (fetchSite && fetchSite !== "same-origin" && fetchSite !== "same-site") return json({ success: false, error: "Analytics requests must be same-site." }, 403);
 
+  const userAgent = request.headers.get("User-Agent") || "";
+  if (isLikelyBot(userAgent)) return json({ success: true, ignored: true });
+
+  let reader = null;
   try {
-    if (await currentUser(request, env) || await isSiteAdmin(request, env)) return json({ success: true, ignored: true });
+    reader = await currentUser(request, env);
+    if (await isSiteAdmin(request, env)) return json({ success: true, ignored: true });
   } catch (error) {
     console.error("WF Pundit analytics session check:", error);
     return json({ success: false, error: "Unable to verify visitor session." }, 503);
@@ -41,31 +73,64 @@ export async function onRequestPost({ request, env }) {
   } catch { return json({ success: false, error: "Invalid analytics request." }, 400); }
 
   const visitorId = String(body.visitorId || "");
-  if (!/^[a-f0-9-]{36}$/i.test(visitorId)) return json({ success: false, error: "Invalid anonymous visitor identifier." }, 400);
+  if (!/^[a-f0-9-]{36}$/i.test(visitorId)) return json({ success: false, error: "Invalid browser visitor identifier." }, 400);
+  const rawPage = String(body.page || "/").split("?")[0].slice(0, 180);
+  const safePage = rawPage.startsWith("/") && !rawPage.startsWith("//") ? rawPage : "/";
 
   const visitDate = new Date().toISOString().slice(0, 10);
   const visitorHash = await sha256("wf-pundit-analytics-v1:" + visitDate + ":" + visitorId);
-  const countryValue = String((request.cf || {}).country || "").trim();
-  const country = /^[a-z]{2}$/i.test(countryValue) ? countryValue.toUpperCase() : "Unknown";
-  const userAgent = request.headers.get("User-Agent") || "";
+  const cf = request.cf || {};
+  const countryValue = String(cf.country || "").trim();
+  const country = /^[a-z]{2}$/i.test(countryValue) && !/^(XX|T1)$/i.test(countryValue)
+    ? countryValue.toUpperCase()
+    : "Unknown";
+  const regionValue = String(cf.region || cf.regionCode || "").trim().slice(0, 100);
+  const region = regionValue || "Unknown";
   const deviceType = classifyDevice(userAgent);
   const browser = classifyBrowser(userAgent);
 
   try {
     await env.DB.prepare("DELETE FROM visitor_analytics WHERE visit_date < date('now', '-35 days')").run();
+    await ensurePageViewsColumn(env);
     const schema = await env.DB.prepare("PRAGMA table_info(visitor_analytics)").all();
     const columnNames = new Set((schema?.results || []).map(column => column.name));
+
     if (columnNames.has("device_type") && columnNames.has("browser")) {
       await env.DB.prepare(`
-        INSERT OR IGNORE INTO visitor_analytics (visit_date, visitor_hash, country, region, city, device_type, browser)
-        VALUES (?, ?, ?, 'Unknown', 'Unknown', ?, ?)
-      `).bind(visitDate, visitorHash, country, deviceType, browser).run();
+        INSERT OR IGNORE INTO visitor_analytics
+          (visit_date, visitor_hash, country, region, city, device_type, browser, page_views)
+        VALUES (?, ?, ?, ?, 'Unknown', ?, ?, 0)
+      `).bind(visitDate, visitorHash, country, region, deviceType, browser).run();
     } else {
       await env.DB.prepare(`
-        INSERT OR IGNORE INTO visitor_analytics (visit_date, visitor_hash, country, region, city)
-        VALUES (?, ?, ?, 'Unknown', 'Unknown')
-      `).bind(visitDate, visitorHash, country).run();
+        INSERT OR IGNORE INTO visitor_analytics
+          (visit_date, visitor_hash, country, region, city, page_views)
+        VALUES (?, ?, ?, ?, 'Unknown', 0)
+      `).bind(visitDate, visitorHash, country, region).run();
     }
+
+    await env.DB.prepare(`
+      UPDATE visitor_analytics
+      SET page_views = COALESCE(page_views, 0) + 1,
+          region = CASE WHEN (region IS NULL OR region = '' OR region = 'Unknown') AND ? != 'Unknown' THEN ? ELSE region END
+      WHERE visit_date = ? AND visitor_hash = ?
+    `).bind(region, region, visitDate, visitorHash).run();
+
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS admin_visitor_alerts (visit_date TEXT NOT NULL, visitor_hash TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (visit_date, visitor_hash))").run();
+    await env.DB.prepare("DELETE FROM admin_visitor_alerts WHERE visit_date < date('now', '-35 days')").run();
+    const alertResult = await env.DB.prepare("INSERT OR IGNORE INTO admin_visitor_alerts (visit_date, visitor_hash) VALUES (?, ?)").bind(visitDate, visitorHash).run();
+    if (Number(alertResult?.meta?.changes || 0) > 0) {
+      const visitorName = reader?.display_name ? String(reader.display_name).slice(0, 70) : "Anonymous visitor";
+      const locationText = country === "Unknown" ? "Location unavailable" : country + (region === "Unknown" ? "" : " · " + region);
+      const pageText = safePage === "/" ? "Home page" : safePage.split("/").pop().replace(/[-_]/g, " ") || "Website page";
+      await notifyAdminDevices(env, {
+        title: reader?.display_name ? "WF Pundit · New reader" : "WF Pundit · New visitor",
+        body: visitorName + " · " + locationText + " · " + deviceType + " · " + pageText,
+        url: "/admin.html#visitorAnalyticsPanel",
+        tag: "wf-pundit-visitor-" + visitDate + "-" + visitorHash.slice(0, 10)
+      });
+    }
+
     return json({ success: true });
   } catch (error) {
     console.error("WF Pundit visitor analytics write failed:", error);

@@ -10,12 +10,17 @@ export async function onRequestGet({ request, env }) {
     const week = await env.DB.prepare("SELECT COUNT(*) AS total FROM visitor_analytics WHERE visit_date >= date('now', '-6 days')").first();
     const month = await env.DB.prepare("SELECT COUNT(*) AS total FROM visitor_analytics WHERE visit_date >= date('now', '-29 days')").first();
 
-    await env.DB.prepare("UPDATE visitor_analytics SET region = 'Unknown', city = 'Unknown' WHERE region != 'Unknown' OR city != 'Unknown'").run();
-
     const locations = await env.DB.prepare(`
       SELECT country, COUNT(*) AS visitors FROM visitor_analytics
       WHERE visit_date >= date('now', '-29 days')
-      GROUP BY country ORDER BY visitors DESC, country ASC LIMIT 12
+      GROUP BY country ORDER BY visitors DESC, country ASC LIMIT 30
+    `).all();
+    const regions = await env.DB.prepare(`
+      SELECT region, country, COUNT(*) AS visitors FROM visitor_analytics
+      WHERE visit_date >= date('now', '-29 days')
+        AND region IS NOT NULL AND region != '' AND region != 'Unknown'
+      GROUP BY region, country
+      ORDER BY visitors DESC, region ASC LIMIT 30
     `).all();
     const daily = await env.DB.prepare(`
       SELECT visit_date, COUNT(*) AS visitors FROM visitor_analytics
@@ -27,6 +32,20 @@ export async function onRequestGet({ request, env }) {
     const columnNames = new Set((schema?.results || []).map(column => column.name));
     let devices = { results: [] }, browsers = { results: [] };
     const deviceBreakdownAvailable = columnNames.has("device_type") && columnNames.has("browser");
+    const pageViewsAvailable = columnNames.has("page_views");
+    let pageViewsToday = 0, pageViewsSevenDays = 0, pageViewsThirtyDays = 0;
+
+    if (pageViewsAvailable) {
+      const [todayViews, weekViews, monthViews] = await Promise.all([
+        env.DB.prepare("SELECT COALESCE(SUM(page_views), 0) AS total FROM visitor_analytics WHERE visit_date = date('now')").first(),
+        env.DB.prepare("SELECT COALESCE(SUM(page_views), 0) AS total FROM visitor_analytics WHERE visit_date >= date('now', '-6 days')").first(),
+        env.DB.prepare("SELECT COALESCE(SUM(page_views), 0) AS total FROM visitor_analytics WHERE visit_date >= date('now', '-29 days')").first()
+      ]);
+      pageViewsToday = Number(todayViews?.total || 0);
+      pageViewsSevenDays = Number(weekViews?.total || 0);
+      pageViewsThirtyDays = Number(monthViews?.total || 0);
+    }
+
     if (deviceBreakdownAvailable) {
       devices = await env.DB.prepare(`
         SELECT device_type, COUNT(*) AS visitors FROM visitor_analytics
@@ -41,9 +60,20 @@ export async function onRequestGet({ request, env }) {
     }
 
     return json({
-      success: true, period: "UTC", retentionDays: 35, deviceBreakdownAvailable,
-      totals: { today: Number(today?.total || 0), sevenDays: Number(week?.total || 0), thirtyDays: Number(month?.total || 0) },
-      locations: locations?.results || [], devices: devices?.results || [], browsers: browsers?.results || [], daily: daily?.results || []
+      success: true, period: "UTC", retentionDays: 35, deviceBreakdownAvailable, pageViewsAvailable,
+      totals: {
+        today: Number(today?.total || 0),
+        sevenDays: Number(week?.total || 0),
+        thirtyDays: Number(month?.total || 0),
+        pageViewsToday,
+        pageViewsSevenDays,
+        pageViewsThirtyDays
+      },
+      locations: locations?.results || [],
+      regions: regions?.results || [],
+      devices: devices?.results || [],
+      browsers: browsers?.results || [],
+      daily: daily?.results || []
     });
   } catch (error) {
     console.error("WF Pundit admin analytics read failed:", error);
