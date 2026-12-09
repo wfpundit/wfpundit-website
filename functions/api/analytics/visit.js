@@ -117,6 +117,7 @@ export async function onRequestPost({ request, env }) {
     `).bind(region, region, visitDate, visitorHash).run();
 
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS admin_visitor_alerts (visit_date TEXT NOT NULL, visitor_hash TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (visit_date, visitor_hash))").run();
+    await env.DB.prepare("DELETE FROM admin_visitor_alerts WHERE visit_date < date('now', '-35 days')").run();
     const alertResult = await env.DB.prepare("INSERT OR IGNORE INTO admin_visitor_alerts (visit_date, visitor_hash) VALUES (?, ?)").bind(visitDate, visitorHash).run();
     if (Number(alertResult?.meta?.changes || 0) > 0) {
       const visitorName = reader?.display_name ? String(reader.display_name).slice(0, 70) : "Anonymous visitor";
