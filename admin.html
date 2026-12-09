@@ -1472,7 +1472,7 @@ body.light .admin-topbar .theme-thumb{transform:translateX(12px)}
     Checking your WF Pundit account...
   </p>
   <div class="actions">
-    <button type="button" id="loadButton" disabled>Load Articles</button>
+    <button type="button" id="loadButton" disabled>Refresh Articles</button>
     <a id="adminSignInLink" href="/account.html?returnTo=%2Fadmin.html" hidden>
       Sign in with your WF Pundit account
     </a>
@@ -1940,7 +1940,7 @@ Official Club Website — https://example.com"></textarea>
 <section class="panel" id="manageArticlesPanel">
   <h2>Manage Articles</h2>
   <p class="muted">Published articles and drafts will appear here.</p>
-  <div id="articleList">Tap Load Articles to display your articles.</div>
+  <div id="articleList">Your articles will load automatically when administrator access is verified.</div>
 </section>
 
 </div>
@@ -2669,6 +2669,8 @@ async function checkAdminSession() {
       "Administrator access verified for " + result.user.email + ".";
     $("collectedNewsStatus").textContent =
       "Your administrator session is verified. Load stories when you're ready.";
+    // Automatically populate Manage Articles whenever an authorised admin opens the dashboard.
+    loadArticles();
   } catch (error) {
     status.textContent = error.message || "Unable to verify administrator access.";
     signInLink.hidden = false;
