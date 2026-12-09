@@ -1428,7 +1428,7 @@ body.light .admin-topbar .theme-thumb{transform:translateX(12px)}
 .visitor-daily-details{margin-top:10px;border:1px solid var(--border);border-radius:9px;padding:9px 11px;background:rgba(100,145,195,.035)}
 .visitor-daily-details summary{cursor:pointer;color:var(--muted);font-size:11px;font-weight:800}
 .visitor-daily-details[open] summary{margin-bottom:8px}
-@media(max-width:700px){#visitorAnalyticsPanel{padding:13px}#visitorAnalyticsPanel .visitor-analytics-heading{flex-direction:row;align-items:center}#visitorAnalyticsPanel .visitor-analytics-heading button{width:auto;flex:0 0 auto;padding:8px 10px;min-height:34px}#visitorAnalyticsPanel .visitor-metric-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#visitorAnalyticsPanel .visitor-metric{display:flex;align-items:flex-start;padding:9px 7px;min-width:0}#visitorAnalyticsPanel .visitor-metric span{font-size:9px}#visitorAnalyticsPanel .visitor-metric strong{font-size:21px}#visitorAnalyticsPanel .visitor-metric small{font-size:8px;line-height:1.3}#visitorAnalyticsPanel .visitor-analytics-compact{grid-template-columns:1fr;gap:8px}#visitorAnalyticsPanel .visitor-data-block{padding:9px}}
+@media(max-width:700px){#visitorAnalyticsPanel{padding:13px}#visitorAnalyticsPanel .visitor-analytics-heading{flex-direction:row;align-items:center}#visitorAnalyticsPanel .visitor-analytics-heading button{width:auto;flex:0 0 auto;padding:8px 10px;min-height:34px}#visitorAnalyticsPanel .visitor-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#visitorAnalyticsPanel .visitor-metric{display:flex;align-items:flex-start;padding:9px 7px;min-width:0}#visitorAnalyticsPanel .visitor-metric span{font-size:9px}#visitorAnalyticsPanel .visitor-metric strong{font-size:21px}#visitorAnalyticsPanel .visitor-metric small{font-size:8px;line-height:1.3}#visitorAnalyticsPanel .visitor-analytics-compact{grid-template-columns:1fr;gap:8px}#visitorAnalyticsPanel .visitor-data-block{padding:9px}}
 
 </style>
 </head>
@@ -1520,20 +1520,22 @@ body.light .admin-topbar .theme-thumb{transform:translateX(12px)}
 
 
 <section class="panel visitor-analytics-panel" id="visitorAnalyticsPanel" aria-labelledby="visitorAnalyticsHeading">
-  <div class="visitor-analytics-heading"><div><div class="analytics-kicker">AUDIENCE INSIGHTS</div><h2 id="visitorAnalyticsHeading">Visitor Analytics</h2><p class="muted">A compact overview of anonymous visits, countries and device categories.</p></div><button type="button" class="secondary" id="refreshVisitorAnalyticsButton">REFRESH</button></div>
+  <div class="visitor-analytics-heading"><div><div class="analytics-kicker">AUDIENCE INSIGHTS</div><h2 id="visitorAnalyticsHeading">Visitor Analytics</h2><p class="muted">Daily unique browsers, page views and estimated country/state reach.</p></div><button type="button" class="secondary" id="refreshVisitorAnalyticsButton">REFRESH</button></div>
   <p class="muted" id="visitorAnalyticsStatus" role="status" aria-live="polite">Loading visitor analytics…</p>
   <div class="visitor-metric-grid">
     <article class="visitor-metric"><span>Today</span><strong id="visitorToday">—</strong><small>Daily unique browsers</small></article>
     <article class="visitor-metric"><span>Last 7 days</span><strong id="visitorWeek">—</strong><small>Daily totals added together</small></article>
     <article class="visitor-metric"><span>Last 30 days</span><strong id="visitorMonth">—</strong><small>Daily totals added together</small></article>
+    <article class="visitor-metric"><span>Page views today</span><strong id="visitorPageViewsToday">—</strong><small>Every recorded page load</small></article>
   </div>
   <div class="visitor-analytics-lower visitor-analytics-compact">
-    <div class="visitor-data-block"><h3>Top countries</h3><div class="visitor-table-wrap"><table class="visitor-table"><thead><tr><th>Country</th><th>Visits</th></tr></thead><tbody id="visitorLocationRows"><tr><td colspan="2">Waiting for data…</td></tr></tbody></table></div></div>
+    <div class="visitor-data-block"><h3>Top countries · last 30 days</h3><div class="visitor-table-wrap"><table class="visitor-table"><thead><tr><th>Country</th><th>Visits</th></tr></thead><tbody id="visitorLocationRows"><tr><td colspan="2">Waiting for data…</td></tr></tbody></table></div></div>
+    <div class="visitor-data-block"><h3>Top states / regions · last 30 days</h3><div class="visitor-table-wrap"><table class="visitor-table"><thead><tr><th>State / region</th><th>Visits</th></tr></thead><tbody id="visitorRegionRows"><tr><td colspan="2">Waiting for data…</td></tr></tbody></table></div></div>
     <div class="visitor-data-block"><h3>Devices</h3><div class="visitor-table-wrap"><table class="visitor-table"><thead><tr><th>Device</th><th>Visits</th></tr></thead><tbody id="visitorDeviceRows"><tr><td colspan="2">Waiting for data…</td></tr></tbody></table></div></div>
     <div class="visitor-data-block"><h3>Browsers</h3><div class="visitor-table-wrap"><table class="visitor-table"><thead><tr><th>Browser</th><th>Visits</th></tr></thead><tbody id="visitorBrowserRows"><tr><td colspan="2">Waiting for data…</td></tr></tbody></table></div></div>
   </div>
   <details class="visitor-daily-details"><summary>View daily visitor totals · last 14 days (UTC)</summary><div class="visitor-table-wrap"><table class="visitor-table"><thead><tr><th>Date</th><th>Visits</th></tr></thead><tbody id="visitorDailyRows"><tr><td colspan="2">Waiting for data…</td></tr></tbody></table></div></details>
-  <p class="visitor-privacy-note">Privacy safeguards: this dashboard stores approximate country and broad device/browser categories only. It does not display or store raw IP addresses, phone numbers, device IDs or precise device identifiers. Signed-in readers and administrators are excluded; anonymous daily identifiers are hashed and records are deleted after 35 days.</p>
+  <p class="visitor-privacy-note">Privacy safeguards: anonymous browser identifiers are hashed per day. Raw IP addresses are not stored in analytics. Approximate country and state/region are shown only when Cloudflare provides them; city-level or precise location is not collected. Signed-in readers and administrators are excluded, and analytics records are retained for 35 days.</p>
 </section>
 
 <section class="panel" id="readerAccountsPanel" aria-labelledby="readerAccountsHeading">
@@ -2608,11 +2610,18 @@ async function loadVisitorAnalytics(){
     $("visitorToday").textContent=Number(result.totals?.today||0).toLocaleString("en-GB");
     $("visitorWeek").textContent=Number(result.totals?.sevenDays||0).toLocaleString("en-GB");
     $("visitorMonth").textContent=Number(result.totals?.thirtyDays||0).toLocaleString("en-GB");
+    $("visitorPageViewsToday").textContent=result.pageViewsAvailable
+      ? Number(result.totals?.pageViewsToday||0).toLocaleString("en-GB")
+      : "—";
     renderRows("visitorLocationRows",result.locations,item=>item.country&&item.country!=="Unknown"?(readerCountryName(item.country)||item.country):"Country unavailable");
+    renderRows("visitorRegionRows",result.regions,item=>{
+      const country=item.country&&item.country!=="Unknown"?(readerCountryName(item.country)||item.country):"";
+      return [item.region||"Region unavailable",country].filter(Boolean).join(", ");
+    });
     renderRows("visitorDeviceRows",result.devices,item=>item.device_type||"Unknown");
     renderRows("visitorBrowserRows",result.browsers,item=>item.browser||"Unknown");
     renderRows("visitorDailyRows",result.daily,item=>String(item.visit_date||""));
-    status.textContent=result.deviceBreakdownAvailable?"Updated just now · Country and broad device/browser categories · 35-day retention.":"Updated · Apply the visitor-device database migration to enable device and browser summaries.";
+    status.textContent="Updated just now · Daily unique browsers, page views, estimated country/state and device/browser summaries · 35-day retention.";
   }catch(error){status.textContent=error.message||"Unable to load visitor analytics.";}
   finally{if(refresh)refresh.disabled=false;}
 }
