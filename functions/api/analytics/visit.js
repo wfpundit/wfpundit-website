@@ -73,7 +73,7 @@ export async function onRequestPost({ request, env }) {
   if (!/^[a-f0-9-]{36}$/i.test(visitorId)) return json({ success: false, error: "Invalid anonymous visitor identifier." }, 400);
 
   const visitDate = new Date().toISOString().slice(0, 10);
-  const visitorHash = await sha256("wf-pundit-analytics-v2:" + visitDate + ":" + visitorId);
+  const visitorHash = await sha256("wf-pundit-analytics-v1:" + visitDate + ":" + visitorId);
   const cf = request.cf || {};
   const countryValue = String(cf.country || "").trim();
   const country = /^[a-z]{2}$/i.test(countryValue) && !/^(XX|T1)$/i.test(countryValue)
@@ -106,9 +106,10 @@ export async function onRequestPost({ request, env }) {
 
     await env.DB.prepare(`
       UPDATE visitor_analytics
-      SET page_views = COALESCE(page_views, 0) + 1
+      SET page_views = COALESCE(page_views, 0) + 1,
+          region = CASE WHEN (region IS NULL OR region = '' OR region = 'Unknown') AND ? != 'Unknown' THEN ? ELSE region END
       WHERE visit_date = ? AND visitor_hash = ?
-    `).bind(visitDate, visitorHash).run();
+    `).bind(region, region, visitDate, visitorHash).run();
 
     return json({ success: true });
   } catch (error) {
