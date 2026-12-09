@@ -1699,9 +1699,7 @@ Official Club Website — https://example.com"></textarea>
         <div class="photo-credit-fields">
           <label for="featuredPhotoCredit">Photographer / Photo credit</label><input id="featuredPhotoCredit" maxlength="180" placeholder="e.g. Photo: Jane Smith">
           <label for="featuredPhotoSource">Photo source URL (optional)</label><input id="featuredPhotoSource" type="url" maxlength="2048" placeholder="https://photographer-or-licence-source.example">
-          <label for="featuredPhotoRights">Image rights record</label>
-          <select id="featuredPhotoRights"><option value="">Choose rights status</option><option value="owned">Owned / created by WF Pundit</option><option value="licensed">Permission or licence obtained</option><option value="open">Public domain / open licence</option><option value="pending">Pending verification — do not publish</option></select>
-          <p class="editor-help">Record the photographer and source. Credit does not replace permission or a valid licence.</p>
+<p class="editor-help">Record the photographer and source. Credit does not replace permission or a valid licence.</p>
         </div>
       </div>
 
@@ -3078,10 +3076,7 @@ function renderGalleryPreview(){
   const fields=document.createElement("div");fields.className="gallery-credit-inputs";
   const input=(placeholder,value,type,max)=>{const el=document.createElement("input");el.type=type||"text";el.placeholder=placeholder;el.value=value||"";el.maxLength=max||180;el.setAttribute("aria-label",placeholder);el.addEventListener("input",()=>{if(type==="url")item.source=el.value;else if(placeholder.startsWith("Caption"))item.caption=el.value;else item.credit=el.value;});return el;};
   const caption=input("Caption (optional)",item.caption,"text",160),credit=input("Photographer / photo credit",item.credit,"text",180),source=input("Photo source URL (optional)",item.source,"url",2048);
-  const rights=document.createElement("select");rights.setAttribute("aria-label","Image rights record");
-  [["","Choose rights status"],["owned","Owned by WF Pundit"],["licensed","Permission / licence obtained"],["open","Public domain / open licence"],["pending","Pending verification — do not publish"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;rights.appendChild(o);});
-  rights.value=item.rightsStatus||"";rights.addEventListener("change",()=>item.rightsStatus=rights.value);
-  fields.append(caption,credit,source,rights);
+  fields.append(caption,credit,source);
   const remove=document.createElement("button");remove.type="button";remove.className="gallery-remove";remove.textContent="REMOVE PHOTO";remove.setAttribute("aria-label","Remove gallery image "+(index+1));
   remove.addEventListener("click",()=>{if(item.previewUrl&&item.previewUrl.startsWith("blob:"))URL.revokeObjectURL(item.previewUrl);articleGallery.splice(index,1);renderGalleryPreview();});
   card.append(img,fields,remove);host.appendChild(card);
@@ -3219,7 +3214,7 @@ form.addEventListener("submit", async event => {
     source: sourceText,
     source_url: "",
     image_url: $("imageUrl").value.trim(),
-    gallery_json: JSON.stringify({featured:{credit:$("featuredPhotoCredit").value.trim(),source:$("featuredPhotoSource").value.trim(),rightsStatus:$("featuredPhotoRights").value},items:articleGallery}),
+    gallery_json: JSON.stringify({featured:{credit:$("featuredPhotoCredit").value.trim(),source:$("featuredPhotoSource").value.trim()},items:articleGallery.map(({rightsStatus,...item})=>item)}),
     video_url: $("articleVideoUrl").value.trim(),
     video_type: $("articleVideoType").value || ($("articleVideoUrl").value.trim() ? "embed" : ""),
     category: selectedCategory,
@@ -3233,19 +3228,6 @@ form.addEventListener("submit", async event => {
   }
 
   if (article.status === "published") {
-    const featuredRights = $("featuredPhotoRights").value;
-    const pendingPhotoRights = (article.image_url && featuredRights === "pending") ||
-      articleGallery.some(item => item.rightsStatus === "pending");
-    if (pendingPhotoRights) {
-      showMessage("This article has a photo marked as pending rights verification. Confirm permission or replace the image before publishing.", true);
-      return;
-    }
-    const unrecordedPhotoRights = (article.image_url && !featuredRights) ||
-      articleGallery.some(item => !item.rightsStatus);
-    if (unrecordedPhotoRights && !confirm(
-      "PHOTO RIGHTS CHECK\\n\\nOne or more images do not have a rights status recorded. Photo credit alone does not grant permission. Continue only if WF Pundit owns the image or has permission / a suitable licence to publish it."
-    )) return;
-
     const confirmed = confirm(
       "PUBLISH THIS ARTICLE NOW?\n\n" +
       "It will become visible to readers and publication notifications may be sent. " +
@@ -3437,7 +3419,6 @@ function editArticle(article) {
   articleGallery = (Array.isArray(savedMedia) ? savedMedia : (savedMedia.items || [])).filter(item => item && typeof item.url === "string" && /^https:\/\//i.test(item.url)).slice(0,12);
   $("featuredPhotoCredit").value = savedFeatured.credit || "";
   $("featuredPhotoSource").value = savedFeatured.source || "";
-  $("featuredPhotoRights").value = savedFeatured.rightsStatus || "";
   renderGalleryPreview();
   $("articleVideoUrl").value = article.video_url || "";
   $("articleVideoType").value = article.video_type || (article.video_url ? "embed" : "");
