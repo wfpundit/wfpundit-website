@@ -1,4 +1,5 @@
 import { currentUser, isSiteAdmin, json, sha256, validOrigin } from "../_auth.js";
+import { notifyAdminDevices } from "../_webpush.js";
 
 function classifyDevice(userAgent) {
   const ua = String(userAgent || "").toLowerCase();
@@ -55,8 +56,10 @@ export async function onRequestPost({ request, env }) {
   const userAgent = request.headers.get("User-Agent") || "";
   if (isLikelyBot(userAgent)) return json({ success: true, ignored: true });
 
+  let reader = null;
   try {
-    if (await currentUser(request, env) || await isSiteAdmin(request, env)) return json({ success: true, ignored: true });
+    reader = await currentUser(request, env);
+    if (await isSiteAdmin(request, env)) return json({ success: true, ignored: true });
   } catch (error) {
     console.error("WF Pundit analytics session check:", error);
     return json({ success: false, error: "Unable to verify visitor session." }, 503);
@@ -70,7 +73,9 @@ export async function onRequestPost({ request, env }) {
   } catch { return json({ success: false, error: "Invalid analytics request." }, 400); }
 
   const visitorId = String(body.visitorId || "");
-  if (!/^[a-f0-9-]{36}$/i.test(visitorId)) return json({ success: false, error: "Invalid anonymous visitor identifier." }, 400);
+  if (!/^[a-f0-9-]{36}$/i.test(visitorId)) return json({ success: false, error: "Invalid browser visitor identifier." }, 400);
+  const rawPage = String(body.page || "/").split("?")[0].slice(0, 180);
+  const safePage = rawPage.startsWith("/") && !rawPage.startsWith("//") ? rawPage : "/";
 
   const visitDate = new Date().toISOString().slice(0, 10);
   const visitorHash = await sha256("wf-pundit-analytics-v1:" + visitDate + ":" + visitorId);
@@ -110,6 +115,20 @@ export async function onRequestPost({ request, env }) {
           region = CASE WHEN (region IS NULL OR region = '' OR region = 'Unknown') AND ? != 'Unknown' THEN ? ELSE region END
       WHERE visit_date = ? AND visitor_hash = ?
     `).bind(region, region, visitDate, visitorHash).run();
+
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS admin_visitor_alerts (visit_date TEXT NOT NULL, visitor_hash TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (visit_date, visitor_hash))").run();
+    const alertResult = await env.DB.prepare("INSERT OR IGNORE INTO admin_visitor_alerts (visit_date, visitor_hash) VALUES (?, ?)").bind(visitDate, visitorHash).run();
+    if (Number(alertResult?.meta?.changes || 0) > 0) {
+      const visitorName = reader?.display_name ? String(reader.display_name).slice(0, 70) : "Anonymous visitor";
+      const locationText = country === "Unknown" ? "Location unavailable" : country + (region === "Unknown" ? "" : " · " + region);
+      const pageText = safePage === "/" ? "Home page" : safePage.split("/").pop().replace(/[-_]/g, " ") || "Website page";
+      await notifyAdminDevices(env, {
+        title: reader?.display_name ? "WF Pundit · New reader" : "WF Pundit · New visitor",
+        body: visitorName + " · " + locationText + " · " + deviceType + " · " + pageText,
+        url: "/admin.html#visitorAnalyticsPanel",
+        tag: "wf-pundit-visitor-" + visitDate + "-" + visitorHash.slice(0, 10)
+      });
+    }
 
     return json({ success: true });
   } catch (error) {
