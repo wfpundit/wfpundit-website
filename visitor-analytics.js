@@ -63,7 +63,7 @@
         method: "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ visitorId }),
+        body: JSON.stringify({ visitorId, page: window.location.pathname }),
         keepalive: true
       });
     } catch {
