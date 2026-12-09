@@ -1,5 +1,5 @@
-import { adminAuthorised, json, readJson, validOrigin } from "./_auth.js";
-import { sendWebPush } from "./_webpush.js";
+import { adminAuthorised, json, readJson, validOrigin } from "../_auth.js";
+import { sendWebPush } from "../_webpush.js";
 
 async function ensureSubscriptionsTable(env) {
   await env.DB.prepare(`
