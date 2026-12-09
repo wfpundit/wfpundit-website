@@ -123,9 +123,12 @@ export async function onRequestPost({ request, env }) {
       const visitorName = reader?.display_name ? String(reader.display_name).slice(0, 70) : "Anonymous visitor";
       const locationText = country === "Unknown" ? "Location unavailable" : country + (region === "Unknown" ? "" : " · " + region);
       const pageText = safePage === "/" ? "Home page" : safePage.split("/").pop().replace(/[-_]/g, " ") || "Website page";
+      const visitorTitle = reader?.display_name ? "New reader on WF Pundit" : "New website visitor";
+      const visitorDetails = visitorName + " · " + locationText;
+      const visitContext = deviceType + " · " + browser + " · " + pageText;
       await notifyAdminDevices(env, {
-        title: reader?.display_name ? "WF Pundit · New reader" : "WF Pundit · New visitor",
-        body: visitorName + " · " + locationText + " · " + deviceType + " · " + pageText,
+        title: visitorTitle,
+        body: visitorDetails + "\n" + visitContext,
         url: "/admin.html#visitorAnalyticsPanel",
         tag: "wf-pundit-visitor-" + visitDate + "-" + visitorHash.slice(0, 10)
       });
