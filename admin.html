@@ -1852,6 +1852,7 @@ Official Club Website — https://example.com"></textarea>
         <input id="photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
         <div class="actions">
           <button type="button" id="uploadButton">CHOOSE &amp; UPLOAD PHOTO</button>
+          <button type="button" class="secondary" id="clearFeaturedPhotoButton">CLEAR PHOTO</button>
         </div>
         <label class="watermark-option" for="applyWfWatermark">
           <input id="applyWfWatermark" type="checkbox">
@@ -3178,6 +3179,26 @@ $("photo").addEventListener("change", () => {
 
 /* PHOTO UPLOAD */
 
+$("clearFeaturedPhotoButton").addEventListener("click", () => {
+  // Clear only the featured-photo state. Additional gallery photos and article text stay untouched.
+  if (localPhotoPreviewUrl) {
+    URL.revokeObjectURL(localPhotoPreviewUrl);
+    localPhotoPreviewUrl = "";
+  }
+  pendingPhotoFile = null;
+  previewCanBeWatermarked = false;
+  $("photo").value = "";
+  $("imageUrl").value = "";
+  $("featuredPhotoCredit").value = "";
+  $("featuredPhotoSource").value = "";
+  $("applyWfWatermark").checked = false;
+  $("photoRightsConfirmed").checked = false;
+  setPreview("");
+  updateWatermarkPreview();
+  $("uploadButton").textContent = "CHOOSE & UPLOAD PHOTO";
+  showMessage("Featured photo cleared. You can select and upload another photo.");
+});
+
 $("uploadButton").addEventListener("click", () => {
   if (pendingPhotoFile) {
     uploadSelectedPhoto(pendingPhotoFile, $("uploadButton"), localPhotoPreviewUrl);
@@ -3248,6 +3269,7 @@ async function uploadSelectedPhoto(sourceFile = $("photo").files[0], actionButto
 
   const button = actionButton;
   button.disabled = true;
+  $("clearFeaturedPhotoButton").disabled = true;
   button.textContent = "UPLOADING PHOTO...";
   showMessage("Uploading photo...");
 
@@ -3290,6 +3312,7 @@ async function uploadSelectedPhoto(sourceFile = $("photo").files[0], actionButto
 
   } finally {
     button.disabled = false;
+    $("clearFeaturedPhotoButton").disabled = false;
     if (button === $("uploadButton")) {
       button.textContent = pendingPhotoFile ? "UPLOAD SELECTED PHOTO" : "SELECT PHOTO";
     } else {
