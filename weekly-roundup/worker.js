@@ -30,7 +30,6 @@ export default {
         return;
       }
       const local = londonParts(controller.scheduledTime);
-      if (local.weekday !== "Monday") return;
       const isSundayPreview = local.weekday === "Sunday" && local.hour === "18";
       const isMondayFallbackPreview = local.weekday === "Monday" && local.hour === "07";
       const endpoint = isSundayPreview || isMondayFallbackPreview ? PREVIEW_ENDPOINT
