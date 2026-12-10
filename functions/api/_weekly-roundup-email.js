@@ -157,7 +157,6 @@ export function buildWeeklyRoundupEmailHtml({
           </td></tr>` : ""}
           ${approval}
           ${feedback ? `<tr><td style="padding:0 24px 18px">${feedback}</td></tr>` : ""}
-          ${feedback ? `<tr><td style="padding:0 24px 18px">${feedback}</td></tr>` : ""}
           <tr><td style="padding:18px 24px 22px">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f7fb;border-left:3px solid #168acb">
               <tr><td style="padding:15px 16px">
