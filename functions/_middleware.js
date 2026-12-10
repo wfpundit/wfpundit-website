@@ -73,7 +73,7 @@ export async function onRequest({ request, env, next }) {
 
   // Keep reader account utilities out of search results. These routes are
   // still reachable by readers, but must not be indexed or cached publicly.
-  if (/^\\/(?:account|dashboard|settings|reset-password)(?:\\.html)?\\/?$/i.test(url.pathname)) {
+  if (/^\/(?:account|dashboard|settings|reset-password)(?:\.html)?\/?$/i.test(url.pathname)) {
     const utilityResponse = await next();
     const utilityHeaders = new Headers(utilityResponse.headers);
     utilityHeaders.set("X-Robots-Tag", "noindex, nofollow");
