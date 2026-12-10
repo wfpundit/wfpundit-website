@@ -11,6 +11,7 @@ function cleanText(value,max){
 
 function extractModelText(result){
   if(typeof result?.response==="string")return result.response;
+  if(result?.response&&typeof result.response==="object")return JSON.stringify(result.response);
   if(typeof result?.output_text==="string")return result.output_text;
   if(Array.isArray(result?.choices)){
     const choice=result.choices[0];
@@ -66,8 +67,12 @@ export async function onRequestPost({request,env}){
     const cacheRequest=new Request(cacheKey.toString(),{method:"GET"});
     const cache=typeof caches!=="undefined"&&caches.default?caches.default:null;
     if(cache){
-      const cached=await cache.match(cacheRequest);
-      if(cached)return new Response(cached.body,cached);
+      try{
+        const cached=await cache.match(cacheRequest);
+        if(cached)return cached;
+      }catch(cacheError){
+        console.warn("Article insights cache read skipped:",cacheError);
+      }
     }
 
     const prompt=[
@@ -110,7 +115,10 @@ export async function onRequestPost({request,env}){
         "X-Content-Type-Options":"nosniff"
       }
     });
-    if(cache)await cache.put(cacheRequest,response.clone());
+    if(cache){
+      try{await cache.put(cacheRequest,response.clone());}
+      catch(cacheError){console.warn("Article insights cache write skipped:",cacheError);}
+    }
     return response;
   }catch(error){
     console.error("Article insights generation failed:",error);
