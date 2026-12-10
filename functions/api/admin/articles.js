@@ -467,8 +467,22 @@ export async function onRequestPut({ request, env }) {
         });
       }
 
-      // Return a safe diagnostic so the admin dashboard can show the API result.
-      indexNow = await submitIndexNow(slug);
+      // IndexNow is a URL-change notification. Do not submit the same
+      // already-published URL on every routine article edit; repeated posts
+      // can trigger HTTP 429 rate limits. Submit when first published or
+      // when its public slug (and therefore URL) changes.
+      const isNewlyPublished = existing.status !== "published";
+      const publicUrlChanged = String(existing.slug || "") !== slug;
+
+      if (isNewlyPublished || publicUrlChanged) {
+        indexNow = await submitIndexNow(slug);
+      } else {
+        indexNow = {
+          success: true,
+          skipped: true,
+          outcome: "unchanged_url"
+        };
+      }
     }
 
     return json({
