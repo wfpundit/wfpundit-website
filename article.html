@@ -732,6 +732,40 @@ body.light-mode .article-reading-progress span{background:linear-gradient(90deg,
   .photo-lightbox{padding:9px;border-radius:11px}
   .photo-lightbox img{max-height:calc(100dvh - 100px)}
 }
+
+
+/* AI READER INSIGHTS */
+.article-ai-summary,.article-suggested-questions{
+  max-width:760px;margin:24px auto 0;padding:18px 20px;
+  border:1px solid color-mix(in srgb,var(--blue) 38%,var(--line));
+  border-radius:14px;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--blue) 11%,var(--panel)),var(--panel));
+}
+.article-ai-eyebrow{display:flex;align-items:center;gap:7px;margin:0 0 8px;color:var(--cyan);font-size:10px;font-weight:950;letter-spacing:.13em;text-transform:uppercase}
+.article-ai-heading{display:flex;align-items:center;gap:9px;margin:0;color:var(--text);font-size:16px;font-weight:950;letter-spacing:-.02em}
+.article-ai-mark{display:inline-flex;align-items:center;justify-content:center;width:27px;height:27px;border:1px solid #6aa6df;border-radius:8px;background:#3978c82b;color:var(--cyan);font-size:11px;font-weight:950}
+.article-ai-details{margin-top:11px}
+.article-ai-details summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:38px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;background:var(--panel-soft);color:var(--cyan);font-size:12px;font-weight:850;cursor:pointer;list-style:none}
+.article-ai-details summary::-webkit-details-marker{display:none}
+.article-ai-details summary::after{content:"＋";font-size:17px;font-weight:500}
+.article-ai-details[open] summary::after{content:"−"}
+.article-ai-bullets{display:grid;gap:9px;margin:13px 0 2px;padding:0;list-style:none}
+.article-ai-bullets li{position:relative;padding-left:17px;color:var(--text);font-size:13px;line-height:1.65}
+.article-ai-bullets li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--cyan)}
+.article-ai-note{margin:11px 0 0;color:var(--muted);font-size:10px;line-height:1.5}
+.article-ai-loading{margin:11px 0 0;color:var(--muted);font-size:12px}
+.article-suggested-questions{margin-top:18px}
+.article-suggested-questions .article-ai-heading{margin-bottom:12px}
+.article-question-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.article-question{min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel-soft);color:var(--text);font-size:12px;font-weight:750;line-height:1.5}
+body.light-mode .article-ai-summary,body.light-mode .article-suggested-questions{background:linear-gradient(135deg,#edf5ff,#fff);border-color:#c4d8ee}
+body.light-mode .article-ai-details summary,body.light-mode .article-question{background:#fff}
+@media(max-width:600px){
+ .article-ai-summary,.article-suggested-questions{margin-top:18px;padding:15px}
+ .article-question-list{grid-template-columns:1fr}
+ .article-ai-heading{font-size:15px}
+}
+
 </style>
 </head>
 
@@ -763,6 +797,18 @@ body.light-mode .article-reading-progress span{background:linear-gradient(90deg,
         <h1 id="articleTitle"></h1>
         <p class="summary" id="articleSummary"></p>
 
+        <section class="article-ai-summary" id="articleAiSummary" hidden aria-labelledby="articleAiSummaryTitle">
+          <p class="article-ai-eyebrow">WF PUNDIT · READER INSIGHT</p>
+          <h2 class="article-ai-heading" id="articleAiSummaryTitle"><span class="article-ai-mark" aria-hidden="true">AI</span> Article summary</h2>
+          <p class="article-ai-loading" id="articleAiSummaryLoading">Preparing a concise summary of this story…</p>
+          <details class="article-ai-details" id="articleAiSummaryDetails" hidden>
+            <summary>Read the key points</summary>
+            <ul class="article-ai-bullets" id="articleAiSummaryBullets"></ul>
+            <p class="article-ai-note">AI-generated from this article. Check the full report for context and detail.</p>
+          </details>
+        </section>
+
+
         <div class="byline">
           <span id="articleAuthor"></span>
           <span id="articleDate"></span>
@@ -776,6 +822,14 @@ body.light-mode .article-reading-progress span{background:linear-gradient(90deg,
         <div id="articleVideo" class="article-video" hidden></div>
         <figure class="article-pull-quote" id="articlePullQuote" hidden><blockquote id="articlePullQuoteText"></blockquote></figure>
         <div class="article-content" id="articleBody"></div>
+
+        <section class="article-suggested-questions" id="articleSuggestedQuestions" hidden aria-labelledby="articleSuggestedQuestionsTitle">
+          <p class="article-ai-eyebrow">GO DEEPER</p>
+          <h2 class="article-ai-heading" id="articleSuggestedQuestionsTitle">Questions to explore</h2>
+          <div class="article-question-list" id="articleQuestionList"></div>
+          <p class="article-ai-note">AI-generated reading prompts based on this story.</p>
+        </section>
+
 
         <section class="article-engagement" aria-label="Article reactions and sharing">
           <div class="article-reactions" aria-labelledby="reactionHeading">
@@ -1951,6 +2005,58 @@ function renderArticleMedia(article){
  if(!embed)return;const iframe=document.createElement("iframe");iframe.src=embed;iframe.title="WF Pundit video";iframe.loading="lazy";iframe.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";iframe.allowFullscreen=true;iframe.referrerPolicy="strict-origin-when-cross-origin";articleVideo.appendChild(iframe);articleVideo.hidden=false;
 }
 
+
+async function loadArticleInsights(article){
+  const summaryPanel=document.getElementById("articleAiSummary");
+  const summaryLoading=document.getElementById("articleAiSummaryLoading");
+  const summaryDetails=document.getElementById("articleAiSummaryDetails");
+  const summaryBullets=document.getElementById("articleAiSummaryBullets");
+  const questionsPanel=document.getElementById("articleSuggestedQuestions");
+  const questionList=document.getElementById("articleQuestionList");
+  if(!summaryPanel||!summaryLoading||!summaryDetails||!summaryBullets||!questionsPanel||!questionList)return;
+  const content=String(article.content||"").trim();
+  if(content.length<180)return;
+  summaryPanel.hidden=false;
+  summaryLoading.hidden=false;
+  summaryDetails.hidden=true;
+  questionsPanel.hidden=true;
+  try{
+    const response=await fetch("/api/article-insights",{
+      method:"POST",
+      credentials:"same-origin",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        title:String(article.title||""),
+        category:String(article.category||"Women's Football"),
+        summary:String(article.summary||""),
+        content:content.slice(0,16000)
+      })
+    });
+    const result=await readJsonResponse(response);
+    const bullets=Array.isArray(result.summary)?result.summary.filter(item=>typeof item==="string"&&item.trim()).slice(0,5):[];
+    const questions=Array.isArray(result.questions)?result.questions.filter(item=>typeof item==="string"&&item.trim()).slice(0,4):[];
+    if(bullets.length){
+      summaryBullets.replaceChildren();
+      bullets.forEach(item=>{const li=document.createElement("li");li.textContent=item.trim();summaryBullets.appendChild(li);});
+      summaryLoading.hidden=true;
+      summaryDetails.hidden=false;
+    }else{
+      summaryPanel.hidden=true;
+    }
+    if(questions.length){
+      questionList.replaceChildren();
+      questions.forEach(item=>{const card=document.createElement("div");card.className="article-question";card.textContent=item.trim();questionList.appendChild(card);});
+      questionsPanel.hidden=false;
+    }
+    if(!bullets.length&&!questions.length)summaryPanel.hidden=true;
+  }catch(error){
+    // Reader insights are optional; never interrupt article reading if AI is unavailable.
+    summaryPanel.hidden=true;
+    questionsPanel.hidden=true;
+    console.warn("Article insights unavailable:",error);
+  }
+}
+
 async function loadArticle() {
   if (!articleSlug && (!Number.isInteger(articleId) || articleId < 1)) {
     articleStatus.textContent =
@@ -2015,6 +2121,7 @@ async function loadArticle() {
     setArticleShareLinks(article);
     renderArticleText(articleBody, article.content || "", article);
     renderArticleMedia(article);
+    loadArticleInsights(article);
 
     if (article.image_url) {
       articleImage.loading = "eager";
