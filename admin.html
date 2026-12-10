@@ -1529,6 +1529,31 @@ body.light .admin-topbar .theme-thumb{transform:translateX(12px)}
         margin:8px 0;
       }
     }
+
+/* WEEKLY ROUNDUP — PREMIUM EDITORIAL CONTROL PANEL */
+#weeklyRoundupPanel{overflow:hidden;border-color:rgba(53,157,225,.34);background:radial-gradient(ellipse at 92% 0%,rgba(32,151,218,.15),transparent 25rem),linear-gradient(145deg,rgba(255,255,255,.035),transparent 52%),var(--panel)}
+#weeklyRoundupPanel:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#26c2df,#2878e8 58%,#7c63ed)}
+#weeklyRoundupPanel .newsletter-stats-toolbar{align-items:center}
+#weeklyRoundupPanel .analytics-kicker{margin-bottom:8px}
+#weeklyRoundupPanel h2{font-size:clamp(21px,3vw,27px);letter-spacing:-.04em}
+#weeklyRoundupPanel .newsletter-help{max-width:680px;margin-top:8px}
+.roundup-workflow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0 17px}
+.roundup-workflow-step{display:flex;align-items:flex-start;gap:10px;min-width:0;padding:13px;border:1px solid var(--border);border-radius:12px;background:rgba(90,145,205,.055)}
+.roundup-workflow-number{display:grid;place-items:center;flex:0 0 27px;height:27px;border-radius:9px;background:linear-gradient(145deg,#25b9d8,#1769e8);color:#fff;font-size:11px;font-weight:950}
+.roundup-workflow-step strong{display:block;font-size:11px;font-weight:900;line-height:1.4}
+.roundup-workflow-step small{display:block;margin-top:4px;color:var(--muted);font-size:10px;line-height:1.45}
+#weeklyRoundupPanel .newsletter-stat{position:relative;overflow:hidden;min-height:91px;padding:16px;border-radius:13px;background:linear-gradient(145deg,rgba(40,120,232,.12),rgba(40,120,232,.025))}
+#weeklyRoundupPanel .newsletter-stat strong{font-size:clamp(22px,3vw,29px);letter-spacing:-.04em}
+#weeklyRoundupPanel .newsletter-stat span{font-size:10px;font-weight:750}
+#weeklyRoundupPanel .newsletter-warning{border:1px solid rgba(49,167,207,.2);border-left:3px solid #27b6d6;background:rgba(39,153,205,.075);color:var(--muted)}
+#weeklyRoundupPanel .actions{align-items:center;justify-content:space-between;gap:12px;padding:14px;border:1px solid var(--border);border-radius:13px;background:rgba(5,16,31,.16)}
+#generateWeeklyRoundupPreviewButton{min-height:46px;padding:12px 19px;border:1px solid #62b9f2;border-radius:10px;background:linear-gradient(120deg,#1b9fc5,#1769e8 70%,#1949a1);box-shadow:0 8px 22px rgba(23,105,232,.23);font-size:11px;letter-spacing:.045em}
+#weeklyRoundupSendState{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:800}
+#weeklyRoundupSendState:before{content:"";width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#e2a63a;box-shadow:0 0 0 4px rgba(226,166,58,.12)}
+#weeklyRoundupStatus{margin:12px 2px 0;padding:10px 12px;border-radius:9px;background:rgba(100,145,195,.055);font-size:11px;line-height:1.65}
+body.light #weeklyRoundupPanel .actions{background:rgba(40,120,232,.035)}
+@media(max-width:620px){.roundup-workflow{grid-template-columns:1fr;gap:8px;margin:15px 0}.roundup-workflow-step{padding:11px}#weeklyRoundupPanel .newsletter-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#weeklyRoundupPanel .newsletter-stat{min-height:82px;padding:12px}#weeklyRoundupPanel .newsletter-stats-toolbar{align-items:flex-start}#weeklyRoundupPanel .newsletter-stats-toolbar>button{width:100%}#weeklyRoundupPanel .actions{align-items:stretch}#generateWeeklyRoundupPreviewButton{width:100%}}
+
 </style>
 </head>
 
@@ -1928,6 +1953,11 @@ Official Club Website — https://example.com"></textarea>
 </section>
 
 <section class="panel" id="weeklyRoundupPanel" aria-labelledby="weeklyRoundupHeading">
+  <div class="roundup-workflow" aria-label="Weekly roundup approval process">
+    <div class="roundup-workflow-step"><span class="roundup-workflow-number">01</span><span><strong>Prepare preview</strong><small>Generate a private review email for the newsroom.</small></span></div>
+    <div class="roundup-workflow-step"><span class="roundup-workflow-number">02</span><span><strong>Review & approve</strong><small>Check the stories and confirm the edition by email.</small></span></div>
+    <div class="roundup-workflow-step"><span class="roundup-workflow-number">03</span><span><strong>Subscriber delivery</strong><small>Approved editions go out on Monday at 09:00 UK time.</small></span></div>
+  </div>
   <div class="newsletter-stats-toolbar">
     <div>
       <div class="analytics-kicker">EDITORIAL EMAIL · APPROVAL CONTROL</div>

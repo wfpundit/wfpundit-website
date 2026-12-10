@@ -137,25 +137,25 @@ function buildDigestHtml(articles, period, unsubscribeUrl, siteUrl) {
     const link = buildArticleUrl(article, siteUrl);
     return `
       <tr><td style="padding:0 0 18px">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e5eaf1;border-radius:10px;overflow:hidden">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e4eaf2;border-radius:13px;overflow:hidden;background:#fff">
           ${image ? `<tr><td><a href="${escapeHtml(link)}"><img src="${escapeHtml(image)}" alt="" width="560" style="display:block;width:100%;max-width:560px;height:auto"></a></td></tr>` : ""}
-          <tr><td style="padding:17px 18px">
+          <tr><td style="padding:18px 19px">
             <div style="font-size:10px;letter-spacing:1.2px;text-transform:uppercase;font-weight:bold;color:#2878dc">${category}</div>
             <h2 style="font-size:18px;line-height:1.4;margin:8px 0;color:#172033">${title}</h2>
             <p style="font-size:14px;line-height:1.7;color:#526078;margin:0 0 13px">${summary}</p>
-            <a href="${escapeHtml(link)}" style="display:inline-block;background:#2878dc;color:#fff;text-decoration:none;font-size:12px;font-weight:bold;padding:10px 15px;border-radius:6px">READ FULL STORY</a>
+            <a href="${escapeHtml(link)}" style="display:inline-block;background:linear-gradient(110deg,#1b9fc5,#1769e8);color:#fff;text-decoration:none;font-size:11px;font-weight:800;padding:11px 16px;border-radius:8px;letter-spacing:.25px">READ FULL STORY</a>
           </td></tr>
         </table>
       </td></tr>`;
   }).join("");
 
-  return `<!doctype html><html lang="en"><body style="margin:0;padding:24px 12px;background:#f3f6fa;font-family:Arial,sans-serif;color:#172033">
-    <main style="max-width:600px;margin:0 auto;background:#fff;border:1px solid #e5eaf1;border-radius:14px;padding:25px 22px">
-      <div style="font-size:20px;font-weight:900;letter-spacing:-.3px;color:#172033">wf_pundit <span style="display:inline-block;background:#2878dc;color:#fff;border-radius:50%;width:17px;height:17px;line-height:17px;text-align:center;font-size:11px">✓</span></div>
+  return `<!doctype html><html lang="en"><body style="margin:0;padding:24px 12px;background:#eef3f9;font-family:Arial,Helvetica,sans-serif;color:#172033">
+    <main style="max-width:620px;margin:0 auto;background:#fff;border:1px solid #e1e8f1;border-radius:18px;padding:27px 24px;box-shadow:0 12px 35px rgba(20,40,70,.07)">
+      <div style="font-size:22px;font-weight:900;letter-spacing:-.5px;color:#142238">wf_pundit <span style="display:inline-block;background:#2878dc;color:#fff;border-radius:50%;width:17px;height:17px;line-height:17px;text-align:center;font-size:11px">✓</span></div>
       <div style="height:3px;width:44px;background:#2878dc;margin:17px 0 22px"></div>
-      <div style="background:#0c1c33;border-radius:10px;padding:24px 20px;color:#fff">
-        <div style="font-size:10px;letter-spacing:2px;font-weight:bold;color:#8fc0ff">YOUR WEEKLY BRIEFING</div>
-        <h1 style="font-size:25px;line-height:1.2;margin:10px 0 8px;color:#fff">The Weekly Women's Football Roundup</h1>
+      <div style="background:linear-gradient(125deg,#102b4d,#10213a 62%,#173b66);border-radius:14px;padding:27px 23px;color:#fff">
+        <div style="font-size:10px;letter-spacing:2px;font-weight:800;color:#8edcf5">YOUR WEEKLY BRIEFING</div>
+        <h1 style="font-size:27px;line-height:1.2;letter-spacing:-.6px;margin:11px 0 8px;color:#fff">The Weekly Women's Football Roundup</h1>
         <p style="margin:0;color:#d5e2f3;font-size:13px;line-height:1.6">${escapeHtml(period)}</p>
       </div>
       <p style="font-size:14px;line-height:1.7;color:#42536a;margin:22px 0">Here are the latest stories published on WF Pundit over the past week, brought together in one quick read.</p>
