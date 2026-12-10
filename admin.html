@@ -2935,8 +2935,11 @@ async function checkAdminSession() {
       "Administrator access verified for " + result.user.email + ".";
     $("collectedNewsStatus").textContent =
       "Your administrator session is verified. Load stories when you're ready.";
-    // Automatically populate Manage Articles whenever an authorised admin opens the dashboard.
+    // Load article lists as soon as admin access is verified. Preloading the
+    // inline-link options prevents Android's native select opening before the
+    // first network request has completed.
     loadArticles();
+    loadPreviousArticleLinkOptions();
   } catch (error) {
     status.textContent = error.message || "Unable to verify administrator access.";
     signInLink.hidden = false;
