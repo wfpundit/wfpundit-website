@@ -1607,6 +1607,97 @@ function getArticleSeoDescription(article) {
   return truncateArticleExcerpt(source, 155);
 }
 
+function setArticleStructuredData(article, description) {
+  const canonicalUrl = getArticleShareUrl();
+  const title = String(article.title || "Women's football news").trim();
+  const authorName = String(article.author || "").trim();
+  const publishedDate = article.created_at ? new Date(article.created_at) : null;
+  const validPublishedDate = publishedDate && !Number.isNaN(publishedDate.getTime())
+    ? publishedDate.toISOString()
+    : "";
+
+  let galleryData = [];
+  try {
+    galleryData = Array.isArray(article.gallery_json)
+      ? article.gallery_json
+      : JSON.parse(article.gallery_json || "[]");
+  } catch {
+    galleryData = [];
+  }
+  const galleryItems = Array.isArray(galleryData)
+    ? galleryData
+    : Array.isArray(galleryData.items) ? galleryData.items : [];
+  const imageUrls = [article.image_url, ...galleryItems.map(item => item && item.url)]
+    .map(value => {
+      try {
+        const url = new URL(String(value || "").trim(), window.location.origin);
+        return url.protocol === "https:" ? url.href : "";
+      } catch {
+        return "";
+      }
+    })
+    .filter((url, index, all) => url && all.indexOf(url) === index)
+    .slice(0, 13);
+
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "NewsArticle",
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": canonicalUrl
+    },
+    "headline": title,
+    "description": description,
+    "publisher": {
+      "@type": "Organization",
+      "name": "WF Pundit",
+      "url": "https://www.wfpundit.uk/"
+    },
+    "author": authorName
+      ? { "@type": "Person", "name": authorName }
+      : { "@type": "Organization", "name": "WF Pundit" },
+    "inLanguage": "en-GB",
+    "isAccessibleForFree": true
+  };
+
+  if (validPublishedDate) structuredData.datePublished = validPublishedDate;
+  if (imageUrls.length) structuredData.image = imageUrls;
+  const section = String(article.category || article.kicker || "").trim();
+  if (section) structuredData.articleSection = section;
+
+  let script = document.getElementById("wfPunditArticleStructuredData");
+  if (!script) {
+    script = document.createElement("script");
+    script.id = "wfPunditArticleStructuredData";
+    script.type = "application/ld+json";
+    document.head.appendChild(script);
+  }
+  script.textContent = JSON.stringify(structuredData).replace(/</g, "\\u003c");
+
+  function setMeta(attribute, key, value) {
+    let tag = document.querySelector('meta[' + attribute + '="' + key + '"]');
+    if (!tag) {
+      tag = document.createElement("meta");
+      tag.setAttribute(attribute, key);
+      document.head.appendChild(tag);
+    }
+    tag.content = value;
+  }
+
+  setMeta("property", "og:type", "article");
+  setMeta("property", "og:site_name", "WF Pundit");
+  setMeta("property", "og:title", title);
+  setMeta("property", "og:description", description);
+  setMeta("property", "og:url", canonicalUrl);
+  setMeta("name", "twitter:card", imageUrls.length ? "summary_large_image" : "summary");
+  setMeta("name", "twitter:title", title);
+  setMeta("name", "twitter:description", description);
+  if (imageUrls.length) {
+    setMeta("property", "og:image", imageUrls[0]);
+    setMeta("name", "twitter:image", imageUrls[0]);
+  }
+}
+
 function setArticleShareLinks(article) {
   const url = getArticleShareUrl();
   const title = String(article.title || "Women's football news").trim();
@@ -1847,6 +1938,7 @@ async function loadArticle() {
       document.head.appendChild(canonicalTag);
     }
     canonicalTag.href = getArticleShareUrl();
+    setArticleStructuredData(article, description);
 
     articleKicker.textContent = article.kicker || article.category || "Women's Football";
     articleKicker.hidden = !articleKicker.textContent.trim();
