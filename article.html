@@ -1963,6 +1963,9 @@ async function loadArticle() {
     renderArticleMedia(article);
 
     if (article.image_url) {
+      articleImage.loading = "eager";
+      articleImage.fetchPriority = "high";
+      articleImage.decoding = "async";
       articleImage.src = article.image_url;
       articleImage.alt = article.title || "Article image";
       articleImage.hidden = false;
