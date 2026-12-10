@@ -117,7 +117,7 @@ export function buildWeeklyRoundupEmailHtml({
     <a href="${escapeHtml(unsubscribeUrl)}" style="color:#78c9ee;text-decoration:underline">Unsubscribe from WF Pundit emails</a><br>` : "";
   const greeting = !isPreview && !isTest && firstName
     ? "Hello " + escapeHtml(firstName) + " — " : "";
-  const feedback = (!isPreview && !isTest) ? String(feedbackHtml || "") : "";
+  const feedback = String(feedbackHtml || "");
   const countLabel = stories.length + (stories.length === 1 ? " STORY" : " STORIES");
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
   <body style="margin:0;padding:0;background:#eaf0f6;font-family:Arial,Helvetica,sans-serif;color:#14243a">
