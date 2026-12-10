@@ -41,7 +41,10 @@ function parseInsights(raw){
       const questions=parsed.questions;
       return {
         summary:Array.isArray(summary)?summary.map(item=>cleanText(item,260)).filter(Boolean).slice(0,5):[],
-        questions:Array.isArray(questions)?questions.map(item=>cleanText(item,180)).filter(Boolean).slice(0,4):[]
+        questions:Array.isArray(questions)?questions.map(item=>{
+          if(typeof item==="string")return {question:cleanText(item,180),answer:""};
+          return {question:cleanText(item?.question,180),answer:cleanText(item?.answer,900)};
+        }).filter(item=>item.question&&item.answer).slice(0,4):[]
       };
     }catch{}
   }
@@ -97,8 +100,10 @@ export async function onRequestPost({request,env}){
       "Do not add facts, names, dates, scores, quotes, causes, predictions, or context that the article does not state.",
       "Return valid JSON only, with exactly two keys: summary and questions.",
       "summary must contain 3 to 5 concise factual bullet strings that accurately capture the article's main points.",
-      "questions must contain exactly 3 thoughtful, specific reading questions a reader can explore using this article. Do not imply answers or add unsupported premises.",
-      "If the article does not support enough detail, return fewer items rather than inventing information.",
+      "questions must be an array of up to 3 objects, each with exactly two string keys: question and answer.",
+      "Each question must be thoughtful, specific, and useful for understanding this story. Each answer must directly answer its question using ONLY facts stated in the supplied article.",
+      "Answers should be concise but informative (2 to 4 sentences), explain relevant context available in the article, and never invent facts or rely on outside knowledge.",
+      "If the article does not support a reliable answer, omit that question rather than guessing. Never return an unanswered question.",
       "Avoid generic questions, promotional language, repetition, and claims that something is confirmed unless the article confirms it.",
       "ARTICLE TITLE: "+title,
       "CATEGORY: "+cleanText(article.category,100),
