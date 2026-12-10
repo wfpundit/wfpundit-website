@@ -134,9 +134,9 @@ export async function onRequest({ request, env, next }) {
 
           if (contentType.includes("text/html")) {
             let document = await response.text();
-            const canonical = article.slug
-              ? `https://www.wfpundit.uk/article.html?slug=${encodeURIComponent(article.slug)}`
-              : `https://www.wfpundit.uk/article.html?id=${article.id}`;
+            // Match the stable ID-based URL format published in the sitemap
+            // and already selected by Google for indexed articles.
+            const canonical = `https://www.wfpundit.uk/article?id=${encodeURIComponent(article.id)}`;
             const title = String(article.title || "Women's Football News").trim();
             const description = cleanArticleDescription(article.summary || article.content || article.title || "Read the latest women's football news, reports and analysis from WF Pundit.");
             let image = "";
