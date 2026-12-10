@@ -16,7 +16,7 @@ export default {
         success: true,
         worker: "WF Pundit Weekly Roundup",
         privateRoundupEmail: "Sunday 00:00 Europe/London",
-        subscriberSend: "Monday 09:00 Europe/London",
+        subscriberSend: "Monday 07:00 Europe/London",
         approvalRequired: true
       });
     }
@@ -33,7 +33,7 @@ export default {
       const isSundayPreview = local.weekday === "Sunday" && local.hour === "00";
       const isMondayFallbackPreview = false;
       const endpoint = isSundayPreview || isMondayFallbackPreview ? PREVIEW_ENDPOINT
-        : local.weekday === "Monday" && local.hour === "09" ? SEND_ENDPOINT : null;
+        : local.weekday === "Monday" && local.hour === "07" ? SEND_ENDPOINT : null;
       if (!endpoint) return;
       try {
         const response = await fetch(endpoint, {
