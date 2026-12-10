@@ -2087,7 +2087,7 @@ async function loadArticleInsights(article){
     // Keep the reader-insights area visible and offer a retry without interrupting the article.
     summaryPanel.hidden=false;
     summaryLoading.hidden=false;
-    summaryLoading.textContent="Reader insights are temporarily unavailable. The full article is still ready to read.";
+    summaryLoading.textContent="The AI summary could not load just now. You can still ask a question below, or try the summary again.";
     questionsPanel.hidden=false;
     if(retryButton)retryButton.hidden=false;
     console.warn("Article insights unavailable:",error);
