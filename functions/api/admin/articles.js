@@ -1,12 +1,12 @@
 import { notifyPublishedArticle } from "../_notifications.js";
 import { adminAuthorised } from "../_auth.js";
 
-const INDEXNOW_KEY = "7d4c9a2e6f1b8d305a7c9e2f4b6d8130";
+const INDEXNOW_KEY = "71cd2b2d065449dc981247d39110c800";
 
-async function submitIndexNow(articleId) {
+async function submitIndexNow(articleSlug) {
   const articleUrl =
-    "https://www.wfpundit.uk/article.html?id=" +
-    encodeURIComponent(articleId);
+    "https://www.wfpundit.uk/article.html?slug=" +
+    encodeURIComponent(articleSlug);
 
   try {
     const response = await fetch("https://api.indexnow.org/indexnow", {
@@ -325,7 +325,7 @@ export async function onRequestPost({ request, env }) {
         category: data.category || "Women's Football",
         image_url: data.image_url || ""
       });
-      await submitIndexNow(articleId);
+      await submitIndexNow(slug);
     }
 
     return json({
@@ -374,7 +374,7 @@ export async function onRequestPut({ request, env }) {
     }
 
     const existing = await env.DB.prepare(`
-      SELECT id, status
+      SELECT id, status, slug
       FROM articles
       WHERE id = ?
       LIMIT 1
@@ -457,7 +457,7 @@ export async function onRequestPut({ request, env }) {
       }
 
       // Notify search engines when a published article is new or updated.
-      await submitIndexNow(id);
+      await submitIndexNow(slug);
     }
 
     return json({
