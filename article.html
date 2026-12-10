@@ -827,7 +827,7 @@ body.light-mode .article-ai-summary,body.light-mode .article-suggested-questions
             <ul class="article-ai-bullets" id="articleAiSummaryBullets"></ul>
             <p class="article-ai-note">AI-generated from this article. Check the full report for context and detail.</p>
           </details>
-          <button class="article-ai-retry" id="articleAiRetry" type="button" hidden>TRY AGAIN</button>
+          <button class="article-ai-retry" id="articleAiRetry" type="button">↻ REFRESH SUMMARY</button>
         </section>
 
         <div class="article-content" id="articleBody"></div>
@@ -840,6 +840,7 @@ body.light-mode .article-ai-summary,body.light-mode .article-suggested-questions
           <p class="article-ai-eyebrow">ASK WF PUNDIT AI</p>
           <h2 class="article-ai-heading" id="articleSuggestedQuestionsTitle">Questions to explore</h2>
           <p class="article-question-intro">Choose a suggested question or ask your own. AI answers using this article.</p>
+          <button class="article-ai-retry article-questions-refresh" id="articleQuestionsRetry" type="button">↻ REFRESH QUESTIONS</button>
           <div class="article-question-list" id="articleQuestionList"></div>
           <form class="article-question-ask" id="articleQuestionAskForm">
             <label for="articleQuestionInput">Ask a question about this story</label>
@@ -2062,7 +2063,7 @@ if(articleQuestionsVisibilityToggle){
   });
 }
 
-async function loadArticleInsights(article){
+async function loadArticleInsights(article,refreshTarget="both"){
   const summaryPanel=document.getElementById("articleAiSummary");
   const summaryLoading=document.getElementById("articleAiSummaryLoading");
   const summaryDetails=document.getElementById("articleAiSummaryDetails");
@@ -2075,16 +2076,25 @@ async function loadArticleInsights(article){
   if(!summaryPanel||!summaryLoading||!summaryDetails||!summaryBullets||!questionsPanel||!questionList)return;
   const content=String(article.content||"").trim();
   summaryPanel.hidden=articleSummaryHidden;
-  summaryLoading.hidden=false;
-  summaryDetails.hidden=true;
   questionsPanel.hidden=articleQuestionsHidden;
-  if(retryButton){retryButton.hidden=true;retryButton.disabled=false;retryButton.textContent="TRY AGAIN";}
+  const questionsRetry=document.getElementById("articleQuestionsRetry");
+  const refreshSummary=refreshTarget==="both"||refreshTarget==="summary";
+  const refreshQuestions=refreshTarget==="both"||refreshTarget==="questions";
+  if(refreshSummary){
+    summaryLoading.hidden=false;
+    summaryDetails.hidden=true;
+    summaryLoading.textContent="Preparing a fresh summary…";
+    if(retryButton){retryButton.hidden=false;retryButton.disabled=true;retryButton.textContent="REFRESHING…";}
+  }
+  if(refreshQuestions&&questionsRetry){questionsRetry.disabled=true;questionsRetry.textContent="REFRESHING…";}
+  if(retryButton&&!refreshSummary){retryButton.disabled=false;retryButton.textContent="↻ REFRESH SUMMARY";}
   if(content.length<180){
     summaryLoading.textContent="This story does not yet contain enough detail to prepare a reliable AI summary.";
     return;
   }
   summaryLoading.textContent="Preparing a concise summary of this story…";
-  if(retryButton)retryButton.onclick=()=>loadArticleInsights(article);
+  if(retryButton&&!retryButton.dataset.bound){retryButton.dataset.bound="true";retryButton.addEventListener("click",()=>loadArticleInsights(article,"summary"));}
+  if(questionsRetry&&!questionsRetry.dataset.bound){questionsRetry.dataset.bound="true";questionsRetry.addEventListener("click",()=>loadArticleInsights(article,"questions"));}
   const askForm=document.getElementById("articleQuestionAskForm"),askInput=document.getElementById("articleQuestionInput"),askButton=document.getElementById("articleQuestionSubmit"),askResponse=document.getElementById("articleQuestionResponse");
   if(askClear&&!askClear.dataset.bound){
     askClear.dataset.bound="true";
@@ -2113,7 +2123,7 @@ async function loadArticleInsights(article){
       headers:{"Content-Type":"application/json"},
       cache:"no-store",
       signal:AbortSignal.timeout(30000),
-      body:JSON.stringify({slug:String(article.slug||articleSlug||""),summaryStyle:"fresh"})
+      body:JSON.stringify({slug:String(article.slug||articleSlug||""),summaryStyle:"fresh",insightType:refreshTarget})
     });
     const result=await readJsonResponse(response);
     const bullets=Array.isArray(result.summary)?result.summary.filter(item=>typeof item==="string"&&item.trim()).slice(0,5):[];
@@ -2123,15 +2133,17 @@ async function loadArticleInsights(article){
       const answer=String(item?.answer||"").trim();
       return question&&answer?{question,answer}:null;
     }).filter(Boolean).slice(0,3):[];
-    if(bullets.length){
-      summaryBullets.replaceChildren();
-      bullets.forEach(item=>{const li=document.createElement("li");li.textContent=item.trim();summaryBullets.appendChild(li);});
-      summaryLoading.hidden=true;
-      summaryDetails.hidden=false;
-    }else{
-      summaryPanel.hidden=true;
+    if(refreshSummary){
+      if(bullets.length){
+        summaryBullets.replaceChildren();
+        bullets.forEach(item=>{const li=document.createElement("li");li.textContent=item.trim();summaryBullets.appendChild(li);});
+        summaryLoading.hidden=true;
+        summaryDetails.hidden=false;
+      }else{
+        throw new Error("A fresh summary was not returned.");
+      }
     }
-    if(questions.length){
+    if(refreshQuestions&&questions.length){
       questionList.replaceChildren();
       questions.forEach((item,index)=>{
         const card=document.createElement("div");
@@ -2156,17 +2168,26 @@ async function loadArticleInsights(article){
         questionList.appendChild(card);
       });
     }
+    if(refreshQuestions&&!questions.length)throw new Error("Fresh questions were not returned.");
     questionsPanel.hidden=articleQuestionsHidden;
     summaryPanel.hidden=articleSummaryHidden;
-    if(!bullets.length&&!questions.length)throw new Error("No reader insights were returned.");
-    if(retryButton)retryButton.hidden=true;
+    if(retryButton){retryButton.disabled=false;retryButton.textContent="↻ REFRESH SUMMARY";}
+    if(questionsRetry){questionsRetry.disabled=false;questionsRetry.textContent="↻ REFRESH QUESTIONS";}
   }catch(error){
     // Keep the reader-insights area visible and offer a retry without interrupting the article.
     summaryPanel.hidden=articleSummaryHidden;
-    summaryLoading.hidden=false;
-    summaryLoading.textContent="The AI summary could not load just now. You can still ask a question below, or try the summary again.";
     questionsPanel.hidden=articleQuestionsHidden;
-    if(retryButton)retryButton.hidden=false;
+    if(refreshSummary){
+      summaryLoading.hidden=false;
+      summaryLoading.textContent="The AI summary could not refresh just now. Please try again.";
+      if(retryButton){retryButton.disabled=false;retryButton.textContent="↻ REFRESH SUMMARY";}
+    }
+    if(refreshQuestions){
+      if(questionsRetry){questionsRetry.disabled=false;questionsRetry.textContent="↻ REFRESH QUESTIONS";}
+      if(!questionList.children.length){
+        const note=document.createElement("p");note.className="article-question-intro";note.textContent="Questions could not be refreshed just now. Please try again.";questionList.replaceChildren(note);
+      }
+    }
     console.warn("Article insights unavailable:",error);
   }
 }
