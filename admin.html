@@ -3489,6 +3489,8 @@ form.addEventListener("submit", async event => {
         } else {
           indexNowMessage = " IndexNow could not be reached. Article publishing was not affected.";
         }
+      } else {
+        indexNowMessage = " IndexNow result was not returned by the server. The article was saved, but submission could not be verified.";
       }
       showMessage((id ? "Article updated and published." : "Article published successfully.") + indexNowMessage + collectedQueueMessage);
       if (activeCollectedCandidateId === null) {
