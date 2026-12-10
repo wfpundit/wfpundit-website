@@ -11,8 +11,16 @@ function cleanText(value,max){
 
 function extractModelText(result){
   if(typeof result?.response==="string")return result.response;
-  if(result?.response&&typeof result.response==="object")return JSON.stringify(result.response);
+  if(result?.response&&typeof result.response==="object"){
+    const nested=result.response;
+    if(typeof nested.text==="string")return nested.text;
+    if(typeof nested.generated_text==="string")return nested.generated_text;
+    if(typeof nested.content==="string")return nested.content;
+    return JSON.stringify(nested);
+  }
   if(typeof result?.output_text==="string")return result.output_text;
+  if(typeof result?.generated_text==="string")return result.generated_text;
+  if(typeof result?.text==="string")return result.text;
   if(Array.isArray(result?.choices)){
     const choice=result.choices[0];
     return String(choice?.message?.content||choice?.text||"");
@@ -22,7 +30,10 @@ function extractModelText(result){
 
 function parseInsights(raw){
   const text=String(raw||"").trim().replace(/^\uFEFF/,"");
-  const candidates=[text,text.replace(/^\`\`\`(?:json)?\s*/i,"").replace(/\s*\`\`\`$/,"")];
+  const cleaned=text.replace(/^\`\`\`(?:json)?\s*/i,"").replace(/\s*\`\`\`$/,"");
+  const objectStart=cleaned.indexOf("{");
+  const objectEnd=cleaned.lastIndexOf("}");
+  const candidates=[text,cleaned,objectStart>=0&&objectEnd>objectStart?cleaned.slice(objectStart,objectEnd+1):""];
   for(const candidate of candidates){
     try{
       const parsed=JSON.parse(candidate);
@@ -53,7 +64,7 @@ export async function onRequestPost({request,env}){
     }
 
     const article=await env.DB.prepare(
-      "SELECT title, category, summary, content, updated_at FROM articles WHERE slug = ? AND status = 'published' LIMIT 1"
+      "SELECT * FROM articles WHERE slug = ? AND status = 'published' LIMIT 1"
     ).bind(slug).first();
     if(!article)return json({error:"Published article not found."},404);
 
@@ -63,7 +74,7 @@ export async function onRequestPost({request,env}){
 
     const cacheKey=new URL("/api/article-insights-cache",request.url);
     cacheKey.searchParams.set("slug",slug);
-    cacheKey.searchParams.set("updated",cleanText(article.updated_at,80));
+    cacheKey.searchParams.set("updated",cleanText(article.updated_at || article.created_at,80)+":"+String(content.length));
     const cacheRequest=new Request(cacheKey.toString(),{method:"GET"});
     const cache=typeof caches!=="undefined"&&caches.default?caches.default:null;
     if(cache){
