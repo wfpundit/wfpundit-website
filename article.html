@@ -1669,10 +1669,17 @@ function setArticleStructuredData(article, description) {
 
   let script = document.getElementById("wfPunditArticleStructuredData");
   if (!script) {
-    script = document.createElement("script");
-    script.id = "wfPunditArticleStructuredData";
-    script.type = "application/ld+json";
-    document.head.appendChild(script);
+    // The Pages middleware already injects server-rendered NewsArticle JSON-LD
+    // for crawlers. Reuse that node instead of creating duplicate schema.
+    script = document.querySelector('script[type="application/ld+json"]');
+    if (script) {
+      script.id = "wfPunditArticleStructuredData";
+    } else {
+      script = document.createElement("script");
+      script.id = "wfPunditArticleStructuredData";
+      script.type = "application/ld+json";
+      document.head.appendChild(script);
+    }
   }
   script.textContent = JSON.stringify(structuredData).replace(/</g, "\\u003c");
 
