@@ -3859,7 +3859,7 @@ async function loadPreviousArticleLinkOptions(){
   select.disabled=true;
   if(status)status.textContent="Loading published articles…";
   try{
-    const response=await fetch("/api/admin/articles",{method:"GET",credentials:"same-origin",cache:"no-store"});
+    const response=await fetch("/api/articles",{method:"GET",credentials:"same-origin",cache:"no-store"});
     const result=await response.json();
     if(!response.ok||!result.success)throw new Error(result.error||"Unable to load previous articles.");
     const currentId=Number($("articleId")?.value||0);
@@ -3899,7 +3899,7 @@ function insertPreviousArticleInlineLink(){
   select.value="";
 }
 
-document.getElementById("previousArticleSelect")?.addEventListener("focus",loadPreviousArticleLinkOptions);
+document.getElementById("previousArticleSelect")?.addEventListener("focus",()=>{const select=$("previousArticleSelect");if(select&&select.options.length<=1)loadPreviousArticleLinkOptions();});
 document.getElementById("insertPreviousArticleLink")?.addEventListener("click",async()=>{
   const select=$("previousArticleSelect");
   if(!select||select.options.length<=1)await loadPreviousArticleLinkOptions();
