@@ -4,7 +4,7 @@ compatibility_date = "2026-11-28"
 
 [triggers]
 # UK local preview and send times are handled by the worker across GMT and BST.
-crons = ["0 6 * * 1", "0 7 * * 1", "0 8 * * 1", "0 9 * * 1"]
+crons = ["0 17 * * 0", "0 18 * * 0", "0 6 * * 1", "0 7 * * 1", "0 8 * * 1", "0 9 * * 1"]
 
 [observability]
 enabled = true
