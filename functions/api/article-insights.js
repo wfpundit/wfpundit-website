@@ -29,7 +29,7 @@ function extractModelText(result){
 }
 
 function parseAnswer(raw){
-  const text=String(raw||"").trim().replace(/^\uFEFF/,"").split("'''").join("");
+  const text=String(raw||"").trim().replace(/^\uFEFF/,"").split("```").join("");
   const start=text.indexOf("{"),end=text.lastIndexOf("}");
   for(const candidate of [text,start>=0&&end>start?text.slice(start,end+1):""]){
     try{const parsed=JSON.parse(candidate);const answer=cleanText(parsed.answer,1800);if(answer)return answer;}catch{}
