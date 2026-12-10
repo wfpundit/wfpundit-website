@@ -797,16 +797,6 @@ body.light-mode .article-ai-details summary,body.light-mode .article-question{ba
         <h1 id="articleTitle"></h1>
         <p class="summary" id="articleSummary"></p>
 
-        <section class="article-ai-summary" id="articleAiSummary" hidden aria-labelledby="articleAiSummaryTitle">
-          <p class="article-ai-eyebrow">WF PUNDIT · READER INSIGHT</p>
-          <h2 class="article-ai-heading" id="articleAiSummaryTitle"><span class="article-ai-mark" aria-hidden="true">AI</span> Article summary</h2>
-          <p class="article-ai-loading" id="articleAiSummaryLoading">Preparing a concise summary of this story…</p>
-          <details class="article-ai-details" id="articleAiSummaryDetails" hidden>
-            <summary>Read the key points</summary>
-            <ul class="article-ai-bullets" id="articleAiSummaryBullets"></ul>
-            <p class="article-ai-note">AI-generated from this article. Check the full report for context and detail.</p>
-          </details>
-        </section>
 
 
         <div class="byline">
@@ -821,6 +811,17 @@ body.light-mode .article-ai-details summary,body.light-mode .article-question{ba
         <div id="articleGallery" class="article-gallery" hidden></div>
         <div id="articleVideo" class="article-video" hidden></div>
         <figure class="article-pull-quote" id="articlePullQuote" hidden><blockquote id="articlePullQuoteText"></blockquote></figure>
+        <section class="article-ai-summary" id="articleAiSummary" hidden aria-labelledby="articleAiSummaryTitle">
+          <p class="article-ai-eyebrow">WF PUNDIT · READER INSIGHT</p>
+          <h2 class="article-ai-heading" id="articleAiSummaryTitle"><span class="article-ai-mark" aria-hidden="true">AI</span> Article summary</h2>
+          <p class="article-ai-loading" id="articleAiSummaryLoading">Preparing a concise summary of this story…</p>
+          <details class="article-ai-details" id="articleAiSummaryDetails" hidden>
+            <summary>Read the key points</summary>
+            <ul class="article-ai-bullets" id="articleAiSummaryBullets"></ul>
+            <p class="article-ai-note">AI-generated from this article. Check the full report for context and detail.</p>
+          </details>
+        </section>
+
         <div class="article-content" id="articleBody"></div>
 
         <section class="article-suggested-questions" id="articleSuggestedQuestions" hidden aria-labelledby="articleSuggestedQuestionsTitle">
@@ -2025,12 +2026,7 @@ async function loadArticleInsights(article){
       method:"POST",
       credentials:"same-origin",
       headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({
-        title:String(article.title||""),
-        category:String(article.category||"Women's Football"),
-        summary:String(article.summary||""),
-        content:content.slice(0,16000)
-      })
+      body:JSON.stringify({slug:String(article.slug||articleSlug||"")})
     });
     const result=await readJsonResponse(response);
     const bullets=Array.isArray(result.summary)?result.summary.filter(item=>typeof item==="string"&&item.trim()).slice(0,5):[];
