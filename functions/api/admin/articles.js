@@ -186,7 +186,9 @@ function validateGallery(value) {
       caption:String(item.caption||"").trim().slice(0,160),
       credit:String(item.credit||"").trim().slice(0,180),
       source:validatePhotoSource(item.source,"Gallery photo "+(index+1)+" source"),
-      rightsStatus
+      rightsStatus,
+      placement:["inline","end","collage"].includes(item.placement)?item.placement:"collage",
+      afterParagraph:Math.min(8,Math.max(1,Number(item.afterParagraph)||1))
     };
   });
   return {featured:cleanFeatured,items:cleanItems};
