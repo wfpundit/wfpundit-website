@@ -3480,7 +3480,17 @@ form.addEventListener("submit", async event => {
     resetForm();
     await loadArticles();
     if (article.status === "published") {
-      showMessage((id ? "Article updated and published." : "Article published successfully.") + collectedQueueMessage);
+      let indexNowMessage = "";
+      if (result.indexNow) {
+        if (result.indexNow.success) {
+          indexNowMessage = " IndexNow accepted the notification (HTTP " + result.indexNow.httpStatus + ").";
+        } else if (result.indexNow.httpStatus) {
+          indexNowMessage = " IndexNow did not accept the notification (HTTP " + result.indexNow.httpStatus + "). Article publishing was not affected.";
+        } else {
+          indexNowMessage = " IndexNow could not be reached. Article publishing was not affected.";
+        }
+      }
+      showMessage((id ? "Article updated and published." : "Article published successfully.") + indexNowMessage + collectedQueueMessage);
       if (activeCollectedCandidateId === null) {
         await loadCollectedNews();
       }
