@@ -1,4 +1,5 @@
 import { adminAuthorised, json } from "../_auth.js";
+import { ensureNewsletterSubscribersTable } from "../_newsletter.js";
 
 function ukWeekKey(now = new Date()) {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -39,6 +40,7 @@ export async function onRequestGet({ request, env }) {
   }
 
   try {
+    await ensureNewsletterSubscribersTable(env);
     await ensureControlTable(env);
     const weekKey = ukWeekKey();
     const [control, subscribers, stories] = await Promise.all([
