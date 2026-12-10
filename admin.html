@@ -1450,6 +1450,84 @@ body.light .admin-topbar .theme-thumb{transform:translateX(12px)}
 .admin-push-settings .actions{margin:12px 0 5px;gap:8px}
 .admin-push-settings .actions button{min-height:42px;font-size:11px}
 @media(max-width:560px){.admin-push-settings .actions{display:grid;grid-template-columns:1fr}.admin-push-settings .actions button{width:100%}}
+
+    /* Compact media upload selector */
+    .media-studio .media-studio-heading h3 { font-size:18px; }
+    .media-studio .media-studio-heading .editor-help { margin:4px 0 10px; }
+    .media-upload-simple { margin:8px 0; padding:0; border:1px solid var(--border-color, #d9e0ea); border-radius:10px; background:var(--panel-bg, transparent); overflow:hidden; }
+    .media-upload-simple > summary { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:13px 15px; cursor:pointer; list-style:none; }
+    .media-upload-simple > summary::-webkit-details-marker { display:none; }
+    .media-upload-simple > summary::after { content:'＋'; font-size:18px; line-height:1; opacity:.7; }
+    .media-upload-simple[open] > summary::after { content:'−'; }
+    .media-upload-simple > summary strong { font-size:14px; font-weight:750; }
+    .media-upload-simple > summary span { margin-left:auto; color:var(--muted, #718096); font-size:12px; text-align:right; }
+    .media-upload-simple[open] > :not(summary) { margin-left:15px; margin-right:15px; }
+    .media-upload-simple[open] > :last-child { margin-bottom:15px; }
+    .media-upload-simple #imageUrl { width:100%; }
+    .media-upload-simple .photo-credit-fields { margin-top:12px; }
+    @media (max-width:600px) {
+      .media-upload-simple > summary { padding:12px; flex-wrap:wrap; }
+      .media-upload-simple > summary span { order:3; width:100%; margin:0; text-align:left; }
+    }
+
+    /* Three-column media workspace: keep the upload tools compact and side by side */
+    .media-studio > .media-upload-simple {
+      display:block;
+      min-width:0;
+      margin:8px 0;
+    }
+    .media-studio {
+      --media-gap:12px;
+    }
+    .media-studio > .media-upload-simple:nth-of-type(1),
+    .media-studio > .media-upload-simple:nth-of-type(2),
+    .media-studio > .media-upload-simple:nth-of-type(3) {
+      box-sizing:border-box;
+    }
+    @media (min-width:760px) {
+      .media-studio {
+        display:grid;
+        grid-template-columns:repeat(3,minmax(0,1fr));
+        gap:var(--media-gap);
+        align-items:start;
+      }
+      .media-studio > .media-studio-heading,
+      .media-studio > .media-library {
+        grid-column:1 / -1;
+      }
+      .media-studio > .media-upload-simple {
+        margin:0;
+        height:100%;
+      }
+      .media-studio > .media-upload-simple[open] {
+        height:auto;
+      }
+      .media-studio > .media-upload-simple > summary {
+        min-height:48px;
+        box-sizing:border-box;
+      }
+      .media-studio > .media-upload-simple[open] > :not(summary) {
+        max-width:calc(100% - 30px);
+      }
+      .media-studio > .media-upload-simple input[type="url"],
+      .media-studio > .media-upload-simple input[type="file"] {
+        width:100%;
+        min-width:0;
+        box-sizing:border-box;
+      }
+      .media-studio > .media-upload-simple .actions button {
+        max-width:100%;
+        white-space:normal;
+      }
+    }
+    @media (max-width:759px) {
+      .media-studio {
+        display:block;
+      }
+      .media-studio > .media-upload-simple {
+        margin:8px 0;
+      }
+    }
 </style>
 </head>
 
@@ -1722,11 +1800,8 @@ Official Club Website — https://example.com"></textarea>
         <span class="media-studio-icon" aria-hidden="true">✦</span>
       </div>
 
-      <div class="media-upload-group">
-        <div class="media-upload-group-heading">
-          <span class="media-upload-number">01</span>
-          <div><strong>Featured article photo</strong><p>Upload the main image displayed with your article.</p></div>
-        </div>
+      <details class="media-upload-group media-upload-simple" open>
+        <summary class="media-upload-group-heading"><strong>Photo</strong><span>Upload a featured image or paste its image URL</span></summary>
         <label for="photo">Featured Article Photo</label>
         <input id="photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
         <div class="actions">
@@ -1760,24 +1835,18 @@ Official Club Website — https://example.com"></textarea>
           <label for="featuredPhotoSource">Photo source URL (optional)</label><input id="featuredPhotoSource" type="url" maxlength="2048" placeholder="https://photographer-or-licence-source.example">
 <p class="editor-help">Record the photographer and source. Credit does not replace permission or a valid licence.</p>
         </div>
-      </div>
+      </details>
 
-      <div class="media-upload-group">
-        <div class="media-upload-group-heading">
-          <span class="media-upload-number">02</span>
-          <div><strong>Additional article photographs</strong><p>Add and manage up to 12 extra images for the article gallery.</p></div>
-        </div>
+      <details class="media-upload-group media-upload-simple">
+        <summary class="media-upload-group-heading"><strong>Additional photos</strong><span>Add and manage up to 12 gallery images</span></summary>
         <label for="galleryPhotos">Additional article photographs</label>
         <input id="galleryPhotos" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
         <div class="actions"><button type="button" id="uploadGalleryButton">UPLOAD SELECTED PHOTOS</button></div>
         <div id="galleryPreviewList" class="gallery-preview-list" aria-live="polite"><p class="muted">No additional photographs added yet.</p></div>
-      </div>
+      </details>
 
-      <div class="media-upload-group">
-        <div class="media-upload-group-heading">
-          <span class="media-upload-number">03</span>
-          <div><strong>Article video</strong><p>Embed a YouTube/Vimeo video or upload a video file directly.</p></div>
-        </div>
+      <details class="media-upload-group media-upload-simple">
+        <summary class="media-upload-group-heading"><strong>Video</strong><span>Paste a YouTube/Vimeo link or upload a video</span></summary>
         <label for="articleVideoUrl">YouTube or Vimeo video link</label>
         <input id="articleVideoUrl" type="url" maxlength="2048" placeholder="https://www.youtube.com/watch?v=... or https://vimeo.com/...">
         <p class="editor-help">Only YouTube and Vimeo video links are accepted for embeds.</p>
@@ -1787,7 +1856,7 @@ Official Club Website — https://example.com"></textarea>
         <p id="videoUploadStatus" class="editor-help" role="status" aria-live="polite">Direct video uploads are securely stored with Cloudinary.</p>
         <div id="articleVideoPreview" class="video-preview" aria-live="polite" hidden></div>
         <input type="hidden" id="articleVideoType" value="">
-      </div>
+      </details>
 
       <section class="media-library" aria-labelledby="mediaLibraryHeading">
         <div class="media-library-toolbar">
