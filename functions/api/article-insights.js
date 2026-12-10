@@ -89,6 +89,22 @@ export async function onRequestPost({request,env}){
     const content=String(article.content||"").trim().slice(0,16000);
     if(content.length<180)return json({error:"There is not enough article content to prepare reader insights."},422);
 
+    // Edge-cache the first reader-insights result for repeat visits.
+    // Manual refreshes bypass this cache so they can request newly generated insights.
+    const cacheKey=new Request(
+      new URL("/__wf-insights-cache/"+encodeURIComponent(slug)+"?v="+encodeURIComponent(article.updated_at||article.created_at||"v1"),request.url).toString(),
+      {method:"GET"}
+    );
+    const insightCache=globalThis.caches?.default;
+    if(body.question===undefined&&!body.forceRefresh&&insightCache){
+      try{
+        const cached=await insightCache.match(cacheKey);
+        if(cached)return new Response(cached.body,cached);
+      }catch(cacheError){
+        console.warn("Article insights cache read skipped:",cacheError);
+      }
+    }
+
     const readerQuestion=cleanText(body.question,500);
     if(body.question!==undefined){
       if(!readerQuestion)return json({error:"Please enter a question about this article."},400);
@@ -165,6 +181,21 @@ export async function onRequestPost({request,env}){
         "X-Content-Type-Options":"nosniff"
       }
     });
+    if(insightCache){
+      try{
+        const cacheResponse=new Response(responseBody,{
+          status:200,
+          headers:{
+            "Content-Type":"application/json; charset=utf-8",
+            "Cache-Control":"public, max-age=300",
+            "X-Content-Type-Options":"nosniff"
+          }
+        });
+        await insightCache.put(cacheKey,cacheResponse);
+      }catch(cacheError){
+        console.warn("Article insights cache write skipped:",cacheError);
+      }
+    }
     return response;
   }catch(error){
     console.error("Article insights generation failed:",error);

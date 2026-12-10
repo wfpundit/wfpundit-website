@@ -736,7 +736,7 @@ body.light-mode .article-reading-progress span{background:linear-gradient(90deg,
 
 /* COMPACT PREMIUM AI READER INSIGHTS */
 .article-ai-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:760px;margin:17px auto 0;padding:9px 11px;border:1px solid color-mix(in srgb,var(--blue) 24%,var(--line));border-radius:11px;background:linear-gradient(110deg,color-mix(in srgb,var(--blue) 9%,var(--panel)),var(--panel) 75%)}
-.article-ai-control-label{color:var(--muted);font-size:9px;font-weight:950;letter-spacing:.13em}
+.article-ai-control-label{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:9px;font-weight:950;letter-spacing:.13em}.article-ai-control-label .ai-spark{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:6px;background:linear-gradient(135deg,#8b5cf6,#3478e5 55%,#20c6c9);color:#fff;font-size:12px;line-height:1;box-shadow:0 2px 8px #3978c855}.article-ai-control-label .ai-word{background:linear-gradient(90deg,#a78bfa,#60a5fa,#5eead4);-webkit-background-clip:text;background-clip:text;color:transparent}
 .article-ai-visibility{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:34px;padding:7px 12px;border:1px solid #5b8fc5;border-radius:8px;background:linear-gradient(135deg,#214c78,#173354);color:#f2f8ff;font-size:10px;font-weight:900;letter-spacing:.035em;box-shadow:0 3px 9px #0002;transition:transform .18s,border-color .18s,box-shadow .18s}
 .article-ai-visibility span{font-size:14px;line-height:1;opacity:.85}
 .article-ai-visibility:hover{transform:translateY(-1px);border-color:var(--cyan);box-shadow:0 5px 14px #0003}
@@ -815,7 +815,7 @@ body.light-mode .article-ai-summary,body.light-mode .article-suggested-questions
         <div id="articleVideo" class="article-video" hidden></div>
         <figure class="article-pull-quote" id="articlePullQuote" hidden><blockquote id="articlePullQuoteText"></blockquote></figure>
         <div class="article-ai-controls">
-          <span class="article-ai-control-label">AI SUMMARY</span>
+          <span class="article-ai-control-label"><span class="ai-spark" aria-hidden="true">✦</span><span class="ai-word">AI</span> SUMMARY</span>
           <button class="article-ai-visibility" id="articleAiVisibilityToggle" type="button" aria-expanded="true" aria-controls="articleAiSummary">Hide summary <span aria-hidden="true">⌄</span></button>
         </div>
         <section class="article-ai-summary" id="articleAiSummary" hidden aria-labelledby="articleAiSummaryTitle">
@@ -2080,10 +2080,12 @@ async function loadArticleInsights(article,refreshTarget="both"){
   const questionsRetry=document.getElementById("articleQuestionsRetry");
   const refreshSummary=refreshTarget==="both"||refreshTarget==="summary";
   const refreshQuestions=refreshTarget==="both"||refreshTarget==="questions";
+  const hasSummary=Boolean(summaryBullets.children.length);
   if(refreshSummary){
-    summaryLoading.hidden=false;
-    summaryDetails.hidden=true;
-    summaryLoading.textContent="Preparing a fresh summary…";
+    // Preserve the previous summary while a fresh version is generated.
+    summaryLoading.hidden=hasSummary;
+    if(!hasSummary)summaryLoading.textContent="Preparing a concise summary of this story…";
+    summaryDetails.hidden=!hasSummary;
     if(retryButton){retryButton.hidden=false;retryButton.disabled=true;retryButton.textContent="REFRESHING…";}
   }
   if(refreshQuestions&&questionsRetry){questionsRetry.disabled=true;questionsRetry.textContent="REFRESHING…";}
@@ -2123,7 +2125,7 @@ async function loadArticleInsights(article,refreshTarget="both"){
       headers:{"Content-Type":"application/json"},
       cache:"no-store",
       signal:AbortSignal.timeout(30000),
-      body:JSON.stringify({slug:String(article.slug||articleSlug||""),summaryStyle:"fresh",insightType:refreshTarget})
+      body:JSON.stringify({slug:String(article.slug||articleSlug||""),summaryStyle:"fresh",insightType:refreshTarget,forceRefresh:refreshTarget!=="both"})
     });
     const result=await readJsonResponse(response);
     const bullets=Array.isArray(result.summary)?result.summary.filter(item=>typeof item==="string"&&item.trim()).slice(0,5):[];
@@ -2178,8 +2180,10 @@ async function loadArticleInsights(article,refreshTarget="both"){
     summaryPanel.hidden=articleSummaryHidden;
     questionsPanel.hidden=articleQuestionsHidden;
     if(refreshSummary){
-      summaryLoading.hidden=false;
-      summaryLoading.textContent="The AI summary could not refresh just now. Please try again.";
+      const stillHasSummary=Boolean(summaryBullets.children.length);
+      summaryLoading.hidden=stillHasSummary;
+      summaryDetails.hidden=!stillHasSummary;
+      if(!stillHasSummary)summaryLoading.textContent="The AI summary could not load just now. Please try again.";
       if(retryButton){retryButton.disabled=false;retryButton.textContent="↻ REFRESH SUMMARY";}
     }
     if(refreshQuestions){
