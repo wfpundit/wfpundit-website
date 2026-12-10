@@ -134,12 +134,12 @@ export async function onRequest({ request, env, next }) {
 
           if (contentType.includes("text/html")) {
             let document = await response.text();
-            // Keep WF Pundit's readable slug URL as the preferred canonical.
+            // Use the final no-extension article route as the canonical URL.
             // Fall back to the stable ID URL only for legacy articles without a valid slug.
             const canonicalSlug = String(article.slug || "").trim();
             const validCanonicalSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(canonicalSlug) && canonicalSlug.length <= 180;
             const canonical = validCanonicalSlug
-              ? `https://www.wfpundit.uk/article.html?slug=${encodeURIComponent(canonicalSlug)}`
+              ? `https://www.wfpundit.uk/article?slug=${encodeURIComponent(canonicalSlug)}`
               : `https://www.wfpundit.uk/article?id=${encodeURIComponent(article.id)}`;
             const title = String(article.title || "Women's Football News").trim();
             const description = cleanArticleDescription(article.summary || article.content || article.title || "Read the latest women's football news, reports and analysis from WF Pundit.");

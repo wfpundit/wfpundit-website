@@ -888,7 +888,7 @@ function articleCard(article) {
 
   const link = document.createElement("a");
   link.className = "article-link";
-  link.href = "/article.html?id=" + encodeURIComponent(article.id);
+  link.href = "/article?id=" + encodeURIComponent(article.id);
   link.innerHTML = 'VIEW ARTICLE <span aria-hidden="true">→</span>';
 
   card.append(tag, title, summary, link);
@@ -958,7 +958,7 @@ async function loadSaved() {
       actions.className = "saved-actions";
 
       const link = document.createElement("a");
-      link.href = "/article.html?id=" + encodeURIComponent(article.id);
+      link.href = "/article?id=" + encodeURIComponent(article.id);
       link.textContent = "Read article";
 
       const remove = document.createElement("button");
@@ -1081,7 +1081,7 @@ function createCommentCard(comment) {
   actions.className = "comment-actions";
 
   const link = document.createElement("a");
-  link.href = "/article.html?id=" + encodeURIComponent(comment.article_id);
+  link.href = "/article?id=" + encodeURIComponent(comment.article_id);
   link.textContent = "VIEW ARTICLE →";
   actions.appendChild(link);
 

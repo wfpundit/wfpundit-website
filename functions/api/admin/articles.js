@@ -5,7 +5,7 @@ const INDEXNOW_KEY = "71cd2b2d065449dc981247d39110c800";
 
 async function submitIndexNow(articleSlug) {
   const articleUrl =
-    "https://www.wfpundit.uk/article.html?slug=" +
+    "https://www.wfpundit.uk/article?slug=" +
     encodeURIComponent(articleSlug);
 
   try {

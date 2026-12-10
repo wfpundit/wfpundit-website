@@ -33,7 +33,7 @@ export async function onRequestGet({ env }) {
           const slug = String(article.slug || "").trim();
           const validSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(slug) && slug.length <= 180;
           const loc = validSlug
-            ? `${SITE}/article.html?slug=${encodeURIComponent(slug)}`
+            ? `${SITE}/article?slug=${encodeURIComponent(slug)}`
             : `${SITE}/article?id=${encodeURIComponent(article.id)}`;
           return `<url><loc>${xmlEscape(loc)}</loc>${formatLastmod(article.created_at)}</url>`;
         })

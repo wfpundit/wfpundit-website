@@ -17,7 +17,7 @@ export async function onRequestGet({ request, env }) {
     const pageSize = 100;
 
     const stories = await env.DB.prepare(`
-      SELECT id, title, summary, category, created_at
+      SELECT id, slug, title, summary, category, created_at
       FROM articles
       WHERE status = 'published'
         AND created_at >= datetime('now', '-7 days')

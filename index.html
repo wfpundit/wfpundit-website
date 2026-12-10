@@ -4193,7 +4193,7 @@ data.articles.forEach(article=>{
 const card=document.createElement('a');
 
 card.className='news-card';
-card.href=article.slug?'/article.html?slug='+encodeURIComponent(article.slug):'/article.html?id='+encodeURIComponent(article.id);
+card.href=article.slug?'/article?slug='+encodeURIComponent(article.slug):'/article?id='+encodeURIComponent(article.id);
 card.setAttribute('aria-label','Read article: '+(article.title||''));
 
 const cat=String(article.category||"Women's Football");

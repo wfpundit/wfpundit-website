@@ -1617,8 +1617,8 @@ async function loadComments() {
 
 function getArticleShareUrl() {
   return articleSlug
-    ? "https://www.wfpundit.uk/article.html?slug=" + encodeURIComponent(articleSlug)
-    : "https://www.wfpundit.uk/article.html?id=" + encodeURIComponent(articleId);
+    ? "https://www.wfpundit.uk/article?slug=" + encodeURIComponent(articleSlug)
+    : "https://www.wfpundit.uk/article?id=" + encodeURIComponent(articleId);
 }
 
 function cleanArticleExcerptText(value) {
@@ -2132,7 +2132,7 @@ function appendStoryCards(){
  const host=document.getElementById("storyStream"),button=document.getElementById("loadMoreStories");
  const batch=storyStreamItems.slice(storyStreamOffset,storyStreamOffset+6);
  batch.forEach(item=>{
-  const link=document.createElement("a");link.className="story-stream-card";link.href=item.slug?"/article.html?slug="+encodeURIComponent(item.slug):"/article.html?id="+encodeURIComponent(item.id);
+  const link=document.createElement("a");link.className="story-stream-card";link.href=item.slug?"/article?slug="+encodeURIComponent(item.slug):"/article.html?id="+encodeURIComponent(item.id);
   const image=document.createElement("img");image.loading="lazy";image.alt=item.title||"Women's football story";if(item.image_url&&/^https:\/\//i.test(item.image_url))image.src=item.image_url;
   const copy=document.createElement("div");copy.className="story-stream-copy";const category=document.createElement("span");category.className="story-stream-category";category.textContent=item.category||"Women's Football";
   const title=document.createElement("h3");title.textContent=item.title||"Untitled story";const summary=document.createElement("p");summary.textContent=String(item.summary||"").slice(0,150);
