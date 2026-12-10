@@ -23,19 +23,27 @@ async function submitIndexNow(articleSlug) {
       })
     });
 
+    const diagnostic = {
+      success: response.ok,
+      httpStatus: response.status,
+      outcome: response.ok ? "accepted" : "rejected"
+    };
+
     if (!response.ok) {
-      console.error(
-        "WF Pundit IndexNow submission failed:",
-        response.status,
-        await response.text()
-      );
-      return;
+      console.error("WF Pundit IndexNow submission failed:", response.status);
+    } else {
+      console.log("WF Pundit IndexNow notification accepted:", response.status, articleUrl);
     }
 
-    console.log("WF Pundit IndexNow notification accepted:", articleUrl);
+    return diagnostic;
   } catch (error) {
     // Search-engine notification must never prevent an article from publishing.
     console.error("WF Pundit IndexNow request failed:", error);
+    return {
+      success: false,
+      httpStatus: null,
+      outcome: "request_error"
+    };
   }
 }
 
@@ -316,6 +324,7 @@ export async function onRequestPost({ request, env }) {
     const articleId = result.meta.last_row_id;
 
     // Notify readers and search engines only after publication.
+    let indexNow = null;
     if (status === "published") {
       await notifyPublishedArticle(env, {
         id: articleId,
@@ -325,13 +334,14 @@ export async function onRequestPost({ request, env }) {
         category: data.category || "Women's Football",
         image_url: data.image_url || ""
       });
-      await submitIndexNow(slug);
+      indexNow = await submitIndexNow(slug);
     }
 
     return json({
       success: true,
       message: "Article created",
-      id: articleId
+      id: articleId,
+      indexNow
     }, 201);
 
   } catch (error) {
@@ -443,6 +453,7 @@ export async function onRequestPut({ request, env }) {
       }, 404);
     }
 
+    let indexNow = null;
     if (status === "published") {
       // Notify readers only when an existing draft becomes published.
       if (existing.status !== "published") {
@@ -456,13 +467,14 @@ export async function onRequestPut({ request, env }) {
         });
       }
 
-      // Notify search engines when a published article is new or updated.
-      await submitIndexNow(slug);
+      // Return a safe diagnostic so the admin dashboard can show the API result.
+      indexNow = await submitIndexNow(slug);
     }
 
     return json({
       success: true,
-      message: "Article updated"
+      message: "Article updated",
+      indexNow
     });
 
   } catch (error) {
