@@ -734,49 +734,27 @@ body.light-mode .article-reading-progress span{background:linear-gradient(90deg,
 }
 
 
-/* AI READER INSIGHTS */
-.article-ai-summary,.article-suggested-questions{
-  max-width:760px;margin:24px auto 0;padding:18px 20px;
-  border:1px solid color-mix(in srgb,var(--blue) 38%,var(--line));
-  border-radius:14px;
-  background:linear-gradient(135deg,color-mix(in srgb,var(--blue) 11%,var(--panel)),var(--panel));
-}
-.article-ai-eyebrow{display:flex;align-items:center;gap:7px;margin:0 0 8px;color:var(--cyan);font-size:10px;font-weight:950;letter-spacing:.13em;text-transform:uppercase}
-.article-ai-heading{display:flex;align-items:center;gap:9px;margin:0;color:var(--text);font-size:16px;font-weight:950;letter-spacing:-.02em}
-.article-ai-mark{display:inline-flex;align-items:center;justify-content:center;width:27px;height:27px;border:1px solid #6aa6df;border-radius:8px;background:#3978c82b;color:var(--cyan);font-size:11px;font-weight:950}
-.article-ai-details{margin-top:11px}
-.article-ai-details summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:38px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;background:var(--panel-soft);color:var(--cyan);font-size:12px;font-weight:850;cursor:pointer;list-style:none}
-.article-ai-details summary::-webkit-details-marker{display:none}
-.article-ai-details summary::after{content:"＋";font-size:17px;font-weight:500}
-.article-ai-details[open] summary::after{content:"−"}
-.article-ai-bullets{display:grid;gap:9px;margin:13px 0 2px;padding:0;list-style:none}
-.article-ai-bullets li{position:relative;padding-left:17px;color:var(--text);font-size:13px;line-height:1.65}
-.article-ai-bullets li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--cyan)}
-.article-ai-note{margin:11px 0 0;color:var(--muted);font-size:10px;line-height:1.5}
-.article-ai-loading{margin:11px 0 0;color:var(--muted);font-size:12px}
-.article-ai-retry{display:inline-flex;align-items:center;justify-content:center;min-height:36px;margin-top:12px;padding:7px 13px;border:1px solid #5b8fc5;border-radius:8px;background:#173354;color:#eaf4ff;font-size:11px;font-weight:900;letter-spacing:.04em}
-.article-ai-retry:disabled{opacity:.6;cursor:wait}
-body.light-mode .article-ai-retry{background:#e8f2ff;color:#174d83;border-color:#a9c6e5}
-.article-suggested-questions{margin-top:22px}
-.article-suggested-questions .article-ai-heading{margin-bottom:5px}
-.article-question-intro{margin:0 0 14px;color:var(--muted);font-size:12px;line-height:1.6}
-.article-question-list{display:grid;grid-template-columns:1fr;gap:9px}
-.article-question{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:var(--panel-soft);color:var(--text)}
-.article-question details{width:100%}
-.article-question summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 15px;cursor:pointer;list-style:none;font-size:13px;font-weight:800;line-height:1.5}
-.article-question summary::-webkit-details-marker{display:none}
-.article-question summary:after{content:"+";flex:0 0 25px;display:grid;place-items:center;width:25px;height:25px;border:1px solid var(--line);border-radius:50%;color:var(--cyan);font-size:18px;font-weight:500}
-.article-question details[open] summary:after{content:"−"}
-.article-question-answer{padding:0 15px 15px;color:var(--muted);font-size:12px;line-height:1.75}
-.article-question-answer strong{color:var(--text)}
-body.light-mode .article-ai-summary,body.light-mode .article-suggested-questions{background:linear-gradient(135deg,#edf5ff,#fff);border-color:#c4d8ee}
-body.light-mode .article-ai-details summary,body.light-mode .article-question{background:#fff}
-@media(max-width:600px){
- .article-ai-summary,.article-suggested-questions{margin-top:18px;padding:15px}
- .article-question summary{padding:13px;font-size:12px}
- .article-question-answer{padding:0 13px 13px}
- .article-ai-heading{font-size:15px}
-}
+/* COMPACT PREMIUM AI READER INSIGHTS */
+.article-ai-summary,.article-suggested-questions{position:relative;max-width:760px;margin:16px auto 0;padding:13px 15px;overflow:hidden;border:1px solid color-mix(in srgb,var(--blue) 34%,var(--line));border-radius:12px;background:linear-gradient(115deg,color-mix(in srgb,var(--blue) 10%,var(--panel)),var(--panel) 62%);box-shadow:0 7px 20px #00000012}
+.article-ai-summary:before,.article-suggested-questions:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--cyan),var(--blue))}
+.article-ai-eyebrow{display:flex;align-items:center;gap:6px;margin:0 0 5px;color:var(--cyan);font-size:9px;font-weight:950;letter-spacing:.12em;text-transform:uppercase}
+.article-ai-heading{display:flex;align-items:center;gap:8px;margin:0;color:var(--text);font-size:15px;font-weight:950;letter-spacing:-.02em}
+.article-ai-mark{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border:1px solid #6aa6df;border-radius:7px;background:#3978c82b;color:var(--cyan);font-size:10px;font-weight:950}
+.article-ai-details{margin-top:8px}.article-ai-details summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:32px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel-soft);color:var(--cyan);font-size:11px;font-weight:850;cursor:pointer;list-style:none}
+.article-ai-details summary::-webkit-details-marker{display:none}.article-ai-details summary::after{content:"＋";font-size:15px;font-weight:500}.article-ai-details[open] summary::after{content:"−"}
+.article-ai-bullets{display:grid;gap:6px;margin:10px 0 1px;padding:0;list-style:none}.article-ai-bullets li{position:relative;padding-left:14px;color:var(--text);font-size:12px;line-height:1.55}.article-ai-bullets li::before{content:"";position:absolute;left:0;top:.58em;width:5px;height:5px;border-radius:50%;background:var(--cyan)}
+.article-ai-note{margin:8px 0 0;color:var(--muted);font-size:9px;line-height:1.45}.article-ai-loading{margin:8px 0 0;color:var(--muted);font-size:11px}
+.article-ai-retry{display:inline-flex;align-items:center;justify-content:center;min-height:32px;margin-top:9px;padding:6px 11px;border:1px solid #5b8fc5;border-radius:7px;background:#173354;color:#eaf4ff;font-size:10px;font-weight:900;letter-spacing:.04em}.article-ai-retry:disabled{opacity:.6;cursor:wait}body.light-mode .article-ai-retry{background:#e8f2ff;color:#174d83;border-color:#a9c6e5}
+.article-suggested-questions{margin-top:15px}.article-suggested-questions .article-ai-heading{margin-bottom:3px}.article-question-intro{margin:0 0 10px;color:var(--muted);font-size:11px;line-height:1.5}
+.article-question-list{display:grid;grid-template-columns:1fr;gap:7px}.article-question{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:9px;background:var(--panel-soft);color:var(--text)}.article-question details{width:100%}
+.article-question summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;cursor:pointer;list-style:none;font-size:12px;font-weight:800;line-height:1.45}.article-question summary::-webkit-details-marker{display:none}.article-question summary:after{content:"+";flex:0 0 22px;display:grid;place-items:center;width:22px;height:22px;border:1px solid var(--line);border-radius:50%;color:var(--cyan);font-size:16px;font-weight:500}.article-question details[open] summary:after{content:"−"}
+.article-question-answer{padding:0 12px 11px;color:var(--muted);font-size:11px;line-height:1.65}
+.article-question-ask{display:grid;gap:7px;margin-top:11px;padding-top:10px;border-top:1px solid var(--line)}.article-question-ask label{font-size:11px;font-weight:850;color:var(--text)}
+.article-question-input{display:block;width:100%;min-height:68px;resize:vertical;padding:9px 10px;border:1px solid var(--line);border-radius:8px;outline:none;background:var(--panel-soft);color:var(--text);font:inherit;font-size:12px;line-height:1.5}.article-question-input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 18%,transparent)}
+.article-question-submit{justify-self:start;min-height:33px;padding:7px 12px;border:1px solid var(--blue);border-radius:7px;background:linear-gradient(110deg,#2869b3,#3978c8);color:#fff;font-size:10px;font-weight:900}.article-question-submit:disabled{opacity:.6;cursor:wait}
+.article-question-response{padding:10px 11px;border:1px solid color-mix(in srgb,var(--blue) 38%,var(--line));border-radius:8px;background:color-mix(in srgb,var(--blue) 8%,var(--panel));color:var(--text);font-size:11px;line-height:1.65;white-space:pre-wrap}.article-question-response:empty{display:none}
+body.light-mode .article-ai-summary,body.light-mode .article-suggested-questions{background:linear-gradient(115deg,#edf5ff,#fff);border-color:#c4d8ee}body.light-mode .article-ai-details summary,body.light-mode .article-question,body.light-mode .article-question-input{background:#fff}
+@media(max-width:600px){.article-ai-summary,.article-suggested-questions{margin-top:13px;padding:11px 12px}.article-question summary{padding:9px 10px;font-size:11px}.article-question-answer{padding:0 10px 10px}.article-ai-heading{font-size:14px}.article-question-input{min-height:62px}}
 
 </style>
 </head>
@@ -838,11 +816,17 @@ body.light-mode .article-ai-details summary,body.light-mode .article-question{ba
         <div class="article-content" id="articleBody"></div>
 
         <section class="article-suggested-questions" id="articleSuggestedQuestions" hidden aria-labelledby="articleSuggestedQuestionsTitle">
-          <p class="article-ai-eyebrow">GO DEEPER</p>
+          <p class="article-ai-eyebrow">ASK WF PUNDIT AI</p>
           <h2 class="article-ai-heading" id="articleSuggestedQuestionsTitle">Questions to explore</h2>
-          <p class="article-question-intro">Explore the key details behind this story. Open a question to read its answer.</p>
+          <p class="article-question-intro">Choose a suggested question or ask your own. AI answers using this article.</p>
           <div class="article-question-list" id="articleQuestionList"></div>
-          <p class="article-ai-note">Answers are generated from the published article and may not cover information outside it.</p>
+          <form class="article-question-ask" id="articleQuestionAskForm">
+            <label for="articleQuestionInput">Ask a question about this story</label>
+            <textarea class="article-question-input" id="articleQuestionInput" maxlength="500" placeholder="Type your question here…" required></textarea>
+            <button class="article-question-submit" id="articleQuestionSubmit" type="submit">ASK AI</button>
+            <div class="article-question-response" id="articleQuestionResponse" role="status" aria-live="polite"></div>
+          </form>
+          <p class="article-ai-note">AI answers are based on the published article. If the article does not contain the answer, AI will say so.</p>
         </section>
 
 
@@ -2042,12 +2026,26 @@ async function loadArticleInsights(article){
   }
   summaryLoading.textContent="Preparing a concise summary of this story…";
   if(retryButton)retryButton.onclick=()=>loadArticleInsights(article);
+  const askForm=document.getElementById("articleQuestionAskForm"),askInput=document.getElementById("articleQuestionInput"),askButton=document.getElementById("articleQuestionSubmit"),askResponse=document.getElementById("articleQuestionResponse");
+  if(askForm&&!askForm.dataset.bound){
+    askForm.dataset.bound="true";
+    askForm.addEventListener("submit",async event=>{
+      event.preventDefault();const question=String(askInput?.value||"").trim();if(!question)return;
+      askButton.disabled=true;askButton.textContent="THINKING…";askResponse.textContent="WF Pundit AI is preparing an answer from this article…";
+      try{
+        const answerResponse=await fetch("/api/article-insights",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({slug:String(article.slug||articleSlug||""),question})});
+        const answerResult=await readJsonResponse(answerResponse);askResponse.textContent=String(answerResult.answer||"The article does not provide enough information to answer that question.");
+      }catch(error){askResponse.textContent=error.message||"AI could not answer right now. Please try again.";}
+      finally{askButton.disabled=false;askButton.textContent="ASK AI";}
+    });
+  }
   try{
     const response=await fetch("/api/article-insights",{
       method:"POST",
       credentials:"same-origin",
       headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({slug:String(article.slug||articleSlug||"")})
+      cache:"no-store",
+      body:JSON.stringify({slug:String(article.slug||articleSlug||""),summaryStyle:"fresh"})
     });
     const result=await readJsonResponse(response);
     const bullets=Array.isArray(result.summary)?result.summary.filter(item=>typeof item==="string"&&item.trim()).slice(0,5):[];
@@ -2080,8 +2078,8 @@ async function loadArticleInsights(article){
         card.appendChild(details);
         questionList.appendChild(card);
       });
-      questionsPanel.hidden=false;
     }
+    questionsPanel.hidden=false;
     if(!bullets.length&&!questions.length)throw new Error("No reader insights were returned.");
     if(retryButton)retryButton.hidden=true;
   }catch(error){
