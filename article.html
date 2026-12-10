@@ -1630,7 +1630,9 @@ function setArticleStructuredData(article, description) {
   const imageUrls = [article.image_url, ...galleryItems.map(item => item && item.url)]
     .map(value => {
       try {
-        const url = new URL(String(value || "").trim(), window.location.origin);
+        const rawValue = String(value || "").trim();
+        if (!rawValue) return "";
+        const url = new URL(rawValue, window.location.origin);
         return url.protocol === "https:" ? url.href : "";
       } catch {
         return "";
