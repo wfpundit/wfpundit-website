@@ -3861,10 +3861,10 @@ function insertPreviousArticleInlineLink(){
   if(!option||!option.value){if(status)status.textContent="Choose a published article first.";return;}
   const title=option.dataset.title||option.textContent.trim();
   const selected=field.value.slice(field.selectionStart,field.selectionEnd).trim();
-  const label=selected||title;
+  const label=(selected||title).replace(/\s+/g," ").trim();
   const slug=option.dataset.slug;
   const url="https://www.wfpundit.uk/article?"+(slug?"slug="+encodeURIComponent(slug):"id="+encodeURIComponent(option.value));
-  const markdown="["+label.replace(/[\\[\\]]/g,"")+"]("+url+")";
+  const markdown="["+label.replaceAll("[","").replaceAll("]","")+"]("+url+")";
   const start=field.selectionStart,end=field.selectionEnd;
   field.setRangeText(markdown,start,end,"end");
   field.focus();
