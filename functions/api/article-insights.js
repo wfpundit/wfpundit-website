@@ -53,6 +53,11 @@ export async function onRequestPost({request,env}){
   const requestOrigin=new URL(request.url).origin;
   if(origin&&origin!==requestOrigin)return json({error:"Request origin not allowed."},403);
   if(!env.DB||!env.AI||typeof env.AI.run!=="function"){
+    console.error("Article insights bindings unavailable:",{
+      hasDB:Boolean(env.DB),
+      hasAI:Boolean(env.AI),
+      hasAIRun:Boolean(env.AI&&typeof env.AI.run==="function")
+    });
     return json({error:"Article insights are temporarily unavailable."},503);
   }
 
