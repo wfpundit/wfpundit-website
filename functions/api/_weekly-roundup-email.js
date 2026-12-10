@@ -84,7 +84,8 @@ export function buildWeeklyRoundupEmailHtml({
   mode = "subscriber",
   approvalUrl = "",
   unsubscribeUrl = "",
-  firstName = ""
+  firstName = "",
+  feedbackHtml = ""
 }) {
   const isPreview = mode === "preview";
   const isTest = mode === "design-test";
@@ -116,7 +117,7 @@ export function buildWeeklyRoundupEmailHtml({
     <a href="${escapeHtml(unsubscribeUrl)}" style="color:#78c9ee;text-decoration:underline">Unsubscribe from WF Pundit emails</a><br>` : "";
   const greeting = !isPreview && !isTest && firstName
     ? "Hello " + escapeHtml(firstName) + " — " : "";
-  const feedback = isPreview || isTest ? "" : "";
+  const feedback = (!isPreview && !isTest) ? String(feedbackHtml || "") : "";
   const countLabel = stories.length + (stories.length === 1 ? " STORY" : " STORIES");
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
   <body style="margin:0;padding:0;background:#eaf0f6;font-family:Arial,Helvetica,sans-serif;color:#14243a">
@@ -155,6 +156,7 @@ export function buildWeeklyRoundupEmailHtml({
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${moreStories}</table>
           </td></tr>` : ""}
           ${approval}
+          ${feedback ? `<tr><td style="padding:0 24px 18px">${feedback}</td></tr>` : ""}
           <tr><td style="padding:18px 24px 22px">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f7fb;border-left:3px solid #168acb">
               <tr><td style="padding:15px 16px">
