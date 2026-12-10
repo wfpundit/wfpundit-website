@@ -2078,8 +2078,8 @@ async function loadArticleInsights(article){
         card.appendChild(details);
         questionList.appendChild(card);
       });
-      questionsPanel.hidden=false;
     }
+    questionsPanel.hidden=false;
     if(!bullets.length&&!questions.length)throw new Error("No reader insights were returned.");
     if(retryButton)retryButton.hidden=true;
   }catch(error){
