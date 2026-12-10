@@ -25,16 +25,18 @@ export async function onRequestGet({ env }) {
     const latestPublished = results[0] || null;
     const urls = [
       `<url><loc>${SITE}/</loc>${formatLastmod(latestPublished && latestPublished.created_at)}</url>`,
-      `<url><loc>${SITE}/privacy-policy.html</loc></url>`,
+      `<url><loc>${SITE}/privacy-policy</loc></url>`,
       `<url><loc>${SITE}/terms-of-service.html</loc></url>`,
-      ...results.map(article => {
-        const slug = String(article.slug || "").trim();
-        const validSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(slug) && slug.length <= 180;
-        const loc = validSlug
-          ? `${SITE}/article.html?slug=${encodeURIComponent(slug)}`
-          : `${SITE}/article.html?id=${encodeURIComponent(article.id)}`;
-        return `<url><loc>${xmlEscape(loc)}</loc>${formatLastmod(article.created_at)}</url>`;
-      })
+      ...results
+        .filter(article => Number.isSafeInteger(Number(article.id)) && Number(article.id) > 0)
+        .map(article => {
+          const slug = String(article.slug || "").trim();
+          const validSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(slug) && slug.length <= 180;
+          const loc = validSlug
+            ? `${SITE}/article.html?slug=${encodeURIComponent(slug)}`
+            : `${SITE}/article?id=${encodeURIComponent(article.id)}`;
+          return `<url><loc>${xmlEscape(loc)}</loc>${formatLastmod(article.created_at)}</url>`;
+        })
     ];
 
     const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>`;
