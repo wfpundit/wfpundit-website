@@ -19,7 +19,7 @@ function formatLastmod(value) {
 export async function onRequestGet({ env }) {
   try {
     const { results = [] } = await env.DB.prepare(
-      "SELECT id, created_at FROM articles WHERE status = ? ORDER BY created_at DESC"
+      "SELECT id, slug, created_at FROM articles WHERE status = ? ORDER BY created_at DESC"
     ).bind("published").all();
 
     const latestPublished = results[0] || null;
@@ -29,7 +29,14 @@ export async function onRequestGet({ env }) {
       `<url><loc>${SITE}/terms-of-service.html</loc></url>`,
       ...results
         .filter(article => Number.isSafeInteger(Number(article.id)) && Number(article.id) > 0)
-        .map(article => `<url><loc>${SITE}/article?id=${encodeURIComponent(article.id)}</loc>${formatLastmod(article.created_at)}</url>`)
+        .map(article => {
+          const slug = String(article.slug || "").trim();
+          const validSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(slug) && slug.length <= 180;
+          const loc = validSlug
+            ? `${SITE}/article.html?slug=${encodeURIComponent(slug)}`
+            : `${SITE}/article?id=${encodeURIComponent(article.id)}`;
+          return `<url><loc>${xmlEscape(loc)}</loc>${formatLastmod(article.created_at)}</url>`;
+        })
     ];
 
     const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>`;
