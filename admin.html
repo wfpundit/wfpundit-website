@@ -1395,6 +1395,13 @@ body.light .admin-topbar .theme-thumb{transform:translateX(12px)}
 .article-writing-actions button{min-height:42px;padding:9px 13px;font-size:12px}
 .article-writing-actions .secondary{border:1px solid var(--border)}
 .article-word-count{color:var(--muted);font-size:12px;font-weight:750;font-variant-numeric:tabular-nums}
+.previous-article-link-tool{margin:10px 0 12px;padding:12px;border:1px solid var(--border);border-radius:11px;background:rgba(40,120,232,.045)}
+.previous-article-link-tool>label{display:block;margin:0 0 8px;font-size:12px;font-weight:850}
+.previous-article-link-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.previous-article-link-row select{min-width:0;min-height:43px;padding:9px 11px}
+.previous-article-link-row button{min-height:43px;white-space:nowrap}
+.previous-article-link-tool .editor-help{margin:8px 0 0}
+@media(max-width:600px){.previous-article-link-row{grid-template-columns:1fr}.previous-article-link-row button{width:100%}}
 .article-live-preview{margin:12px 0 18px;padding:clamp(15px,3vw,26px);border:1px solid var(--border);border-radius:14px;background:var(--input-bg)}
 .article-live-preview[hidden]{display:none}
 .article-live-preview .preview-eyebrow{margin:0 0 8px;color:var(--accent);font-size:11px;font-weight:850;letter-spacing:.1em;text-transform:uppercase}
@@ -1781,6 +1788,16 @@ body.light #weeklyRoundupPanel .actions{background:rgba(40,120,232,.035)}
       <p class="preview-summary" id="articlePreviewSummary">Your article summary will appear here.</p>
       <div class="preview-body" id="articlePreviewBody"><p>Your article text will appear here as you write.</p></div>
     </section>
+    <div class="previous-article-link-tool" aria-label="Insert a link to a previous WF Pundit article">
+      <label for="previousArticleSelect">Link to a previous WF Pundit article</label>
+      <div class="previous-article-link-row">
+        <select id="previousArticleSelect">
+          <option value="">Choose a published article…</option>
+        </select>
+        <button type="button" class="secondary small" id="insertPreviousArticleLink">INSERT INLINE LINK</button>
+      </div>
+      <p class="editor-help" id="previousArticleLinkStatus" role="status" aria-live="polite">Select text in your article, choose a previous published story, then insert its link. If no text is selected, the previous article headline is used.</p>
+    </div>
     <textarea id="content" rows="12" placeholder="Write your article here..."></textarea>
 
     <label for="source">News Sources (Maximum 4)</label>
@@ -3808,6 +3825,60 @@ const newsletterMessage = $("newsletterMessage");
 const newsletterPreview = $("newsletterPreview");
 const newsletterStatus = $("newsletterStatus");
 const newsletterSendButton = $("newsletterSendButton");
+
+async function loadPreviousArticleLinkOptions(){
+  const select=$("previousArticleSelect"),status=$("previousArticleLinkStatus");
+  if(!select)return;
+  const previousValue=select.value;
+  select.disabled=true;
+  if(status)status.textContent="Loading published articles…";
+  try{
+    const response=await fetch("/api/admin/articles",{method:"GET",credentials:"same-origin",cache:"no-store"});
+    const result=await response.json();
+    if(!response.ok||!result.success)throw new Error(result.error||"Unable to load previous articles.");
+    const currentId=Number($("articleId")?.value||0);
+    const articles=(result.articles||[]).filter(article=>String(article.status||"").toLowerCase()==="published"&&Number(article.id)!==currentId&&String(article.title||"").trim());
+    select.replaceChildren(new Option("Choose a published article…",""));
+    articles.forEach(article=>{
+      const option=new Option(String(article.title).trim(),String(article.id));
+      option.dataset.slug=String(article.slug||"");
+      option.dataset.title=String(article.title||"").trim();
+      select.add(option);
+    });
+    if(articles.some(article=>String(article.id)===previousValue))select.value=previousValue;
+    if(status)status.textContent=articles.length
+      ? "Select text in the article body, choose a previous published story, then insert its link. If no text is selected, the headline is used."
+      : "No other published articles are available to link yet.";
+  }catch(error){
+    if(status)status.textContent=error.message||"Could not load previous articles.";
+  }finally{select.disabled=false;}
+}
+
+function insertPreviousArticleInlineLink(){
+  const field=$("content"),select=$("previousArticleSelect"),status=$("previousArticleLinkStatus");
+  if(!field||!select)return;
+  const option=select.selectedOptions?.[0];
+  if(!option||!option.value){if(status)status.textContent="Choose a published article first.";return;}
+  const title=option.dataset.title||option.textContent.trim();
+  const selected=field.value.slice(field.selectionStart,field.selectionEnd).trim();
+  const label=(selected||title).replace(/\s+/g," ").trim();
+  const slug=option.dataset.slug;
+  const url="https://www.wfpundit.uk/article?"+(slug?"slug="+encodeURIComponent(slug):"id="+encodeURIComponent(option.value));
+  const markdown="["+label.replaceAll("[","").replaceAll("]","")+"]("+url+")";
+  const start=field.selectionStart,end=field.selectionEnd;
+  field.setRangeText(markdown,start,end,"end");
+  field.focus();
+  field.dispatchEvent(new Event("input",{bubbles:true}));
+  if(status)status.textContent="Inline link added. Preview the article to check it before publishing.";
+  select.value="";
+}
+
+document.getElementById("previousArticleSelect")?.addEventListener("focus",loadPreviousArticleLinkOptions);
+document.getElementById("insertPreviousArticleLink")?.addEventListener("click",async()=>{
+  const select=$("previousArticleSelect");
+  if(!select||select.options.length<=1)await loadPreviousArticleLinkOptions();
+  insertPreviousArticleInlineLink();
+});
 
 function insertLinkAtSelection(textarea) {
   const start = textarea.selectionStart;
