@@ -89,7 +89,8 @@ export function buildWeeklyRoundupEmailHtml({
 }) {
   const isPreview = mode === "preview";
   const isTest = mode === "design-test";
-  const safeSiteUrl = String(siteUrl || "https://www.wfpundit.uk").replace(/\\/$/, "");
+  const rawSiteUrl = String(siteUrl || "https://www.wfpundit.uk");
+  const safeSiteUrl = rawSiteUrl.endsWith("/") ? rawSiteUrl.slice(0, -1) : rawSiteUrl;
   const stories = Array.isArray(articles) ? articles.slice(0, 20) : [];
   const featured = stories.length ? storyCard(stories[0], 0, safeSiteUrl, true) : `
     <tr><td style="padding:24px;background:#10233e;border-radius:15px;color:#fff">
