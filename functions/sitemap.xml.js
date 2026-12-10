@@ -8,7 +8,7 @@ function formatLastmod(value) {
   const rawDate = String(value || "").trim();
   if (!rawDate) return "";
   const normalizedDate = rawDate.replace(" ", "T");
-  const date = new Date(/(?:Z|[+-]\\d{2}:\\d{2})$/i.test(normalizedDate)
+  const date = new Date(/(?:Z|[+-]\d{2}:\d{2})$/i.test(normalizedDate)
     ? normalizedDate
     : normalizedDate + "Z");
   return Number.isNaN(date.getTime())
@@ -37,7 +37,7 @@ export async function onRequestGet({ env }) {
       })
     ];
 
-    const body = `<?xml version="1.0" encoding="UTF-8"?>\\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\\n${urls.join("\\n")}\\n</urlset>`;
+    const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>`;
     return new Response(body, {
       headers: {
         "content-type": "application/xml; charset=utf-8",
