@@ -62,17 +62,15 @@ function storyCard(article, index, siteUrl, featured = false) {
       </td></tr>`;
   }
   return `
-    <tr><td style="padding:0 0 13px">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e3eaf2;border-radius:12px;overflow:hidden;background:#ffffff">
-        <tr>
-          ${image ? `<td width="34%" valign="top" style="width:34%"><a href="${link}"><img src="${escapeHtml(image)}" alt="" width="190" style="display:block;width:100%;max-width:190px;height:auto;border:0"></a></td>` : ""}
-          <td valign="top" style="padding:15px 16px">
-            <div style="font-size:9px;line-height:1.4;letter-spacing:1.3px;text-transform:uppercase;font-weight:800;color:#167db7">${category}</div>
-            <h3 style="font-size:16px;line-height:1.35;margin:6px 0 7px;color:#14243a">${title}</h3>
-            <p style="font-size:12px;line-height:1.6;color:#617086;margin:0 0 9px">${summary}</p>
-            <a href="${link}" style="font-size:10px;line-height:1.4;font-weight:900;letter-spacing:.5px;color:#126fbd;text-decoration:none">CONTINUE READING&nbsp; →</a>
-          </td>
-        </tr>
+    <tr><td style="padding:0 0 19px">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #dfe7f0;border-collapse:separate;border-spacing:0;border-radius:14px;overflow:hidden;background:#ffffff">
+        ${image ? `<tr><td style="padding:0;background:#eaf0f6"><a href="${link}" style="display:block;text-decoration:none"><img src="${escapeHtml(image)}" alt="" width="560" style="display:block;width:100%;max-width:560px;height:auto;border:0"></a></td></tr>` : ""}
+        <tr><td style="padding:19px 20px 20px">
+          <div style="font-size:10px;line-height:1.4;letter-spacing:1.5px;text-transform:uppercase;font-weight:900;color:#167db7">${category}</div>
+          <h3 style="font-family:Arial,Helvetica,sans-serif;font-size:20px;line-height:1.28;letter-spacing:-.3px;margin:8px 0 9px;color:#14243a">${title}</h3>
+          <p style="font-size:13px;line-height:1.7;color:#5d6d82;margin:0 0 14px">${summary}</p>
+          <a href="${link}" style="display:inline-block;font-size:10px;line-height:1.2;font-weight:900;letter-spacing:.8px;color:#126fbd;text-decoration:none;border-bottom:2px solid #38b9e6;padding:0 0 5px">READ THE STORY&nbsp; →</a>
+        </td></tr>
       </table>
     </td></tr>`;
 }
