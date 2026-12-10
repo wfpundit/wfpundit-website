@@ -1,5 +1,24 @@
 import { isSiteAdmin } from "./api/_auth.js";
 
+function cleanArticleDescription(value, maxLength = 155) {
+  const clean = String(value || "")
+    .replace(/\r\n?/g, "\n")
+    .replace(/!\[([^\]]*)\]\([^)]+\)/g, "$1")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/^\s{0,3}#{1,3}\s+/gm, "")
+    .replace(/^\s*>\s?/gm, "")
+    .replace(/^\s*(?:[-*]|\d+\.)\s+/gm, "")
+    .replace(/[*_~\x60]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (clean.length <= maxLength) return clean;
+  let clipped = clean.slice(0, maxLength - 1);
+  const lastSpace = clipped.lastIndexOf(" ");
+  if (lastSpace > Math.floor(maxLength * 0.65)) clipped = clipped.slice(0, lastSpace);
+  return clipped.trimEnd() + "…";
+}
+
 async function addVisitorAnalyticsScript(response) {
   const contentType = response.headers.get("content-type") || "";
   if (response.status !== 200 || !contentType.includes("text/html")) return response;
@@ -97,7 +116,7 @@ export async function onRequest({ request, env, next }) {
     try {
       const article = hasValidSlug
         ? await env.DB.prepare(`
-            SELECT id, slug, title, summary, image_url, author, created_at, category
+            SELECT id, slug, title, summary, content, image_url, author, created_at, category
             FROM articles
             WHERE slug = ? AND status = ?
             LIMIT 1
@@ -119,7 +138,7 @@ export async function onRequest({ request, env, next }) {
               ? `https://www.wfpundit.uk/article.html?slug=${encodeURIComponent(article.slug)}`
               : `https://www.wfpundit.uk/article.html?id=${article.id}`;
             const title = String(article.title || "Women's Football News").trim();
-            const description = String(article.summary || article.title || "Read the latest women's football news, reports and analysis from WF Pundit.").trim().slice(0, 300);
+            const description = cleanArticleDescription(article.summary || article.content || article.title || "Read the latest women's football news, reports and analysis from WF Pundit.");
             let image = "";
             const imageValue = String(article.image_url || "").trim();
             if (imageValue) {
