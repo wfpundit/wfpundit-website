@@ -815,7 +815,7 @@ body.light-mode .article-ai-summary,body.light-mode .article-suggested-questions
 
         <div class="article-content" id="articleBody"></div>
 
-        <section class="article-suggested-questions" id="articleSuggestedQuestions" hidden aria-labelledby="articleSuggestedQuestionsTitle">
+        <section class="article-suggested-questions" id="articleSuggestedQuestions" aria-labelledby="articleSuggestedQuestionsTitle">
           <p class="article-ai-eyebrow">ASK WF PUNDIT AI</p>
           <h2 class="article-ai-heading" id="articleSuggestedQuestionsTitle">Questions to explore</h2>
           <p class="article-question-intro">Choose a suggested question or ask your own. AI answers using this article.</p>
@@ -2018,7 +2018,7 @@ async function loadArticleInsights(article){
   summaryPanel.hidden=false;
   summaryLoading.hidden=false;
   summaryDetails.hidden=true;
-  questionsPanel.hidden=true;
+  questionsPanel.hidden=false;
   if(retryButton){retryButton.hidden=true;retryButton.disabled=false;retryButton.textContent="TRY AGAIN";}
   if(content.length<180){
     summaryLoading.textContent="This story does not yet contain enough detail to prepare a reliable AI summary.";
@@ -2033,7 +2033,7 @@ async function loadArticleInsights(article){
       event.preventDefault();const question=String(askInput?.value||"").trim();if(!question)return;
       askButton.disabled=true;askButton.textContent="THINKING…";askResponse.textContent="WF Pundit AI is preparing an answer from this article…";
       try{
-        const answerResponse=await fetch("/api/article-insights",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({slug:String(article.slug||articleSlug||""),question})});
+        const answerResponse=await fetch("/api/article-insights",{method:"POST",credentials:"same-origin",cache:"no-store",signal:AbortSignal.timeout(30000),headers:{"Content-Type":"application/json"},body:JSON.stringify({slug:String(article.slug||articleSlug||""),question})});
         const answerResult=await readJsonResponse(answerResponse);askResponse.textContent=String(answerResult.answer||"The article does not provide enough information to answer that question.");
       }catch(error){askResponse.textContent=error.message||"AI could not answer right now. Please try again.";}
       finally{askButton.disabled=false;askButton.textContent="ASK AI";}
@@ -2045,6 +2045,7 @@ async function loadArticleInsights(article){
       credentials:"same-origin",
       headers:{"Content-Type":"application/json"},
       cache:"no-store",
+      signal:AbortSignal.timeout(30000),
       body:JSON.stringify({slug:String(article.slug||articleSlug||""),summaryStyle:"fresh"})
     });
     const result=await readJsonResponse(response);
@@ -2087,6 +2088,7 @@ async function loadArticleInsights(article){
     summaryPanel.hidden=false;
     summaryLoading.hidden=false;
     summaryLoading.textContent="Reader insights are temporarily unavailable. The full article is still ready to read.";
+    questionsPanel.hidden=false;
     if(retryButton)retryButton.hidden=false;
     console.warn("Article insights unavailable:",error);
   }
