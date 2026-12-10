@@ -2159,7 +2159,7 @@ function createArticleSlug(value) {
 function updateSlugPreview() {
   const slug = $("slug").value.trim();
   $("slugPreview").textContent = slug
-    ? "Article link: https://www.wfpundit.uk/article.html?slug=" + encodeURIComponent(slug)
+    ? "Article link: https://www.wfpundit.uk/article?slug=" + encodeURIComponent(slug)
     : "Article link preview will appear here.";
 }
 
