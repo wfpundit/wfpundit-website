@@ -1,6 +1,6 @@
 # WF Pundit Weekly Roundup
 
-This separate Cloudflare Worker triggers the email-only weekly roundup every Monday at 09:00 West Africa Time (08:00 UTC).
+This separate Cloudflare Worker triggers the email-only weekly roundup every Monday at 09:00 Europe/London time. A private admin preview is generated at 07:00 Europe/London.
 
 ## What it sends
 
@@ -22,4 +22,4 @@ A per-week/per-email D1 log prevents repeat sends. Failed sends can be retried b
 5. Deploy the Pages project after adding the new Function, then deploy the Worker.
 6. Confirm the Worker health endpoint and run one protected test invocation before relying on the Monday schedule. Do not invoke the live send endpoint casually: it sends to every eligible subscriber.
 
-The cron Worker has no D1 binding and does not use the separate news-monitoring test database. It calls the production Pages Function, which uses the Pages project's existing production D1 binding.
+The cron Worker has no D1 binding and does not use the separate news-monitoring test database. It calls the production Pages Functions, which use the Pages project's existing production D1 binding. An administrator can also request the private preview from the Admin Dashboard; that action never sends to subscribers. Subscriber delivery remains approval-gated and occurs on the next scheduled Monday at 09:00 Europe/London.
