@@ -71,6 +71,22 @@ async function createUnsubscribeToken(email, env) {
   return payload + "." + base64Url(new Uint8Array(signature));
 }
 
+function ukWeekKey(now) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/London",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(now);
+  const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+  const monday = new Date(Date.UTC(
+    Number(values.year), Number(values.month) - 1, Number(values.day)
+  ));
+  const day = monday.getUTCDay();
+  monday.setUTCDate(monday.getUTCDate() - ((day + 6) % 7));
+  return monday.toISOString().slice(0, 10);
+}
+
 function getWeekWindow(now) {
   const end = new Date(now);
   const start = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
@@ -209,6 +225,7 @@ export async function onRequestPost({ request, env }) {
     const siteUrl = String(env.PUBLIC_SITE_URL || "https://www.wfpundit.uk").replace(/\/$/, "");
     const now = new Date();
     const window = getWeekWindow(now);
+    const currentUkWeekKey = ukWeekKey(now);
     await env.DB.prepare(`
       CREATE TABLE IF NOT EXISTS weekly_roundup_control (
         week_key TEXT PRIMARY KEY,
@@ -218,23 +235,28 @@ export async function onRequestPost({ request, env }) {
         updated_at TEXT NOT NULL
       )
     `).run();
-    const control = await env.DB.prepare(
-      "SELECT approved_at, sent_at FROM weekly_roundup_control WHERE week_key = ?"
-    ).bind(window.weekKey).first();
+    // Pick the newest approved edition that has not yet been sent. This also
+    // supports previews approved after Monday's scheduled send time: they are
+    // delivered on the next Monday run rather than becoming stranded.
+    const control = await env.DB.prepare(`
+      SELECT week_key, approved_at, sent_at
+      FROM weekly_roundup_control
+      WHERE approved_at IS NOT NULL AND sent_at IS NULL AND week_key <= ?
+      ORDER BY week_key DESC
+      LIMIT 1
+    `).bind(currentUkWeekKey).first();
     if (!control?.approved_at) {
       return json({
         success: false,
         sent: 0,
-        reason: "This edition has not been approved from the admin preview email.",
-        weekKey: window.weekKey
+        reason: "There is no approved weekly roundup waiting to be sent.",
+        weekKey: currentUkWeekKey
       }, 403);
     }
-    if (control.sent_at) {
-      return json({ success: true, alreadySent: true, sent: 0, weekKey: window.weekKey });
-    }
+    window.weekKey = control.week_key;
 
     const articlesResult = await env.DB.prepare(`
-      SELECT id, title, summary, content, category, image_url, created_at
+      SELECT id, slug, title, summary, content, category, image_url, created_at
       FROM articles
       WHERE status = 'published' AND created_at >= ? AND created_at <= ?
       ORDER BY created_at DESC

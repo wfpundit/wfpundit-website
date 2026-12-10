@@ -818,6 +818,7 @@ body.light .media-upload-group{background:rgba(40,120,232,.035)}
 #adminTools>.panel{min-width:0;width:100%}
 #collectedNewsPanel,#articleEditorPanel,#manageArticlesPanel{grid-column:1/-1}
 #newsletterPreferencesPanel,#newsletterPanel{grid-column:span 6}
+#weeklyRoundupPanel{grid-column:1/-1}
 #adminAccessPanel{backdrop-filter:blur(12px)}
 #collectedNewsPanel,#manageArticlesPanel{
   background:
@@ -1566,6 +1567,7 @@ body.light .admin-topbar .theme-thumb{transform:translateX(12px)}
   <a href="#articleEditorPanel">✎ <span>Article Editor</span></a>
   <a href="#newsletterPreferencesPanel">◎ <span>Audience</span></a>
   <a href="#newsletterPanel">✉ <span>Newsletter</span></a>
+  <a href="#weeklyRoundupPanel">◷ <span>Weekly Roundup</span></a>
   <a href="#manageArticlesPanel">▣ <span>Manage Articles</span></a>
   <a href="/#latest" target="_blank" rel="noopener noreferrer">↗ <span>Article Page</span></a>
 </nav>
@@ -1583,6 +1585,7 @@ body.light .admin-topbar .theme-thumb{transform:translateX(12px)}
     <a href="#articleEditorPanel"><span class="shortcut-icon" aria-hidden="true">✎</span><span class="shortcut-copy"><strong>Create Article</strong><small>Publish your coverage</small></span></a>
     <a href="#newsletterPreferencesPanel"><span class="shortcut-icon" aria-hidden="true">◎</span><span class="shortcut-copy"><strong>Audience & Preferences</strong><small>Understand reader choices</small></span></a>
     <a href="#newsletterPanel"><span class="shortcut-icon" aria-hidden="true">✉</span><span class="shortcut-copy"><strong>Newsletter</strong><small>Keep readers informed</small></span></a>
+    <a href="#weeklyRoundupPanel"><span class="shortcut-icon" aria-hidden="true">◷</span><span class="shortcut-copy"><strong>Weekly Roundup</strong><small>Review the weekly digest</small></span></a>
     <a href="#manageArticlesPanel"><span class="shortcut-icon" aria-hidden="true">▣</span><span class="shortcut-copy"><strong>Manage Articles</strong><small>Update published stories</small></span></a>
     <a class="article-page-shortcut" href="/#latest" target="_blank" rel="noopener noreferrer" aria-label="Open the latest articles section on WF Pundit"><span class="shortcut-icon" aria-hidden="true">↗</span><span class="shortcut-copy"><strong>Article Page</strong><small>Jump to the latest articles</small></span></a>
   </nav>
@@ -1612,6 +1615,7 @@ body.light .admin-topbar .theme-thumb{transform:translateX(12px)}
   <a href="#articleEditorPanel" data-admin-nav="articleEditorPanel"><span aria-hidden="true">✎</span> Article Editor</a>
   <a href="#newsletterPreferencesPanel" data-admin-nav="newsletterPreferencesPanel"><span aria-hidden="true">◎</span> Audience</a>
   <a href="#newsletterPanel" data-admin-nav="newsletterPanel"><span aria-hidden="true">✉</span> Newsletter</a>
+  <a href="#weeklyRoundupPanel" data-admin-nav="weeklyRoundupPanel"><span aria-hidden="true">◷</span> Weekly Roundup</a>
   <a href="#manageArticlesPanel" data-admin-nav="manageArticlesPanel"><span aria-hidden="true">▣</span> Manage Articles</a>
   <a href="/#latest" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">↗</span> Article Page</a>
 </nav>
@@ -1921,6 +1925,31 @@ Official Club Website — https://example.com"></textarea>
     <p class="muted">Loading preference counts…</p>
   </div>
   <p id="newsletterPreferenceStatsStatus" role="status" aria-live="polite">Loading subscriber preferences…</p>
+</section>
+
+<section class="panel" id="weeklyRoundupPanel" aria-labelledby="weeklyRoundupHeading">
+  <div class="newsletter-stats-toolbar">
+    <div>
+      <div class="analytics-kicker">EDITORIAL EMAIL · APPROVAL CONTROL</div>
+      <h2 id="weeklyRoundupHeading">Weekly Roundup</h2>
+      <p class="newsletter-help">Prepare the weekly women's football digest, review the private email preview, and approve it before any subscriber delivery.</p>
+    </div>
+    <button type="button" class="secondary" id="refreshWeeklyRoundupButton">REFRESH STATUS</button>
+  </div>
+  <div class="newsletter-stats-grid">
+    <div class="newsletter-stat"><strong id="weeklyRoundupStories">—</strong><span>Published stories · last 7 days</span></div>
+    <div class="newsletter-stat"><strong id="weeklyRoundupSubscribers">—</strong><span>Eligible subscribers</span></div>
+    <div class="newsletter-stat"><strong id="weeklyRoundupPreviewState">—</strong><span>Private preview</span></div>
+    <div class="newsletter-stat"><strong id="weeklyRoundupApprovalState">—</strong><span>Admin approval</span></div>
+  </div>
+  <div class="newsletter-warning" style="margin:16px 0">
+    The private preview is emailed to support@wfpundit.uk. Generating it does not send anything to subscribers. Subscriber delivery remains scheduled for Monday at 9:00 a.m. UK time and only happens after you confirm approval from the preview email.
+  </div>
+  <div class="actions">
+    <button type="button" id="generateWeeklyRoundupPreviewButton">GENERATE PRIVATE PREVIEW</button>
+    <span class="muted" id="weeklyRoundupSendState">Subscriber send: not yet checked</span>
+  </div>
+  <p id="weeklyRoundupStatus" role="status" aria-live="polite" class="muted">Loading weekly roundup status…</p>
 </section>
 
 <section class="panel" id="newsletterPanel">
@@ -2846,6 +2875,7 @@ async function checkAdminSession() {
     adminSessionReady = true;
     loadVisitorAnalytics();
     loadPushNotificationSettings();
+    loadWeeklyRoundupStatus();
     loadReaderAccounts();
     toolsPanel.hidden = false;
     if(mobileNavToggle) mobileNavToggle.hidden = false;
@@ -4251,6 +4281,70 @@ async function loadNewsletterPreferenceStats(){
 }
 $("refreshNewsletterPreferenceStats")?.addEventListener("click",loadNewsletterPreferenceStats);
 loadNewsletterPreferenceStats();
+
+/* WEEKLY ROUNDUP ADMIN CONTROLS */
+function formatRoundupTime(value){
+  if(!value)return "Not yet";
+  const date=new Date(value);
+  if(Number.isNaN(date.getTime()))return "Recorded";
+  return new Intl.DateTimeFormat("en-GB",{
+    timeZone:"Europe/London",dateStyle:"medium",timeStyle:"short"
+  }).format(date)+" UK";
+}
+async function loadWeeklyRoundupStatus(){
+  const status=$("weeklyRoundupStatus"),refresh=$("refreshWeeklyRoundupButton");
+  if(!status||!adminSessionReady)return;
+  status.textContent="Refreshing weekly roundup status…";
+  if(refresh)refresh.disabled=true;
+  try{
+    const response=await fetch("/api/admin/weekly-roundup",{
+      method:"GET",credentials:"same-origin",cache:"no-store",
+      headers:{"Accept":"application/json"}
+    });
+    const result=await response.json();
+    if(!response.ok||!result.success)throw new Error(result.error||"Unable to load weekly roundup status.");
+    $("weeklyRoundupStories").textContent=Number(result.publishedStories||0).toLocaleString("en-GB");
+    $("weeklyRoundupSubscribers").textContent=Number(result.eligibleSubscribers||0).toLocaleString("en-GB");
+    $("weeklyRoundupPreviewState").textContent=result.previewSentAt?"Generated":"Pending";
+    $("weeklyRoundupApprovalState").textContent=result.sentAt?"Sent":result.approvedAt?"Approved":"Awaiting approval";
+    $("weeklyRoundupSendState").textContent=result.sentAt
+      ?"Subscriber send completed "+formatRoundupTime(result.sentAt)
+      :"Scheduled: Monday 09:00 Europe/London";
+    status.textContent="Edition week: "+result.weekKey+
+      " · Preview: "+formatRoundupTime(result.previewSentAt)+
+      " · Approval: "+formatRoundupTime(result.approvedAt)+
+      (result.sentAt?" · Sent: "+formatRoundupTime(result.sentAt):"");
+    const generate=$("generateWeeklyRoundupPreviewButton");
+    if(generate){
+      generate.disabled=Boolean(result.previewSentAt);
+      generate.textContent=result.previewSentAt?"PREVIEW ALREADY GENERATED":"GENERATE PRIVATE PREVIEW";
+    }
+  }catch(error){
+    status.textContent=error.message||"Could not load weekly roundup status.";
+  }finally{if(refresh)refresh.disabled=false;}
+}
+$("refreshWeeklyRoundupButton")?.addEventListener("click",loadWeeklyRoundupStatus);
+$("generateWeeklyRoundupPreviewButton")?.addEventListener("click",async()=>{
+  const button=$("generateWeeklyRoundupPreviewButton"),status=$("weeklyRoundupStatus");
+  if(!adminSessionReady)return;
+  if(!confirm("Generate the private weekly roundup preview and email it to support@wfpundit.uk? This will not send to subscribers."))return;
+  button.disabled=true;button.textContent="GENERATING PREVIEW…";
+  status.textContent="Preparing the private preview email…";
+  try{
+    const response=await fetch("/api/admin/weekly-roundup",{
+      method:"POST",credentials:"same-origin",cache:"no-store",
+      headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body:JSON.stringify({action:"send-preview"})
+    });
+    const result=await response.json();
+    if(!response.ok||!result.success)throw new Error(result.error||"Preview generation failed.");
+    status.textContent=result.message||"Private preview request completed.";
+    await loadWeeklyRoundupStatus();
+  }catch(error){
+    status.textContent=error.message||"Could not generate the preview.";
+    button.disabled=false;button.textContent="TRY PREVIEW AGAIN";
+  }
+});
 
 /* ADMIN MEDIA LIBRARY */
 let mediaLibraryItems=[];
