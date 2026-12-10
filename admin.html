@@ -3317,10 +3317,32 @@ function renderArticleVideoPreview(){
  if(!media){host.hidden=true;return;}
  host.hidden=false;host.append(label,media);
 }
+function getArticleParagraphCount(){
+ const lines=String($("content")?.value||"").replace(/\r\n?/g,"\n").split("\n");
+ let count=0,inParagraph=false;
+ for(const line of lines){
+  if(!line.trim()){inParagraph=false;continue;}
+  const isBlock=/^#{2,3}\s+/.test(line)||/^>\s?/.test(line)||/^\s*[-*]\s+/.test(line)||/^\s*\d+\.\s+/.test(line);
+  if(isBlock){inParagraph=false;continue;}
+  if(!inParagraph){count++;inParagraph=true;}
+ }
+ return count;
+}
+function normalizeGalleryPlacements(){
+ const paragraphCount=getArticleParagraphCount();
+ articleGallery.forEach(item=>{
+  if(item.placement!=="inline")return;
+  const requested=Math.max(1,Number(item.afterParagraph)||1);
+  if(!paragraphCount){item.placement="collage";item.afterParagraph=0;}
+  else if(requested>paragraphCount)item.afterParagraph=paragraphCount;
+ });
+}
 let articleGallery=[];
 function renderGalleryPreview(){
  const host=$("galleryPreviewList");host.replaceChildren();
  if(!articleGallery.length){const empty=document.createElement("p");empty.className="muted";empty.textContent="No additional photographs added yet.";host.appendChild(empty);return;}
+ normalizeGalleryPlacements();
+ const paragraphCount=getArticleParagraphCount();
  articleGallery.forEach((item,index)=>{
   const card=document.createElement("div");card.className="gallery-preview-item gallery-credit-card";
   const img=document.createElement("img");img.src=item.previewUrl||item.url;img.alt=item.caption||("Article gallery photo "+(index+1));img.loading="eager";
@@ -3329,8 +3351,11 @@ function renderGalleryPreview(){
   const input=(placeholder,value,type,max)=>{const el=document.createElement("input");el.type=type||"text";el.placeholder=placeholder;el.value=value||"";el.maxLength=max||180;el.setAttribute("aria-label",placeholder);el.addEventListener("input",()=>{if(type==="url")item.source=el.value;else if(placeholder.startsWith("Caption"))item.caption=el.value;else item.credit=el.value;});return el;};
   const caption=input("Caption (optional)",item.caption,"text",160),credit=input("Photographer / photo credit",item.credit,"text",180),source=input("Photo source URL (optional)",item.source,"url",2048);
   const placement=document.createElement("select");placement.setAttribute("aria-label","Photo placement");
-  [["collage","Top photo collage"],["inline-1","After paragraph 1"],["inline-2","After paragraph 2"],["inline-3","After paragraph 3"],["inline-4","After paragraph 4"],["inline-5","After paragraph 5"],["inline-6","After paragraph 6"],["inline-7","After paragraph 7"],["inline-8","After paragraph 8"],["end","Bottom of article"]].forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;placement.appendChild(option);});
-  placement.value=item.placement==="inline"?"inline-"+Math.min(8,Math.max(1,Number(item.afterParagraph)||1)):(item.placement==="end"?"end":"collage");
+  [["collage","Top photo collage"]]
+   .concat(Array.from({length:paragraphCount},(_,i)=>["inline-"+(i+1),"After paragraph "+(i+1)]))
+   .concat([["end","Bottom of article"]])
+   .forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;placement.appendChild(option);});
+  placement.value=item.placement==="inline"?"inline-"+Math.min(paragraphCount,Math.max(1,Number(item.afterParagraph)||1)):(item.placement==="end"?"end":"collage");
   placement.addEventListener("change",()=>{if(placement.value==="collage"){item.placement="collage";item.afterParagraph=0;}else if(placement.value==="end"){item.placement="end";item.afterParagraph=0;}else{item.placement="inline";item.afterParagraph=Number(placement.value.split("-")[1])||1;}});
   fields.append(caption,credit,source,placement);
   const remove=document.createElement("button");remove.type="button";remove.className="gallery-remove";remove.textContent="REMOVE PHOTO";remove.setAttribute("aria-label","Remove gallery image "+(index+1));
@@ -3338,6 +3363,7 @@ function renderGalleryPreview(){
   card.append(img,fields,remove);host.appendChild(card);
  });
 }
+$("content")?.addEventListener("input",renderGalleryPreview);
 $("uploadGalleryButton").addEventListener("click",async()=>{
  if(!adminSessionReady){showMessage("Administrator access is required.",true);return;}
  const files=[...$("galleryPhotos").files];
@@ -3351,7 +3377,7 @@ $("uploadGalleryButton").addEventListener("click",async()=>{
    const data=new FormData();data.append("photo",file,file.name);showMessage("Uploading gallery photo "+(i+1)+" of "+files.length+"…");
    const response=await fetch("/api/upload-image",{method:"POST",credentials:"same-origin",body:data});const result=await response.json();
    if(!response.ok||!result.success||!(result.image_url||result.url)){URL.revokeObjectURL(previewUrl);throw new Error(result.error||"A gallery photo could not be uploaded.");}
-   articleGallery.push({url:result.image_url||result.url,previewUrl,caption:file.name.replace(/\\.[^.]+$/,"").slice(0,120),credit:"",source:"",rightsStatus:"",placement:"inline",afterParagraph:2});renderGalleryPreview();
+   const availableParagraphs=getArticleParagraphCount();articleGallery.push({url:result.image_url||result.url,previewUrl,caption:file.name.replace(/\\.[^.]+$/,"").slice(0,120),credit:"",source:"",rightsStatus:"",placement:availableParagraphs?"inline":"collage",afterParagraph:availableParagraphs?Math.min(2,availableParagraphs):0});renderGalleryPreview();
   }
   $("galleryPhotos").value="";showMessage("Gallery photographs uploaded and previewed. Save the article to attach them.");
  }catch(error){showMessage(error.message||"Gallery upload failed.",true);}
@@ -3448,6 +3474,7 @@ form.addEventListener("submit", async event => {
   }
 
   const id = $("articleId").value;
+  normalizeGalleryPlacements();
   const selectedCategory = subcategory.value || category.value;
 
   let sourceText;
