@@ -2125,7 +2125,7 @@ async function loadArticleInsights(article,refreshTarget="both"){
       headers:{"Content-Type":"application/json"},
       cache:"no-store",
       signal:AbortSignal.timeout(30000),
-      body:JSON.stringify({slug:String(article.slug||articleSlug||""),summaryStyle:"fresh",insightType:refreshTarget})
+      body:JSON.stringify({slug:String(article.slug||articleSlug||""),summaryStyle:"fresh",insightType:refreshTarget,forceRefresh:refreshTarget!=="both"})
     });
     const result=await readJsonResponse(response);
     const bullets=Array.isArray(result.summary)?result.summary.filter(item=>typeof item==="string"&&item.trim()).slice(0,5):[];
