@@ -1576,10 +1576,41 @@ function getArticleShareUrl() {
     : "https://www.wfpundit.uk/article.html?id=" + encodeURIComponent(articleId);
 }
 
+function cleanArticleExcerptText(value) {
+  return String(value || "")
+    .replace(/\r\n?/g, "\n")
+    .replace(/!\[([^\]]*)\]\([^)]+\)/g, "$1")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/^\s{0,3}#{1,3}\s+/gm, "")
+    .replace(/^\s*>\s?/gm, "")
+    .replace(/^\s*(?:[-*]|\d+\.)\s+/gm, "")
+    .replace(/[*_~`]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+function truncateArticleExcerpt(value, maxLength = 155) {
+  const clean = cleanArticleExcerptText(value);
+  if (clean.length <= maxLength) return clean;
+  let clipped = clean.slice(0, maxLength - 1);
+  const lastSpace = clipped.lastIndexOf(" ");
+  if (lastSpace > Math.floor(maxLength * 0.65)) clipped = clipped.slice(0, lastSpace);
+  return clipped.trimEnd() + "…";
+}
+function getArticleExcerpt(article) {
+  const supplied = String(article && article.summary || "").trim();
+  return supplied || truncateArticleExcerpt(article && (article.content || article.body) || "");
+}
+function getArticleSeoDescription(article) {
+  const supplied = String(article && article.summary || "").trim();
+  const source = supplied || article && (article.content || article.body) || "Read this women's football story on WF Pundit.";
+  return truncateArticleExcerpt(source, 155);
+}
+
 function setArticleShareLinks(article) {
   const url = getArticleShareUrl();
   const title = String(article.title || "Women's football news").trim();
-  const summary = String(article.summary || "Read this story on WF Pundit.").trim();
+  const summary = getArticleExcerpt(article) || "Read this story on WF Pundit.";
   const shareText = title + " — " + summary;
   const encodedUrl = encodeURIComponent(url);
   const encodedTitle = encodeURIComponent(title);
@@ -1800,11 +1831,7 @@ async function loadArticle() {
     articleSlug = String(article.slug || articleSlug || "").trim();
 
     document.title = (article.title || "Women's Football News") + " | WF Pundit";
-    const description = String(article.summary || article.content || "Read this women's football story on WF Pundit.")
-      .replace(/<[^>]*>/g, " ")
-      .replace(/\s+/g, " ")
-      .trim()
-      .slice(0, 155);
+    const description = getArticleSeoDescription(article);
     let descriptionTag = document.querySelector('meta[name="description"]');
     if (!descriptionTag) {
       descriptionTag = document.createElement("meta");
@@ -1827,7 +1854,7 @@ async function loadArticle() {
     articleTitle.textContent =
       article.title || "Untitled article";
 
-    articleSummary.textContent = article.summary || "";
+    articleSummary.textContent = getArticleExcerpt(article);
     articleSummary.hidden = !articleSummary.textContent.trim();
     articlePullQuoteText.textContent = article.pull_quote || "";
     articlePullQuote.hidden = !articlePullQuoteText.textContent.trim();

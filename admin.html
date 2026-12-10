@@ -1724,7 +1724,7 @@ body.light .admin-topbar .theme-thumb{transform:translateX(12px)}
     </div>
     <label for="summary">Deck / Standfirst</label>
     <textarea id="summary" rows="3" maxlength="500" placeholder="A concise secondary headline or summary beneath the main headline."></textarea>
-    <p class="editor-help">This is the short introduction readers see beneath the headline. It is not a section heading.</p>
+    <p class="editor-help">Use this as the publisher excerpt / Deck (up to 500 characters). It appears beneath the headline and supplies the SEO meta description. If left blank, WF Pundit derives the preview and SEO description from the opening article text. Since this field exists, you do not need to repeat the Deck in the article body. Google may choose a different search snippet.</p>
     <label for="pullQuote">Pull Quote (Optional)</label>
     <textarea id="pullQuote" rows="3" maxlength="420" placeholder="A memorable quote, key statistic or standout line from the story."></textarea>
     <p class="editor-help">Displayed as a highlighted editorial quote between the article media and the main story.</p>
@@ -4344,13 +4344,21 @@ function renderArticlePreviewBody(target,value){
   flushList();paragraph.push(line);
  });flushParagraph();flushList();
 }
+function getArticlePreviewExcerpt(value,maxLength=155){
+ const clean=String(value||"").replace(/\r\n?/g,"\n").split("\n").map(line=>line.trim()).filter(line=>line&&!/^#{1,3}\s/.test(line)&&!/^>\s?/.test(line)&&!/^[-*]\s+/.test(line)&&!/^\d+\.\s+/.test(line)).join(" ").replace(/!\[([^\]]*)\]\([^)]+\)/g,"$1").replace(/\[([^\]]+)\]\([^)]+\)/g,"$1").replace(/<[^>]*>/g," ").replace(/[*_~`]/g,"").replace(/\s+/g," ").trim();
+ if(clean.length<=maxLength)return clean;
+ let clipped=clean.slice(0,maxLength-1),lastSpace=clipped.lastIndexOf(" ");
+ if(lastSpace>Math.floor(maxLength*.65))clipped=clipped.slice(0,lastSpace);
+ return clipped.trimEnd()+"…";
+}
 function updateArticleWritingPreview(){
  const body=$("content"),title=$("title"),summary=$("summary"),kicker=$("kicker");if(!body)return;
  const text=body.value.trim(),words=text?text.split(/\s+/).length:0,chars=body.value.length;
  const count=$("articleWordCount");if(count)count.textContent=words.toLocaleString()+" words · "+chars.toLocaleString()+" characters";
  const titleNode=$("articlePreviewTitle"),summaryNode=$("articlePreviewSummary"),kickerNode=$("articlePreviewKicker");
  if(titleNode)titleNode.textContent=title?.value.trim()||"Your article headline will appear here";
- if(summaryNode){summaryNode.textContent=summary?.value.trim()||"Your article summary will appear here";summaryNode.hidden=!summary?.value.trim();}
+ const previewExcerpt=summary?.value.trim()||getArticlePreviewExcerpt(body.value);
+ if(summaryNode){summaryNode.textContent=previewExcerpt||"Your article summary will appear here";summaryNode.hidden=!previewExcerpt;}
  if(kickerNode){kickerNode.textContent=kicker?.value.trim()||"WF Pundit";kickerNode.hidden=!kicker?.value.trim();}
  const previewBody=$("articlePreviewBody");if(previewBody){if(text)renderArticlePreviewBody(previewBody,body.value);else{const p=document.createElement("p");p.textContent="Your article text will appear here as you write.";previewBody.replaceChildren(p);}}
 }
