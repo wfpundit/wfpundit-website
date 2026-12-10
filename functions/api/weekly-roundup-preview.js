@@ -72,7 +72,13 @@ export async function onRequestPost({request,env}) {
     const approvalUrl = isDesignTest ? "" : siteUrl+"/api/weekly-roundup-approve?week="+encodeURIComponent(weekKey)+"&token="+encodeURIComponent(token);
     const html = buildWeeklyRoundupEmailHtml({
       articles,
-      period: "Edition for week commencing " + new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", day: "numeric", month: "long", year: "numeric" }).format(new Date(weekKey + "T12:00:00Z")),
+      period: (() => {
+        const monday = new Date(weekKey + "T12:00:00Z");
+        const sunday = new Date(monday); sunday.setUTCDate(sunday.getUTCDate() - 7);
+        const saturday = new Date(monday); saturday.setUTCDate(saturday.getUTCDate() - 1);
+        const fmt = date => new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", day: "numeric", month: "long", year: "numeric" }).format(date);
+        return "Coverage: Sunday " + fmt(sunday) + " – Saturday " + fmt(saturday);
+      })(),
       siteUrl,
       mode: isDesignTest ? "design-test" : "preview",
       approvalUrl,
