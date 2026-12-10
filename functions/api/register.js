@@ -80,7 +80,7 @@ export async function onRequestPost({ request, env }) {
       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     `).bind(
       email, passwordHash, displayName, countryCodeFromRequest(request),
-      acceptedAt, acceptedAt, "1.4", "email"
+      acceptedAt, acceptedAt, "1.5", "email"
     ).run();
 
     const session = await createSession(result.meta.last_row_id, env);
