@@ -735,9 +735,15 @@ body.light-mode .article-reading-progress span{background:linear-gradient(90deg,
 
 
 /* COMPACT PREMIUM AI READER INSIGHTS */
-.article-ai-controls{display:flex;justify-content:flex-end;max-width:760px;margin:14px auto 0}
-.article-ai-visibility{min-height:32px;padding:6px 11px;border:1px solid #5b8fc5;border-radius:7px;background:#173354;color:#eaf4ff;font-size:10px;font-weight:900;letter-spacing:.04em}
-body.light-mode .article-ai-visibility{background:#e8f2ff;color:#174d83;border-color:#a9c6e5}
+.article-ai-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:760px;margin:17px auto 0;padding:9px 11px;border:1px solid color-mix(in srgb,var(--blue) 24%,var(--line));border-radius:11px;background:linear-gradient(110deg,color-mix(in srgb,var(--blue) 9%,var(--panel)),var(--panel) 75%)}
+.article-ai-control-label{color:var(--muted);font-size:9px;font-weight:950;letter-spacing:.13em}
+.article-ai-visibility{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:34px;padding:7px 12px;border:1px solid #5b8fc5;border-radius:8px;background:linear-gradient(135deg,#214c78,#173354);color:#f2f8ff;font-size:10px;font-weight:900;letter-spacing:.035em;box-shadow:0 3px 9px #0002;transition:transform .18s,border-color .18s,box-shadow .18s}
+.article-ai-visibility span{font-size:14px;line-height:1;opacity:.85}
+.article-ai-visibility:hover{transform:translateY(-1px);border-color:var(--cyan);box-shadow:0 5px 14px #0003}
+body.light-mode .article-ai-controls{background:linear-gradient(110deg,#edf5ff,#fff);border-color:#d3e1f1}
+body.light-mode .article-ai-control-label{color:#62758c}
+body.light-mode .article-ai-visibility{background:linear-gradient(135deg,#2869b3,#174d83);color:#fff;border-color:#2869b3}
+@media(max-width:480px){.article-ai-controls{margin-top:13px;padding:8px 9px}.article-ai-visibility{min-height:33px;padding:7px 10px;font-size:9px}}
 .article-question-clear{min-height:30px;padding:6px 10px;border:1px solid var(--line);border-radius:7px;background:transparent;color:var(--muted);font-size:9px;font-weight:900;letter-spacing:.04em}
 .article-question-clear:hover{border-color:var(--cyan);color:var(--cyan)}
 .article-question-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
@@ -809,7 +815,8 @@ body.light-mode .article-ai-summary,body.light-mode .article-suggested-questions
         <div id="articleVideo" class="article-video" hidden></div>
         <figure class="article-pull-quote" id="articlePullQuote" hidden><blockquote id="articlePullQuoteText"></blockquote></figure>
         <div class="article-ai-controls">
-          <button class="article-ai-visibility" id="articleAiVisibilityToggle" type="button" aria-expanded="true" aria-controls="articleAiSummary articleSuggestedQuestions">HIDE AI SUMMARY</button>
+          <span class="article-ai-control-label">AI SUMMARY</span>
+          <button class="article-ai-visibility" id="articleAiVisibilityToggle" type="button" aria-expanded="true" aria-controls="articleAiSummary">Hide summary <span aria-hidden="true">⌄</span></button>
         </div>
         <section class="article-ai-summary" id="articleAiSummary" hidden aria-labelledby="articleAiSummaryTitle">
           <p class="article-ai-eyebrow">WF PUNDIT · READER INSIGHT</p>
@@ -825,6 +832,10 @@ body.light-mode .article-ai-summary,body.light-mode .article-suggested-questions
 
         <div class="article-content" id="articleBody"></div>
 
+        <div class="article-ai-controls article-questions-controls">
+          <span class="article-ai-control-label">READER QUESTIONS</span>
+          <button class="article-ai-visibility" id="articleQuestionsVisibilityToggle" type="button" aria-expanded="true" aria-controls="articleSuggestedQuestions">Hide questions <span aria-hidden="true">⌄</span></button>
+        </div>
         <section class="article-suggested-questions" id="articleSuggestedQuestions" aria-labelledby="articleSuggestedQuestionsTitle">
           <p class="article-ai-eyebrow">ASK WF PUNDIT AI</p>
           <h2 class="article-ai-heading" id="articleSuggestedQuestionsTitle">Questions to explore</h2>
@@ -2018,22 +2029,35 @@ function renderArticleMedia(article){
 }
 
 
-let articleInsightsHidden=false;
+let articleSummaryHidden=false;
+let articleQuestionsHidden=false;
 function applyArticleInsightsVisibility(){
   const summaryPanel=document.getElementById("articleAiSummary");
   const questionsPanel=document.getElementById("articleSuggestedQuestions");
-  const toggle=document.getElementById("articleAiVisibilityToggle");
-  if(summaryPanel)summaryPanel.hidden=articleInsightsHidden;
-  if(questionsPanel)questionsPanel.hidden=articleInsightsHidden;
-  if(toggle){
-    toggle.textContent=articleInsightsHidden?"SHOW AI SUMMARY":"HIDE AI SUMMARY";
-    toggle.setAttribute("aria-expanded",String(!articleInsightsHidden));
+  const summaryToggle=document.getElementById("articleAiVisibilityToggle");
+  const questionsToggle=document.getElementById("articleQuestionsVisibilityToggle");
+  if(summaryPanel)summaryPanel.hidden=articleSummaryHidden;
+  if(questionsPanel)questionsPanel.hidden=articleQuestionsHidden;
+  if(summaryToggle){
+    summaryToggle.innerHTML=articleSummaryHidden?'Show summary <span aria-hidden="true">⌃</span>':'Hide summary <span aria-hidden="true">⌄</span>';
+    summaryToggle.setAttribute("aria-expanded",String(!articleSummaryHidden));
+  }
+  if(questionsToggle){
+    questionsToggle.innerHTML=articleQuestionsHidden?'Show questions <span aria-hidden="true">⌃</span>':'Hide questions <span aria-hidden="true">⌄</span>';
+    questionsToggle.setAttribute("aria-expanded",String(!articleQuestionsHidden));
   }
 }
 const articleAiVisibilityToggle=document.getElementById("articleAiVisibilityToggle");
 if(articleAiVisibilityToggle){
   articleAiVisibilityToggle.addEventListener("click",()=>{
-    articleInsightsHidden=!articleInsightsHidden;
+    articleSummaryHidden=!articleSummaryHidden;
+    applyArticleInsightsVisibility();
+  });
+}
+const articleQuestionsVisibilityToggle=document.getElementById("articleQuestionsVisibilityToggle");
+if(articleQuestionsVisibilityToggle){
+  articleQuestionsVisibilityToggle.addEventListener("click",()=>{
+    articleQuestionsHidden=!articleQuestionsHidden;
     applyArticleInsightsVisibility();
   });
 }
@@ -2050,10 +2074,10 @@ async function loadArticleInsights(article){
   const askClear=document.getElementById("articleQuestionClear");
   if(!summaryPanel||!summaryLoading||!summaryDetails||!summaryBullets||!questionsPanel||!questionList)return;
   const content=String(article.content||"").trim();
-  summaryPanel.hidden=articleInsightsHidden;
+  summaryPanel.hidden=articleSummaryHidden;
   summaryLoading.hidden=false;
   summaryDetails.hidden=true;
-  questionsPanel.hidden=articleInsightsHidden;
+  questionsPanel.hidden=articleQuestionsHidden;
   if(retryButton){retryButton.hidden=true;retryButton.disabled=false;retryButton.textContent="TRY AGAIN";}
   if(content.length<180){
     summaryLoading.textContent="This story does not yet contain enough detail to prepare a reliable AI summary.";
@@ -2132,16 +2156,16 @@ async function loadArticleInsights(article){
         questionList.appendChild(card);
       });
     }
-    questionsPanel.hidden=articleInsightsHidden;
-    summaryPanel.hidden=articleInsightsHidden;
+    questionsPanel.hidden=articleQuestionsHidden;
+    summaryPanel.hidden=articleSummaryHidden;
     if(!bullets.length&&!questions.length)throw new Error("No reader insights were returned.");
     if(retryButton)retryButton.hidden=true;
   }catch(error){
     // Keep the reader-insights area visible and offer a retry without interrupting the article.
-    summaryPanel.hidden=articleInsightsHidden;
+    summaryPanel.hidden=articleSummaryHidden;
     summaryLoading.hidden=false;
     summaryLoading.textContent="The AI summary could not load just now. You can still ask a question below, or try the summary again.";
-    questionsPanel.hidden=articleInsightsHidden;
+    questionsPanel.hidden=articleQuestionsHidden;
     if(retryButton)retryButton.hidden=false;
     console.warn("Article insights unavailable:",error);
   }
