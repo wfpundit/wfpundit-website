@@ -98,7 +98,8 @@ export async function onRequestPost({ request, env }) {
     return json({ success: false, error: "Please submit the preview request again." }, 400);
   }
 
-  if (body?.action !== "send-preview") {
+  const isDesignTest = body?.action === "send-design-test";
+  if (body?.action !== "send-preview" && !isDesignTest) {
     return json({ success: false, error: "Unsupported weekly roundup action." }, 400);
   }
 
@@ -110,7 +111,7 @@ export async function onRequestPost({ request, env }) {
         "Authorization": "Bearer " + env.WEEKLY_ROUNDUP_CRON_SECRET,
         "Content-Type": "application/json"
       },
-      body: JSON.stringify({ trigger: "admin-dashboard" })
+      body: JSON.stringify({ trigger: isDesignTest ? "design-test" : "admin-dashboard" })
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok || !result.success) {
@@ -123,12 +124,15 @@ export async function onRequestPost({ request, env }) {
       success: true,
       alreadyPreviewed: Boolean(result.alreadyPreviewed),
       previewSent: Boolean(result.previewSent),
+      designTestSent: Boolean(result.designTestSent),
       weekKey: result.weekKey,
       articles: Number(result.articles || 0),
       recipient: result.recipient || "support@wfpundit.uk",
-      message: result.alreadyPreviewed
-        ? "A preview has already been generated for this week's edition. Check your WF Pundit Support inbox."
-        : "The private preview has been emailed to support@wfpundit.uk. It has not been sent to subscribers."
+      message: result.designTestSent
+        ? "The updated design test has been emailed to support@wfpundit.uk. It did not change the weekly preview status or send to subscribers."
+        : result.alreadyPreviewed
+          ? "A preview has already been generated for this week's edition. Check your WF Pundit Support inbox."
+          : "The private preview has been emailed to support@wfpundit.uk. It has not been sent to subscribers."
     });
   } catch (error) {
     console.error("Admin weekly roundup preview request failed:", error);
