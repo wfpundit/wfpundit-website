@@ -7,8 +7,8 @@ function escapeHtml(value = "") {
 function cleanText(value = "") {
   return String(value)
     .replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi, " ")
-    .replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style>/gi, " ")
-    .replace(/<[^>]*>/g, " ")
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
     .replace(/&nbsp;/gi, " ")
     .replace(/&amp;/gi, "&")
     .replace(/&quot;/gi, '"')
@@ -16,7 +16,7 @@ function cleanText(value = "") {
     .replace(/&lt;/gi, "<")
     .replace(/&gt;/gi, ">")
     .replace(/\\s+/g, " ")
-    .trim();
+    .replace(/\s+/g, " ")
 }
 
 function safeImage(value) {
