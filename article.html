@@ -754,6 +754,9 @@ body.light-mode .article-reading-progress span{background:linear-gradient(90deg,
 .article-ai-bullets li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--cyan)}
 .article-ai-note{margin:11px 0 0;color:var(--muted);font-size:10px;line-height:1.5}
 .article-ai-loading{margin:11px 0 0;color:var(--muted);font-size:12px}
+.article-ai-retry{display:inline-flex;align-items:center;justify-content:center;min-height:36px;margin-top:12px;padding:7px 13px;border:1px solid #5b8fc5;border-radius:8px;background:#173354;color:#eaf4ff;font-size:11px;font-weight:900;letter-spacing:.04em}
+.article-ai-retry:disabled{opacity:.6;cursor:wait}
+body.light-mode .article-ai-retry{background:#e8f2ff;color:#174d83;border-color:#a9c6e5}
 .article-suggested-questions{margin-top:18px}
 .article-suggested-questions .article-ai-heading{margin-bottom:12px}
 .article-question-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
@@ -820,6 +823,7 @@ body.light-mode .article-ai-details summary,body.light-mode .article-question{ba
             <ul class="article-ai-bullets" id="articleAiSummaryBullets"></ul>
             <p class="article-ai-note">AI-generated from this article. Check the full report for context and detail.</p>
           </details>
+          <button class="article-ai-retry" id="articleAiRetry" type="button" hidden>TRY AGAIN</button>
         </section>
 
         <div class="article-content" id="articleBody"></div>
@@ -2012,15 +2016,22 @@ async function loadArticleInsights(article){
   const summaryLoading=document.getElementById("articleAiSummaryLoading");
   const summaryDetails=document.getElementById("articleAiSummaryDetails");
   const summaryBullets=document.getElementById("articleAiSummaryBullets");
+  const retryButton=document.getElementById("articleAiRetry");
   const questionsPanel=document.getElementById("articleSuggestedQuestions");
   const questionList=document.getElementById("articleQuestionList");
   if(!summaryPanel||!summaryLoading||!summaryDetails||!summaryBullets||!questionsPanel||!questionList)return;
   const content=String(article.content||"").trim();
-  if(content.length<180)return;
   summaryPanel.hidden=false;
   summaryLoading.hidden=false;
   summaryDetails.hidden=true;
   questionsPanel.hidden=true;
+  if(retryButton){retryButton.hidden=true;retryButton.disabled=false;retryButton.textContent="TRY AGAIN";}
+  if(content.length<180){
+    summaryLoading.textContent="This story does not yet contain enough detail to prepare a reliable AI summary.";
+    return;
+  }
+  summaryLoading.textContent="Preparing a concise summary of this story…";
+  if(retryButton)retryButton.onclick=()=>loadArticleInsights(article);
   try{
     const response=await fetch("/api/article-insights",{
       method:"POST",
@@ -2044,11 +2055,14 @@ async function loadArticleInsights(article){
       questions.forEach(item=>{const card=document.createElement("div");card.className="article-question";card.textContent=item.trim();questionList.appendChild(card);});
       questionsPanel.hidden=false;
     }
-    if(!bullets.length&&!questions.length)summaryPanel.hidden=true;
+    if(!bullets.length&&!questions.length)throw new Error("No reader insights were returned.");
+    if(retryButton)retryButton.hidden=true;
   }catch(error){
-    // Reader insights are optional; never interrupt article reading if AI is unavailable.
-    summaryPanel.hidden=true;
-    questionsPanel.hidden=true;
+    // Keep the reader-insights area visible and offer a retry without interrupting the article.
+    summaryPanel.hidden=false;
+    summaryLoading.hidden=false;
+    summaryLoading.textContent="Reader insights are temporarily unavailable. The full article is still ready to read.";
+    if(retryButton)retryButton.hidden=false;
     console.warn("Article insights unavailable:",error);
   }
 }
