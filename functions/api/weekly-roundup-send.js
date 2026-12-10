@@ -2,6 +2,7 @@ import { json } from "./_auth.js";
 import { buildFeedbackSection } from "./_email-feedback.js";
 import { matchesNewsletterArticle } from "./_newsletter.js";
 import { ensureNewsletterSubscribersTable } from "./_newsletter.js";
+import { buildWeeklyRoundupEmailHtml } from "./_weekly-roundup-email.js";
 
 function escapeHtml(value = "") {
   return String(value).replace(/[&<>"']/g, character => ({
@@ -128,47 +129,16 @@ function buildArticleUrl(article, siteUrl) {
   return siteUrl + path;
 }
 
-function buildDigestHtml(articles, period, unsubscribeUrl, siteUrl) {
-  const cards = articles.map(article => {
-    const title = escapeHtml(article.title || "Women's football story");
-    const summary = escapeHtml(articleSummary(article));
-    const category = escapeHtml(article.category || "Women's Football");
-    const image = safeImageUrl(article.image_url);
-    const link = buildArticleUrl(article, siteUrl);
-    return `
-      <tr><td style="padding:0 0 18px">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e4eaf2;border-radius:13px;overflow:hidden;background:#fff">
-          ${image ? `<tr><td><a href="${escapeHtml(link)}"><img src="${escapeHtml(image)}" alt="" width="560" style="display:block;width:100%;max-width:560px;height:auto"></a></td></tr>` : ""}
-          <tr><td style="padding:18px 19px">
-            <div style="font-size:10px;letter-spacing:1.2px;text-transform:uppercase;font-weight:bold;color:#2878dc">${category}</div>
-            <h2 style="font-size:18px;line-height:1.4;margin:8px 0;color:#172033">${title}</h2>
-            <p style="font-size:14px;line-height:1.7;color:#526078;margin:0 0 13px">${summary}</p>
-            <a href="${escapeHtml(link)}" style="display:inline-block;background:linear-gradient(110deg,#1b9fc5,#1769e8);color:#fff;text-decoration:none;font-size:11px;font-weight:800;padding:11px 16px;border-radius:8px;letter-spacing:.25px">READ FULL STORY</a>
-          </td></tr>
-        </table>
-      </td></tr>`;
-  }).join("");
-
-  return `<!doctype html><html lang="en"><body style="margin:0;padding:24px 12px;background:#eef3f9;font-family:Arial,Helvetica,sans-serif;color:#172033">
-    <main style="max-width:620px;margin:0 auto;background:#fff;border:1px solid #e1e8f1;border-radius:18px;padding:27px 24px;box-shadow:0 12px 35px rgba(20,40,70,.07)">
-      <div style="font-size:22px;font-weight:900;letter-spacing:-.5px;color:#142238">wf_pundit <span style="display:inline-block;background:#2878dc;color:#fff;border-radius:50%;width:17px;height:17px;line-height:17px;text-align:center;font-size:11px">✓</span></div>
-      <div style="height:3px;width:44px;background:#2878dc;margin:17px 0 22px"></div>
-      <div style="background:linear-gradient(125deg,#102b4d,#10213a 62%,#173b66);border-radius:14px;padding:27px 23px;color:#fff">
-        <div style="font-size:10px;letter-spacing:2px;font-weight:800;color:#8edcf5">YOUR WEEKLY BRIEFING</div>
-        <h1 style="font-size:27px;line-height:1.2;letter-spacing:-.6px;margin:11px 0 8px;color:#fff">The Weekly Women's Football Roundup</h1>
-        <p style="margin:0;color:#d5e2f3;font-size:13px;line-height:1.6">${escapeHtml(period)}</p>
-      </div>
-      <p style="font-size:14px;line-height:1.7;color:#42536a;margin:22px 0">Here are the latest stories published on WF Pundit over the past week, brought together in one quick read.</p>
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${cards}</table>
-      <p style="font-size:13px;line-height:1.7;color:#526078;margin:4px 0 20px">Thank you for reading WF Pundit. Women's football. Every story matters.</p>
-      ${buildFeedbackSection()}
-      <div style="border-top:1px solid #e5eaf1;padding-top:16px;text-align:center;font-size:11px;line-height:1.7;color:#718096">
-        <strong style="color:#172033">WF Pundit</strong><br>
-        Questions or feedback? <a href="mailto:support@wfpundit.uk" style="color:#2878dc">support@wfpundit.uk</a><br>
-        You receive this email because you enabled the Weekly Women's Football Roundup.<br>
-        <a href="${escapeHtml(unsubscribeUrl)}" style="color:#2878dc;text-decoration:underline">Unsubscribe from WF Pundit emails</a>
-      </div>
-    </main></body></html>`;
+function buildDigestHtml(articles, period, unsubscribeUrl, siteUrl, firstName = "") {
+  return buildWeeklyRoundupEmailHtml({
+    articles,
+    period,
+    unsubscribeUrl,
+    siteUrl,
+    firstName,
+    mode: "subscriber",
+    feedbackHtml: buildFeedbackSection()
+  });
 }
 
 async function sendDigestEmail(env, subscriber, articles, period, siteUrl) {
@@ -176,7 +146,7 @@ async function sendDigestEmail(env, subscriber, articles, period, siteUrl) {
   const firstName = String(subscriber.first_name || "").trim().split(/\s+/)[0] || "there";
   const token = await createUnsubscribeToken(email, env);
   const unsubscribeUrl = siteUrl + "/api/newsletter-unsubscribe?token=" + encodeURIComponent(token);
-  const htmlContent = buildDigestHtml(articles, period, unsubscribeUrl, siteUrl);
+  const htmlContent = buildDigestHtml(articles, period, unsubscribeUrl, siteUrl, firstName);
   const textStories = articles.map(article =>
     (article.title || "Women's football story") + "\n" +
     articleSummary(article) + "\n" +
@@ -194,10 +164,7 @@ async function sendDigestEmail(env, subscriber, articles, period, siteUrl) {
       to: [email],
       reply_to: "support@wfpundit.uk",
       subject: "Your Weekly Women's Football Roundup | WF Pundit",
-      html: htmlContent.replace(
-        "<p style=\"font-size:14px;line-height:1.7;color:#42536a;margin:22px 0\">Here are the latest stories published on WF Pundit over the past week, brought together in one quick read.</p>",
-        "<p style=\"font-size:14px;line-height:1.7;color:#42536a;margin:22px 0\">Hello " + escapeHtml(firstName) + ", here are the latest stories published on WF Pundit over the past week, brought together in one quick read.</p>"
-      ),
+      html: htmlContent,
       text: "Hello " + firstName + ",\n\nYour weekly women's football roundup (" +
         period + ").\n\n" + textStories +
         "\n\nWF Pundit — Women's football. Every story matters.\n" +

@@ -14,6 +14,7 @@ function ukWeekKey(now = new Date()) {
     Number(values.month) - 1,
     Number(values.day)
   ));
+  if (date.getUTCDay() === 0) date.setUTCDate(date.getUTCDate() + 1);
   const day = date.getUTCDay();
   date.setUTCDate(date.getUTCDate() - ((day + 6) % 7));
   return date.toISOString().slice(0, 10);
@@ -70,7 +71,7 @@ export async function onRequestGet({ request, env }) {
       eligibleSubscribers: Number(subscribers?.total || 0),
       publishedStories: Number(stories?.total || 0),
       previewRecipient: "support@wfpundit.uk",
-      previewTime: "Monday 07:00 Europe/London",
+      previewTime: "Sunday 18:00 Europe/London (automatic private preview)",
       sendTime: "Monday 09:00 Europe/London",
       approvalRequired: true
     });

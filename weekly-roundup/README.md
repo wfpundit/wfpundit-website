@@ -1,6 +1,6 @@
 # WF Pundit Weekly Roundup
 
-This separate Cloudflare Worker triggers the email-only weekly roundup every Monday at 09:00 Europe/London time. A private admin preview is generated at 07:00 Europe/London.
+This separate Cloudflare Worker triggers the email-only weekly roundup every Monday at 09:00 Europe/London time. A private admin preview is generated automatically on Sunday at 18:00 Europe/London, ahead of Monday’s subscriber delivery. A Monday 07:00 UK-time fallback remains in place if the Sunday run did not create the preview.
 
 ## What it sends
 
