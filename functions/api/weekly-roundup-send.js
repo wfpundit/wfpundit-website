@@ -104,13 +104,21 @@ function safeImageUrl(value) {
   }
 }
 
+function buildArticleUrl(article, siteUrl) {
+  const slug = String(article.slug || "").trim();
+  const path = slug
+    ? "/article?slug=" + encodeURIComponent(slug)
+    : "/article?id=" + encodeURIComponent(article.id);
+  return siteUrl + path;
+}
+
 function buildDigestHtml(articles, period, unsubscribeUrl, siteUrl) {
   const cards = articles.map(article => {
     const title = escapeHtml(article.title || "Women's football story");
     const summary = escapeHtml(articleSummary(article));
     const category = escapeHtml(article.category || "Women's Football");
     const image = safeImageUrl(article.image_url);
-    const link = siteUrl + "/article.html?id=" + encodeURIComponent(article.id);
+    const link = buildArticleUrl(article, siteUrl);
     return `
       <tr><td style="padding:0 0 18px">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e5eaf1;border-radius:10px;overflow:hidden">
@@ -156,7 +164,7 @@ async function sendDigestEmail(env, subscriber, articles, period, siteUrl) {
   const textStories = articles.map(article =>
     (article.title || "Women's football story") + "\n" +
     articleSummary(article) + "\n" +
-    siteUrl + "/article.html?id=" + encodeURIComponent(article.id)
+    buildArticleUrl(article, siteUrl)
   ).join("\n\n");
 
   const response = await fetch("https://api.resend.com/emails", {
