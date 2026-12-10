@@ -234,7 +234,7 @@ export async function onRequestPost({ request, env }) {
     }
 
     const articlesResult = await env.DB.prepare(`
-      SELECT id, title, summary, content, category, image_url, created_at
+      SELECT id, slug, title, summary, content, category, image_url, created_at
       FROM articles
       WHERE status = 'published' AND created_at >= ? AND created_at <= ?
       ORDER BY created_at DESC
