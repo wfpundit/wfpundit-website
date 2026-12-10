@@ -757,15 +757,24 @@ body.light-mode .article-reading-progress span{background:linear-gradient(90deg,
 .article-ai-retry{display:inline-flex;align-items:center;justify-content:center;min-height:36px;margin-top:12px;padding:7px 13px;border:1px solid #5b8fc5;border-radius:8px;background:#173354;color:#eaf4ff;font-size:11px;font-weight:900;letter-spacing:.04em}
 .article-ai-retry:disabled{opacity:.6;cursor:wait}
 body.light-mode .article-ai-retry{background:#e8f2ff;color:#174d83;border-color:#a9c6e5}
-.article-suggested-questions{margin-top:18px}
-.article-suggested-questions .article-ai-heading{margin-bottom:12px}
-.article-question-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.article-question{min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel-soft);color:var(--text);font-size:12px;font-weight:750;line-height:1.5}
+.article-suggested-questions{margin-top:22px}
+.article-suggested-questions .article-ai-heading{margin-bottom:5px}
+.article-question-intro{margin:0 0 14px;color:var(--muted);font-size:12px;line-height:1.6}
+.article-question-list{display:grid;grid-template-columns:1fr;gap:9px}
+.article-question{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:var(--panel-soft);color:var(--text)}
+.article-question details{width:100%}
+.article-question summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 15px;cursor:pointer;list-style:none;font-size:13px;font-weight:800;line-height:1.5}
+.article-question summary::-webkit-details-marker{display:none}
+.article-question summary:after{content:"+";flex:0 0 25px;display:grid;place-items:center;width:25px;height:25px;border:1px solid var(--line);border-radius:50%;color:var(--cyan);font-size:18px;font-weight:500}
+.article-question details[open] summary:after{content:"−"}
+.article-question-answer{padding:0 15px 15px;color:var(--muted);font-size:12px;line-height:1.75}
+.article-question-answer strong{color:var(--text)}
 body.light-mode .article-ai-summary,body.light-mode .article-suggested-questions{background:linear-gradient(135deg,#edf5ff,#fff);border-color:#c4d8ee}
 body.light-mode .article-ai-details summary,body.light-mode .article-question{background:#fff}
 @media(max-width:600px){
  .article-ai-summary,.article-suggested-questions{margin-top:18px;padding:15px}
- .article-question-list{grid-template-columns:1fr}
+ .article-question summary{padding:13px;font-size:12px}
+ .article-question-answer{padding:0 13px 13px}
  .article-ai-heading{font-size:15px}
 }
 
@@ -831,8 +840,9 @@ body.light-mode .article-ai-details summary,body.light-mode .article-question{ba
         <section class="article-suggested-questions" id="articleSuggestedQuestions" hidden aria-labelledby="articleSuggestedQuestionsTitle">
           <p class="article-ai-eyebrow">GO DEEPER</p>
           <h2 class="article-ai-heading" id="articleSuggestedQuestionsTitle">Questions to explore</h2>
+          <p class="article-question-intro">Explore the key details behind this story. Open a question to read its answer.</p>
           <div class="article-question-list" id="articleQuestionList"></div>
-          <p class="article-ai-note">AI-generated reading prompts based on this story.</p>
+          <p class="article-ai-note">Answers are generated from the published article and may not cover information outside it.</p>
         </section>
 
 
@@ -2041,7 +2051,12 @@ async function loadArticleInsights(article){
     });
     const result=await readJsonResponse(response);
     const bullets=Array.isArray(result.summary)?result.summary.filter(item=>typeof item==="string"&&item.trim()).slice(0,5):[];
-    const questions=Array.isArray(result.questions)?result.questions.filter(item=>typeof item==="string"&&item.trim()).slice(0,4):[];
+    const questions=Array.isArray(result.questions)?result.questions.map(item=>{
+      if(typeof item==="string")return null;
+      const question=String(item?.question||"").trim();
+      const answer=String(item?.answer||"").trim();
+      return question&&answer?{question,answer}:null;
+    }).filter(Boolean).slice(0,3):[];
     if(bullets.length){
       summaryBullets.replaceChildren();
       bullets.forEach(item=>{const li=document.createElement("li");li.textContent=item.trim();summaryBullets.appendChild(li);});
@@ -2052,7 +2067,19 @@ async function loadArticleInsights(article){
     }
     if(questions.length){
       questionList.replaceChildren();
-      questions.forEach(item=>{const card=document.createElement("div");card.className="article-question";card.textContent=item.trim();questionList.appendChild(card);});
+      questions.forEach((item,index)=>{
+        const card=document.createElement("div");
+        card.className="article-question";
+        const details=document.createElement("details");
+        const summary=document.createElement("summary");
+        summary.textContent=item.question;
+        const answer=document.createElement("div");
+        answer.className="article-question-answer";
+        answer.textContent=item.answer;
+        details.append(summary,answer);
+        card.appendChild(details);
+        questionList.appendChild(card);
+      });
       questionsPanel.hidden=false;
     }
     if(!bullets.length&&!questions.length)throw new Error("No reader insights were returned.");
