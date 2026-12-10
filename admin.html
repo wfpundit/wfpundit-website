@@ -1547,12 +1547,12 @@ body.light .admin-topbar .theme-thumb{transform:translateX(12px)}
 #weeklyRoundupPanel .newsletter-stat span{font-size:10px;font-weight:750}
 #weeklyRoundupPanel .newsletter-warning{border:1px solid rgba(49,167,207,.2);border-left:3px solid #27b6d6;background:rgba(39,153,205,.075);color:var(--muted)}
 #weeklyRoundupPanel .actions{align-items:center;justify-content:space-between;gap:12px;padding:14px;border:1px solid var(--border);border-radius:13px;background:rgba(5,16,31,.16)}
-#generateWeeklyRoundupPreviewButton{min-height:46px;padding:12px 19px;border:1px solid #62b9f2;border-radius:10px;background:linear-gradient(120deg,#1b9fc5,#1769e8 70%,#1949a1);box-shadow:0 8px 22px rgba(23,105,232,.23);font-size:11px;letter-spacing:.045em}
+.roundup-action-buttons{display:flex;flex-wrap:wrap;gap:9px;min-width:0}.roundup-action-buttons button{min-height:46px;padding:12px 17px;font-size:11px;letter-spacing:.035em}#generateWeeklyRoundupPreviewButton{min-height:46px;padding:12px 19px;border:1px solid #62b9f2;border-radius:10px;background:linear-gradient(120deg,#1b9fc5,#1769e8 70%,#1949a1);box-shadow:0 8px 22px rgba(23,105,232,.23);font-size:11px;letter-spacing:.045em}#sendWeeklyRoundupDesignTestButton{border:1px solid var(--border);background:linear-gradient(135deg,#526579,#35465c)}
 #weeklyRoundupSendState{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:800}
 #weeklyRoundupSendState:before{content:"";width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#e2a63a;box-shadow:0 0 0 4px rgba(226,166,58,.12)}
 #weeklyRoundupStatus{margin:12px 2px 0;padding:10px 12px;border-radius:9px;background:rgba(100,145,195,.055);font-size:11px;line-height:1.65}
 body.light #weeklyRoundupPanel .actions{background:rgba(40,120,232,.035)}
-@media(max-width:620px){.roundup-workflow{grid-template-columns:1fr;gap:8px;margin:15px 0}.roundup-workflow-step{padding:11px}#weeklyRoundupPanel .newsletter-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#weeklyRoundupPanel .newsletter-stat{min-height:82px;padding:12px}#weeklyRoundupPanel .newsletter-stats-toolbar{align-items:flex-start}#weeklyRoundupPanel .newsletter-stats-toolbar>button{width:100%}#weeklyRoundupPanel .actions{align-items:stretch}#generateWeeklyRoundupPreviewButton{width:100%}}
+@media(max-width:620px){.roundup-workflow{grid-template-columns:1fr;gap:8px;margin:15px 0}.roundup-workflow-step{padding:11px}#weeklyRoundupPanel .newsletter-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#weeklyRoundupPanel .newsletter-stat{min-height:82px;padding:12px}#weeklyRoundupPanel .newsletter-stats-toolbar{align-items:flex-start}#weeklyRoundupPanel .newsletter-stats-toolbar>button{width:100%}#weeklyRoundupPanel .actions{align-items:stretch}.roundup-action-buttons{display:grid;grid-template-columns:1fr}#generateWeeklyRoundupPreviewButton,#sendWeeklyRoundupDesignTestButton{width:100%}}
 
 </style>
 </head>
@@ -1976,7 +1976,10 @@ Official Club Website — https://example.com"></textarea>
     The private preview is emailed to support@wfpundit.uk. Generating it does not send anything to subscribers. Subscriber delivery remains scheduled for Monday at 9:00 a.m. UK time and only happens after you confirm approval from the preview email.
   </div>
   <div class="actions">
-    <button type="button" id="generateWeeklyRoundupPreviewButton">GENERATE PRIVATE PREVIEW</button>
+    <div class="roundup-action-buttons">
+      <button type="button" id="generateWeeklyRoundupPreviewButton">GENERATE PRIVATE PREVIEW</button>
+      <button type="button" class="secondary" id="sendWeeklyRoundupDesignTestButton">SEND DESIGN TEST</button>
+    </div>
     <span class="muted" id="weeklyRoundupSendState">Subscriber send: not yet checked</span>
   </div>
   <p id="weeklyRoundupStatus" role="status" aria-live="polite" class="muted">Loading weekly roundup status…</p>
@@ -4354,6 +4357,27 @@ async function loadWeeklyRoundupStatus(){
   }finally{if(refresh)refresh.disabled=false;}
 }
 $("refreshWeeklyRoundupButton")?.addEventListener("click",loadWeeklyRoundupStatus);
+$("sendWeeklyRoundupDesignTestButton")?.addEventListener("click",async()=>{
+  const button=$("sendWeeklyRoundupDesignTestButton"),status=$("weeklyRoundupStatus");
+  if(!adminSessionReady)return;
+  if(!confirm("Send a design-only test of the latest Weekly Roundup email to support@wfpundit.uk? This will not create an approval link, change the weekly preview status, or email subscribers."))return;
+  button.disabled=true;button.textContent="SENDING DESIGN TEST…";
+  status.textContent="Preparing the design-only test email…";
+  try{
+    const response=await fetch("/api/admin/weekly-roundup",{
+      method:"POST",credentials:"same-origin",cache:"no-store",
+      headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body:JSON.stringify({action:"send-design-test"})
+    });
+    const result=await response.json();
+    if(!response.ok||!result.success)throw new Error(result.error||"Design test failed.");
+    status.textContent=result.message||"Design test emailed to support@wfpundit.uk.";
+  }catch(error){
+    status.textContent=error.message||"Could not send the design test.";
+  }finally{
+    button.disabled=false;button.textContent="SEND DESIGN TEST";
+  }
+});
 $("generateWeeklyRoundupPreviewButton")?.addEventListener("click",async()=>{
   const button=$("generateWeeklyRoundupPreviewButton"),status=$("weeklyRoundupStatus");
   if(!adminSessionReady)return;
