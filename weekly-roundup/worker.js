@@ -15,7 +15,7 @@ export default {
       return Response.json({
         success: true,
         worker: "WF Pundit Weekly Roundup",
-        preview: "Sunday 18:00 Europe/London",
+        privateRoundupEmail: "Sunday 00:00 Europe/London",
         subscriberSend: "Monday 09:00 Europe/London",
         approvalRequired: true
       });
@@ -30,8 +30,8 @@ export default {
         return;
       }
       const local = londonParts(controller.scheduledTime);
-      const isSundayPreview = local.weekday === "Sunday" && local.hour === "18";
-      const isMondayFallbackPreview = local.weekday === "Monday" && local.hour === "07";
+      const isSundayPreview = local.weekday === "Sunday" && local.hour === "00";
+      const isMondayFallbackPreview = false;
       const endpoint = isSundayPreview || isMondayFallbackPreview ? PREVIEW_ENDPOINT
         : local.weekday === "Monday" && local.hour === "09" ? SEND_ENDPOINT : null;
       if (!endpoint) return;
@@ -46,7 +46,7 @@ export default {
             trigger: "scheduled",
             scheduledTime: controller.scheduledTime,
             londonLocalTime: local.weekday + " " + local.hour + ":00",
-          previewReason: isSundayPreview ? "sunday-evening-preparation" : isMondayFallbackPreview ? "monday-fallback" : undefined
+          previewReason: isSundayPreview ? "sunday-midnight-weekly-roundup" : undefined
           })
         });
         const result = await response.text();
