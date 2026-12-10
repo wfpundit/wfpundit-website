@@ -1554,6 +1554,27 @@ body.light .admin-topbar .theme-thumb{transform:translateX(12px)}
 body.light #weeklyRoundupPanel .actions{background:rgba(40,120,232,.035)}
 @media(max-width:620px){.roundup-workflow{grid-template-columns:1fr;gap:8px;margin:15px 0}.roundup-workflow-step{padding:11px}#weeklyRoundupPanel .newsletter-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#weeklyRoundupPanel .newsletter-stat{min-height:82px;padding:12px}#weeklyRoundupPanel .newsletter-stats-toolbar{align-items:flex-start}#weeklyRoundupPanel .newsletter-stats-toolbar>button{width:100%}#weeklyRoundupPanel .actions{align-items:stretch}.roundup-action-buttons{display:grid;grid-template-columns:1fr}#generateWeeklyRoundupPreviewButton,#sendWeeklyRoundupDesignTestButton{width:100%}}
 
+
+/* INTERNAL LINKING ASSISTANT */
+.internal-link-assistant{margin:18px 0 24px;padding:17px;border:1px solid rgba(65,145,235,.28);border-radius:15px;background:linear-gradient(145deg,rgba(40,120,232,.09),rgba(40,120,232,.025));}
+.internal-link-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.internal-link-kicker{display:block;margin-bottom:6px;color:#42b8e8;font-size:10px;font-weight:950;letter-spacing:.13em;text-transform:uppercase}
+.internal-link-head h3{margin:0;color:var(--text);font-size:17px;font-weight:900;letter-spacing:-.025em}
+.internal-link-head p{margin:7px 0 0;color:var(--muted);font-size:12px;line-height:1.6;max-width:620px}
+.internal-link-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.internal-link-controls input{flex:1 1 190px;min-width:0;padding:10px 12px;font-size:13px}
+.internal-link-controls button{min-height:40px}
+.internal-link-tip{margin:10px 0 0;color:var(--muted);font-size:11px;line-height:1.55}
+.internal-link-results{display:grid;gap:9px;margin-top:13px}
+.internal-link-card{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--border);border-radius:11px;background:var(--input-bg)}
+.internal-link-card-main{min-width:0;flex:1}
+.internal-link-card h4{margin:0;color:var(--text);font-size:13px;line-height:1.45;font-weight:850}
+.internal-link-meta{margin-top:5px;color:var(--muted);font-size:10px;line-height:1.45}
+.internal-link-excerpt{margin:7px 0 0;color:var(--muted);font-size:11px;line-height:1.55}
+.internal-link-card button{flex:0 0 auto;min-height:35px;padding:8px 10px;font-size:11px}
+.internal-link-empty{padding:14px;border:1px dashed var(--border);border-radius:10px;color:var(--muted);font-size:12px;line-height:1.6}
+@media(max-width:520px){.internal-link-assistant{padding:13px}.internal-link-card{flex-direction:column}.internal-link-card button{width:100%}.internal-link-controls button{width:100%}}
+
 </style>
 </head>
 
@@ -1782,6 +1803,25 @@ body.light #weeklyRoundupPanel .actions{background:rgba(40,120,232,.035)}
       <div class="preview-body" id="articlePreviewBody"><p>Your article text will appear here as you write.</p></div>
     </section>
     <textarea id="content" rows="12" placeholder="Write your article here..."></textarea>
+
+    <section class="internal-link-assistant" aria-labelledby="internalLinkHeading">
+      <div class="internal-link-head">
+        <div>
+          <span class="internal-link-kicker">SEO EDITORIAL TOOL</span>
+          <h3 id="internalLinkHeading">Internal Linking Assistant</h3>
+          <p>Discover relevant published WF Pundit stories and connect your coverage. Suggestions are ranked using your headline, article text and category.</p>
+        </div>
+      </div>
+      <div class="internal-link-controls">
+        <input id="internalLinkSearch" type="search" placeholder="Filter suggested stories…" aria-label="Filter internal link suggestions">
+        <button type="button" id="findInternalLinksButton">Find related stories</button>
+        <button type="button" class="secondary" id="refreshInternalLinksButton">Refresh</button>
+      </div>
+      <p class="internal-link-tip">Tip: select descriptive words in your article first, then choose “Insert link”. If no text is selected, the story headline will be inserted as the link at your cursor.</p>
+      <div id="internalLinkStatus" class="internal-link-tip" role="status" aria-live="polite">Ready when you are. Find related stories to get started.</div>
+      <div id="internalLinkResults" class="internal-link-results"></div>
+    </section>
+
 
     <label for="source">News Sources (Maximum 4)</label>
     <textarea id="source" rows="5" maxlength="12000" placeholder="BBC Sport — https://www.bbc.com/sport
@@ -3910,6 +3950,105 @@ document.querySelectorAll("[data-link-editor]").forEach(button => {
     insertLinkAtSelection($(button.dataset.linkEditor));
   });
 });
+
+
+/* INTERNAL LINKING ASSISTANT */
+let internalLinkArticlesCache = [];
+let internalLinkSuggestions = [];
+function internalLinkTokens(value) {
+  const stop = new Set(["about","after","again","against","also","been","before","being","between","could","from","have","into","just","more","most","other","over","same","should","some","such","than","that","their","them","there","these","they","this","those","through","under","very","were","what","when","where","which","while","with","would","your","women","womens","football","club","team","league","news","report"]);
+  return [...new Set(String(value||"").toLowerCase().normalize("NFKD").replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(word=>word.length>2&&!stop.has(word)))];
+}
+function internalLinkScore(article, tokens, category) {
+  const title=String(article.title||"").toLowerCase();
+  const summary=String(article.summary||"").toLowerCase();
+  const content=String(article.content||"").toLowerCase();
+  const articleCategory=String(article.category||"").toLowerCase();
+  let score=0,matched=0;
+  for(const token of tokens){
+    if(title.includes(token)){score+=5;matched++;}
+    else if(summary.includes(token)){score+=2;matched++;}
+    else if(content.includes(token)){score+=0.5;matched++;}
+  }
+  if(category && articleCategory===String(category).toLowerCase())score+=4;
+  return {score,matched};
+}
+function internalLinkDate(value){
+  if(!value)return "Published story";
+  const date=new Date(value);
+  return Number.isNaN(date.getTime())?"Published story":new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short",year:"numeric"}).format(date);
+}
+function renderInternalLinkSuggestions(){
+  const results=$("internalLinkResults"),status=$("internalLinkStatus");
+  if(!results)return;
+  const query=String($("internalLinkSearch")?.value||"").trim().toLowerCase();
+  const shown=internalLinkSuggestions.filter(article=>!query||[article.title,article.summary,article.category].join(" ").toLowerCase().includes(query));
+  results.replaceChildren();
+  if(!shown.length){
+    const empty=document.createElement("div");empty.className="internal-link-empty";
+    empty.textContent=query?"No suggested stories match that filter. Try another team, player or competition.":"No relevant published stories found yet. Try a broader headline or category.";
+    results.appendChild(empty);return;
+  }
+  shown.forEach(article=>{
+    const card=document.createElement("article");card.className="internal-link-card";
+    const main=document.createElement("div");main.className="internal-link-card-main";
+    const title=document.createElement("h4");title.textContent=article.title||"Untitled story";
+    const meta=document.createElement("div");meta.className="internal-link-meta";
+    meta.textContent=[article.category||"Women's Football",internalLinkDate(article.created_at)].join(" · ");
+    const excerpt=document.createElement("p");excerpt.className="internal-link-excerpt";
+    excerpt.textContent=String(article.summary||article.content||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,150)||"Open this related WF Pundit story.";
+    main.append(title,meta,excerpt);
+    const insert=document.createElement("button");insert.type="button";insert.textContent="Insert link";
+    insert.addEventListener("click",()=>insertInternalArticleLink(article));
+    card.append(main,insert);results.appendChild(card);
+  });
+  if(status)status.textContent=shown.length+" relevant published "+(shown.length===1?"story":"stories")+" shown.";
+}
+function insertInternalArticleLink(article){
+  const field=$("content");if(!field||!article)return;
+  const slug=String(article.slug||"").trim();
+  if(!slug){showMessage("This published story has no valid URL slug.",true);return;}
+  const url="https://www.wfpundit.uk/article?slug="+encodeURIComponent(slug);
+  const start=field.selectionStart,end=field.selectionEnd;
+  const selected=start!==end?field.value.slice(start,end).trim():"";
+  const anchor=selected||String(article.title||"Related WF Pundit story").trim();
+  if(!anchor){showMessage("Select descriptive words or choose a story with a headline.",true);return;}
+  const markdown="["+anchor.replace(/[\[\]]/g,"").trim()+"]("+url+")";
+  field.setRangeText(markdown,start,end,"end");
+  field.focus();
+  field.dispatchEvent(new Event("input",{bubbles:true}));
+  showMessage("Internal link inserted. Check that the anchor text reads naturally in your paragraph.");
+}
+async function loadInternalLinkSuggestions(){
+  const status=$("internalLinkStatus"),button=$("findInternalLinksButton"),refresh=$("refreshInternalLinksButton");
+  if(!status)return;
+  if(!adminSessionReady){status.textContent="Administrator access is required to search published stories.";return;}
+  if(button)button.disabled=true;if(refresh)refresh.disabled=true;
+  status.textContent="Finding relevant published WF Pundit stories…";
+  try{
+    const response=await fetch("/api/admin/articles",{method:"GET",credentials:"same-origin",cache:"no-store"});
+    const result=await response.json();
+    if(!response.ok||!result.success)throw new Error(result.error||"Unable to load published stories.");
+    internalLinkArticlesCache=(result.articles||[]).filter(article=>article.status==="published"&&String(article.slug||"").trim()&&String(article.id)!==String($("articleId")?.value||""));
+    const sourceText=[$("title")?.value,$("summary")?.value,$("content")?.value].join(" ");
+    const tokens=internalLinkTokens(sourceText);
+    const category=$("category")?.value||"";
+    const ranked=internalLinkArticlesCache.map(article=>({...article,_linkRank:internalLinkScore(article,tokens,category)}))
+      .filter(article=>article._linkRank.matched>=1||String(article.category||"").toLowerCase()===category.toLowerCase())
+      .sort((a,b)=>b._linkRank.score-a._linkRank.score||new Date(b.created_at||0)-new Date(a.created_at||0));
+    internalLinkSuggestions=ranked.slice(0,8);
+    if(!internalLinkSuggestions.length){
+      internalLinkSuggestions=internalLinkArticlesCache.slice().sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0)).slice(0,5);
+    }
+    renderInternalLinkSuggestions();
+    if(!internalLinkSuggestions.length)status.textContent="No other published stories are available to link yet.";
+    else status.textContent="Found "+internalLinkSuggestions.length+" suggestions from "+internalLinkArticlesCache.length+" published stories. Review relevance before inserting.";
+  }catch(error){status.textContent=error.message||"Unable to find related stories.";}
+  finally{if(button)button.disabled=false;if(refresh)refresh.disabled=false;}
+}
+$("findInternalLinksButton")?.addEventListener("click",loadInternalLinkSuggestions);
+$("refreshInternalLinksButton")?.addEventListener("click",loadInternalLinkSuggestions);
+$("internalLinkSearch")?.addEventListener("input",renderInternalLinkSuggestions);
 
 function setNewsletterStatus(text, isError = false) {
   newsletterStatus.textContent = text;
