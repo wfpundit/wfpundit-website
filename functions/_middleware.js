@@ -71,6 +71,20 @@ export async function onRequest({ request, env, next }) {
     });
   }
 
+  // Keep reader account utilities out of search results. These routes are
+  // still reachable by readers, but must not be indexed or cached publicly.
+  if (/^\\/(?:account|dashboard|settings|reset-password)(?:\\.html)?\\/?$/i.test(url.pathname)) {
+    const utilityResponse = await next();
+    const utilityHeaders = new Headers(utilityResponse.headers);
+    utilityHeaders.set("X-Robots-Tag", "noindex, nofollow");
+    utilityHeaders.set("Cache-Control", "private, no-store");
+    return new Response(utilityResponse.body, {
+      status: utilityResponse.status,
+      statusText: utilityResponse.statusText,
+      headers: utilityHeaders
+    });
+  }
+
   // Give article pages crawlable, article-specific metadata before the
   // browser or social crawler receives the HTML.
   const requestedSlug = String(url.searchParams.get("slug") || "").trim();
