@@ -1469,6 +1469,65 @@ body.light .admin-topbar .theme-thumb{transform:translateX(12px)}
       .media-upload-simple > summary { padding:12px; flex-wrap:wrap; }
       .media-upload-simple > summary span { order:3; width:100%; margin:0; text-align:left; }
     }
+
+    /* Three-column media workspace: keep the upload tools compact and side by side */
+    .media-studio > .media-upload-simple {
+      display:block;
+      min-width:0;
+      margin:8px 0;
+    }
+    .media-studio {
+      --media-gap:12px;
+    }
+    .media-studio > .media-upload-simple:nth-of-type(1),
+    .media-studio > .media-upload-simple:nth-of-type(2),
+    .media-studio > .media-upload-simple:nth-of-type(3) {
+      box-sizing:border-box;
+    }
+    @media (min-width:760px) {
+      .media-studio {
+        display:grid;
+        grid-template-columns:repeat(3,minmax(0,1fr));
+        gap:var(--media-gap);
+        align-items:start;
+      }
+      .media-studio > .media-studio-heading,
+      .media-studio > .media-library {
+        grid-column:1 / -1;
+      }
+      .media-studio > .media-upload-simple {
+        margin:0;
+        height:100%;
+      }
+      .media-studio > .media-upload-simple[open] {
+        height:auto;
+      }
+      .media-studio > .media-upload-simple > summary {
+        min-height:48px;
+        box-sizing:border-box;
+      }
+      .media-studio > .media-upload-simple[open] > :not(summary) {
+        max-width:calc(100% - 30px);
+      }
+      .media-studio > .media-upload-simple input[type="url"],
+      .media-studio > .media-upload-simple input[type="file"] {
+        width:100%;
+        min-width:0;
+        box-sizing:border-box;
+      }
+      .media-studio > .media-upload-simple .actions button {
+        max-width:100%;
+        white-space:normal;
+      }
+    }
+    @media (max-width:759px) {
+      .media-studio {
+        display:block;
+      }
+      .media-studio > .media-upload-simple {
+        margin:8px 0;
+      }
+    }
 </style>
 </head>
 
