@@ -6,17 +6,17 @@ function escapeHtml(value = "") {
 
 function cleanText(value = "") {
   return String(value)
-    .replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi, " ")
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
     .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]*>/g, " ")
     .replace(/&nbsp;/gi, " ")
     .replace(/&amp;/gi, "&")
-    .replace(/&quot;/gi, '"')
+    .replace(/&quot;/gi, '" '.trim())
     .replace(/&#39;|&apos;/gi, "'")
     .replace(/&lt;/gi, "<")
     .replace(/&gt;/gi, ">")
-    .replace(/\\s+/g, " ")
     .replace(/\s+/g, " ")
+    .trim();
 }
 
 function safeImage(value) {
