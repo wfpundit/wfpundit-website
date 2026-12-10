@@ -66,21 +66,21 @@ export async function onRequestPost({request,env}) {
     const token = await approvalToken(weekKey,env);
     const approvalUrl = siteUrl+"/api/weekly-roundup-approve?week="+encodeURIComponent(weekKey)+"&token="+encodeURIComponent(token);
     const rows = articles.length ? articles.map(a=>`
-      <tr><td style="padding:14px 0;border-bottom:1px solid #e6ebf2">
+      <tr><td style="padding:16px 0;border-bottom:1px solid #e6ebf2">
         <div style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#2878dc;font-weight:bold">${esc(a.category||"Women's Football")}</div>
         <h3 style="margin:6px 0;color:#172033;font-size:17px">${esc(a.title||"Women's football story")}</h3>
         <p style="margin:0;color:#526078;font-size:13px;line-height:1.65">${esc(summary(a))}</p>
       </td></tr>`).join("") : '<tr><td style="padding:18px 0;color:#526078">No published stories were found in the last seven days. No subscriber email will be sent for an empty roundup.</td></tr>';
-    const html = `<!doctype html><html><body style="margin:0;padding:24px 12px;background:#f3f6fa;font-family:Arial,sans-serif;color:#172033">
-      <main style="max-width:620px;margin:auto;background:#fff;padding:28px;border-radius:14px">
-      <div style="font-size:20px;font-weight:900">wf_pundit <span style="color:#2878dc">✓</span></div>
-      <div style="margin:20px 0;padding:22px;background:#0c1c33;color:#fff;border-radius:10px">
-      <div style="font-size:10px;letter-spacing:2px;color:#8fc0ff;font-weight:bold">ADMIN REVIEW · NOT SENT TO SUBSCRIBERS</div>
-      <h1 style="font-size:24px;margin:10px 0">Weekly Women's Football Roundup</h1>
+    const html = `<!doctype html><html><body style="margin:0;padding:24px 12px;background:#eef3f9;font-family:Arial,Helvetica,sans-serif;color:#172033">
+      <main style="max-width:640px;margin:auto;background:#fff;border:1px solid #e1e8f1;padding:30px 28px;border-radius:18px;box-shadow:0 12px 35px rgba(20,40,70,.08)">
+      <div style="font-size:22px;font-weight:900;letter-spacing:-.5px">wf_pundit <span style="color:#2878dc">✓</span></div>
+      <div style="margin:22px 0;padding:27px 24px;background:linear-gradient(125deg,#102b4d,#10213a 62%,#173b66);color:#fff;border-radius:14px">
+      <div style="font-size:10px;letter-spacing:2px;color:#8edcf5;font-weight:800">ADMIN REVIEW · NOT SENT TO SUBSCRIBERS</div>
+      <h1 style="font-size:27px;line-height:1.2;letter-spacing:-.5px;margin:11px 0">Weekly Women's Football Roundup</h1>
       <p style="margin:0;color:#d5e2f3">Review this edition before the scheduled 9:00 a.m. UK send.</p></div>
       <p style="font-size:14px;line-height:1.7;color:#526078">This private preview is for WF Pundit review only. It has not been sent to subscribers.</p>
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table>
-      <div style="margin:26px 0 12px;text-align:center"><a href="${esc(approvalUrl)}" style="display:inline-block;background:#2878dc;color:#fff;text-decoration:none;padding:14px 22px;border-radius:7px;font-weight:bold">REVIEW & APPROVE THIS EDITION</a></div>
+      <div style="margin:26px 0 12px;text-align:center"><a href="${esc(approvalUrl)}" style="display:inline-block;background:linear-gradient(110deg,#1b9fc5,#1769e8);color:#fff;text-decoration:none;padding:14px 24px;border-radius:9px;font-weight:800;letter-spacing:.3px">REVIEW & APPROVE THIS EDITION</a></div>
       <p style="font-size:12px;line-height:1.6;color:#718096;text-align:center">Opening the link will not send anything. You must confirm approval on the page. If you do not approve, no subscriber email will be sent.</p>
       ${buildFeedbackSection()}
       <p style="font-size:12px;color:#718096">WF Pundit · support@wfpundit.uk</p>
