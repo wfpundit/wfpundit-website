@@ -218,7 +218,7 @@ if (!origin || origin !== new URL(request.url).origin) {
         countryCodeFromRequest(request),
         acceptedAt,
         acceptedAt,
-        "1.4",
+        "1.5",
         "google"
       ).run();
 
