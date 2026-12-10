@@ -3482,8 +3482,12 @@ form.addEventListener("submit", async event => {
     if (article.status === "published") {
       let indexNowMessage = "";
       if (result.indexNow) {
-        if (result.indexNow.success) {
+        if (result.indexNow.skipped && result.indexNow.outcome === "unchanged_url") {
+          indexNowMessage = " IndexNow was not resubmitted because this article's public URL has not changed.";
+        } else if (result.indexNow.success) {
           indexNowMessage = " IndexNow accepted the notification (HTTP " + result.indexNow.httpStatus + ").";
+        } else if (result.indexNow.httpStatus === 429) {
+          indexNowMessage = " IndexNow is rate-limiting submissions (HTTP 429). No immediate retry was made; the article is published and a later eligible URL change can be submitted.";
         } else if (result.indexNow.httpStatus) {
           indexNowMessage = " IndexNow did not accept the notification (HTTP " + result.indexNow.httpStatus + "). Article publishing was not affected.";
         } else {
