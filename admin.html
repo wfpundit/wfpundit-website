@@ -1839,6 +1839,7 @@ Official Club Website — https://example.com"></textarea>
 
       <details class="media-upload-group media-upload-simple">
         <summary class="media-upload-group-heading"><strong>Additional photos</strong><span>Add and manage up to 12 gallery images</span></summary>
+        <p class="muted">New photos are placed inside the story after paragraph 2 by default. You can change each photo’s position below.</p>
         <label for="galleryPhotos">Additional article photographs</label>
         <input id="galleryPhotos" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
         <div class="actions"><button type="button" id="uploadGalleryButton">UPLOAD SELECTED PHOTOS</button></div>
@@ -3287,7 +3288,7 @@ $("uploadGalleryButton").addEventListener("click",async()=>{
    const data=new FormData();data.append("photo",file,file.name);showMessage("Uploading gallery photo "+(i+1)+" of "+files.length+"…");
    const response=await fetch("/api/upload-image",{method:"POST",credentials:"same-origin",body:data});const result=await response.json();
    if(!response.ok||!result.success||!(result.image_url||result.url)){URL.revokeObjectURL(previewUrl);throw new Error(result.error||"A gallery photo could not be uploaded.");}
-   articleGallery.push({url:result.image_url||result.url,previewUrl,caption:file.name.replace(/\\.[^.]+$/,"").slice(0,120),credit:"",source:"",rightsStatus:""});renderGalleryPreview();
+   articleGallery.push({url:result.image_url||result.url,previewUrl,caption:file.name.replace(/\\.[^.]+$/,"").slice(0,120),credit:"",source:"",rightsStatus:"",placement:"inline",afterParagraph:2});renderGalleryPreview();
   }
   $("galleryPhotos").value="";showMessage("Gallery photographs uploaded and previewed. Save the article to attach them.");
  }catch(error){showMessage(error.message||"Gallery upload failed.",true);}
