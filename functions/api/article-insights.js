@@ -117,7 +117,7 @@ export async function onRequestPost({request,env}){
       return json({error:"Reader insights could not be prepared right now."},502);
     }
 
-    const responseBody=JSON.stringify(insights);
+    const responseBody=JSON.stringify({success:true,...insights});
     const response=new Response(responseBody,{
       status:200,
       headers:{
