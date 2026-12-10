@@ -83,6 +83,7 @@ export async function onRequestPost({request,env}){
     const cacheKey=new URL("/api/article-insights-cache",request.url);
     cacheKey.searchParams.set("slug",slug);
     cacheKey.searchParams.set("updated",cleanText(article.updated_at || article.created_at,80)+":"+String(content.length));
+    cacheKey.searchParams.set("format","qa-v2");
     const cacheRequest=new Request(cacheKey.toString(),{method:"GET"});
     const cache=typeof caches!=="undefined"&&caches.default?caches.default:null;
     if(cache){
