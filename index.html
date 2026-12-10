@@ -4188,6 +4188,7 @@ update();
 return;
 }
 
+let homepagePriorityImageAssigned=false;
 data.articles.forEach(article=>{
 const card=document.createElement('a');
 
@@ -4231,7 +4232,13 @@ if(article.image_url&&/^https:\/\//i.test(article.image_url)){
 const photo=document.createElement('img');
 photo.src=article.image_url;
 photo.alt=article.title||'WF Pundit article photo';
+if(!homepagePriorityImageAssigned){
+photo.loading='eager';
+photo.fetchPriority='high';
+homepagePriorityImageAssigned=true;
+}else{
 photo.loading='lazy';
+}
 photo.decoding='async';
 thumb.append(photo);
 }
