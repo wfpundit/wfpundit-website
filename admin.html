@@ -3195,7 +3195,11 @@ function renderGalleryPreview(){
   const fields=document.createElement("div");fields.className="gallery-credit-inputs";
   const input=(placeholder,value,type,max)=>{const el=document.createElement("input");el.type=type||"text";el.placeholder=placeholder;el.value=value||"";el.maxLength=max||180;el.setAttribute("aria-label",placeholder);el.addEventListener("input",()=>{if(type==="url")item.source=el.value;else if(placeholder.startsWith("Caption"))item.caption=el.value;else item.credit=el.value;});return el;};
   const caption=input("Caption (optional)",item.caption,"text",160),credit=input("Photographer / photo credit",item.credit,"text",180),source=input("Photo source URL (optional)",item.source,"url",2048);
-  fields.append(caption,credit,source);
+  const placement=document.createElement("select");placement.setAttribute("aria-label","Photo placement");
+  [["collage","Top photo collage"],["inline-1","After paragraph 1"],["inline-2","After paragraph 2"],["inline-3","After paragraph 3"],["inline-4","After paragraph 4"],["inline-5","After paragraph 5"],["inline-6","After paragraph 6"],["inline-7","After paragraph 7"],["inline-8","After paragraph 8"],["end","Bottom of article"]].forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;placement.appendChild(option);});
+  placement.value=item.placement==="inline"?"inline-"+Math.min(8,Math.max(1,Number(item.afterParagraph)||1)):(item.placement==="end"?"end":"collage");
+  placement.addEventListener("change",()=>{if(placement.value==="collage"){item.placement="collage";item.afterParagraph=0;}else if(placement.value==="end"){item.placement="end";item.afterParagraph=0;}else{item.placement="inline";item.afterParagraph=Number(placement.value.split("-")[1])||1;}});
+  fields.append(caption,credit,source,placement);
   const remove=document.createElement("button");remove.type="button";remove.className="gallery-remove";remove.textContent="REMOVE PHOTO";remove.setAttribute("aria-label","Remove gallery image "+(index+1));
   remove.addEventListener("click",()=>{if(item.previewUrl&&item.previewUrl.startsWith("blob:"))URL.revokeObjectURL(item.previewUrl);articleGallery.splice(index,1);renderGalleryPreview();});
   card.append(img,fields,remove);host.appendChild(card);
@@ -3535,7 +3539,7 @@ function editArticle(article) {
   let savedMedia = {};
   try { savedMedia = typeof article.gallery_json === "string" ? JSON.parse(article.gallery_json || "[]") : (article.gallery_json || []); } catch { savedMedia = []; }
   const savedFeatured = Array.isArray(savedMedia) ? {} : (savedMedia.featured || {});
-  articleGallery = (Array.isArray(savedMedia) ? savedMedia : (savedMedia.items || [])).filter(item => item && typeof item.url === "string" && /^https:\/\//i.test(item.url)).slice(0,12);
+  articleGallery = (Array.isArray(savedMedia) ? savedMedia : (savedMedia.items || [])).filter(item => item && typeof item.url === "string" && /^https:\/\//i.test(item.url)).slice(0,12).map(item=>({...item,placement:["inline","end","collage"].includes(item.placement)?item.placement:"collage",afterParagraph:Math.min(8,Math.max(1,Number(item.afterParagraph)||1))}));
   $("featuredPhotoCredit").value = savedFeatured.credit || "";
   $("featuredPhotoSource").value = savedFeatured.source || "";
   renderGalleryPreview();
