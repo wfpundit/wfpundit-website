@@ -1602,7 +1602,9 @@ function getArticleExcerpt(article) {
   return supplied || truncateArticleExcerpt(article && (article.content || article.body) || "");
 }
 function getArticleSeoDescription(article) {
-  return truncateArticleExcerpt(article && (article.summary || article.content || article.body) || "Read this women's football story on WF Pundit.", 155);
+  const supplied = String(article && article.summary || "").trim();
+  const source = supplied || article && (article.content || article.body) || "Read this women's football story on WF Pundit.";
+  return truncateArticleExcerpt(source, 155);
 }
 
 function setArticleShareLinks(article) {
