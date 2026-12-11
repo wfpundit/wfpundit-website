@@ -63,6 +63,32 @@ body.light-mode{color-scheme:light;--ink:#17283d;--muted:#52677f;--bg:#f2f5f9;--
 @media(max-width:900px){.hero-inner{grid-template-columns:1fr .75fr;gap:30px;min-height:560px}.portrait-stage{max-width:360px}.manifesto{grid-template-columns:70px 1fr;gap:25px}.coverage{gap:35px}.support{grid-template-columns:1fr .75fr;gap:25px}}
 @media(max-width:700px){.wrap{width:min(var(--max),calc(100% - 34px))}.nav{min-height:63px}.brand{font-size:21px}.menu{display:block}.nav-tools{margin-left:auto}.theme-toggle{min-height:36px;padding:0 10px}.theme-toggle .theme-text{display:none}nav{display:none;position:absolute;top:100%;left:0;right:0;padding:10px 20px 18px;background:#0d1b2c;border-bottom:1px solid var(--line);box-shadow:0 15px 25px #0005;flex-direction:column;align-items:stretch;gap:0}nav.open{display:flex}nav a{padding:13px 4px;border-bottom:1px solid #ffffff14}body.light-mode nav{background:#f7f9fc}.hero-inner{grid-template-columns:1fr;min-height:0;padding:56px 0 48px;gap:35px}h1{font-size:clamp(47px,13vw,72px);margin:20px 0 17px}.hero-copy>p{font-size:16px}.portrait-stage{width:78%;max-width:350px;justify-self:center}.portrait-index{right:-1px}.manifesto{grid-template-columns:1fr;gap:13px;padding:60px 0}.manifesto-mark{font-size:60px}.manifesto blockquote{font-size:clamp(32px,9vw,46px)}.section{padding:58px 0}.section-head{display:block}.section-head>p{margin-top:15px}.principles{grid-template-columns:1fr}.principle{min-height:0;padding:24px}.principle h3{margin:13px 0 7px}.coverage{grid-template-columns:1fr;gap:25px}.future{padding:30px 23px}.support{grid-template-columns:1fr;margin-top:58px;padding:29px 22px;gap:25px}.support-panel{padding:20px}.foot{align-items:flex-start;flex-direction:column}.foot-links{gap:13px 17px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
+/* Editorial team contact cards */
+.editorial-team .section-head{align-items:end;gap:24px}
+.editorial-team .section-head>div{min-width:220px}
+.team-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:28px}
+.team-card{background:linear-gradient(145deg,#172d45,#0d1928 82%);border:1px solid #ffffff20;border-radius:8px;box-shadow:0 16px 38px #0002}
+.team-copy{padding:25px 25px 23px;gap:0}
+.team-person{display:flex;align-items:center;gap:15px;margin-bottom:19px;min-width:0}
+.team-monogram{width:56px;height:56px;min-width:56px;display:grid;place-items:center;border-radius:50%;border:1px solid #e1bd7b;background:#1b3854;color:#f2d39d;font-family:Georgia,serif;font-size:18px;font-weight:700;letter-spacing:.04em;box-shadow:0 0 0 4px #e1bd7b20,0 0 0 6px #e1bd7b70}
+.team-person-heading{min-width:0}
+.team-person-heading h3{font-size:clamp(22px,2.2vw,29px);margin:0 0 5px}
+.team-role{margin:0 0 4px;font-size:9px;letter-spacing:.1em}
+.team-person-location{display:block;color:#c5d3e2;font-size:11px;font-weight:700}
+.team-copy>p{font-size:13px;line-height:1.75;color:#d0d9e3}
+.team-email{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;margin-top:19px;padding-top:13px;border-top:1px solid #ffffff20;color:#f1d29a;font-size:12px;font-weight:800;text-decoration:none}
+.team-email:hover,.team-email:focus-visible{text-decoration:underline;text-underline-offset:4px}
+.newsroom-tip{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:24px;padding:17px 20px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.newsroom-tip p{margin:0;color:var(--muted);font-size:13px;font-weight:650}
+.newsroom-tip a{display:inline-flex;align-items:center;gap:9px;flex-shrink:0;padding:11px 15px;border-radius:4px;background:var(--gold);color:#14243a;font-size:11px;font-weight:900;text-decoration:none}
+.newsroom-tip a:hover,.newsroom-tip a:focus-visible{filter:brightness(1.08);outline:2px solid currentColor;outline-offset:3px}
+body.light-mode .team-card{background:linear-gradient(145deg,#fff,#edf3f8);border-color:#d9e2eb}
+body.light-mode .team-person-location{color:#52657a}
+body.light-mode .team-copy>p{color:#52657a}
+body.light-mode .team-email{color:#765321;border-color:#d9e2eb}
+@media(max-width:900px){.team-grid{grid-template-columns:1fr}.team-card{max-width:none}}
+@media(max-width:520px){.editorial-team{padding:60px 0 8px}.editorial-team .section-head{gap:12px}.team-grid{gap:14px;margin-top:22px}.team-copy{padding:21px 18px}.team-person{gap:13px;margin-bottom:15px}.team-person-heading h3{font-size:24px}.team-role{font-size:8px}.team-copy>p{font-size:12px;line-height:1.72}.newsroom-tip{align-items:flex-start;flex-direction:column;padding:16px 0;gap:12px}.newsroom-tip a{width:100%;justify-content:center}}
 </style>
 </head>
 <body>
@@ -93,34 +119,42 @@ body.light-mode{color-scheme:light;--ink:#17283d;--muted:#52677f;--bg:#f2f5f9;--
 
 <section class="section editorial-team" id="editorial-team" aria-labelledby="teamTitle">
   <div class="section-head">
-    <div><div class="kicker">The editorial team</div><h2 id="teamTitle">The voices behind the coverage.</h2></div>
-    <p>Meet the writers shaping our reporting, analysis and conversation around the women's game.</p>
+    <div><div class="kicker">Meet the newsroom</div><h2 id="teamTitle">Editorial Team</h2></div>
+    <p>WF Pundit delivers sharp, grounded coverage of women's football worldwide—spanning domestic leagues, continental club competitions, international tournaments, and the global transfer market.</p>
   </div>
   <div class="team-grid">
     <article class="team-card">
-      <div class="team-photo female" role="img" aria-label="Illustrated female portrait placeholder for Laura Vance">
-        <span class="team-index">01 <i>/ EDITORIAL</i></span><span class="silhouette" aria-hidden="true"></span>
-        <span class="team-location">PORTLAND, OREGON</span>
-      </div>
       <div class="team-copy">
-        <span class="team-role">Senior Women's Football Writer</span>
-        <h3>Laura Vance</h3>
-        <p>Based in Portland, Oregon—the unofficial capital of American women's soccer—Laura Vance covers the NWSL, the Women's Super League, and major international tournaments for WF Pundit. Whether she is breaking down a mid-season tactical tweak, unpacking a blockbuster transfer, or profiling rising talent across the Atlantic, she writes with sharp insight and an unmistakable feel for the rhythm of the women's game.</p>
-        <div class="team-beat"><span>Coverage focus</span><strong>NWSL · WSL · International</strong></div>
+        <div class="team-person">
+          <span class="team-monogram" aria-hidden="true">LV</span>
+          <div class="team-person-heading">
+            <h3>Laura Vance</h3>
+            <span class="team-role">Senior Women's Football Writer</span>
+            <span class="team-person-location">Portland, Oregon</span>
+          </div>
+        </div>
+        <p>Based in Portland, Oregon—one of the defining hubs of American women's soccer—Laura Vance covers the full breadth of global women's football for WF Pundit, from North American and European leagues to emerging domestic competitions and major international tournaments. Whether breaking down a tactical shift, unpacking a major transfer, or profiling rising talent worldwide, she brings sharp insight and an authentic feel for the women's game.</p>
+        <a class="team-email" href="mailto:laura@wfpundit.uk">laura@wfpundit.uk <span aria-hidden="true">↗</span></a>
       </div>
     </article>
     <article class="team-card">
-      <div class="team-photo male" role="img" aria-label="Illustrated male portrait placeholder for Oscar Halstead">
-        <span class="team-index">02 <i>/ EDITORIAL</i></span><span class="silhouette" aria-hidden="true"></span>
-        <span class="team-location">SOUTHAMPTON, ENGLAND</span>
-      </div>
       <div class="team-copy">
-        <span class="team-role">Managing Editor &amp; Women's Football Correspondent</span>
-        <h3>Oscar Halstead</h3>
-        <p>From Southampton, Hampshire, Oscar Halstead leads editorial direction, breaking news, and match analysis at WF Pundit. A close follower of the Women's Super League, UEFA Women's Champions League, and international football, he cuts past the rumor mill to deliver clear, grounded reporting on the clubs, managers, and transfers shaping the sport.</p>
-        <div class="team-beat"><span>Coverage focus</span><strong>WSL · UEFA Women's Champions League · International</strong></div>
+        <div class="team-person">
+          <span class="team-monogram" aria-hidden="true">OH</span>
+          <div class="team-person-heading">
+            <h3>Oscar Halstead</h3>
+            <span class="team-role">Managing Editor &amp; Women's Football Correspondent</span>
+            <span class="team-person-location">Southampton, UK</span>
+          </div>
+        </div>
+        <p>From Southampton, Hampshire, Oscar Halstead leads editorial direction, breaking news, and match analysis across global women's football at WF Pundit. Tracking domestic top flights, European club competitions, international fixtures, and the wider transfer market, he cuts past the rumor mill to deliver clear, grounded reporting on the clubs, managers, and moves shaping the women's game.</p>
+        <a class="team-email" href="mailto:oscar@wfpundit.uk">oscar@wfpundit.uk <span aria-hidden="true">↗</span></a>
       </div>
     </article>
+  </div>
+  <div class="newsroom-tip">
+    <p>Have news from the women's game or a note for our newsroom?</p>
+    <a href="mailto:support@wfpundit.uk?subject=Story%20tip%20or%20feedback">Send a story tip or feedback <span aria-hidden="true">↗</span></a>
   </div>
 </section>
 
