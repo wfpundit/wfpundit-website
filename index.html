@@ -2915,8 +2915,7 @@ body.light-mode #matchday .matchday-toolbar{background:linear-gradient(120deg,#f
 #matchday .football-team-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-width:0}
 #matchday .football-team-crest{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;padding:3px;border:1px solid rgba(164,190,222,.2);border-radius:9px;background:linear-gradient(145deg,rgba(255,255,255,.1),rgba(90,124,170,.08))}
 #matchday .football-team-crest img{display:block;width:100%;height:100%;object-fit:contain}
-#matchday .football-team-crest-fallback{font-size:17px;line-height:1}
-#matchday .football-team-crest-fallback[hidden]{display:none}
+#matchday .football-team-crest img{display:block;width:100%;height:100%;object-fit:contain}
 #matchday .football-score{min-width:43px;padding:4px 8px;font-size:14px}
 #matchday .football-match--upcoming .football-score{font-size:10px}
 #matchday .football-match-bottom{display:none}
@@ -3844,7 +3843,7 @@ const $=s=>document.querySelector(s);
    const homeObj=m.home_team&&typeof m.home_team==='object'?m.home_team:{},awayObj=m.away_team&&typeof m.away_team==='object'?m.away_team:{};
    const logoUrl=(team,side)=>{const candidates=[team.logo,team.crest,team.image,team.badge,team.logo_url,team.crest_url,m[side+'_team_logo'],m[side+'_logo'],m[side+'_team_crest']];const value=candidates.find(v=>typeof v==='string'&&/^https?:\/\//i.test(v.trim()));return value?value.trim():''};
    const homeLogo=logoUrl(homeObj,'home'),awayLogo=logoUrl(awayObj,'away');
-   const teamVisual=(name,url)=>'<span class="football-team-crest" aria-hidden="true">'+(url?'<img src="'+esc(url)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true;this.nextElementSibling.hidden=false">':'')+'<span class="football-team-crest-fallback"'+(url?' hidden':'')+'>⚽</span></span>';
+   const teamVisual=(name,url)=>url?'<span class="football-team-crest" aria-hidden="true"><img src="'+esc(url)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.hidden=true"></span>':'';
    return '<article class="football-match football-match--'+st+'"><div class="football-match-top"><span class="football-match-competition"><span class="football-competition-mark" aria-hidden="true">✦</span>'+esc(leagueNames[league]||"Women's football")+'</span><span class="football-match-meta">'+kickoffInfo+'<span class="football-status football-status--'+st+'">'+(st==='live'?'<i></i>':'')+label+(clock?' · '+esc(clock):'')+'</span></span></div><div class="football-match-teams"><div class="football-team football-team--home">'+teamVisual(home,homeLogo)+'<span class="football-team-name">'+esc(home)+'</span></div><strong class="football-score">'+score+'</strong><div class="football-team football-team--away">'+teamVisual(away,awayLogo)+'<span class="football-team-name">'+esc(away)+'</span></div></div></article>';
   }).join('')+'</div></section>'}).join('');
  }
