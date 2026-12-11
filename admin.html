@@ -310,6 +310,64 @@ body.light .theme-toggle {
 }
 /* NEWSLETTER COMPOSER */
 
+/* PREMIUM NEWSLETTER SCHEDULING */
+.newsletter-schedule-card{
+  position:relative;
+  margin:18px 0 22px;
+  padding:18px;
+  overflow:hidden;
+  border:1px solid rgba(45,132,235,.28);
+  border-radius:14px;
+  background:linear-gradient(135deg,rgba(40,120,220,.10),rgba(40,120,220,.035) 58%,var(--input-bg));
+  box-shadow:0 8px 24px rgba(0,0,0,.06);
+}
+.newsletter-schedule-card:before{
+  content:"";
+  position:absolute;
+  top:0;left:0;right:0;
+  height:3px;
+  background:linear-gradient(90deg,#2878dc,#61b5ff);
+}
+.newsletter-schedule-top{display:flex;align-items:center;gap:12px;margin-bottom:17px}
+.newsletter-schedule-icon{
+  display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;
+  border-radius:12px;background:rgba(40,120,220,.15);color:#55a5ff;
+  font-size:29px;font-weight:700;
+}
+.newsletter-schedule-heading{min-width:0;flex:1}
+.newsletter-schedule-kicker{display:block;margin-bottom:3px;color:#4b9bed;font-size:9px;font-weight:900;letter-spacing:.15em}
+.newsletter-schedule-heading h3{margin:0;font-size:16px;line-height:1.3}
+.newsletter-schedule-heading p{margin:4px 0 0;color:var(--muted);font-size:12px;line-height:1.45}
+.newsletter-timezone-pill{
+  display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;
+  padding:7px 9px;border:1px solid rgba(40,120,220,.3);border-radius:999px;
+  background:rgba(40,120,220,.10);color:#58a8ff;font-size:9px;font-weight:900;letter-spacing:.07em;
+}
+.newsletter-timezone-dot{width:6px;height:6px;border-radius:50%;background:#28b879;box-shadow:0 0 0 3px rgba(40,184,121,.13)}
+.newsletter-schedule-control{padding:13px;border:1px solid var(--border);border-radius:10px;background:var(--panel)}
+.newsletter-schedule-control label{display:block;margin:0 0 8px;color:var(--muted);font-size:10px;font-weight:900;letter-spacing:.1em}
+.newsletter-schedule-control input{
+  display:block;width:100%;min-height:48px;margin:0;padding:10px 12px;
+  border:1px solid var(--border);border-radius:8px;background:var(--input-bg);
+  color:var(--text);font-size:15px;font-weight:700;color-scheme:light dark;
+}
+.newsletter-schedule-footer{display:flex;align-items:center;gap:8px;margin-top:12px}
+.newsletter-schedule-clock{color:#4b9bed;font-size:14px}
+.newsletter-schedule-footer p{flex:1;margin:0;color:var(--muted);font-size:11px;line-height:1.5}
+.newsletter-schedule-footer strong{color:var(--text)}
+.newsletter-current-time{flex:0 0 auto;color:var(--muted);font-size:10px;font-weight:800;font-variant-numeric:tabular-nums}
+@media(max-width:520px){
+  .newsletter-schedule-card{padding:14px;margin:15px 0 19px}
+  .newsletter-schedule-top{gap:9px}
+  .newsletter-schedule-icon{width:39px;height:39px;flex-basis:39px}
+  .newsletter-schedule-heading h3{font-size:15px}
+  .newsletter-timezone-pill{padding:6px 7px;font-size:8px}
+  .newsletter-schedule-footer{align-items:flex-start;flex-wrap:wrap}
+  .newsletter-schedule-footer p{min-width:calc(100% - 30px)}
+  .newsletter-current-time{margin-left:22px}
+}
+
+
 .newsletter-help {
   margin:0 0 12px;
   color:var(--muted);
@@ -1711,7 +1769,7 @@ body.light #weeklyRoundupPanel .actions{background:rgba(40,120,232,.035)}
   <p class="muted" id="readerAccountsStatus" role="status" aria-live="polite">Load reader accounts to get started.</p>
   <div class="visitor-table-wrap">
     <table class="visitor-table">
-      <thead><tr><th>Reader</th><th>Country</th><th>Registered (WAT)</th><th>Email status</th><th>Account status</th><th>Account actions</th></tr></thead>
+      <thead><tr><th>Reader</th><th>Country</th><th>Registered (UK time)</th><th>Email status</th><th>Account status</th><th>Account actions</th></tr></thead>
       <tbody id="readerAccountsRows"><tr><td colspan="6">Reader accounts will appear here.</td></tr></tbody>
     </table>
   </div>
@@ -2023,9 +2081,26 @@ Official Club Website — https://example.com"></textarea>
   </select>
   <p class="editor-help">Choose a starting layout. You can edit the subject and message freely before previewing and sending.</p>
 
-  <label for="newsletterScheduleAt">Schedule date and time (Nigeria time)</label>
-  <input id="newsletterScheduleAt" type="datetime-local">
-  <p class="editor-help">West Africa Time (WAT, UTC+1). Choose a future date and time, preview the email, then tap “Schedule campaign”. This field does not schedule anything by itself.</p>
+  <section class="newsletter-schedule-card" aria-labelledby="newsletterScheduleHeading">
+    <div class="newsletter-schedule-top">
+      <div class="newsletter-schedule-icon" aria-hidden="true">◷</div>
+      <div class="newsletter-schedule-heading">
+        <span class="newsletter-schedule-kicker">DELIVERY TIMING</span>
+        <h3 id="newsletterScheduleHeading">Schedule for later</h3>
+        <p>Choose exactly when your newsletter should reach subscribers.</p>
+      </div>
+      <span class="newsletter-timezone-pill"><span class="newsletter-timezone-dot"></span> UK TIME</span>
+    </div>
+    <div class="newsletter-schedule-control">
+      <label for="newsletterScheduleAt">DATE &amp; TIME</label>
+      <input id="newsletterScheduleAt" type="datetime-local" aria-describedby="newsletterScheduleHint">
+    </div>
+    <div class="newsletter-schedule-footer">
+      <span class="newsletter-schedule-clock" aria-hidden="true">◉</span>
+      <p id="newsletterScheduleHint">Uses <strong>Europe/London</strong> time. GMT in winter and BST in summer, adjusted automatically.</p>
+      <span class="newsletter-current-time" id="newsletterUkClock">UK clock</span>
+    </div>
+  </section>
 
   <label for="newsletterSubject">Email subject</label>
   <input id="newsletterSubject" type="text" maxlength="150"
@@ -2199,13 +2274,43 @@ const $ = id => document.getElementById(id);
 })();
 
 
+const ADMIN_TIME_ZONE="Europe/London";
+function formatAdminDateTime(value,options={}){
+  if(!value)return "—";
+  const date=new Date(value);
+  if(Number.isNaN(date.getTime()))return "—";
+  return new Intl.DateTimeFormat("en-GB",{
+    timeZone:ADMIN_TIME_ZONE,dateStyle:"medium",timeStyle:"short",...options
+  }).format(date)+" UK";
+}
+function londonWallTimeToDate(value){
+  const match=String(value||"").match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/);
+  if(!match)return null;
+  const parts=match.slice(1).map(Number);
+  const wallUtc=Date.UTC(parts[0],parts[1]-1,parts[2],parts[3],parts[4],0);
+  let candidate=new Date(wallUtc);
+  for(let i=0;i<4;i++){
+    const p=new Intl.DateTimeFormat("en-GB",{
+      timeZone:ADMIN_TIME_ZONE,year:"numeric",month:"2-digit",day:"2-digit",
+      hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"
+    }).formatToParts(candidate);
+    const get=k=>Number((p.find(x=>x.type===k)||{}).value||0);
+    const represented=Date.UTC(get("year"),get("month")-1,get("day"),get("hour"),get("minute"),get("second"));
+    candidate=new Date(candidate.getTime()+(wallUtc-represented));
+  }
+  const check=new Intl.DateTimeFormat("en-GB",{
+    timeZone:ADMIN_TIME_ZONE,year:"numeric",month:"2-digit",day:"2-digit",
+    hour:"2-digit",minute:"2-digit",hourCycle:"h23"
+  }).formatToParts(candidate);
+  const get=k=>Number((check.find(x=>x.type===k)||{}).value||0);
+  if(get("year")!==parts[0]||get("month")!==parts[1]||get("day")!==parts[2]||get("hour")!==parts[3]||get("minute")!==parts[4])return null;
+  return candidate;
+}
 function updateAdminGreeting(){
   const target=$("adminGreeting");
-  if(!target) return;
+  if(!target)return;
   const parts=new Intl.DateTimeFormat("en-GB",{
-    timeZone:"Africa/Lagos",
-    hour:"2-digit",
-    hourCycle:"h23"
+    timeZone:ADMIN_TIME_ZONE,hour:"2-digit",hourCycle:"h23"
   }).formatToParts(new Date());
   const hour=Number((parts.find(part=>part.type==="hour")||{}).value||0);
   const greeting=hour>=17||hour<5?"Good evening":hour>=12?"Good afternoon":"Good morning";
@@ -2422,7 +2527,7 @@ async function loadCollectedNews() {
       meta.className = "article-meta";
       const dateValue = candidate.published_at || candidate.discovered_at;
       const dateText = dateValue && !Number.isNaN(Date.parse(dateValue))
-        ? new Date(dateValue).toLocaleString()
+        ? formatAdminDateTime(dateValue)
         : "Date not supplied";
       meta.textContent = [decodeFeedEntities(candidate.source_name), decodeFeedEntities(candidate.source_region), candidate.main_category || "Latest News", candidate.subcategory || "Subcategory not identified", dateText].filter(Boolean).join(" · ");
 
@@ -2681,7 +2786,7 @@ function renderReaderAccounts(){
     country.textContent=readerCountryName(user.country_code)||"Not yet detected";
     if(!user.country_code)country.className="muted";
     const registered=document.createElement("td");
-    registered.textContent=user.created_at?new Date(user.created_at).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Lagos"}):"—";
+    registered.textContent=user.created_at?formatAdminDateTime(user.created_at):"—";
     const verification=document.createElement("td");
     const verified=document.createElement("span");
     verified.className="reader-email-state"+(user.email_verified_at?"":" pending");
@@ -4192,6 +4297,16 @@ function updateNewsletterPreview() {
   return true;
 }
 
+function updateNewsletterUkClock(){
+  const target=$("newsletterUkClock");
+  if(!target)return;
+  target.textContent=new Intl.DateTimeFormat("en-GB",{
+    timeZone:"Europe/London",hour:"2-digit",minute:"2-digit",hourCycle:"h23"
+  }).format(new Date())+" UK";
+}
+updateNewsletterUkClock();
+window.setInterval(updateNewsletterUkClock,60000);
+
 $("newsletterTemplate").addEventListener("change", () => {
   const selected = $("newsletterTemplate").value;
   const scheduleInput = $("newsletterScheduleAt");
@@ -4206,7 +4321,7 @@ $("newsletterTemplate").addEventListener("change", () => {
     scheduleInput.value = "2026-12-24T20:00";
     $("newsletterMusicUrl").value = "https://music.youtube.com/search?q=Heavenly+Christmas+Choir+Joy+to+the+World";
     $("newsletterVideoUrl").value = "https://www.youtube.com/watch?v=yUXaagRUluU";
-    setNewsletterStatus("Christmas greeting loaded for 24 December at 8:00 PM WAT. Review and edit before scheduling.");
+    setNewsletterStatus("Christmas greeting loaded for 24 December at 8:00 PM UK time. Review and edit before scheduling.");
   } else if (selected === "newyear") {
     newsletterSubject.value = "Happy New Year from WF Pundit!";
     newsletterMessage.value =
@@ -4218,7 +4333,7 @@ $("newsletterTemplate").addEventListener("change", () => {
     scheduleInput.value = "2026-12-31T20:00";
     $("newsletterMusicUrl").value = "https://music.youtube.com/watch?v=YYhFI69AMTc";
     $("newsletterVideoUrl").value = "";
-    setNewsletterStatus("New Year greeting with Rod Stewart’s Auld Lang Syne YouTube Music link loaded for 31 December at 8:00 PM WAT. Music only — no video. Review and edit before scheduling.");
+    setNewsletterStatus("New Year greeting with Rod Stewart’s Auld Lang Syne YouTube Music link loaded for 31 December at 8:00 PM UK time. Music only — no video. Review and edit before scheduling.");
   }
 
   $("newsletterCharCount").textContent = newsletterMessage.value.length;
@@ -4267,20 +4382,25 @@ async function submitNewsletter(mode) {
       return;
     }
 
-    // datetime-local has no timezone; interpret it explicitly as Nigeria time.
-    const nigeriaDate = new Date(scheduleValue + ":00+01:00");
-    if (Number.isNaN(nigeriaDate.getTime()) || nigeriaDate.getTime() <= Date.now()) {
-      setNewsletterStatus("Choose a valid future date and time in Nigeria time.", true);
+    // datetime-local has no timezone; interpret the selected wall time in Europe/London.
+    const ukDate = londonWallTimeToDate(scheduleValue);
+    if (!ukDate) {
+      setNewsletterStatus("That UK local time does not exist because of the daylight-saving clock change. Choose another time.", true);
       $("newsletterScheduleAt").focus();
       return;
     }
-    scheduledAt = nigeriaDate.toISOString();
+    if (ukDate.getTime() <= Date.now()) {
+      setNewsletterStatus("Choose a valid future date and time in UK time.", true);
+      $("newsletterScheduleAt").focus();
+      return;
+    }
+    scheduledAt = ukDate.toISOString();
   }
 
   const actionLabel = isTest
     ? "send a test email to " + testEmail
     : isScheduled
-      ? "schedule this newsletter for " + scheduleValue.replace("T", " ") + " WAT"
+      ? "schedule this newsletter for " + scheduleValue.replace("T", " ") + " UK time"
       : "send this newsletter immediately";
 
   const confirmed = confirm(
@@ -4350,7 +4470,7 @@ async function submitNewsletter(mode) {
 
     setNewsletterStatus(isScheduled
       ? "Campaign scheduled successfully in Brevo for " +
-        scheduleValue.replace("T", " ") + " WAT. Campaign ID: " +
+        scheduleValue.replace("T", " ") + " UK time. Campaign ID: " +
         result.campaignId + ". Brevo will send it automatically at the scheduled time."
       : "Newsletter submitted to Brevo successfully. Campaign ID: " +
         result.campaignId + ". Brevo will now process delivery.");
@@ -4557,7 +4677,7 @@ function renderMediaLibrary(){
   const name=document.createElement("span");name.className="media-library-name";name.textContent=item.name||"Untitled media";
   const meta=document.createElement("span");meta.className="media-library-meta";
   const date=item.uploadedAt?new Date(item.uploadedAt):null;
-  const dateText=date&&!Number.isNaN(date.getTime())?date.toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"}):"Upload date unavailable";
+  const dateText=date&&!Number.isNaN(date.getTime())?new Intl.DateTimeFormat("en-GB",{timeZone:ADMIN_TIME_ZONE,year:"numeric",month:"short",day:"numeric"}).format(date)+" UK":"Upload date unavailable";
   meta.textContent=(item.type==="image"?"IMAGE":"VIDEO")+" · "+formatMediaSize(item.size)+" · "+dateText;
   const copy=document.createElement("button");copy.type="button";copy.className="secondary copy-media-url";copy.textContent="COPY MEDIA URL";
   copy.addEventListener("click",async()=>{
