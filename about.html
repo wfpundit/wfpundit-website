@@ -73,7 +73,10 @@ const themeToggle=document.getElementById('themeToggle'),themeIcon=document.getE
 function applyTheme(theme){const light=theme==='light';document.body.classList.toggle('light-mode',light);themeIcon.textContent=light?'☾':'☀';themeLabel.textContent=light?'Dark mode':'Light mode';themeToggle.setAttribute('aria-pressed',String(light));themeToggle.setAttribute('aria-label',light?'Switch to dark mode':'Switch to light mode');document.querySelector('meta[name="theme-color"]').content=light?'#f1f4f8':'#0b1220';}
 let savedTheme='dark';try{savedTheme=localStorage.getItem('wf-theme')||'dark';}catch(e){}applyTheme(savedTheme);
 themeToggle.addEventListener('click',()=>{const next=document.body.classList.contains('light-mode')?'dark':'light';try{localStorage.setItem('wf-theme',next);}catch(e){}applyTheme(next);});
-const backToTop=document.getElementById('backToTop');\nfunction updateBackToTop(){const visible=window.scrollY>480;backToTop.hidden=!visible;}\nwindow.addEventListener('scroll',updateBackToTop,{passive:true});updateBackToTop();\ndocument.getElementById('year').textContent=new Date().getFullYear();
+const backToTop=document.getElementById('backToTop');
+function updateBackToTop(){const visible=window.scrollY>480;backToTop.hidden=!visible;}
+window.addEventListener('scroll',updateBackToTop,{passive:true});updateBackToTop();
+document.getElementById('year').textContent=new Date().getFullYear();
 </script>
 </body>
 </html>
