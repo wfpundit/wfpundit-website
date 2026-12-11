@@ -56,7 +56,9 @@ body.light-mode .team-photo .silhouette:before{background:linear-gradient(135deg
 body.light-mode .team-photo.female .silhouette:before{box-shadow:0 0 0 10px #203b5610,-9px -2px 0 6px #91a9bf,9px -2px 0 6px #91a9bf,0 14px 0 9px #91a9bf}
 body.light-mode .team-photo.male .silhouette:before{box-shadow:0 0 0 10px #203b5610,0 -8px 0 3px #91a9bf}
 body.light-mode .team-photo .silhouette:after{background:linear-gradient(135deg,#dce6ef,#91a9bf)}
-@media(max-width:900px){.team-grid{grid-template-columns:1fr}.team-card{max-width:760px;width:100%;margin-inline:auto}}\n@media(max-width:520px){.editorial-team{padding:60px 0 8px}.team-grid{gap:18px;margin-top:25px}.team-photo{height:205px;min-height:205px}.team-copy{padding:23px 21px 21px}.team-copy h3{font-size:30px}.team-copy p{font-size:12px;line-height:1.75}.team-beat{padding-top:17px}.team-beat strong{text-align:left}}\n.back-to-top{position:fixed;right:22px;bottom:calc(22px + env(safe-area-inset-bottom));z-index:40;display:inline-flex;align-items:center;gap:8px;min-height:45px;padding:0 16px;border:1px solid #83a8d0;border-radius:999px;background:rgba(16,34,55,.95);color:#f4f8ff;font-size:10px;font-weight:950;letter-spacing:.1em;text-transform:uppercase;box-shadow:0 10px 28px #0005;backdrop-filter:blur(12px);transition:transform .2s,background .2s}.back-to-top:hover{transform:translateY(-3px);background:#20456b}.back-to-top[hidden]{display:none!important}.back-to-top .arrow{font-size:16px;line-height:1}body.light-mode .back-to-top{background:rgba(255,255,255,.96);color:#1c3652;border-color:#9db6d0;box-shadow:0 8px 25px #314a651c}body.light-mode .home-return{background:#c99b52;color:#18283c;border-color:#b68843}.closing{padding:50px 0 0;text-align:center;font-family:Georgia,serif;font-size:clamp(22px,3vw,34px);color:var(--gold)}
+@media(max-width:900px){.team-grid{grid-template-columns:1fr}.team-card{max-width:760px;width:100%;margin-inline:auto}}
+@media(max-width:520px){.editorial-team{padding:60px 0 8px}.team-grid{gap:18px;margin-top:25px}.team-photo{height:205px;min-height:205px}.team-copy{padding:23px 21px 21px}.team-copy h3{font-size:30px}.team-copy p{font-size:12px;line-height:1.75}.team-beat{padding-top:17px}.team-beat strong{text-align:left}}
+.back-to-top{position:fixed;right:22px;bottom:calc(22px + env(safe-area-inset-bottom));z-index:40;display:inline-flex;align-items:center;gap:8px;min-height:45px;padding:0 16px;border:1px solid #83a8d0;border-radius:999px;background:rgba(16,34,55,.95);color:#f4f8ff;font-size:10px;font-weight:950;letter-spacing:.1em;text-transform:uppercase;box-shadow:0 10px 28px #0005;backdrop-filter:blur(12px);transition:transform .2s,background .2s}.back-to-top:hover{transform:translateY(-3px);background:#20456b}.back-to-top[hidden]{display:none!important}.back-to-top .arrow{font-size:16px;line-height:1}body.light-mode .back-to-top{background:rgba(255,255,255,.96);color:#1c3652;border-color:#9db6d0;box-shadow:0 8px 25px #314a651c}body.light-mode .home-return{background:#c99b52;color:#18283c;border-color:#b68843}.closing{padding:50px 0 0;text-align:center;font-family:Georgia,serif;font-size:clamp(22px,3vw,34px);color:var(--gold)}
 footer{background:#060e19;border-top:1px solid var(--line)}.foot{display:flex;align-items:center;justify-content:space-between;gap:25px;padding:28px 0;color:var(--muted);font-size:11px}.foot-links{display:flex;flex-wrap:wrap;gap:17px}.foot-links a:hover{color:var(--ice)}
 body.light-mode{color-scheme:light;--ink:#17283d;--muted:#52677f;--bg:#f2f5f9;--surface:#fff;--surface2:#e8eff7;--line:#d5dfeb;--ice:#245f9c;--gold:#916a2d}body.light-mode header{background:rgba(247,249,252,.94)}body.light-mode nav{color:#334a64}body.light-mode .hero{background:radial-gradient(ellipse at 75% 15%,#d0e5fa,transparent 38%),linear-gradient(115deg,#e6f0fa,#f3f6fa 70%)}body.light-mode .hero-copy>p{color:#405872}body.light-mode .hero-note{color:#52677f;border-color:#cbd8e6}body.light-mode .portrait-frame{border-color:#9eb6cf}body.light-mode .portrait-frame:after{background:linear-gradient(transparent,#0b1929e8)}body.light-mode .principle{background:linear-gradient(145deg,#fff,#eaf1f8)}body.light-mode .future{background:linear-gradient(120deg,#e0edf9,#f5f8fb)}body.light-mode .future p{color:#425a73}body.light-mode .future-note{color:#294d73;border-color:#9bb4d0}body.light-mode .support{background:linear-gradient(120deg,#fff8e9,#eaf1f8)}body.light-mode .support p{color:#465c73}body.light-mode .support-panel{background:#ffffffa8;border-color:#d5dfeb}body.light-mode .support-link{border-color:#d5dfeb}body.light-mode footer{background:#e8eef5}body.light-mode .theme-toggle,body.light-mode .menu{background:#fff;color:#263e58;border-color:#bdcddd}
 :focus-visible{outline:3px solid #79baff;outline-offset:4px}
@@ -89,16 +91,46 @@ body.light-mode .team-copy>p{color:#52657a}
 body.light-mode .team-email{color:#765321;border-color:#d9e2eb}
 @media(max-width:900px){.team-grid{grid-template-columns:1fr}.team-card{max-width:none}}
 @media(max-width:520px){.editorial-team{padding:60px 0 8px}.editorial-team .section-head{gap:12px}.team-grid{gap:14px;margin-top:22px}.team-copy{padding:21px 18px}.team-person{gap:13px;margin-bottom:15px}.team-person-heading h3{font-size:24px}.team-role{font-size:8px}.team-copy>p{font-size:12px;line-height:1.72}.newsroom-tip{align-items:flex-start;flex-direction:column;padding:16px 0;gap:12px}.newsroom-tip a{width:100%;justify-content:center}}
+
+/* Clear action hierarchy and stronger navigation for the About page */
+.nav-support{display:inline-flex!important;align-items:center;gap:8px;margin-left:3px;padding:9px 13px!important;border:1px solid #d9b66f;border-radius:999px;color:#f4d9a5!important;background:linear-gradient(135deg,#3d321f66,#d2a45718);white-space:nowrap}
+.nav-support span{color:var(--gold)}
+.nav-support:hover{background:#e3bd7922}
+.btn.gold{background:linear-gradient(135deg,#e7c98d,#c99a50);border-color:#e7c98d;color:#192b40}
+.btn.gold:hover{box-shadow:0 12px 26px #c99a5040}
+.support-actions{display:flex;flex-wrap:wrap;gap:11px;margin-top:25px}
+.support-note{margin:17px 0 0!important;color:#aebfd2!important;font-size:11px!important;line-height:1.6}
+.support-panel{border-radius:8px;box-shadow:0 18px 40px #0002}
+.support-panel h3{font-size:10px}
+.support-link{min-height:46px;align-items:center;transition:color .2s,padding .2s}
+.support-link:hover{padding-left:5px}
+.visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.back-to-top{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:45;display:grid;place-items:center;width:58px;height:58px;padding:0;border:2px solid transparent;border-radius:50%;background:linear-gradient(#102237,#102237) padding-box,conic-gradient(var(--gold) var(--scroll-progress,0%),#ffffff35 0) border-box;color:#fff;box-shadow:0 12px 30px #0006;backdrop-filter:blur(14px);cursor:pointer;transition:transform .2s,box-shadow .2s}
+.back-to-top:hover{transform:translateY(-3px);box-shadow:0 16px 35px #0007}
+.back-to-top:active{transform:scale(.96)}
+.back-to-top[hidden]{display:none!important}
+.back-to-top-icon{display:grid;place-items:center;width:100%;height:100%;font-size:29px;font-weight:500;line-height:1}
+body.light-mode .back-to-top{background:linear-gradient(#fff,#fff) padding-box,conic-gradient(var(--gold) var(--scroll-progress,0%),#1b3b5a24 0) border-box;color:#1c3652;box-shadow:0 9px 24px #314a6530}
+body.light-mode .support-note{color:#52677f!important}
+@media(max-width:700px){
+  .nav-support{justify-content:center;margin:10px 0 0;padding:13px!important;border-radius:7px}
+  .hero-actions{gap:9px}
+  .hero-actions .btn{flex:1 1 100%;min-height:46px}
+  .support-actions{display:grid;grid-template-columns:1fr;gap:10px}
+  .support-actions .btn{width:100%}
+  .back-to-top{right:15px;bottom:calc(15px + env(safe-area-inset-bottom));width:54px;height:54px}
+}
+
 </style>
 </head>
 <body>
 <header id="top"><div class="wrap nav">
 <a class="brand" href="/" aria-label="WF Pundit home"><span>wf_pundit</span><span class="verified" aria-label="Verified">✓</span></a>
-<nav id="siteLinks" aria-label="Main navigation"><a href="/">Home</a><a href="/#latest">Latest news</a><a href="/#matchday">Matchday</a><a href="/about.html" aria-current="page">About</a><a href="/#contact">Contact</a></nav>
+<nav id="siteLinks" aria-label="Main navigation"><a href="/">Home</a><a href="/#latest">Latest news</a><a href="/#matchday">Matchday</a><a href="/about.html" aria-current="page">About</a><a href="/#newsletter">Newsletter</a><a href="/#contact">Contact</a><a class="nav-support" href="#support">Support WF Pundit <span aria-hidden="true">↗</span></a></nav>
 <div class="nav-tools"><a class="home-return" href="/" aria-label="Return to WF Pundit home">← <span>Home</span></a><button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" aria-pressed="false"><span class="theme-icon" id="themeIcon">☀</span><span class="theme-text" id="themeLabel">Light mode</span></button><button class="menu" id="menuButton" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="siteLinks">☰</button></div>
 </div></header>
 <section class="hero"><div class="wrap hero-inner">
-<div class="hero-copy"><div class="eyebrow">Independent women's football media</div><h1>More than<br>the <span>scoreline.</span></h1><p>WF Pundit is being built around a simple belief: women's football deserves coverage with substance, ambition and a genuine connection to the people who love the game.</p><div class="hero-actions"><a class="btn" href="/#latest">Explore the stories <span aria-hidden="true">↗</span></a><a class="btn ghost" href="#support">Help us grow</a></div><div class="hero-note">Our story · Our purpose · Our next chapter</div></div>
+<div class="hero-copy"><div class="eyebrow">Independent women's football media</div><h1>More than<br>the <span>scoreline.</span></h1><p>WF Pundit is being built around a simple belief: women's football deserves coverage with substance, ambition and a genuine connection to the people who love the game.</p><div class="hero-actions"><a class="btn" href="/#latest">Explore the stories <span aria-hidden="true">↗</span></a><a class="btn ghost" href="/#newsletter">Get the newsletter <span aria-hidden="true">↗</span></a><a class="btn gold" href="#support">Support WF Pundit <span aria-hidden="true">↗</span></a></div><div class="hero-note">Our story · Our purpose · Our next chapter</div></div>
 <figure class="portrait-stage"><div class="portrait-frame"><img src="https://media.wfpundit.uk/uploads/wf-pundit-1796053751987-93eeaa0e2b80.jpg" alt="The person behind the WF Pundit project" fetchpriority="high" decoding="async"><figcaption class="portrait-tag"><small>The person behind the vision</small><strong>Built with purpose.</strong></figcaption></div><span class="portrait-index">WF Pundit · The story</span></figure>
 </div></section>
 <main class="wrap">
@@ -114,8 +146,28 @@ body.light-mode .team-email{color:#765321;border-color:#d9e2eb}
 <div class="coverage-row"><span class="n">03</span><div><h3>Matchday Centre</h3><p>A dedicated place to follow available fixtures, results and competition standings.</p></div></div>
 <div class="coverage-row"><span class="n">04</span><div><h3>Reader updates</h3><p>Newsletter options to help supporters keep up with the updates they choose.</p></div></div>
 </div></section>
-<section class="section" aria-labelledby="futureTitle"><div class="future"><div class="future-content"><div class="kicker">The next chapter</div><h2 id="futureTitle">We have bigger plans for the stories still waiting to be told.</h2><p>Our ambition is to grow WF Pundit into a richer destination for women's football supporters. That means working towards deeper coverage across more leagues and competitions, original interviews and features, more visual and video storytelling, audio conversations, stronger data-led match coverage and opportunities for more voices to contribute.</p><p>These are ambitions we intend to work towards, not claims that every feature is already available. We want to grow thoughtfully, listen to readers and make each new step count.</p><span class="future-note">Our ambitions · Built one step at a time</span></div></div></section>
-<section class="support" id="support" aria-labelledby="supportTitle"><div><div class="kicker">Be part of the journey</div><h2 id="supportTitle">A stronger platform starts with people who care.</h2><p>Independent platforms grow through readers who believe the work matters. Your support can help WF Pundit reach more fans, improve the range and quality of its coverage and create room for more women's football stories.</p><p>Read and share our work, subscribe to the newsletter, send story tips and feedback, or contact us if you would like to contribute your skills or explore a suitable collaboration. Every genuine show of support helps shape what this platform can become.</p><a class="btn" href="/#newsletter">Subscribe to updates <span aria-hidden="true">↗</span></a></div><aside class="support-panel"><h3>Small actions. Real support.</h3><a class="support-link" href="/#latest">Read and share our stories <span>↗</span></a><a class="support-link" href="/#newsletter">Join the newsletter <span>↗</span></a><a class="support-link" href="mailto:support@wfpundit.uk?subject=Story%20tip%20or%20feedback">Send a story tip or feedback <span>↗</span></a><a class="support-link" href="mailto:support@wfpundit.uk?subject=Contributing%20or%20collaboration%20enquiry">Explore contributing or collaborating <span>↗</span></a></aside></section>
+<section class="section" aria-labelledby="futureTitle"><div class="future"><div class="future-content"><div class="kicker">The next chapter</div><h2 id="futureTitle">We have bigger plans for the stories still waiting to be told.</h2><p>Our ambition is to grow WF Pundit into a richer destination for women's football supporters. That means working towards deeper coverage across more leagues and competitions, original interviews and features, more visual and video storytelling, audio conversations, stronger data-led match coverage and opportunities for more voices to contribute.</p><p>These are <section class="support" id="support" aria-labelledby="supportTitle">
+  <div class="support-main">
+    <div class="kicker">Be part of the journey</div>
+    <h2 id="supportTitle">A stronger platform starts with people who care.</h2>
+    <p>Independent platforms grow through readers who believe the work matters. Your support can help WF Pundit reach more fans, improve the range and quality of its coverage and create room for more women's football stories.</p>
+    <p>Read and share our work, subscribe to the newsletter, send story tips and feedback, or contact us if you would like to contribute your skills or explore a suitable collaboration. Every genuine show of support helps shape what this platform can become.</p>
+    <div class="support-actions" aria-label="Ways to support WF Pundit">
+      <!-- Change this temporary email destination to /donate.html when the dedicated donation page is ready. -->
+      <a class="btn gold" href="mailto:support@wfpundit.uk?subject=Supporting%20WF%20Pundit">Support WF Pundit <span aria-hidden="true">↗</span></a>
+      <a class="btn ghost" href="mailto:support@wfpundit.uk?subject=Contributing%20or%20collaboration%20enquiry">Collaborate with us <span aria-hidden="true">↗</span></a>
+      <a class="btn" href="/#newsletter">Join the newsletter <span aria-hidden="true">↗</span></a>
+    </div>
+    <p class="support-note">A dedicated reader-support page is planned. Until it is ready, the support link connects you directly with our newsroom.</p>
+  </div>
+  <aside class="support-panel">
+    <h3>Ways to back the newsroom</h3>
+    <a class="support-link" href="/#latest">Read and share our stories <span>↗</span></a>
+    <a class="support-link" href="/#newsletter">Join the newsletter <span>↗</span></a>
+    <a class="support-link" href="mailto:support@wfpundit.uk?subject=Story%20tip%20or%20feedback">Send a story tip or feedback <span>↗</span></a>
+    <a class="support-link" href="mailto:support@wfpundit.uk?subject=Contributing%20or%20collaboration%20enquiry">Explore contributing or collaborating <span>↗</span></a>
+  </aside>
+</section>bject=Story%20tip%20or%20feedback">Send a story tip or feedback <span>↗</span></a><a class="support-link" href="mailto:support@wfpundit.uk?subject=Contributing%20or%20collaboration%20enquiry">Explore contributing or collaborating <span>↗</span></a></aside></section>
 
 <section class="section editorial-team" id="editorial-team" aria-labelledby="teamTitle">
   <div class="section-head">
@@ -160,8 +212,8 @@ body.light-mode .team-email{color:#765321;border-color:#d9e2eb}
 
 <p class="closing">The women's game has a story worth telling. Let's tell it well.</p>
 </main>
-<a class="back-to-top" id="backToTop" href="#top" aria-label="Back to the top of the About page" hidden><span class="arrow" aria-hidden="true">↑</span><span>Back to top</span></a>
-<footer><div class="wrap foot"><div><div class="brand"><span>wf_pundit</span><span class="verified">✓</span></div><div>Women's football. Every story matters.</div></div><div class="foot-links"><a href="/">Home</a><a href="/#latest">Latest news</a><a href="/#matchday">Matchday</a><a href="/about.html" aria-current="page">About</a><a href="/privacy-policy.html">Privacy policy</a><a href="/terms-of-service.html">Terms of service</a></div><div>© <span id="year"></span> WF Pundit</div></div></footer>
+<button class="back-to-top" id="backToTop" type="button" aria-label="Back to the top of the page" title="Back to top" hidden><span class="back-to-top-icon" aria-hidden="true">↑</span><span class="visually-hidden">Back to top</span></button>
+<footer><div class="wrap foot"><div><div class="brand"><span>wf_pundit</span><span class="verified">✓</span></div><div>Women's football. Every story matters.</div></div><div class="foot-links"><a href="/">Home</a><a href="/#latest">Latest news</a><a href="/#matchday">Matchday</a><a href="/about.html" aria-current="page">About</a><a href="/#newsletter">Newsletter</a><a href="#support">Support</a><a href="/privacy-policy.html">Privacy policy</a><a href="/terms-of-service.html">Terms of service</a></div><div>© <span id="year"></span> WF Pundit</div></div></footer>
 <script>
 const menuButton=document.getElementById('menuButton');
 const siteLinks=document.getElementById('siteLinks');
@@ -172,8 +224,20 @@ function applyTheme(theme){const light=theme==='light';document.body.classList.t
 let savedTheme='dark';try{savedTheme=localStorage.getItem('wf-theme')||'dark';}catch(e){}applyTheme(savedTheme);
 themeToggle.addEventListener('click',()=>{const next=document.body.classList.contains('light-mode')?'dark':'light';try{localStorage.setItem('wf-theme',next);}catch(e){}applyTheme(next);});
 const backToTop=document.getElementById('backToTop');
-function updateBackToTop(){const visible=window.scrollY>480;backToTop.hidden=!visible;}
-window.addEventListener('scroll',updateBackToTop,{passive:true});updateBackToTop();
+const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+function updateBackToTop(){
+  const root=document.documentElement;
+  const scrollable=Math.max(1,root.scrollHeight-window.innerHeight);
+  const progress=Math.min(100,Math.max(0,(window.scrollY/scrollable)*100));
+  backToTop.style.setProperty('--scroll-progress',progress+'%');
+  backToTop.hidden=window.scrollY<420;
+}
+backToTop.addEventListener('click',()=>{
+  window.scrollTo({top:0,behavior:reducedMotion.matches?'auto':'smooth'});
+});
+window.addEventListener('scroll',updateBackToTop,{passive:true});
+window.addEventListener('resize',updateBackToTop,{passive:true});
+updateBackToTop();
 document.getElementById('year').textContent=new Date().getFullYear();
 </script>
 </body>
