@@ -836,7 +836,7 @@ body.light-mode .article-back-top{background:#2869b3;border-color:#2869b3;color:
 .article-top-brand{display:flex;align-items:center;gap:9px;flex:0 0 auto;color:#fff;font-size:24px;font-weight:950;letter-spacing:-1.2px;white-space:nowrap}
 .article-top-verified{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#1689ff;color:#fff;font-size:11px;font-weight:900}
 .article-top-links{display:flex;align-items:center;justify-content:flex-end;gap:clamp(13px,2vw,25px);font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#cbd7e5}
-.article-top-links a{padding:9px 0}.article-top-links a:hover{color:#a9d3ff}.article-top-links .article-auth-logout{padding:9px 0;border:0;background:transparent;color:inherit;font:inherit;font-size:inherit;font-weight:950;letter-spacing:inherit;text-align:left;text-transform:uppercase;cursor:pointer}.article-top-links .article-auth-logout:hover{color:#a9d3ff}.article-menu-divider{display:none}
+.article-top-links a{padding:9px 0}.article-top-links a:hover{color:#a9d3ff}.article-top-links .article-auth-logout{padding:9px 0;border:0;background:transparent;color:inherit;font:inherit;font-size:inherit;font-weight:950;letter-spacing:inherit;text-align:left;text-transform:uppercase;cursor:pointer}.article-top-links .article-auth-logout:hover{color:#a9d3ff}.article-menu-divider,.article-top-links .article-section-link,.article-top-links .article-auth-link,.article-top-links .article-auth-logout{display:none}
 .article-top-tools{display:flex;align-items:center;gap:10px;flex:0 0 auto}
 .article-home-return{display:inline-flex!important;visibility:visible!important;opacity:1!important;align-items:center;justify-content:center;gap:7px;min-height:39px;padding:0 13px;border:1px solid #e3bd79;border-radius:999px;background:linear-gradient(135deg,#e3bd79,#c79a50);color:#15243a;font-size:10px;font-weight:950;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;flex:0 0 auto}
 .article-top-theme{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:39px;padding:0 13px;border:1px solid #54708e;border-radius:999px;background:#14263c;color:#eef6ff;font-size:10px;font-weight:900;letter-spacing:.04em;white-space:nowrap}
@@ -860,7 +860,7 @@ body.light-mode .article-home-return{background:#c99b52;color:#18283c;border-col
  .article-top-menu{display:inline-flex;width:36px;height:36px;min-width:36px;min-height:36px;padding:0}
  .article-top-links{display:none;position:absolute;top:100%;left:-17px;right:-17px;z-index:101;flex-direction:column;align-items:stretch;gap:0;padding:10px 20px 18px;background:#0d1b2c;border-bottom:1px solid #ffffff22;font-size:11px}
  .article-top-links.open{display:flex}
- .article-top-links a,.article-top-links .article-auth-logout{display:block;width:100%;padding:13px 4px;border-bottom:1px solid #ffffff12;text-align:left}
+ .article-top-links a,.article-top-links .article-auth-logout{display:block;width:100%;padding:13px 4px;border-bottom:1px solid #ffffff12;text-align:left}.article-top-links .article-section-link,.article-top-links .article-auth-link{display:block}
  .article-menu-divider{display:block;height:1px;margin:7px 0;background:#ffffff20}
 }
 body.light-mode .article-top-links.open{background:#f7f9fc;border-bottom-color:#d5dfeb}body.light-mode .article-top-links .article-auth-logout{color:#245d9d}body.light-mode .article-top-links .article-auth-logout:hover{color:#087fae}body.light-mode .article-menu-divider{background:#d5dfeb}</style>
@@ -871,7 +871,7 @@ body.light-mode .article-top-links.open{background:#f7f9fc;border-bottom-color:#
   <div class="article-top-nav">
     <a class="article-top-brand" href="/" aria-label="WF Pundit home"><span>wf_pundit</span><span class="article-top-verified" aria-label="Verified">✓</span></a>
     <nav class="article-top-links" id="articleSiteLinks" aria-label="Article page navigation">
-      <a href="#articleContent">This Article</a><a href="#articleAiSummary">AI Summary</a><a href="#articleSuggestedQuestions">Reader Questions</a><a href="#commentsSection">Comments</a><a href="#keepReading">Keep Reading</a>
+      <a class="article-section-link" href="#articleContent">This Article</a><a class="article-section-link" href="#articleAiSummary">AI Summary</a><a class="article-section-link" href="#articleSuggestedQuestions">Reader Questions</a><a class="article-section-link" href="#commentsSection">Comments</a><a class="article-section-link" href="#keepReading">Keep Reading</a>
       <span class="article-menu-divider" aria-hidden="true"></span>
       <a href="/">Home</a><a href="/#latest">Latest News</a><a href="/#matchday">Matchday</a><a href="/about.html">About</a><a href="/#newsletter">Newsletter</a>
       <a class="article-auth-link" id="articleAuthLink" href="/account.html">Log in / Register</a>
