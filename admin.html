@@ -310,6 +310,64 @@ body.light .theme-toggle {
 }
 /* NEWSLETTER COMPOSER */
 
+/* PREMIUM NEWSLETTER SCHEDULING */
+.newsletter-schedule-card{
+  position:relative;
+  margin:18px 0 22px;
+  padding:18px;
+  overflow:hidden;
+  border:1px solid rgba(45,132,235,.28);
+  border-radius:14px;
+  background:linear-gradient(135deg,rgba(40,120,220,.10),rgba(40,120,220,.035) 58%,var(--input-bg));
+  box-shadow:0 8px 24px rgba(0,0,0,.06);
+}
+.newsletter-schedule-card:before{
+  content:"";
+  position:absolute;
+  top:0;left:0;right:0;
+  height:3px;
+  background:linear-gradient(90deg,#2878dc,#61b5ff);
+}
+.newsletter-schedule-top{display:flex;align-items:center;gap:12px;margin-bottom:17px}
+.newsletter-schedule-icon{
+  display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;
+  border-radius:12px;background:rgba(40,120,220,.15);color:#55a5ff;
+  font-size:29px;font-weight:700;
+}
+.newsletter-schedule-heading{min-width:0;flex:1}
+.newsletter-schedule-kicker{display:block;margin-bottom:3px;color:#4b9bed;font-size:9px;font-weight:900;letter-spacing:.15em}
+.newsletter-schedule-heading h3{margin:0;font-size:16px;line-height:1.3}
+.newsletter-schedule-heading p{margin:4px 0 0;color:var(--muted);font-size:12px;line-height:1.45}
+.newsletter-timezone-pill{
+  display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;
+  padding:7px 9px;border:1px solid rgba(40,120,220,.3);border-radius:999px;
+  background:rgba(40,120,220,.10);color:#58a8ff;font-size:9px;font-weight:900;letter-spacing:.07em;
+}
+.newsletter-timezone-dot{width:6px;height:6px;border-radius:50%;background:#28b879;box-shadow:0 0 0 3px rgba(40,184,121,.13)}
+.newsletter-schedule-control{padding:13px;border:1px solid var(--border);border-radius:10px;background:var(--panel)}
+.newsletter-schedule-control label{display:block;margin:0 0 8px;color:var(--muted);font-size:10px;font-weight:900;letter-spacing:.1em}
+.newsletter-schedule-control input{
+  display:block;width:100%;min-height:48px;margin:0;padding:10px 12px;
+  border:1px solid var(--border);border-radius:8px;background:var(--input-bg);
+  color:var(--text);font-size:15px;font-weight:700;color-scheme:light dark;
+}
+.newsletter-schedule-footer{display:flex;align-items:center;gap:8px;margin-top:12px}
+.newsletter-schedule-clock{color:#4b9bed;font-size:14px}
+.newsletter-schedule-footer p{flex:1;margin:0;color:var(--muted);font-size:11px;line-height:1.5}
+.newsletter-schedule-footer strong{color:var(--text)}
+.newsletter-current-time{flex:0 0 auto;color:var(--muted);font-size:10px;font-weight:800;font-variant-numeric:tabular-nums}
+@media(max-width:520px){
+  .newsletter-schedule-card{padding:14px;margin:15px 0 19px}
+  .newsletter-schedule-top{gap:9px}
+  .newsletter-schedule-icon{width:39px;height:39px;flex-basis:39px}
+  .newsletter-schedule-heading h3{font-size:15px}
+  .newsletter-timezone-pill{padding:6px 7px;font-size:8px}
+  .newsletter-schedule-footer{align-items:flex-start;flex-wrap:wrap}
+  .newsletter-schedule-footer p{min-width:calc(100% - 30px)}
+  .newsletter-current-time{margin-left:22px}
+}
+
+
 .newsletter-help {
   margin:0 0 12px;
   color:var(--muted);
@@ -2023,9 +2081,26 @@ Official Club Website — https://example.com"></textarea>
   </select>
   <p class="editor-help">Choose a starting layout. You can edit the subject and message freely before previewing and sending.</p>
 
-  <label for="newsletterScheduleAt">Schedule date and time (UK time)</label>
-  <input id="newsletterScheduleAt" type="datetime-local">
-  <p class="editor-help">UK local time (Europe/London, GMT or BST depending on the date). Choose a future UK date and time, preview the email, then tap “Schedule campaign”. This field does not schedule anything by itself.</p>
+  <section class="newsletter-schedule-card" aria-labelledby="newsletterScheduleHeading">
+    <div class="newsletter-schedule-top">
+      <div class="newsletter-schedule-icon" aria-hidden="true">◷</div>
+      <div class="newsletter-schedule-heading">
+        <span class="newsletter-schedule-kicker">DELIVERY TIMING</span>
+        <h3 id="newsletterScheduleHeading">Schedule for later</h3>
+        <p>Choose exactly when your newsletter should reach subscribers.</p>
+      </div>
+      <span class="newsletter-timezone-pill"><span class="newsletter-timezone-dot"></span> UK TIME</span>
+    </div>
+    <div class="newsletter-schedule-control">
+      <label for="newsletterScheduleAt">DATE &amp; TIME</label>
+      <input id="newsletterScheduleAt" type="datetime-local" aria-describedby="newsletterScheduleHint">
+    </div>
+    <div class="newsletter-schedule-footer">
+      <span class="newsletter-schedule-clock" aria-hidden="true">◉</span>
+      <p id="newsletterScheduleHint">Uses <strong>Europe/London</strong> time. GMT in winter and BST in summer, adjusted automatically.</p>
+      <span class="newsletter-current-time" id="newsletterUkClock">UK clock</span>
+    </div>
+  </section>
 
   <label for="newsletterSubject">Email subject</label>
   <input id="newsletterSubject" type="text" maxlength="150"
@@ -4221,6 +4296,16 @@ function updateNewsletterPreview() {
   setNewsletterStatus("Preview updated. Check the message and buttons before sending.");
   return true;
 }
+
+function updateNewsletterUkClock(){
+  const target=$("newsletterUkClock");
+  if(!target)return;
+  target.textContent=new Intl.DateTimeFormat("en-GB",{
+    timeZone:"Europe/London",hour:"2-digit",minute:"2-digit",hourCycle:"h23"
+  }).format(new Date())+" UK";
+}
+updateNewsletterUkClock();
+window.setInterval(updateNewsletterUkClock,60000);
 
 $("newsletterTemplate").addEventListener("change", () => {
   const selected = $("newsletterTemplate").value;
