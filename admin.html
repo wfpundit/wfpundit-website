@@ -1736,6 +1736,40 @@ body.light #weeklyRoundupPanel .actions{background:rgba(40,120,232,.035)}
 @media(min-width:761px){
   .admin-topbar .mobile-nav-toggle:not([hidden]){display:none!important}
 }
+
+/* ARTICLE-PAGE-MATCHED EDITOR PREVIEW */
+#articleLivePreview{padding:0;border:0;background:transparent;overflow:hidden}
+#articleLivePreview .article-card{overflow:hidden;border:1px solid #2a3a50;border-radius:16px;background:#131e2e;box-shadow:0 16px 40px #0003;color:#f5f7fb}
+#articleLivePreview .article-inner{padding:clamp(20px,4vw,42px)}
+#articleLivePreview .category{display:inline-flex;padding:6px 11px;border:1px solid #4776a8;border-radius:30px;background:#3978c82b;color:#a9d3ff;font-size:11px;font-weight:950;letter-spacing:.09em;text-transform:uppercase}
+#articleLivePreview .article-kicker{display:inline-flex;margin:18px 0 0;color:#a9d3ff;font-size:11px;font-weight:950;letter-spacing:.14em;text-transform:uppercase}
+#articleLivePreview h1{margin:16px 0 10px;color:#f5f7fb;font-size:clamp(30px,5vw,48px);line-height:1.12;letter-spacing:-1.5px;font-weight:950;text-transform:uppercase;text-align:left}
+#articleLivePreview .summary{margin:0;color:#b9c6d8;font-size:17px;font-style:italic;line-height:1.65}
+#articleLivePreview .byline{display:flex;flex-wrap:wrap;gap:8px 18px;margin:19px 0 22px;color:#b9c6d8;font-size:12px;font-weight:750}
+#articleLivePreview .article-image{display:block;width:100%;max-width:100%;height:auto;max-height:none;margin:0 0 24px;object-fit:contain;object-position:center;background:#101a29}
+#articleLivePreview .article-pull-quote{margin:28px 0;padding:20px 22px;border-left:4px solid #a9d3ff;border-top:1px solid #2a3a50;border-bottom:1px solid #2a3a50;background:linear-gradient(100deg,rgba(45,130,220,.12),rgba(45,130,220,.025))}
+#articleLivePreview .article-pull-quote blockquote{margin:0;color:#f5f7fb;font-size:clamp(19px,3vw,25px);font-weight:850;line-height:1.45;letter-spacing:-.02em}
+#articleLivePreview .article-content{display:block;width:100%;max-width:100%;margin:0;padding:0;color:#f5f7fb;font-family:inherit;font-size:16px;font-style:normal;font-weight:400;line-height:1.8;text-align:left;text-indent:0;white-space:pre-line;overflow-wrap:break-word;word-break:normal;direction:ltr;unicode-bidi:plaintext}
+#articleLivePreview .article-content h2{margin:34px 0 13px;color:#a9d3ff;font-size:clamp(21px,3vw,27px);font-weight:950;line-height:1.25;letter-spacing:-.025em;text-shadow:0 1px 16px rgba(45,150,220,.16)}
+#articleLivePreview .article-content h3{margin:25px 0 10px;color:#3978c8;font-size:clamp(18px,2.5vw,21px);font-weight:900;line-height:1.3;text-shadow:0 1px 12px rgba(45,120,210,.12)}
+#articleLivePreview .article-content p{margin:0 0 19px}
+#articleLivePreview .article-content blockquote{margin:22px 0;padding:14px 18px;border-left:3px solid #a9d3ff;background:#101a29;color:#b9c6d8;font-size:17px;font-style:italic;font-weight:700;line-height:1.6}
+#articleLivePreview .article-content a{color:#a9d3ff;font-style:normal;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;overflow-wrap:anywhere}
+#articleLivePreview .article-content ul,#articleLivePreview .article-content ol{margin:0 0 19px;padding-left:1.6em}
+#articleLivePreview .article-content li{margin:0 0 7px}
+#articleLivePreview .article-content img{max-width:100%;height:auto}
+#articleLivePreview .article-content table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse}
+#articleLivePreview .article-content th,#articleLivePreview .article-content td{padding:8px 10px;border:1px solid #2a3a50}
+body.light #articleLivePreview .article-card{background:#fff;border-color:#dce3ec;color:#1c2939}
+body.light #articleLivePreview .category{color:#245d9d;border-color:#a9bfd9;background:#eaf3ff}
+body.light #articleLivePreview h1{color:#1c2939}
+body.light #articleLivePreview .summary,body.light #articleLivePreview .byline{color:#66758a}
+body.light #articleLivePreview .article-content{color:#1c2939}
+body.light #articleLivePreview .article-content h2{color:#087fae}
+body.light #articleLivePreview .article-content h3{color:#245fc0}
+body.light #articleLivePreview .article-content blockquote{background:#f7f9fc;color:#66758a}
+body.light #articleLivePreview .article-content a{color:#245d9d}
+@media(max-width:600px){#articleLivePreview .summary{font-size:15px}#articleLivePreview .article-content{font-size:15px;line-height:1.8}}
 </style>
 </head>
 
@@ -1993,10 +2027,18 @@ body.light #weeklyRoundupPanel .actions{background:rgba(40,120,232,.035)}
       <span class="article-word-count" id="articleWordCount" aria-live="polite">0 words · 0 characters</span>
     </div>
     <section class="article-live-preview" id="articleLivePreview" hidden aria-label="Live article preview">
-      <p class="preview-eyebrow" id="articlePreviewKicker">WF Pundit</p>
-      <h2 id="articlePreviewTitle">Your article headline will appear here</h2>
-      <p class="preview-summary" id="articlePreviewSummary">Your article summary will appear here.</p>
-      <div class="preview-body" id="articlePreviewBody"><p>Your article text will appear here as you write.</p></div>
+      <article class="article-card">
+        <div class="article-inner">
+          <span class="category" id="articlePreviewCategory">LATEST NEWS</span>
+          <p class="article-kicker" id="articlePreviewKicker" hidden></p>
+          <h1 id="articlePreviewTitle">Your article headline will appear here</h1>
+          <p class="summary" id="articlePreviewSummary">Your article summary will appear here.</p>
+          <div class="byline"><span id="articlePreviewAuthor">WF Pundit</span><span>Preview · not yet published</span></div>
+          <img class="article-image" id="articlePreviewImage" alt="Featured article photo" hidden>
+          <figure class="article-pull-quote" id="articlePreviewPullQuote" hidden><blockquote></blockquote></figure>
+          <div class="article-content" id="articlePreviewBody"><p>Your article text will appear here as you write.</p></div>
+        </div>
+      </article>
     </section>
     <div class="previous-article-link-tool" aria-label="Insert a link to a previous WF Pundit article">
       <label for="previousArticleSelect">Link to a previous WF Pundit article</label>
@@ -5131,7 +5173,15 @@ function updateArticleWritingPreview(){
  if(titleNode)titleNode.textContent=title?.value.trim()||"Your article headline will appear here";
  const previewExcerpt=summary?.value.trim()||getArticlePreviewExcerpt(body.value);
  if(summaryNode){summaryNode.textContent=previewExcerpt||"Your article summary will appear here";summaryNode.hidden=!previewExcerpt;}
- if(kickerNode){kickerNode.textContent=kicker?.value.trim()||"WF Pundit";kickerNode.hidden=!kicker?.value.trim();}
+ const categoryNode=$("articlePreviewCategory");
+ if(categoryNode)categoryNode.textContent=category?.value||"LATEST NEWS";
+ if(kickerNode){kickerNode.textContent=kicker?.value.trim()||"";kickerNode.hidden=!kicker?.value.trim();}
+ const authorNode=$("articlePreviewAuthor");
+ if(authorNode)authorNode.textContent=$("author")?.value.trim()||"WF Pundit";
+ const imageNode=$("articlePreviewImage"),imageUrl=$("imageUrl")?.value.trim()||"";
+ if(imageNode){imageNode.hidden=!imageUrl;if(imageUrl){imageNode.src=imageUrl;imageNode.onerror=()=>{imageNode.hidden=true;};}else{imageNode.removeAttribute("src");imageNode.onerror=null;}}
+ const quoteNode=$("articlePreviewPullQuote"),quoteText=$("pullQuote")?.value.trim()||"";
+ if(quoteNode){quoteNode.hidden=!quoteText;const quote=quoteNode.querySelector("blockquote");if(quote)quote.textContent=quoteText;}
  const previewBody=$("articlePreviewBody");if(previewBody){if(text)renderArticlePreviewBody(previewBody,body.value);else{const p=document.createElement("p");p.textContent="Your article text will appear here as you write.";previewBody.replaceChildren(p);}}
 }
 function toggleArticlePreview(force){
@@ -5141,7 +5191,7 @@ function toggleArticlePreview(force){
 }
 $("toggleArticlePreview")?.addEventListener("click",()=>toggleArticlePreview());
 $("focusArticleEditor")?.addEventListener("click",()=>{$("content")?.focus();$("content")?.scrollIntoView({behavior:"smooth",block:"center"});});
-["content","title","summary","kicker"].forEach(id=>$(id)?.addEventListener("input",updateArticleWritingPreview));
+["content","title","summary","kicker","category","author","imageUrl","pullQuote"].forEach(id=>$(id)?.addEventListener("input",updateArticleWritingPreview));
 updateArticleWritingPreview();
 
 /* BUTTON EVENTS */
