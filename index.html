@@ -3641,7 +3641,7 @@ const $=s=>document.querySelector(s);
  if(!root)return;
  const content=document.getElementById('featuredMatchContent');
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- let timer=null,lastStatus='';
+ let timer=null,lastStatus='',nextKickoffAt=null;
  function render(payload){
   const match=payload?.match,events=Array.isArray(payload?.events)?payload.events:[];
   if(!match){root.hidden=true;content.innerHTML='';lastStatus='';return}
@@ -3655,6 +3655,7 @@ const $=s=>document.querySelector(s);
    const statusKey=String(match.status||'').toLowerCase();
    const kickoffDate=match.kickoff_at?new Date(match.kickoff_at):null;
    const kickoffTimestamp=kickoffDate&&Number.isFinite(kickoffDate.getTime())?kickoffDate.getTime():null;
+   nextKickoffAt=kickoffTimestamp;
    const hasStarted=live||['full_time','final','finished','ft','fulltime','completed','after_extra_time','after_penalties'].includes(statusKey)||Boolean(minute)||(kickoffTimestamp!==null&&Date.now()>=kickoffTimestamp);
    const dateLabel=kickoffTimestamp!==null?new Intl.DateTimeFormat(undefined,{weekday:'long',day:'numeric',month:'long'}).format(kickoffDate):'';
    const timeLabel=kickoffTimestamp!==null&&!hasStarted?new Intl.DateTimeFormat(undefined,{hour:'2-digit',minute:'2-digit'}).format(kickoffDate):'';
@@ -3675,7 +3676,7 @@ const $=s=>document.querySelector(s);
  async function load(){
   try{const response=await fetch('/api/match-centre',{headers:{Accept:'application/json'},cache:'no-store'});if(!response.ok)throw new Error('');const data=await response.json();if(data.success)render(data);else throw new Error('')}
   catch{if(!content.querySelector('.match-centre-scoreline'))root.hidden=true}
-  clearTimeout(timer);if(!document.hidden)timer=setTimeout(load,lastStatus==='live'||lastStatus==='in_progress'?10000:30000);
+  clearTimeout(timer);if(!document.hidden){const normalDelay=lastStatus==='live'||lastStatus==='in_progress'?10000:30000;const untilKickoff=nextKickoffAt!==null?nextKickoffAt-Date.now():Infinity;const delay=untilKickoff>0?Math.min(normalDelay,untilKickoff):normalDelay;timer=setTimeout(load,delay)}
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(timer);else load()});
  load();
