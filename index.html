@@ -3116,6 +3116,66 @@ body.light-mode #matchday .football-score i{color:#6783a4}
 body.light-mode #matchday .football-match--upcoming .football-score{background:#e7f8f5;border-color:#c3eae2;color:#167d70}
 body.light-mode #matchday .football-match--live .football-score{background:#fff0f2;border-color:#f0c6cc;color:#a92e43}
 </style>
+
+<style id="wf-matchday-scoreboard-redesign">
+/* WF PUNDIT — MATCHDAY SCOREBOARD REDESIGN */
+#matchday .football-date-matches{gap:10px}
+#matchday .football-match{
+  position:relative;display:grid;gap:0;min-width:0;overflow:hidden;
+  padding:0;border:1px solid rgba(133,165,211,.25);border-radius:13px;
+  background:linear-gradient(112deg,#1a2b43 0%,#14243a 54%,#102b37 100%);
+  box-shadow:0 7px 18px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.07);
+  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease
+}
+#matchday .football-match:before{width:4px;opacity:1}
+#matchday .football-match:after{content:"";position:absolute;z-index:0;top:18px;bottom:0;left:50%;width:1px;background:linear-gradient(transparent,rgba(137,164,205,.12),transparent);pointer-events:none}
+#matchday .football-match:hover{transform:translateY(-2px);border-color:rgba(72,213,192,.58);box-shadow:0 11px 23px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.08)}
+#matchday .football-match-top{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:9px;min-height:29px;margin:0;padding:5px 10px 5px 13px;border-bottom:1px solid rgba(150,178,213,.13);background:rgba(5,13,25,.2)}
+#matchday .football-match-competition{display:flex;align-items:center;gap:6px;min-width:0;color:#c2d1e5;font-size:8px;font-weight:900;letter-spacing:.075em;text-transform:uppercase}
+#matchday .football-competition-mark{color:#f4c56b;font-size:10px}
+#matchday .football-match-meta{gap:8px}
+#matchday .football-match-kickoff{color:#c3d4e8;font-size:8px;font-weight:900}
+#matchday .football-status{min-height:17px;padding:3px 7px;border-radius:5px;font-size:7px;font-weight:950;letter-spacing:.1em}
+#matchday .football-match-teams{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;min-height:66px;margin:0;padding:9px 12px 10px}
+#matchday .football-team{display:flex;align-items:center;gap:8px;min-width:0;overflow:visible;line-height:1.2}
+#matchday .football-team--away{flex-direction:row-reverse;text-align:right}
+#matchday .football-team-badge{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border:1px solid rgba(156,184,224,.35);border-radius:10px;background:linear-gradient(145deg,#30496a,#1b304b);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 3px 9px rgba(0,0,0,.16);color:#f5d58d;font-size:10px;font-weight:1000;letter-spacing:-.03em}
+#matchday .football-team-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;min-width:0;overflow:hidden;color:#f3f6fc;font-size:11px;font-weight:900;line-height:1.25;overflow-wrap:anywhere}
+#matchday .football-score{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;min-width:66px;min-height:44px;padding:3px 10px;border:1px solid rgba(135,149,255,.38);border-radius:10px;background:linear-gradient(145deg,rgba(104,119,226,.25),rgba(43,67,112,.35));box-shadow:0 4px 13px rgba(0,0,0,.13),inset 0 1px 0 rgba(255,255,255,.1);color:#fff;font-size:23px;font-weight:1000;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.06em}
+#matchday .football-score i{margin:0 3px;color:#c3c9ec;font-size:16px}
+#matchday .football-match--upcoming .football-score{min-width:58px;min-height:38px;border-color:rgba(72,213,192,.35);background:linear-gradient(145deg,rgba(72,213,192,.17),rgba(20,74,77,.22));color:#91eee1;font-size:13px;letter-spacing:.14em}
+#matchday .football-match--live{border-color:rgba(255,113,128,.38);background:linear-gradient(112deg,#34283d 0%,#1d2940 54%,#142d3b 100%)}
+#matchday .football-match--live .football-match-top{background:rgba(75,23,39,.22)}
+#matchday .football-match--live .football-score{border-color:rgba(255,113,128,.45);background:linear-gradient(145deg,rgba(255,113,128,.22),rgba(94,39,65,.35));box-shadow:0 0 18px rgba(255,113,128,.09),inset 0 1px 0 rgba(255,255,255,.1)}
+#matchday .football-match--finished .football-score{background:linear-gradient(145deg,rgba(143,164,191,.2),rgba(52,72,96,.3));border-color:rgba(164,184,210,.3)}
+body.light-mode #matchday .football-match{border-color:#d3deeb;background:linear-gradient(112deg,#fff 0%,#f3f7fc 56%,#edf8f6 100%);box-shadow:0 5px 14px rgba(36,61,91,.08),inset 0 1px 0 #fff}
+body.light-mode #matchday .football-match-top{border-color:#e4ebf3;background:rgba(232,239,248,.55)}
+body.light-mode #matchday .football-match-competition{color:#526981}
+body.light-mode #matchday .football-match-kickoff{color:#506b84}
+body.light-mode #matchday .football-team-name{color:#203650}
+body.light-mode #matchday .football-team-badge{border-color:#cbd9e8;background:linear-gradient(145deg,#edf3fa,#dce8f5);color:#345b85;box-shadow:inset 0 1px 0 #fff,0 3px 8px rgba(36,61,91,.08)}
+body.light-mode #matchday .football-score{background:linear-gradient(145deg,#edf0ff,#e4eaff);border-color:#d0d8fa;color:#293e91}
+body.light-mode #matchday .football-match--upcoming .football-score{background:linear-gradient(145deg,#e5f8f4,#d8f1ec);border-color:#b8e6dc;color:#087d70}
+body.light-mode #matchday .football-match--live{background:linear-gradient(112deg,#fff 0%,#fff5f6 56%,#f3f7fc 100%);border-color:#efc4cb}
+body.light-mode #matchday .football-match--live .football-score{background:linear-gradient(145deg,#fff0f2,#ffe4e8);border-color:#f0c1c9;color:#a92e43}
+@media(max-width:480px){
+ #matchday .football-date-matches{gap:8px}
+ #matchday .football-match-top{min-height:27px;padding:4px 7px 4px 10px}
+ #matchday .football-match-competition{font-size:7px;letter-spacing:.045em}
+ #matchday .football-match-meta{gap:5px}
+ #matchday .football-match-kickoff{font-size:7px}
+ #matchday .football-status{padding:3px 5px;font-size:6px}
+ #matchday .football-match-teams{min-height:60px;gap:5px;padding:7px 8px 8px}
+ #matchday .football-team{gap:5px}
+ #matchday .football-team-badge{flex-basis:28px;width:28px;height:28px;border-radius:8px;font-size:8px}
+ #matchday .football-team-name{font-size:9px;line-height:1.2}
+ #matchday .football-score{min-width:52px;min-height:38px;padding:3px 6px;border-radius:8px;font-size:20px}
+ #matchday .football-score i{font-size:13px}
+ #matchday .football-match--upcoming .football-score{min-width:46px;min-height:34px;font-size:11px}
+}
+@media(max-width:350px){#matchday .football-team-badge{flex-basis:24px;width:24px;height:24px;font-size:7px}#matchday .football-team-name{font-size:8px}#matchday .football-score{min-width:46px;font-size:18px}}
+@media(prefers-reduced-motion:reduce){#matchday .football-match{transition:none}}
+</style>
 </head><body>
 
 <div class="site-loader" id="siteLoader">
