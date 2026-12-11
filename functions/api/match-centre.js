@@ -133,6 +133,8 @@ export async function onRequestPost({ request, env }) {
           away_players_json = excluded.away_players_json,
           updated_at = excluded.updated_at
       `).bind(competition, venue, home, away, homeScore, awayScore, minute, status, kickoffAt, homePlayers, awayPlayers, now).run();
+      // A manual match save may reset the score, so older quick actions must no longer be reversible.
+      await env.DB.prepare("UPDATE wf_match_events SET quick_action = 0 WHERE quick_action = 1").run();
 
       return json({ success: true, message: "Featured match saved." });
     }
