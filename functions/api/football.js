@@ -13,6 +13,69 @@ const ALLOWED_LEAGUES = new Set([
 
 const API_BASE = "https://api.api-ninjas.com/v1";
 
+function normaliseTeamName(value) {
+  return String(value || "").toLowerCase().replace(/\\b(women|women's|womens|fc|afc|cf|club)\\b/g, "").replace(/[^a-z0-9]+/g, " ").trim().replace(/\\s+/g, " ");
+}
+
+async function lookupTeamCrest(name, key) {
+  if (!name || !key) return "";
+  const cache = caches.default;
+  const cacheUrl = "https://wfpundit.uk/__wf_team_crest_cache/" + encodeURIComponent(normaliseTeamName(name));
+  const cacheRequest = new Request(cacheUrl);
+  try {
+    const cached = await cache.match(cacheRequest);
+    if (cached) {
+      const saved = await cached.json();
+      if (saved && typeof saved.logo === "string") return saved.logo;
+    }
+  } catch {}
+
+  try {
+    const apiUrl = new URL("https://v3.football.api-sports.io/teams");
+    apiUrl.searchParams.set("search", name);
+    const response = await fetch(apiUrl.toString(), {
+      headers: { "x-apisports-key": key },
+      cf: { cacheTtl: 86400, cacheEverything: true }
+    });
+    if (!response.ok) return "";
+    const payload = await response.json();
+    const teams = Array.isArray(payload?.response) ? payload.response : [];
+    const wanted = normaliseTeamName(name);
+    const exact = teams.find(item => normaliseTeamName(item?.team?.name) === wanted);
+    const logo = typeof exact?.team?.logo === "string" && /^https:\\/\\//i.test(exact.team.logo)
+      ? exact.team.logo : "";
+    const stored = new Response(JSON.stringify({ logo }), {
+      headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=86400" }
+    });
+    await cache.put(cacheRequest, stored);
+    return logo;
+  } catch {
+    return "";
+  }
+}
+
+async function addTeamCrests(matches, key) {
+  if (!key || !Array.isArray(matches) || !matches.length) return matches;
+  const names = new Map();
+  for (const match of matches) {
+    const home = match?.home_team?.name || match?.home_team || match?.home || "";
+    const away = match?.away_team?.name || match?.away_team || match?.away || "";
+    if (home && !match.home_team_logo && !match.home_logo) names.set(String(home), true);
+    if (away && !match.away_team_logo && !match.away_logo) names.set(String(away), true);
+  }
+  const selected = [...names.keys()].slice(0, 16);
+  const logos = new Map(await Promise.all(selected.map(async name => [name, await lookupTeamCrest(name, key)])));
+  return matches.map(match => {
+    const home = String(match?.home_team?.name || match?.home_team || match?.home || "");
+    const away = String(match?.away_team?.name || match?.away_team || match?.away || "");
+    return {
+      ...match,
+      ...(match.home_team_logo || match.home_logo || !logos.get(home) ? {} : { home_team_logo: logos.get(home) }),
+      ...(match.away_team_logo || match.away_logo || !logos.get(away) ? {} : { away_team_logo: logos.get(away) })
+    };
+  });
+}
+
 function json(data, status = 200) {
   const isStandings = data?.type === "standings";
   const cacheControl = status >= 400
@@ -117,11 +180,16 @@ export async function onRequestGet({ request, env }) {
       return json({ success: true, type, league, team, data: players });
     }
 
+    const rows = Array.isArray(data) ? data : [];
+    const enrichedRows = type === "matches"
+      ? await addTeamCrests(rows, env.API_FOOTBALL_KEY)
+      : rows;
+
     return json({
       success: true,
       type,
       league,
-      data: Array.isArray(data) ? data : []
+      data: enrichedRows
     });
   } catch (error) {
     return json({
