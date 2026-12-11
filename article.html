@@ -1374,7 +1374,7 @@ function renderArticleText(target, value, article) {
       if (htmlDepth <= 0) flushRawHtml();
       return;
     }
-    const htmlStart=line.match(/^\\s*<(div|section|article|table|figure|aside)\\b/i);
+    const htmlStart=line.match(/^\s*<(div|section|article|table|figure|aside)\b/i);
     if (htmlStart) {
       flushParagraph(); flushList();
       htmlRootTag=htmlStart[1].toLowerCase();
