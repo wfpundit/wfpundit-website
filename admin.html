@@ -1737,6 +1737,21 @@ body.light #weeklyRoundupPanel .actions{background:rgba(40,120,232,.035)}
   .admin-topbar .mobile-nav-toggle:not([hidden]){display:none!important}
 }
 
+
+/* Preview details follow the same visual treatment as article.html. */
+#articleLivePreview .article-content{white-space:pre-line}
+#articleLivePreview .article-content strong{font-weight:900}
+#articleLivePreview .article-content em{font-style:italic}
+#articleLivePreview .article-content u{text-decoration:underline;text-underline-offset:3px}
+#articleLivePreview .article-content s{text-decoration:line-through}
+#articleLivePreview .article-content figure{max-width:100%;margin:22px 0}
+#articleLivePreview .article-content figure img{display:block;width:100%;height:auto;max-height:620px;object-fit:contain}
+#articleLivePreview .article-content figcaption{display:flex;flex-wrap:wrap;gap:4px 12px;padding:10px 13px;color:#b9c6d8;font-size:11px;line-height:1.5}
+#articleLivePreview .article-content .article-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:22px 0}
+#articleLivePreview .article-content .article-video{margin:24px 0;overflow:hidden;border:1px solid #2a3a50;border-radius:15px;background:#050b14}
+#articleLivePreview .article-content .article-video iframe,#articleLivePreview .article-content .article-video video{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
+@media(max-width:520px){#articleLivePreview .article-content .article-gallery{grid-template-columns:1fr}}
+
 /* ARTICLE-PAGE-MATCHED EDITOR PREVIEW */
 #articleLivePreview{padding:0;border:0;background:transparent;overflow:hidden}
 #articleLivePreview .article-card{overflow:hidden;border:1px solid #2a3a50;border-radius:16px;background:#131e2e;box-shadow:0 16px 40px #0003;color:#f5f7fb}
@@ -5145,7 +5160,7 @@ function renderArticlePreviewBody(target,value){
  for(let i=0;i<lines.length;i++){
   const line=lines[i];
   if(!line.trim()){flushParagraph();flushList();continue;}
-  const htmlStart=line.match(/^\s*<(div|section|article|table|figure|ul|ol|blockquote|aside|header)\b/i);
+const htmlStart=line.match(/^\s*<(div|section|article|header|footer|h2|h3|h4|h5|p|span|blockquote|strong|b|em|i|u|small|ul|ol|li|table|thead|tbody|tfoot|tr|th|td|figure|figcaption|a|time|dl|dt|dd)\b/i);
   if(htmlStart){
    flushParagraph();flushList();const root=htmlStart[1].toLowerCase(),pattern=new RegExp("<\\/?"+root+"(?=[\\s/>])","gi");let depth=0,html=[];
    for(;i<lines.length;i++){const part=lines[i];html.push(part);(part.match(pattern)||[]).forEach(token=>{if(token.startsWith("</"))depth--;else depth++;});if(depth<=0)break;}
