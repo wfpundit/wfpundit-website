@@ -63,7 +63,16 @@
         method: "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ visitorId, page: window.location.pathname }),
+        body: JSON.stringify({
+          visitorId,
+          page: window.location.pathname,
+          articleSlug: /^\/article(?:\.html)?\/?$/i.test(window.location.pathname)
+            ? (new URLSearchParams(window.location.search).get("slug") || "")
+            : "",
+          articleId: /^\/article(?:\.html)?\/?$/i.test(window.location.pathname)
+            ? (new URLSearchParams(window.location.search).get("id") || "")
+            : ""
+        }),
         keepalive: true
       });
     } catch {
