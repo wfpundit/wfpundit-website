@@ -3258,7 +3258,8 @@ const $=s=>document.querySelector(s);
  const leagueNames={wsl:"Barclays Women's Super League",ligaf:'Liga F',uwcl:"UEFA Women's Champions League",womenseuro:"Women's EURO",womensworldcup:"FIFA Women's World Cup"};
  const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const dateLabel=value=>{if(!value)return 'Date to be confirmed';const d=new Date(value+'T12:00:00');return Number.isNaN(d.getTime())?String(value):new Intl.DateTimeFormat(undefined,{day:'numeric',month:'short',year:'numeric'}).format(d)};
- const kickoffLabel=value=>{if(!value)return '';const d=new Date(value);return Number.isNaN(d.getTime())?'':new Intl.DateTimeFormat(undefined,{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'UTC'}).format(d)};
+ const kickoffLabel=value=>{if(!value)return '';const d=new Date(value);return Number.isNaN(d.getTime())?'':new Intl.DateTimeFormat(undefined,{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZoneName:'short'}).format(d)};
+ const matchDateLabel=(value,fallback)=>{if(value){const d=new Date(value);if(!Number.isNaN(d.getTime()))return new Intl.DateTimeFormat(undefined,{day:'numeric',month:'short',year:'numeric'}).format(d);}return dateLabel(fallback)};
  let pollTimer=null,requestInFlight=false,latestRows=[];
  function renderMatches(rows,league){
   if(!Array.isArray(rows)||!rows.length){matchesNode.innerHTML='<div class="football-empty">No fixtures or results are available right now. Check back soon for updates.</div>';return;}
@@ -3272,7 +3273,7 @@ const $=s=>document.querySelector(s);
    const kickoff=kickoffLabel(m.start_time)||m.time||m.kickoff||'';
    const statusLabel=isLive?'LIVE':status.replaceAll('_',' ');
    const score=scored?escapeHTML(hs)+' – '+escapeHTML(as):'VS';
-   return `<article class="football-match"><div class="football-match-top"><span>${escapeHTML(leagueNames[league]||leagueNames[m.league]||"Women's football")} · ${escapeHTML(dateLabel(m.date||m.datetime||(m.start_time||'').slice(0,10)))}</span><span class="football-status"${isLive?' style="color:#ff626d;font-weight:950"':''}>${isLive?'● ':''}${escapeHTML(statusLabel)}${clock?' · '+escapeHTML(clock):''}</span></div><div class="football-match-teams"><span>${escapeHTML(home)}</span><strong class="football-score">${score}</strong><span>${escapeHTML(away)}</span></div>${kickoff?`<div class="football-match-top" style="margin:9px 0 0"><span>${escapeHTML(isLive?'Kick-off':status==='scheduled'?'Kick-off':'Time')} · ${escapeHTML(kickoff)} UTC</span></div>`:''}</article>`;
+   return `<article class="football-match"><div class="football-match-top"><span>${escapeHTML(leagueNames[league]||leagueNames[m.league]||"Women's football")} · ${escapeHTML(matchDateLabel(m.start_time,m.date||m.datetime))}</span><span class="football-status"${isLive?' style="color:#ff626d;font-weight:950"':''}>${isLive?'● ':''}${escapeHTML(statusLabel)}${clock?' · '+escapeHTML(clock):''}</span></div><div class="football-match-teams"><span>${escapeHTML(home)}</span><strong class="football-score">${score}</strong><span>${escapeHTML(away)}</span></div>${kickoff?`<div class="football-match-top" style="margin:9px 0 0"><span>${escapeHTML(isLive?'Kick-off':status==='scheduled'?'Kick-off':'Time')} · ${escapeHTML(kickoff)}</span></div>`:''}</article>`;
   }).join('');
  }
  function renderStandings(rows){
