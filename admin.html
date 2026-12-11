@@ -1836,6 +1836,14 @@ body.light #articleLivePreview .article-content a{color:#245d9d}
 .match-admin-field textarea{min-height:82px;resize:vertical}
 .match-admin-span{grid-column:1/-1}
 .match-admin-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.match-squad-publish{margin-top:14px;padding:13px 14px;border:1px solid rgba(76,151,220,.35);border-radius:12px;background:linear-gradient(110deg,rgba(59,126,192,.13),rgba(59,126,192,.035))}
+.match-squad-publish-toggle{display:flex;align-items:flex-start;gap:11px;cursor:pointer}
+.match-squad-publish-toggle input{flex:0 0 auto;width:19px;height:19px;margin:2px 0 0;accent-color:#4e9ce6}
+.match-squad-publish-toggle span{display:grid;gap:4px}
+.match-squad-publish-toggle strong{color:var(--text);font-size:12px;font-weight:950}
+.match-squad-publish-toggle small{max-width:620px;color:var(--muted);font-size:11px;line-height:1.55}
+.match-admin-field>button.secondary{justify-self:start;margin-top:3px}
+
 .match-admin-event-list{display:grid;gap:8px;margin-top:12px}
 .match-admin-event{display:grid;grid-template-columns:60px minmax(0,1fr);gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(100,130,170,.07)}
 .match-admin-event strong{color:var(--accent,#77baff);font-size:10px}
@@ -2059,7 +2067,7 @@ body.light #articleLivePreview .article-content a{color:#245d9d}
     <div class="match-squad-publish">
       <label class="match-squad-publish-toggle"><input type="checkbox" id="mcSquadsPublic"><span><strong>Show team squads to the public</strong><small>Keep this off while preparing the match. Turn it on when you want the player lists displayed on WF Pundit.</small></span></label>
     </div>
-    <div class="match-admin-actions"><button type="submit" id="mcSaveButton">SAVE &amp; SHOW FEATURED MATCH</button><button type="button" class="secondary" id="mcClearButton">REMOVE FEATURED MATCH</button></div>
+    <div class="match-admin-actions"><button type="submit" id="mcSaveButton">SAVE MATCH &amp; VISIBILITY</button><button type="button" class="secondary" id="mcClearButton">REMOVE FEATURED MATCH</button></div>
   </form>
   <div class="match-quick-panel" id="matchQuickPanel">
     <div class="match-quick-heading"><span class="match-quick-kicker">TAP-TO-UPDATE</span><h3>Quick match controls</h3><p>Auto-load both team squads, save the match once, then choose a player and tap an event. Goals update the score automatically.</p></div>
