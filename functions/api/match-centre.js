@@ -42,6 +42,9 @@ async function ensureTables(env) {
   if (!matchNames.has("away_players_json")) {
     await env.DB.prepare("ALTER TABLE wf_match_centre ADD COLUMN away_players_json TEXT NOT NULL DEFAULT '[]'").run();
   }
+  if (!matchNames.has("squads_public")) {
+    await env.DB.prepare("ALTER TABLE wf_match_centre ADD COLUMN squads_public INTEGER NOT NULL DEFAULT 0").run();
+  }
   const eventColumns = await env.DB.prepare("PRAGMA table_info(wf_match_events)").all();
   const eventNames = new Set((eventColumns.results || []).map(column => column.name));
   if (!eventNames.has("quick_action")) {
@@ -70,16 +73,32 @@ function cleanScore(value, label) {
   return score;
 }
 
-export async function onRequestGet({ env }) {
+export async function onRequestGet({ request, env }) {
   try {
     await ensureTables(env);
+    const adminView = new URL(request.url).searchParams.get("admin") === "1";
+    if (adminView && !(await adminAuthorised(request, env))) {
+      return json({ success: false, error: "Administrator access is required." }, 401);
+    }
     const match = await env.DB.prepare(
       "SELECT * FROM wf_match_centre WHERE id = 1 LIMIT 1"
     ).first();
     const events = await env.DB.prepare(
       "SELECT id, event_type, minute, description, created_at FROM wf_match_events ORDER BY id DESC LIMIT 40"
     ).all();
-    return json({ success: true, match: match || null, events: events.results || [] });
+    if (!match) return json({ success: true, match: null, events: events.results || [] });
+    const publicMatch = { ...match };
+    const homePlayers = JSON.parse(match.home_players_json || "[]");
+    const awayPlayers = JSON.parse(match.away_players_json || "[]");
+    delete publicMatch.home_players_json;
+    delete publicMatch.away_players_json;
+    if (adminView) {
+      publicMatch.home_players_json = JSON.stringify(homePlayers);
+      publicMatch.away_players_json = JSON.stringify(awayPlayers);
+    } else if (Number(match.squads_public) === 1) {
+      publicMatch.squads = { home: homePlayers, away: awayPlayers };
+    }
+    return json({ success: true, match: publicMatch, events: events.results || [] });
   } catch (error) {
     console.error("Match Centre read failed:", error);
     return json({ success: false, error: "Match Centre data is temporarily unavailable." }, 500);
@@ -121,12 +140,13 @@ export async function onRequestPost({ request, env }) {
       };
       const homePlayers = cleanPlayers(data.home_players, "Home squad player");
       const awayPlayers = cleanPlayers(data.away_players, "Away squad player");
+      const squadsPublic = data.squads_public === true || data.squads_public === 1 || data.squads_public === "1" ? 1 : 0;
       const now = new Date().toISOString();
 
       await env.DB.prepare(`
         INSERT INTO wf_match_centre
-          (id, competition, venue, home_team, away_team, home_score, away_score, minute, status, kickoff_at, home_players_json, away_players_json, updated_at)
-        VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          (id, competition, venue, home_team, away_team, home_score, away_score, minute, status, kickoff_at, home_players_json, away_players_json, squads_public, updated_at)
+        VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(id) DO UPDATE SET
           competition = excluded.competition,
           venue = excluded.venue,
@@ -139,8 +159,9 @@ export async function onRequestPost({ request, env }) {
           kickoff_at = excluded.kickoff_at,
           home_players_json = excluded.home_players_json,
           away_players_json = excluded.away_players_json,
+          squads_public = excluded.squads_public,
           updated_at = excluded.updated_at
-      `).bind(competition, venue, home, away, homeScore, awayScore, minute, status, kickoffAt, homePlayers, awayPlayers, now).run();
+      `).bind(competition, venue, home, away, homeScore, awayScore, minute, status, kickoffAt, homePlayers, awayPlayers, squadsPublic, now).run();
       // A manual match save may reset the score, so older quick actions must no longer be reversible.
       await env.DB.prepare("UPDATE wf_match_events SET quick_action = 0 WHERE quick_action = 1").run();
 
