@@ -2369,6 +2369,35 @@ body.light-mode #facebook .social-feed-heading .section-kicker{color:#286eb2}
   .newsletter-popup-note{font-size:9px;margin-top:5px}
 }
 
+
+/* FEATURED MATCH + EDITORIAL LIVE COMMENTARY */
+.match-centre-feature{position:relative;overflow:hidden;margin:0 0 18px;padding:clamp(17px,2.5vw,25px);border:1px solid rgba(112,165,222,.3);border-radius:18px;background:radial-gradient(ellipse at 12% 0%,rgba(58,119,191,.2),transparent 42%),linear-gradient(135deg,#142842,#0c192a 72%);box-shadow:0 14px 32px rgba(0,0,0,.18)}
+.match-centre-feature-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.match-centre-kicker{color:#f1c875;font-size:9px;font-weight:950;letter-spacing:.17em}
+.match-centre-status{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border:1px solid rgba(72,213,192,.3);border-radius:99px;background:rgba(72,213,192,.09);color:#a1eee2;font-size:9px;font-weight:950;letter-spacing:.08em}
+.match-centre-status.is-live{border-color:rgba(255,113,128,.42);background:rgba(255,113,128,.12);color:#ffabb3}
+.match-centre-status.is-live:before{content:"";width:6px;height:6px;border-radius:50%;background:#ff7180;box-shadow:0 0 9px #ff7180}
+.match-centre-scoreline{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:clamp(10px,3vw,28px);max-width:760px;margin:0 auto;text-align:center}
+.match-centre-team{min-width:0;color:#f5f8ff;font-size:clamp(14px,2vw,19px);font-weight:950;line-height:1.25;overflow-wrap:anywhere}
+.match-centre-score{display:flex;align-items:center;gap:10px;color:#fff;font-size:clamp(30px,5vw,48px);font-weight:1000;letter-spacing:-1.5px;white-space:nowrap}
+.match-centre-score i{color:#8ea5c2;font-size:.65em;font-style:normal}
+.match-centre-meta{margin:12px 0 0;text-align:center;color:#aebfd4;font-size:10px;font-weight:750}
+.match-centre-divider{height:1px;margin:19px 0 15px;background:linear-gradient(90deg,transparent,rgba(150,184,224,.28),transparent)}
+.match-centre-updates-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;color:#dbe8f8;font-size:10px;font-weight:950;letter-spacing:.1em}
+.match-centre-events{display:grid;gap:8px}
+.match-centre-event{display:grid;grid-template-columns:58px minmax(0,1fr);gap:11px;padding:10px 12px;border:1px solid rgba(143,174,213,.14);border-radius:10px;background:rgba(255,255,255,.035)}
+.match-centre-event-minute{color:#f1c875;font-size:10px;font-weight:950}
+.match-centre-event-copy{color:#d6e2f1;font-size:11px;line-height:1.55;overflow-wrap:anywhere}
+.match-centre-no-events{color:#9eb1c9;font-size:11px;padding:4px 0}
+.match-centre-empty{padding:19px;border:1px dashed rgba(145,177,215,.28);border-radius:13px;color:#aebfd4;text-align:center;font-size:12px}
+body.light-mode .match-centre-feature{background:radial-gradient(ellipse at 12% 0%,rgba(58,119,191,.12),transparent 42%),linear-gradient(135deg,#f5f9ff,#eaf1f9);border-color:#d3e0ef}
+body.light-mode .match-centre-team,body.light-mode .match-centre-score{color:#1d3049}
+body.light-mode .match-centre-meta,body.light-mode .match-centre-no-events{color:#5e7188}
+body.light-mode .match-centre-updates-title{color:#263c58}
+body.light-mode .match-centre-event{background:#fff;border-color:#dfe7f0}
+body.light-mode .match-centre-event-copy{color:#40546d}
+@media(max-width:480px){.match-centre-feature{padding:15px 12px}.match-centre-scoreline{gap:7px}.match-centre-score{gap:6px;font-size:29px}.match-centre-team{font-size:12px}.match-centre-event{grid-template-columns:45px minmax(0,1fr);padding:9px}.match-centre-meta{font-size:9px}}
+
 </style>
 <style>
 /* Final spacing and matchday copy refinements */
@@ -3228,6 +3257,15 @@ Welcome to WF Pundit — your destination for women's football news, breaking st
     <div class="matchday-live-note"><span class="matchday-live-dot"></span> VERIFIED DATA FEED</div>
   </div>
 
+
+  <section class="match-centre-feature" id="featuredMatchCentre" aria-labelledby="featuredMatchTitle">
+    <div class="match-centre-feature-head">
+      <div><div class="match-centre-kicker">WF PUNDIT · FEATURED MATCH</div><div id="featuredMatchTitle" style="margin-top:4px;color:inherit;font-size:16px;font-weight:950">Live match coverage</div></div>
+      <span class="match-centre-status" id="featuredMatchStatus">MATCH CENTRE</span>
+    </div>
+    <div id="featuredMatchContent"><div class="match-centre-empty">Our featured match and live commentary will appear here when the newsroom selects a fixture.</div></div>
+  </section>
+
   <div class="matchday-toolbar">
     <div class="matchday-select-wrap">
       <label for="footballCompetition">Choose competition</label>
@@ -3534,6 +3572,37 @@ const $=s=>document.querySelector(s);
  if(filtersNode)filtersNode.addEventListener('click',e=>{const b=e.target.closest('[data-match-filter]');if(!b)return;activeFilter=b.dataset.matchFilter;filtersNode.querySelectorAll('[data-match-filter]').forEach(x=>{const on=x===b;x.classList.toggle('is-active',on);x.setAttribute('aria-pressed',String(on))});renderMatches(latestRows,select.value)});
  select.addEventListener('change',loadFootball);if(refreshButton)refreshButton.addEventListener('click',loadFootball);document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(pollTimer);return}if(shouldPoll(latestRows))loadMatches(false)});loadFootball();
 })();
+
+/* EDITOR-MANAGED FEATURED MATCH AND LIVE COMMENTARY */
+(()=>{
+ const root=document.getElementById('featuredMatchCentre');
+ if(!root)return;
+ const content=document.getElementById('featuredMatchContent'),status=document.getElementById('featuredMatchStatus');
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ let timer=null,lastStatus='';
+ function render(payload){
+  const match=payload?.match,events=Array.isArray(payload?.events)?payload.events:[];
+  if(!match){content.innerHTML='<div class="match-centre-empty">Our newsroom has not selected a featured match yet. Check the fixtures below for other scheduled games and results.</div>';status.className='match-centre-status';status.textContent='MATCH CENTRE';lastStatus='';return}
+  const live=['live','in_progress','first_half','second_half','half_time','halftime','extra_time','penalties'].includes(String(match.status||'').toLowerCase());
+  const stateLabels={scheduled:'UPCOMING',live:'LIVE',in_progress:'LIVE',first_half:'FIRST HALF',second_half:'SECOND HALF',half_time:'HALF-TIME',halftime:'HALF-TIME',extra_time:'EXTRA TIME',penalties:'PENALTIES',full_time:'FULL-TIME',final:'FULL-TIME',postponed:'POSTPONED',suspended:'SUSPENDED',abandoned:'ABANDONED'};
+  const label=stateLabels[String(match.status||'').toLowerCase()]||String(match.status||'').replace(/_/g,' ').toUpperCase();
+  status.className='match-centre-status'+(live?' is-live':'');status.textContent=label;
+  lastStatus=String(match.status||'').toLowerCase();
+  const minute=match.minute?String(match.minute):'';
+  const score=Number(match.home_score||0)+' <i>–</i> '+Number(match.away_score||0);
+  const meta=[match.competition,match.kickoff_at?new Intl.DateTimeFormat(undefined,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(new Date(match.kickoff_at)):null,match.venue,minute?minute+"'":null].filter(Boolean).map(esc).join(' · ');
+  const eventHtml=events.length?events.map(e=>'<article class="match-centre-event"><span class="match-centre-event-minute">'+esc(e.minute||'UPDATE')+'</span><span class="match-centre-event-copy"><strong>'+esc(String(e.event_type||'UPDATE').replace(/_/g,' ').toUpperCase())+'</strong> · '+esc(e.description)+'</span></article>').join(''):'<div class="match-centre-no-events">No commentary updates have been posted yet. Follow this space for the latest from the match.</div>';
+  content.innerHTML='<div class="match-centre-scoreline"><div class="match-centre-team">'+esc(match.home_team)+'</div><div class="match-centre-score">'+score+'</div><div class="match-centre-team">'+esc(match.away_team)+'</div></div><div class="match-centre-meta">'+meta+'</div><div class="match-centre-divider"></div><div class="match-centre-updates-title"><span>LIVE MATCH UPDATES</span><span>'+events.length+' '+(events.length===1?'UPDATE':'UPDATES')+'</span></div><div class="match-centre-events">'+eventHtml+'</div>';
+ }
+ async function load(){
+  try{const response=await fetch('/api/match-centre',{headers:{Accept:'application/json'},cache:'no-store'});if(!response.ok)throw new Error('');const data=await response.json();if(data.success)render(data);else throw new Error('')}
+  catch{if(!content.querySelector('.match-centre-scoreline'))content.innerHTML='<div class="match-centre-empty">Featured match coverage is temporarily unavailable. The fixtures and results below remain available.</div>'}
+  clearTimeout(timer);if(!document.hidden)timer=setTimeout(load,lastStatus==='live'||lastStatus==='in_progress'?10000:30000);
+ }
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(timer);else load()});
+ load();
+})();
+
 /* NEWS FILTERS AND CAROUSEL */
 const filters=[...document.querySelectorAll('.filter')];
 const search=$('#search');
