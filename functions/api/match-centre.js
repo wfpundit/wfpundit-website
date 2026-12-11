@@ -34,6 +34,17 @@ async function ensureTables(env) {
       created_at TEXT NOT NULL
     )
   `).run();
+  for (const statement of [
+    "ALTER TABLE wf_match_centre ADD COLUMN home_players_json TEXT NOT NULL DEFAULT '[]'",
+    "ALTER TABLE wf_match_centre ADD COLUMN away_players_json TEXT NOT NULL DEFAULT '[]'",
+    "ALTER TABLE wf_match_events ADD COLUMN quick_action INTEGER NOT NULL DEFAULT 0",
+    "ALTER TABLE wf_match_events ADD COLUMN score_delta_home INTEGER NOT NULL DEFAULT 0",
+    "ALTER TABLE wf_match_events ADD COLUMN score_delta_away INTEGER NOT NULL DEFAULT 0"
+  ]) {
+    try { await env.DB.prepare(statement).run(); } catch (error) {
+      if (!/duplicate column/i.test(String(error?.message || error))) throw error;
+    }
+  }
 }
 
 function cleanText(value, max, label, required = false) {
@@ -94,12 +105,20 @@ export async function onRequestPost({ request, env }) {
       }
       const kickoff = cleanText(data.kickoff_at, 40, "Kick-off date");
       const kickoffAt = kickoff ? new Date(kickoff).toISOString() : "";
+      const cleanPlayers = (value, label) => {
+        let players = [];
+        try { players = Array.isArray(value) ? value : JSON.parse(String(value || "[]")); } catch {}
+        if (!Array.isArray(players)) throw new Error(label + " must be a list.");
+        return JSON.stringify([...new Set(players.map(name => cleanText(name, 80, label)).filter(Boolean))].slice(0, 40));
+      };
+      const homePlayers = cleanPlayers(data.home_players, "Home squad player");
+      const awayPlayers = cleanPlayers(data.away_players, "Away squad player");
       const now = new Date().toISOString();
 
       await env.DB.prepare(`
         INSERT INTO wf_match_centre
-          (id, competition, venue, home_team, away_team, home_score, away_score, minute, status, kickoff_at, updated_at)
-        VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          (id, competition, venue, home_team, away_team, home_score, away_score, minute, status, kickoff_at, home_players_json, away_players_json, updated_at)
+        VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(id) DO UPDATE SET
           competition = excluded.competition,
           venue = excluded.venue,
@@ -110,8 +129,10 @@ export async function onRequestPost({ request, env }) {
           minute = excluded.minute,
           status = excluded.status,
           kickoff_at = excluded.kickoff_at,
+          home_players_json = excluded.home_players_json,
+          away_players_json = excluded.away_players_json,
           updated_at = excluded.updated_at
-      `).bind(competition, venue, home, away, homeScore, awayScore, minute, status, kickoffAt, now).run();
+      `).bind(competition, venue, home, away, homeScore, awayScore, minute, status, kickoffAt, homePlayers, awayPlayers, now).run();
 
       return json({ success: true, message: "Featured match saved." });
     }
@@ -131,6 +152,68 @@ export async function onRequestPost({ request, env }) {
         "INSERT INTO wf_match_events (event_type, minute, description, created_at) VALUES (?, ?, ?, ?)"
       ).bind(eventType, minute, description, new Date().toISOString()).run();
       return json({ success: true, message: "Match update published." }, 201);
+    }
+
+    if (action === "quick_event") {
+      const eventType = String(data.event_type || "");
+      if (!["goal", "yellow_card", "red_card", "substitution"].includes(eventType)) {
+        return json({ success: false, error: "Choose a supported quick update." }, 400);
+      }
+      const team = String(data.team || "");
+      if (!["home", "away"].includes(team)) throw new Error("Choose a team.");
+      const player = cleanText(data.player, 80, "Player", true);
+      const minute = cleanText(data.minute, 20, "Update minute");
+      const match = await env.DB.prepare("SELECT * FROM wf_match_centre WHERE id = 1").first();
+      if (!match) return json({ success: false, error: "Save a featured match first." }, 409);
+      const squad = JSON.parse(team === "home" ? (match.home_players_json || "[]") : (match.away_players_json || "[]"));
+      if (!squad.includes(player)) return json({ success: false, error: "Select a player from the saved squad." }, 400);
+      let description = "";
+      let deltaHome = 0, deltaAway = 0;
+      if (eventType === "goal") {
+        description = "GOAL — " + player + " (" + (team === "home" ? match.home_team : match.away_team) + ")";
+        if (team === "home") deltaHome = 1; else deltaAway = 1;
+      } else if (eventType === "yellow_card") {
+        description = "Yellow card — " + player + " (" + (team === "home" ? match.home_team : match.away_team) + ")";
+      } else if (eventType === "red_card") {
+        description = "Red card — " + player + " (" + (team === "home" ? match.home_team : match.away_team) + ")";
+      } else {
+        const playerOff = cleanText(data.player_off, 80, "Player coming off", true);
+        if (!squad.includes(playerOff) || playerOff === player) throw new Error("Choose two different players from the selected team's squad.");
+        description = "Substitution — " + player + " on for " + playerOff + " (" + (team === "home" ? match.home_team : match.away_team) + ")";
+      }
+      await env.DB.batch([
+        env.DB.prepare("UPDATE wf_match_centre SET home_score = home_score + ?, away_score = away_score + ?, minute = ?, updated_at = ? WHERE id = 1")
+          .bind(deltaHome, deltaAway, minute, new Date().toISOString()),
+        env.DB.prepare("INSERT INTO wf_match_events (event_type, minute, description, created_at, quick_action, score_delta_home, score_delta_away) VALUES (?, ?, ?, ?, 1, ?, ?)")
+          .bind(eventType, minute, description, new Date().toISOString(), deltaHome, deltaAway)
+      ]);
+      return json({ success: true, message: eventType === "goal" ? "Goal added and score updated." : "Match event published." }, 201);
+    }
+
+    if (action === "quick_status") {
+      const status = String(data.status || "");
+      if (!VALID_STATUSES.has(status)) throw new Error("Choose a valid match status.");
+      const minute = cleanText(data.minute, 20, "Match minute");
+      const match = await env.DB.prepare("SELECT id FROM wf_match_centre WHERE id = 1").first();
+      if (!match) return json({ success: false, error: "Save a featured match first." }, 409);
+      const labels = { live: "Match started", half_time: "Half-time", second_half: "Second half started", extra_time: "Extra time", penalties: "Penalty shoot-out", full_time: "Full-time", postponed: "Match postponed", suspended: "Match suspended" };
+      await env.DB.batch([
+        env.DB.prepare("UPDATE wf_match_centre SET status = ?, minute = ?, updated_at = ? WHERE id = 1").bind(status, minute, new Date().toISOString()),
+        env.DB.prepare("INSERT INTO wf_match_events (event_type, minute, description, created_at) VALUES (?, ?, ?, ?)")
+          .bind(status === "half_time" ? "half_time" : status === "full_time" ? "full_time" : "other", minute, labels[status] || "Match status updated", new Date().toISOString())
+      ]);
+      return json({ success: true, message: (labels[status] || "Match status updated") + "." }, 201);
+    }
+
+    if (action === "undo_quick") {
+      const latest = await env.DB.prepare("SELECT id, score_delta_home, score_delta_away FROM wf_match_events WHERE quick_action = 1 ORDER BY id DESC LIMIT 1").first();
+      if (!latest) return json({ success: false, error: "There is no quick update to undo." }, 409);
+      await env.DB.batch([
+        env.DB.prepare("UPDATE wf_match_centre SET home_score = MAX(0, home_score - ?), away_score = MAX(0, away_score - ?), updated_at = ? WHERE id = 1")
+          .bind(Number(latest.score_delta_home || 0), Number(latest.score_delta_away || 0), new Date().toISOString()),
+        env.DB.prepare("DELETE FROM wf_match_events WHERE id = ?").bind(latest.id)
+      ]);
+      return json({ success: true, message: "Last quick update undone." });
     }
 
     return json({ success: false, error: "Invalid Match Centre action." }, 400);
