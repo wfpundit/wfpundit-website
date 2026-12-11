@@ -20,15 +20,15 @@ function normaliseTeamName(value) {
     .replace(/women'?s?|wfc|fcw|afc|fc|cf|club|football club/g, " ")
     .replace(/[^a-z0-9]+/g, " ")
     .trim()
-    .replace(/\\s+/g, " ");
+    .replace(/\s+/g, " ");
 }
 
 async function lookupTeamCrest(name, key) {
   if (!name || !key) return "";
   const cache = caches.default;
   const cleanName = String(name)
-    .replace(/\\b(women'?s?|wfc)\\b/gi, " ")
-    .replace(/\\s+/g, " ")
+    .replace(/\b(women'?s?|wfc)\b/gi, " ")
+    .replace(/\s+/g, " ")
     .trim();
   const cacheRequest = new Request(
     "https://wfpundit.uk/__wf_team_logo_cache/" +
