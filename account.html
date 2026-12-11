@@ -69,7 +69,7 @@ body.light-mode label{color:#34445c}
 @media(max-width:600px){.card{padding:0}}
 
 /* WF PUNDIT SHARED EDITORIAL HEADER */
-.wf-shared-header{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:12px max(18px,calc((100% - 1180px)/2));background:rgba(11,18,32,.97);border-bottom:1px solid #2a405b;backdrop-filter:blur(16px);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.wf-shared-header{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:72px;padding:0 max(18px,calc((100% - 1240px)/2));background:rgba(8,18,32,.96);border-bottom:1px solid #ffffff18;backdrop-filter:blur(18px);box-shadow:0 8px 24px rgba(0,0,0,.10)}
 .wf-shared-brand{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;color:#fff;font-size:21px;font-weight:1000;letter-spacing:-1.2px;white-space:nowrap}
 .wf-shared-verified{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#1689ff;color:#fff;font-size:11px;font-weight:950}
 .wf-shared-nav{display:flex;align-items:center;gap:clamp(10px,1.7vw,22px);font-size:10px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:#cbd7e5}
@@ -94,12 +94,12 @@ body.light-mode .wf-shared-home{color:#15243a}
 body.light-mode .wf-shared-theme,body.light-mode .wf-shared-account a,body.light-mode .wf-shared-logout{background:#fff;color:#24415c;border-color:#aabbd0}
 body.light-mode .wf-shared-account a:last-child{background:#2869b3;color:#fff;border-color:#2869b3}
 body.light-mode .wf-shared-greeting{color:#1c3551}
-@media(max-width:900px){
- .wf-shared-header{flex-wrap:wrap;gap:10px;padding:10px 16px}
- .wf-shared-menu{display:inline-flex;order:0}
- .wf-shared-brand{order:1;margin-right:auto}
- .wf-shared-tools{order:2}
- .wf-shared-nav{display:none;order:3;flex:1 0 100%;align-items:stretch;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid #35516f;border-radius:12px;background:#101e30}
+@media(max-width:1000px){
+ .wf-shared-header{flex-wrap:wrap;gap:10px;padding:10px 16px;min-height:60px}
+ .wf-shared-brand{order:0;margin-right:auto}
+ .wf-shared-tools{order:1}
+ .wf-shared-menu{display:inline-flex}
+ .wf-shared-nav{display:none;order:2;flex:1 0 100%;align-items:stretch;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid #35516f;border-radius:12px;background:#101e30}
  .wf-shared-nav.open{display:flex}
  .wf-shared-nav a{padding:11px 8px;border-bottom:1px solid #ffffff12}
  .wf-shared-tools .wf-shared-home{display:none}
@@ -116,6 +116,7 @@ body.light-mode .wf-shared-greeting{color:#1c3551}
  .wf-shared-greeting{max-width:116px;overflow:hidden;text-overflow:ellipsis}
  .wf-shared-account a{padding:0 7px;font-size:8px}
  .wf-shared-menu{min-height:35px;padding:0 10px}
+ .wf-shared-tools{gap:6px}
 }
 [hidden]{display:none!important}
 
@@ -131,7 +132,6 @@ body{display:block;padding:0}
 <body>
 
 <header class="wf-shared-header">
-  <button class="wf-shared-menu" id="accountMenuButton" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="accountSiteLinks">☰</button>
   <a class="wf-shared-brand" href="/" aria-label="WF Pundit home">wf_pundit <span class="wf-shared-verified" aria-label="Verified">✓</span></a>
   <nav class="wf-shared-nav" id="accountSiteLinks" aria-label="Main navigation">
     <a href="/">Home</a><a href="/#latest">Latest news</a><a href="/#matchday">Matchday</a><a href="/about.html">About</a><a href="/#newsletter">Newsletter</a><a href="/#contact">Contact</a>
@@ -141,6 +141,7 @@ body{display:block;padding:0}
     <div class="wf-shared-account" id="accountHeaderAuth"><a href="/account.html?mode=login">LOG IN</a><a href="/account.html?mode=register">SIGN UP</a></div>
     <div class="wf-shared-account" id="accountHeaderUser" hidden><span class="wf-shared-greeting">Welcome, <span id="accountHeaderFirstName"></span> <span class="wave" aria-hidden="true">👋</span></span><a href="/account.html">MY ACCOUNT</a><button class="wf-shared-logout" id="accountHeaderLogout" type="button">LOG OUT</button></div>
     <button class="wf-shared-theme" id="accountThemeToggle" type="button" aria-label="Switch to light mode"><span class="wf-theme-icon" id="accountThemeIcon">☀</span><span id="accountThemeLabel">Light mode</span></button>
+    <button class="wf-shared-menu" id="accountMenuButton" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="accountSiteLinks">☰</button>
   </div>
 </header>
 <main class="account-wrap">
