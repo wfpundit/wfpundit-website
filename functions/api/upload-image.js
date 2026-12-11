@@ -76,21 +76,16 @@ export async function onRequestPost({ request, env }) {
       }
     });
 
-    const mediaBaseUrl = String(
-      env.MEDIA_PUBLIC_BASE_URL || "https://media.wfpundit.uk"
-    ).trim().replace(/\/+$/, "");
-
-    if (!/^https:\/\//i.test(mediaBaseUrl)) {
-      return json({
-        success: false,
-        error: "The configured media domain must use HTTPS."
-      }, 500);
-    }
+    // Store a site-managed image reference rather than depending on the
+    // custom R2 public-domain URL being configured or returned correctly.
+    // The /api/media endpoint streams this R2 object to article readers.
+    const imageUrl = "https://www.wfpundit.uk/api/media?key=" + encodeURIComponent(objectKey);
 
     return json({
       success: true,
-      image_url: `${mediaBaseUrl}/${objectKey}`,
-      storage: "r2"
+      image_url: imageUrl,
+      storage: "r2",
+      storage_key: objectKey
     });
   } catch (error) {
     console.error("WF Pundit R2 photo upload failed:", error);
