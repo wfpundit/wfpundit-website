@@ -5072,7 +5072,7 @@ function appendPreviewInline(target,value){
 }
 function appendSafePreviewHtml(target,html){
  const parsed=new DOMParser().parseFromString("<body>"+String(html||"")+"</body>","text/html");
- const tags=new Set(["div","section","article","header","footer","h2","h3","h4","h5","p","span","strong","b","em","i","u","small","br","hr","ul","ol","li","table","thead","tbody","tfoot","tr","th","td","figure","figcaption","img","a","time","dl","dt","dd"]);
+ const tags=new Set(["div","section","article","header","footer","h2","h3","h4","h5","p","span","blockquote","strong","b","em","i","u","small","br","hr","ul","ol","li","table","thead","tbody","tfoot","tr","th","td","figure","figcaption","img","a","time","dl","dt","dd"]);
  const styles=new Set(["display","position","top","right","bottom","left","inset","z-index","transform","flex-direction","flex-wrap","flex","align-items","align-content","justify-content","gap","row-gap","column-gap","grid-template-columns","grid-template-rows","grid-column","grid-row","width","max-width","min-width","height","max-height","min-height","margin","margin-top","margin-right","margin-bottom","margin-left","padding","padding-top","padding-right","padding-bottom","padding-left","border","border-top","border-right","border-bottom","border-left","border-radius","background","background-color","color","font-size","font-weight","font-style","line-height","text-align","text-transform","letter-spacing","box-shadow","overflow","overflow-x","overflow-y","white-space","vertical-align","object-fit","aspect-ratio"]);
  function copy(node,parent){
   if(node.nodeType===Node.TEXT_NODE){parent.appendChild(document.createTextNode(node.nodeValue||""));return;}
