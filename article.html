@@ -1598,7 +1598,7 @@ function updateArticleAuthNavigation(){
   if(authGreeting&&currentUser){
     const fullName=String(currentUser.firstName||currentUser.first_name||currentUser.name||currentUser.fullName||currentUser.full_name||"").trim();
     const emailName=String(currentUser.email||"").split("@")[0].trim();
-    const firstName=(fullName||emailName||"there").split(/[\\s._-]+/)[0];
+    const firstName=(fullName||emailName||"there").split(/[\s._-]+/)[0];
     authGreeting.replaceChildren();
     authGreeting.append("Hello "+firstName);
     const wave=document.createElement("span");
