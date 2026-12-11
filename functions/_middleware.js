@@ -114,19 +114,25 @@ export async function onRequest({ request, env, next }) {
 
   if (/^\/article(?:\.html)?\/?$/i.test(url.pathname) && (hasValidSlug || hasValidId) && env.DB) {
     try {
-      const article = hasValidSlug
-        ? await env.DB.prepare(`
+      let lookupTimer;
+      const articleLookup = hasValidSlug
+        ? env.DB.prepare(`
             SELECT id, slug, title, summary, content, image_url, author, created_at, category
             FROM articles
             WHERE slug = ? AND status = ?
             LIMIT 1
           `).bind(requestedSlug, "published").first()
-        : await env.DB.prepare(`
+        : env.DB.prepare(`
             SELECT id, slug, title, summary, image_url, author, created_at, category
             FROM articles
             WHERE id = ? AND status = ?
             LIMIT 1
           `).bind(requestedId, "published").first();
+      const article = await Promise.race([
+        articleLookup,
+        new Promise(resolve => { lookupTimer = setTimeout(() => resolve(null), 1500); })
+      ]);
+      if (lookupTimer) clearTimeout(lookupTimer);
 
         if (article) {
           const response = await next();
