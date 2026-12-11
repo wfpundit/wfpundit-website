@@ -14,14 +14,13 @@ const ALLOWED_LEAGUES = new Set([
 const API_BASE = "https://api.api-ninjas.com/v1";
 
 function normaliseTeamName(value) {
-  return String(value || "").toLowerCase().replace(/\\b(women|women's|womens|fc|afc|cf|club)\\b/g, "").replace(/[^a-z0-9]+/g, " ").trim().replace(/\\s+/g, " ");
+  return String(value || "").toLowerCase().replace(/\b(women|women's|womens|fc|afc|cf|club)\b/g, "").replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
 }
 
 async function lookupTeamCrest(name, key) {
   if (!name || !key) return "";
   const cache = caches.default;
-  const cacheUrl = "https://wfpundit.uk/__wf_team_crest_cache/" + encodeURIComponent(normaliseTeamName(name));
-  const cacheRequest = new Request(cacheUrl);
+  const cacheRequest = new Request("https://wfpundit.uk/__wf_team_crest_cache/" + encodeURIComponent(normaliseTeamName(name)));
   try {
     const cached = await cache.match(cacheRequest);
     if (cached) {
@@ -42,12 +41,11 @@ async function lookupTeamCrest(name, key) {
     const teams = Array.isArray(payload?.response) ? payload.response : [];
     const wanted = normaliseTeamName(name);
     const exact = teams.find(item => normaliseTeamName(item?.team?.name) === wanted);
-    const logo = typeof exact?.team?.logo === "string" && /^https:\\/\\//i.test(exact.team.logo)
-      ? exact.team.logo : "";
-    const stored = new Response(JSON.stringify({ logo }), {
+    const candidate = exact?.team?.logo;
+    const logo = typeof candidate === "string" && (candidate.startsWith("https://") || candidate.startsWith("http://")) ? candidate : "";
+    await cache.put(cacheRequest, new Response(JSON.stringify({ logo }), {
       headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=86400" }
-    });
-    await cache.put(cacheRequest, stored);
+    }));
     return logo;
   } catch {
     return "";
@@ -56,14 +54,14 @@ async function lookupTeamCrest(name, key) {
 
 async function addTeamCrests(matches, key) {
   if (!key || !Array.isArray(matches) || !matches.length) return matches;
-  const names = new Map();
+  const names = new Set();
   for (const match of matches) {
     const home = match?.home_team?.name || match?.home_team || match?.home || "";
     const away = match?.away_team?.name || match?.away_team || match?.away || "";
-    if (home && !match.home_team_logo && !match.home_logo) names.set(String(home), true);
-    if (away && !match.away_team_logo && !match.away_logo) names.set(String(away), true);
+    if (home && !match.home_team_logo && !match.home_logo) names.add(String(home));
+    if (away && !match.away_team_logo && !match.away_logo) names.add(String(away));
   }
-  const selected = [...names.keys()].slice(0, 16);
+  const selected = [...names].slice(0, 16);
   const logos = new Map(await Promise.all(selected.map(async name => [name, await lookupTeamCrest(name, key)])));
   return matches.map(match => {
     const home = String(match?.home_team?.name || match?.home_team || match?.home || "");
