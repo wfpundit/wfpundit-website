@@ -121,6 +121,21 @@ body.light-mode .support-note{color:#52677f!important}
   .back-to-top{right:15px;bottom:calc(15px + env(safe-area-inset-bottom));width:54px;height:54px}
 }
 
+
+/* Final support layout: supporting links first, three primary actions beneath them. */
+.support{grid-template-columns:minmax(0,1fr) minmax(280px,.82fr);align-items:stretch;column-gap:42px;row-gap:26px}
+.support-main{min-width:0}
+.support-panel{height:100%}
+.support-actions{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0;padding-top:25px;border-top:1px solid #ffffff26}
+.support-actions .btn{width:100%;min-height:52px;margin-top:0}
+.support-note{grid-column:1/-1;margin:-8px 0 0!important}
+@media(max-width:700px){
+  .support{grid-template-columns:1fr;row-gap:22px}
+  .support-actions{grid-template-columns:1fr;gap:10px;padding-top:21px}
+  .support-actions .btn{width:100%;min-height:49px}
+  .support-note{margin:-5px 0 0!important}
+}
+
 </style>
 </head>
 <body>
@@ -146,28 +161,41 @@ body.light-mode .support-note{color:#52677f!important}
 <div class="coverage-row"><span class="n">03</span><div><h3>Matchday Centre</h3><p>A dedicated place to follow available fixtures, results and competition standings.</p></div></div>
 <div class="coverage-row"><span class="n">04</span><div><h3>Reader updates</h3><p>Newsletter options to help supporters keep up with the updates they choose.</p></div></div>
 </div></section>
-<section class="section" aria-labelledby="futureTitle"><div class="future"><div class="future-content"><div class="kicker">The next chapter</div><h2 id="futureTitle">We have bigger plans for the stories still waiting to be told.</h2><p>Our ambition is to grow WF Pundit into a richer destination for women's football supporters. That means working towards deeper coverage across more leagues and competitions, original interviews and features, more visual and video storytelling, audio conversations, stronger data-led match coverage and opportunities for more voices to contribute.</p><p>These are <section class="support" id="support" aria-labelledby="supportTitle">
+<section class="section" aria-labelledby="futureTitle">
+  <div class="future">
+    <div class="future-content">
+      <div class="kicker">The next chapter</div>
+      <h2 id="futureTitle">We have bigger plans for the stories still waiting to be told.</h2>
+      <p>Our ambition is to grow WF Pundit into a richer destination for women's football supporters. That means working towards deeper coverage across more leagues and competitions, original interviews and features, more visual and video storytelling, audio conversations, stronger data-led match coverage and opportunities for more voices to contribute.</p>
+      <p>These are ambitions we intend to work towards, not claims that every feature is already available. We want to grow thoughtfully, listen to readers and make each new step count.</p>
+      <span class="future-note">Our ambitions · Built one step at a time</span>
+    </div>
+  </div>
+</section>
+
+<section class="support" id="support" aria-labelledby="supportTitle">
   <div class="support-main">
     <div class="kicker">Be part of the journey</div>
     <h2 id="supportTitle">A stronger platform starts with people who care.</h2>
     <p>Independent platforms grow through readers who believe the work matters. Your support can help WF Pundit reach more fans, improve the range and quality of its coverage and create room for more women's football stories.</p>
     <p>Read and share our work, subscribe to the newsletter, send story tips and feedback, or contact us if you would like to contribute your skills or explore a suitable collaboration. Every genuine show of support helps shape what this platform can become.</p>
-    <div class="support-actions" aria-label="Ways to support WF Pundit">
-      <!-- Change this temporary email destination to /donate.html when the dedicated donation page is ready. -->
-      <a class="btn gold" href="mailto:support@wfpundit.uk?subject=Supporting%20WF%20Pundit">Support WF Pundit <span aria-hidden="true">↗</span></a>
-      <a class="btn ghost" href="mailto:support@wfpundit.uk?subject=Contributing%20or%20collaboration%20enquiry">Collaborate with us <span aria-hidden="true">↗</span></a>
-      <a class="btn" href="/#newsletter">Join the newsletter <span aria-hidden="true">↗</span></a>
-    </div>
-    <p class="support-note">A dedicated reader-support page is planned. Until it is ready, the support link connects you directly with our newsroom.</p>
   </div>
   <aside class="support-panel">
     <h3>Ways to back the newsroom</h3>
-    <a class="support-link" href="/#latest">Read and share our stories <span>↗</span></a>
-    <a class="support-link" href="/#newsletter">Join the newsletter <span>↗</span></a>
-    <a class="support-link" href="mailto:support@wfpundit.uk?subject=Story%20tip%20or%20feedback">Send a story tip or feedback <span>↗</span></a>
-    <a class="support-link" href="mailto:support@wfpundit.uk?subject=Contributing%20or%20collaboration%20enquiry">Explore contributing or collaborating <span>↗</span></a>
+    <a class="support-link" href="/#latest">Read and share our stories <span aria-hidden="true">↗</span></a>
+    <a class="support-link" href="/#newsletter">Join the newsletter <span aria-hidden="true">↗</span></a>
+    <a class="support-link" href="mailto:support@wfpundit.uk?subject=Story%20tip%20or%20feedback">Send a story tip or feedback <span aria-hidden="true">↗</span></a>
+    <a class="support-link" href="mailto:support@wfpundit.uk?subject=Contributing%20or%20collaboration%20enquiry">Explore contributing or collaborating <span aria-hidden="true">↗</span></a>
   </aside>
-</section>bject=Story%20tip%20or%20feedback">Send a story tip or feedback <span>↗</span></a><a class="support-link" href="mailto:support@wfpundit.uk?subject=Contributing%20or%20collaboration%20enquiry">Explore contributing or collaborating <span>↗</span></a></aside></section>
+
+  <div class="support-actions" aria-label="Ways to support WF Pundit">
+    <!-- Change this temporary email destination to /donate.html when the dedicated donation page is ready. -->
+    <a class="btn gold" href="mailto:support@wfpundit.uk?subject=Supporting%20WF%20Pundit">Support WF Pundit <span aria-hidden="true">↗</span></a>
+    <a class="btn ghost" href="mailto:support@wfpundit.uk?subject=Contributing%20or%20collaboration%20enquiry">Collaborate with us <span aria-hidden="true">↗</span></a>
+    <a class="btn" href="/#newsletter">Join the newsletter <span aria-hidden="true">↗</span></a>
+  </div>
+  <p class="support-note">A dedicated reader-support page is planned. Until it is ready, the support link connects you directly with our newsroom.</p>
+</section>
 
 <section class="section editorial-team" id="editorial-team" aria-labelledby="teamTitle">
   <div class="section-head">
@@ -203,10 +231,6 @@ body.light-mode .support-note{color:#52677f!important}
         <a class="team-email" href="mailto:oscar@wfpundit.uk">oscar@wfpundit.uk <span aria-hidden="true">↗</span></a>
       </div>
     </article>
-  </div>
-  <div class="newsroom-tip">
-    <p>Have news from the women's game or a note for our newsroom?</p>
-    <a href="mailto:support@wfpundit.uk?subject=Story%20tip%20or%20feedback">Send a story tip or feedback <span aria-hidden="true">↗</span></a>
   </div>
 </section>
 
