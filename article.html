@@ -2463,7 +2463,7 @@ function updateArticleReadingTools(){
   const toc=document.getElementById("articleToc");
   const tocList=document.getElementById("articleTocList");
   if(!body)return;
-  const words=(body.innerText||body.textContent||"").trim().split(/\\s+/).filter(Boolean).length;
+  const words=(body.innerText||body.textContent||"").trim().split(/\s+/).filter(Boolean).length;
   const minutes=Math.max(1,Math.ceil(words/220));
   if(readTime)readTime.textContent=minutes+" MIN READ";
   if(toc&&tocList){
