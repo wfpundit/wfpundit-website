@@ -5240,7 +5240,7 @@ function updateArticleWritingPreview(){
   }else sourceHost.hidden=true;
  }
  const imageNode=$("articlePreviewImage"),imageUrl=$("imageUrl")?.value.trim()||localPhotoPreviewUrl||"";let safeImage="";
- try{const parsed=new URL(imageUrl);if(parsed.protocol==="https:")safeImage=parsed.href;}catch{}
+ try{const parsed=new URL(imageUrl);if(parsed.protocol==="https:"||(parsed.protocol==="blob:"&&imageUrl===localPhotoPreviewUrl))safeImage=parsed.href;}catch{}
  if(imageNode){imageNode.hidden=!safeImage;if(safeImage){imageNode.src=safeImage;imageNode.onerror=()=>{imageNode.hidden=true;};}else{imageNode.removeAttribute("src");imageNode.onerror=null;}}
  const creditNode=$("articlePreviewImageCredit"),credit=$("featuredPhotoCredit")?.value.trim()||"";
  if(creditNode){creditNode.textContent=credit?"Photo: "+credit:"";creditNode.hidden=!credit;}
@@ -5251,7 +5251,7 @@ function updateArticleWritingPreview(){
   galleryHost.hidden=!galleryHost.childNodes.length;
  }
  const videoHost=$("articlePreviewVideo"),videoSource=$("articleVideoPreview");
- if(videoHost&&videoSource){videoHost.replaceChildren();if(!videoSource.hidden){Array.from(videoSource.childNodes).forEach(node=>videoHost.appendChild(node.cloneNode(true)));videoHost.hidden=!videoHost.childNodes.length;}else videoHost.hidden=true;}
+ if(videoHost&&videoSource){videoHost.replaceChildren();if(!videoSource.hidden){Array.from(videoSource.childNodes).filter(node=>!(node.nodeType===Node.ELEMENT_NODE&&node.classList.contains("video-preview-label"))).forEach(node=>videoHost.appendChild(node.cloneNode(true)));videoHost.hidden=!videoHost.childNodes.length;}else videoHost.hidden=true;}
  const quoteNode=$("articlePreviewPullQuote"),quoteText=$("pullQuote")?.value.trim()||"";
  if(quoteNode){quoteNode.hidden=!quoteText;const quote=quoteNode.querySelector("blockquote");if(quote)quote.textContent=quoteText;}
  const previewBody=$("articlePreviewBody");
