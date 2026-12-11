@@ -11,6 +11,7 @@ async function ensureArticleViewTable(env) {
     )
   `).run();
   await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_article_view_analytics_article_date ON article_view_analytics (article_id, visit_date)").run();
+  await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_article_view_analytics_date ON article_view_analytics (visit_date)").run();
 }
 
 export async function onRequestGet({ request, env }) {
@@ -35,7 +36,6 @@ export async function onRequestGet({ request, env }) {
         WHERE a.status = 'published'
         GROUP BY a.id, a.title, a.slug, a.created_at
         ORDER BY views DESC, a.created_at DESC
-        LIMIT 250
       `).all()
     ]);
 
