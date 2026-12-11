@@ -1406,7 +1406,7 @@ function renderArticleText(target, value, article) {
       for (;i<lines.length;i++) {
         const part=lines[i];htmlLines.push(part);
         const matches=part.match(tagPattern)||[];
-        matches.forEach(token=>{if(token.startsWith("</"))depth--;else if(!/\\/>$/.test(token))depth++;});
+        matches.forEach(token=>{if(token.startsWith("</"))depth--;else if(!/\/>$/.test(token))depth++;});
         if(depth<=0)break;
       }
       appendSafeArticleHtml(target,htmlLines.join("\n"));
