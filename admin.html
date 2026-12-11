@@ -3126,8 +3126,8 @@ function renderArticlePerformance(){
     countryDetails.className="article-country-details";
     const countrySummary=document.createElement("summary");
     const countryData=Array.isArray(item.countries)?item.countries:[];
-    const knownCountryViews=countryData.filter(row=>row.country&&row.country!=="Unknown").reduce((sum,row)=>sum+Number(row.views||0),0);
-    countrySummary.textContent="COUNTRY BREAKDOWN · "+knownCountryViews.toLocaleString("en-GB")+" VIEWS";
+    const countryViews=countryData.reduce((sum,row)=>sum+Number(row.views||0),0);
+    countrySummary.textContent="COUNTRY BREAKDOWN · "+countryViews.toLocaleString("en-GB")+" VIEWS";
     countryDetails.appendChild(countrySummary);
     if(countryData.length){
       const countryList=document.createElement("div");
