@@ -2389,6 +2389,24 @@ body.light-mode #facebook .social-feed-heading .section-kicker{color:#286eb2}
 .match-centre-event-minute{color:#f1c875;font-size:10px;font-weight:950}
 .match-centre-event-copy{color:#d6e2f1;font-size:11px;line-height:1.55;overflow-wrap:anywhere}
 .match-centre-no-events{color:#9eb1c9;font-size:11px;padding:4px 0}
+.match-squads{margin-top:18px;padding:15px;border:1px solid rgba(143,174,213,.18);border-radius:14px;background:linear-gradient(135deg,rgba(68,125,190,.13),rgba(255,255,255,.025))}
+.match-squads-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+.match-squads-kicker{display:block;color:#f1c875;font-size:9px;font-weight:950;letter-spacing:.16em}
+.match-squads-title{margin:3px 0 0;color:#f5f8ff;font-size:15px;font-weight:950}
+.match-squads-count{flex:none;padding:6px 9px;border-radius:99px;background:rgba(72,213,192,.1);color:#a1eee2;font-size:9px;font-weight:900}
+.match-squads-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.match-squad-team{min-width:0;padding:12px;border:1px solid rgba(143,174,213,.15);border-radius:11px;background:rgba(5,15,28,.25)}
+.match-squad-team h4{margin:0 0 10px;color:#eaf2fc;font-size:12px;font-weight:950;overflow-wrap:anywhere}
+.match-squad-players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.match-squad-player{display:flex;align-items:center;min-height:31px;padding:6px 8px;border:1px solid rgba(143,174,213,.13);border-radius:7px;background:rgba(255,255,255,.035);color:#d6e2f1;font-size:10px;font-weight:750;line-height:1.25;overflow-wrap:anywhere}
+.match-squad-empty{color:#aebfd4;font-size:10px}
+body.light-mode .match-squads{background:linear-gradient(135deg,#f3f7fc,#eaf1f9);border-color:#d5e1ee}
+body.light-mode .match-squads-title,body.light-mode .match-squad-team h4{color:#203650}
+body.light-mode .match-squad-team{background:#fff;border-color:#dce6f0}
+body.light-mode .match-squad-player{background:#f5f8fc;color:#3b5069;border-color:#e0e8f1}
+body.light-mode .match-squad-empty{color:#5e7188}
+@media(max-width:560px){.match-squads{padding:11px}.match-squads-grid{grid-template-columns:1fr}.match-squad-team{padding:10px}.match-squad-players{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 .match-centre-empty{padding:19px;border:1px dashed rgba(145,177,215,.28);border-radius:13px;color:#aebfd4;text-align:center;font-size:12px}
 body.light-mode .match-centre-feature{background:radial-gradient(ellipse at 12% 0%,rgba(58,119,191,.12),transparent 42%),linear-gradient(135deg,#f5f9ff,#eaf1f9);border-color:#d3e0ef}
 body.light-mode .match-centre-team,body.light-mode .match-centre-score{color:#1d3049}
@@ -3592,7 +3610,9 @@ const $=s=>document.querySelector(s);
   const score=Number(match.home_score||0)+' <i>–</i> '+Number(match.away_score||0);
   const meta=[match.competition,match.kickoff_at?new Intl.DateTimeFormat(undefined,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(new Date(match.kickoff_at)):null,match.venue,minute?minute+"'":null].filter(Boolean).map(esc).join(' · ');
   const eventHtml=events.length?events.map(e=>'<article class="match-centre-event"><span class="match-centre-event-minute">'+esc(e.minute||'UPDATE')+'</span><span class="match-centre-event-copy"><strong>'+esc(String(e.event_type||'UPDATE').replace(/_/g,' ').toUpperCase())+'</strong> · '+esc(e.description)+'</span></article>').join(''):'<div class="match-centre-no-events">No commentary updates have been posted yet. Follow this space for the latest from the match.</div>';
-  content.innerHTML='<div class="match-centre-scoreline"><div class="match-centre-team">'+esc(match.home_team)+'</div><div class="match-centre-score">'+score+'</div><div class="match-centre-team">'+esc(match.away_team)+'</div></div><div class="match-centre-meta">'+meta+'</div><div class="match-centre-divider"></div><div class="match-centre-updates-title"><span>LIVE MATCH UPDATES</span><span>'+events.length+' '+(events.length===1?'UPDATE':'UPDATES')+'</span></div><div class="match-centre-events">'+eventHtml+'</div>';
+  const squads=match.squads&&Array.isArray(match.squads.home)&&Array.isArray(match.squads.away)?match.squads:null;
+  const squadHtml=squads?'<section class="match-squads" aria-label="Published team squads"><div class="match-squads-head"><div><span class="match-squads-kicker">THE TEAM SHEETS</span><h3 class="match-squads-title">Meet today's squads</h3></div><span class="match-squads-count">'+(squads.home.length+squads.away.length)+' PLAYERS</span></div><div class="match-squads-grid"><div class="match-squad-team"><h4>'+esc(match.home_team)+' <span>· '+squads.home.length+'</span></h4><div class="match-squad-players">'+(squads.home.length?squads.home.map((name,n)=>'<span class="match-squad-player"><span>'+String(n+1).padStart(2,'0')+'</span>&nbsp; '+esc(name)+'</span>').join(''):'<span class="match-squad-empty">Squad not available yet.</span>')+'</div></div><div class="match-squad-team"><h4>'+esc(match.away_team)+' <span>· '+squads.away.length+'</span></h4><div class="match-squad-players">'+(squads.away.length?squads.away.map((name,n)=>'<span class="match-squad-player"><span>'+String(n+1).padStart(2,'0')+'</span>&nbsp; '+esc(name)+'</span>').join(''):'<span class="match-squad-empty">Squad not available yet.</span>')+'</div></div></div></section>':'';
+  content.innerHTML='<div class="match-centre-scoreline"><div class="match-centre-team">'+esc(match.home_team)+'</div><div class="match-centre-score">'+score+'</div><div class="match-centre-team">'+esc(match.away_team)+'</div></div><div class="match-centre-meta">'+meta+'</div>'+squadHtml+'<div class="match-centre-divider"></div><div class="match-centre-updates-title"><span>LIVE MATCH UPDATES</span><span>'+events.length+' '+(events.length===1?'UPDATE':'UPDATES')+'</span></div><div class="match-centre-events">'+eventHtml+'</div>';
  }
  async function load(){
   try{const response=await fetch('/api/match-centre',{headers:{Accept:'application/json'},cache:'no-store'});if(!response.ok)throw new Error('');const data=await response.json();if(data.success)render(data);else throw new Error('')}
