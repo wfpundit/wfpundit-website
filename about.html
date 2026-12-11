@@ -136,6 +136,76 @@ body.light-mode .support-note{color:#52677f!important}
   .support-note{margin:-5px 0 0!important}
 }
 
+
+/* Editorial team: refined ambient newsroom cards */
+.editorial-team .section-head .kicker{color:#91c9e8}
+.editorial-team .section-head h2{letter-spacing:-.035em}
+.editorial-team .section-head>p{max-width:590px;color:#aebfd1}
+.team-grid{gap:22px;margin-top:32px}
+.team-card{
+  position:relative;isolation:isolate;overflow:hidden;
+  border:1px solid #8bb8d52e;border-radius:12px;
+  background:linear-gradient(145deg,#172e49 0%,#102238 55%,#111b31 100%);
+  box-shadow:0 18px 46px #02091466, inset 0 1px 0 #ffffff12;
+  transition:transform .28s ease,border-color .28s ease,box-shadow .28s ease;
+}
+.team-card:before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  width:290px;height:230px;right:-105px;top:-120px;border-radius:50%;
+  background:radial-gradient(circle,#56a9c94a 0%,#4777b32b 38%,transparent 72%);
+  filter:blur(7px);
+}
+.team-card:after{
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  left:0;top:0;width:100%;height:3px;
+  background:linear-gradient(90deg,#72c8dc,#7e9be8 52%,#c0a1df);
+  opacity:.9;
+}
+.team-card:hover{
+  transform:translateY(-4px);border-color:#8dc9e6a8;
+  box-shadow:0 25px 55px #02091480,0 0 30px #5599bd17;
+}
+.team-copy{padding:29px 29px 25px}
+.team-person{align-items:center;gap:17px;margin-bottom:21px}
+.team-monogram{
+  width:62px;height:62px;min-width:62px;
+  border:1px solid #a5d7e8;background:linear-gradient(145deg,#234c69,#293b66);
+  color:#e5f6ff;font-family:Georgia,serif;font-size:19px;
+  box-shadow:0 0 0 4px #77c8dc18,0 0 0 7px #8da9e51b,0 8px 24px #030b17a6;
+}
+.team-person-heading h3{color:#f2f7fc;font-size:clamp(25px,2.4vw,31px);letter-spacing:-.035em}
+.team-role{color:#8fd0e5;font-size:9px;letter-spacing:.115em;line-height:1.55}
+.team-person-location{
+  display:flex;align-items:center;gap:8px;margin-top:8px;
+  color:#c7d7e7;font-size:11px;font-weight:700;letter-spacing:.015em;
+}
+.team-flag{display:inline-grid;place-items:center;flex:0 0 auto;width:22px;height:22px;border:1px solid #ffffff24;border-radius:50%;background:#ffffff0c;font-size:13px;line-height:1}
+.team-copy>p{color:#c5d3e2;font-size:13px;line-height:1.82}
+.team-email{margin-top:21px;padding-top:15px;border-color:#8eb8d42b;color:#a8d9e9}
+.team-email:hover{color:#e8f8ff}
+body.light-mode .editorial-team .section-head>p{color:#52677f}
+body.light-mode .team-card{
+  border-color:#c5d7e6;background:linear-gradient(145deg,#fff 0%,#f1f6fb 58%,#e9f1fa 100%);
+  box-shadow:0 17px 40px #36506d17,inset 0 1px 0 #ffffff;
+}
+body.light-mode .team-card:before{background:radial-gradient(circle,#8ecfe044 0%,#9aadeb30 42%,transparent 72%)}
+body.light-mode .team-monogram{border-color:#8ebdd1;background:linear-gradient(145deg,#d9edf6,#dfe6fa);color:#294761;box-shadow:0 0 0 4px #73b9d51c,0 0 0 7px #839cda1b}
+body.light-mode .team-person-heading h3{color:#1a3048}
+body.light-mode .team-role{color:#276b8c}
+body.light-mode .team-person-location{color:#435c73}
+body.light-mode .team-flag{border-color:#d5e0e9;background:#fff}
+body.light-mode .team-copy>p{color:#52677f}
+body.light-mode .team-email{color:#276b8c;border-color:#d5e0e9}
+@media(max-width:900px){.team-grid{grid-template-columns:1fr;gap:18px}.team-card{max-width:760px;width:100%;margin-inline:auto}}
+@media(max-width:520px){
+  .team-copy{padding:23px 20px 21px}
+  .team-person{gap:14px;margin-bottom:17px}
+  .team-monogram{width:56px;height:56px;min-width:56px}
+  .team-person-heading h3{font-size:25px}
+  .team-person-location{font-size:10px;line-height:1.45}
+  .team-copy>p{font-size:12px;line-height:1.78}
+}
+
 </style>
 </head>
 <body>
@@ -210,7 +280,7 @@ body.light-mode .support-note{color:#52677f!important}
           <div class="team-person-heading">
             <h3>Laura Vance</h3>
             <span class="team-role">Senior Women's Football Writer</span>
-            <span class="team-person-location">Portland, Oregon</span>
+            <span class="team-person-location"><span class="team-flag" role="img" aria-label="United States flag">🇺🇸</span><span>Portland, Oregon, United States</span></span>
           </div>
         </div>
         <p>Based in Portland, Oregon—one of the defining hubs of American women's soccer—Laura Vance covers the full breadth of global women's football for WF Pundit, from North American and European leagues to emerging domestic competitions and major international tournaments. Whether breaking down a tactical shift, unpacking a major transfer, or profiling rising talent worldwide, she brings sharp insight and an authentic feel for the women's game.</p>
@@ -224,7 +294,7 @@ body.light-mode .support-note{color:#52677f!important}
           <div class="team-person-heading">
             <h3>Oscar Halstead</h3>
             <span class="team-role">Managing Editor &amp; Women's Football Correspondent</span>
-            <span class="team-person-location">Southampton, UK</span>
+            <span class="team-person-location"><span class="team-flag" role="img" aria-label="United Kingdom flag">🇬🇧</span><span>Southampton, England, United Kingdom</span></span>
           </div>
         </div>
         <p>From Southampton, Hampshire, Oscar Halstead leads editorial direction, breaking news, and match analysis across global women's football at WF Pundit. Tracking domestic top flights, European club competitions, international fixtures, and the wider transfer market, he cuts past the rumor mill to deliver clear, grounded reporting on the clubs, managers, and moves shaping the women's game.</p>
