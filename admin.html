@@ -3059,6 +3059,8 @@ $("refreshVisitorAnalyticsButton")?.addEventListener("click",loadVisitorAnalytic
 
 /* ARTICLE PERFORMANCE — lifetime totals and recent readership */
 let articleAnalyticsItems=[];
+let articleAnalyticsVisibleCount=3;
+const ARTICLE_ANALYTICS_PAGE_SIZE=3;
 function renderArticlePerformance(){
   const host=$("articlePerformanceList");
   if(!host)return;
@@ -3081,7 +3083,8 @@ function renderArticlePerformance(){
     return;
   }
   const maxViews=Math.max(1,...items.map(item=>Number(item.views||0)));
-  items.forEach((item,index)=>{
+  const visibleItems=items.slice(0,articleAnalyticsVisibleCount);
+  visibleItems.forEach((item,index)=>{
     const card=document.createElement("article");
     card.className="article-performance-card";
     const top=document.createElement("div");
@@ -3115,6 +3118,38 @@ function renderArticlePerformance(){
     card.append(top,stats,bar);
     host.appendChild(card);
   });
+  if(items.length>ARTICLE_ANALYTICS_PAGE_SIZE){
+    const controls=document.createElement("div");
+    controls.className="article-performance-more";
+    controls.style.gridColumn="1 / -1";
+    controls.style.display="flex";
+    controls.style.justifyContent="center";
+    controls.style.gap="9px";
+    controls.style.flexWrap="wrap";
+    if(articleAnalyticsVisibleCount<items.length){
+      const more=document.createElement("button");
+      more.type="button";
+      more.className="secondary";
+      more.textContent="SEE MORE ARTICLES · "+Math.min(ARTICLE_ANALYTICS_PAGE_SIZE,items.length-articleAnalyticsVisibleCount)+" MORE";
+      more.addEventListener("click",()=>{
+        articleAnalyticsVisibleCount=Math.min(items.length,articleAnalyticsVisibleCount+ARTICLE_ANALYTICS_PAGE_SIZE);
+        renderArticlePerformance();
+      });
+      controls.appendChild(more);
+    }
+    if(articleAnalyticsVisibleCount>ARTICLE_ANALYTICS_PAGE_SIZE){
+      const less=document.createElement("button");
+      less.type="button";
+      less.className="secondary";
+      less.textContent="SHOW LESS";
+      less.addEventListener("click",()=>{
+        articleAnalyticsVisibleCount=ARTICLE_ANALYTICS_PAGE_SIZE;
+        renderArticlePerformance();
+      });
+      controls.appendChild(less);
+    }
+    host.appendChild(controls);
+  }
 }
 async function loadArticleAnalytics(){
   const status=$("articleAnalyticsStatus"),refresh=$("refreshArticleAnalyticsButton");
@@ -3134,6 +3169,7 @@ async function loadArticleAnalytics(){
     $("articleViewsMonth").textContent=Number(totals.thirtyDays||0).toLocaleString("en-GB");
     $("articleViewsPublished").textContent=Number(totals.publishedArticles||0).toLocaleString("en-GB");
     articleAnalyticsItems=Array.isArray(result.articles)?result.articles:[];
+    articleAnalyticsVisibleCount=ARTICLE_ANALYTICS_PAGE_SIZE;
     renderArticlePerformance();
     status.textContent="Updated just now · "+articleAnalyticsItems.length.toLocaleString("en-GB")+" published stories · daily unique article views (UTC day boundaries).";
   }catch(error){
@@ -3141,8 +3177,8 @@ async function loadArticleAnalytics(){
   }finally{if(refresh)refresh.disabled=false;}
 }
 $("refreshArticleAnalyticsButton")?.addEventListener("click",loadArticleAnalytics);
-$("articleAnalyticsSearch")?.addEventListener("input",renderArticlePerformance);
-$("articleAnalyticsSort")?.addEventListener("change",renderArticlePerformance);
+$("articleAnalyticsSearch")?.addEventListener("input",()=>{articleAnalyticsVisibleCount=ARTICLE_ANALYTICS_PAGE_SIZE;renderArticlePerformance();});
+$("articleAnalyticsSort")?.addEventListener("change",()=>{articleAnalyticsVisibleCount=ARTICLE_ANALYTICS_PAGE_SIZE;renderArticlePerformance();});
 
 /* ADMIN WEB PUSH — SUBSCRIBE THIS PHONE TO NEW VISITOR ALERTS */
 let visitorPushPublicKey = "";
