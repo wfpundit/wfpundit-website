@@ -76,6 +76,10 @@ export async function onRequestPost({ request, env }) {
   if (!/^[a-f0-9-]{36}$/i.test(visitorId)) return json({ success: false, error: "Invalid browser visitor identifier." }, 400);
   const rawPage = String(body.page || "/").split("?")[0].slice(0, 180);
   const safePage = rawPage.startsWith("/") && !rawPage.startsWith("//") ? rawPage : "/";
+  const articlePage = /^\/article(?:\.html)?\/?$/i.test(safePage);
+  const articleSlug = String(body.articleSlug || "").trim().slice(0, 180);
+  const rawArticleId = String(body.articleId || "").trim();
+  const articleId = /^\d{1,12}$/.test(rawArticleId) ? Number(rawArticleId) : 0;
 
   const visitDate = new Date().toISOString().slice(0, 10);
   const visitorHash = await sha256("wf-pundit-analytics-v1:" + visitDate + ":" + visitorId);
@@ -115,6 +119,30 @@ export async function onRequestPost({ request, env }) {
           region = CASE WHEN (region IS NULL OR region = '' OR region = 'Unknown') AND ? != 'Unknown' THEN ? ELSE region END
       WHERE visit_date = ? AND visitor_hash = ?
     `).bind(region, region, visitDate, visitorHash).run();
+
+    // Article readership is recorded separately from general page views.
+    // The daily composite key prevents repeat refreshes from inflating totals.
+    if (articlePage && (articleSlug || articleId > 0)) {
+      const article = articleSlug
+        ? await env.DB.prepare("SELECT id FROM articles WHERE slug = ? AND status = ? LIMIT 1").bind(articleSlug, "published").first()
+        : await env.DB.prepare("SELECT id FROM articles WHERE id = ? AND status = ? LIMIT 1").bind(articleId, "published").first();
+      if (article?.id) {
+        await env.DB.prepare(`
+          CREATE TABLE IF NOT EXISTS article_view_analytics (
+            visit_date TEXT NOT NULL,
+            article_id INTEGER NOT NULL,
+            visitor_hash TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (visit_date, article_id, visitor_hash)
+          )
+        `).run();
+        await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_article_view_analytics_article_date ON article_view_analytics (article_id, visit_date)").run();
+        await env.DB.prepare(`
+          INSERT OR IGNORE INTO article_view_analytics (visit_date, article_id, visitor_hash)
+          VALUES (?, ?, ?)
+        `).bind(visitDate, Number(article.id), visitorHash).run();
+      }
+    }
 
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS admin_visitor_alerts (visit_date TEXT NOT NULL, visitor_hash TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (visit_date, visitor_hash))").run();
     await env.DB.prepare("DELETE FROM admin_visitor_alerts WHERE visit_date < date('now', '-35 days')").run();
