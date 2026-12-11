@@ -2121,7 +2121,32 @@ body.light-mode #facebook .social-feed-placeholder p{color:#5c6e83}
 .football-match-teams{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;font-size:12px;font-weight:850}
 .football-match-teams span:last-child{text-align:right}.football-score{padding:5px 9px;border-radius:8px;background:rgba(69,126,190,.15);font-size:15px;font-weight:950;white-space:nowrap}
 .football-empty{padding:17px;border:1px dashed #405875;border-radius:12px;color:var(--muted);font-size:12px;line-height:1.7}
-.football-table-wrap{overflow-x:auto}.football-table{width:100%;min-width:290px;border-collapse:collapse;font-size:11px}.football-table th,.football-table td{padding:10px 7px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.football-table th:first-child,.football-table td:first-child{text-align:left}.football-table th{color:var(--muted);font-size:9px;font-weight:950;letter-spacing:.06em;text-transform:uppercase}.football-table td:first-child{font-weight:800}.football-note{margin:13px 2px 0;color:var(--muted);font-size:10px;line-height:1.7}
+.football-table-wrap{position:relative;overflow-x:auto;overscroll-behavior-x:contain;border:1px solid rgba(139,174,215,.17);border-radius:13px;background:rgba(5,15,28,.22);scrollbar-width:thin}
+.football-table{width:100%;min-width:365px;border-collapse:separate;border-spacing:0;font-size:11px}
+.football-table th,.football-table td{padding:12px 8px;border-bottom:1px solid rgba(139,174,215,.13);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.football-table th:first-child,.football-table td:first-child{text-align:left}
+.football-table th{position:sticky;top:0;z-index:1;background:#142a43;color:#a9c0d9;font-size:9px;font-weight:950;letter-spacing:.1em;text-transform:uppercase}
+.football-table td{color:var(--text);font-weight:700}
+.football-table tbody tr{transition:background .18s ease}
+.football-table tbody tr:hover{background:rgba(65,143,226,.09)}
+.football-table tbody tr:last-child td{border-bottom:0}
+.football-table td:first-child{font-weight:850}
+.football-club-cell{display:flex;align-items:center;gap:9px;min-width:0}
+.football-position{display:grid;place-items:center;flex:0 0 23px;width:23px;height:23px;border:1px solid rgba(145,177,211,.2);border-radius:7px;background:rgba(130,164,204,.09);color:#b9cbe0;font-size:10px;font-weight:950}
+.football-table tr:nth-child(1) .football-position{border-color:rgba(245,195,83,.42);background:rgba(245,195,83,.14);color:#f5cb70}
+.football-table tr:nth-child(2) .football-position{background:rgba(183,199,218,.13);color:#d4dfec}
+.football-table tr:nth-child(3) .football-position{background:rgba(190,132,91,.14);color:#e3ad84}
+.football-club-name{display:block;max-width:145px;overflow:hidden;text-overflow:ellipsis}
+.football-points{display:inline-grid;place-items:center;min-width:29px;padding:5px 7px;border:1px solid rgba(66,155,240,.25);border-radius:7px;background:rgba(43,126,216,.15);color:#8ecaff;font-weight:950}
+.football-table-meta{display:flex;align-items:center;justify-content:space-between;gap:9px;margin:0 0 10px;color:var(--muted);font-size:10px;font-weight:750}
+.football-table-meta span:last-child{color:#67b9f2}
+.football-note{margin:13px 2px 0;color:var(--muted);font-size:10px;line-height:1.7}
+body.light-mode .football-table-wrap{background:#fff;border-color:#dce5ef}
+body.light-mode .football-table th{background:#edf4fb;color:#60758e}
+body.light-mode .football-table td{color:#26384e}
+body.light-mode .football-position{background:#f2f6fb;color:#526780;border-color:#dbe4ee}
+body.light-mode .football-points{background:#eaf4ff;color:#1766b1;border-color:#c9e2fa}
+@media(max-width:520px){.football-table th,.football-table td{padding:11px 7px}.football-club-name{max-width:112px}.football-table-meta{font-size:9px}}
 .social-section-head{align-items:flex-end}.social-section-stamp{padding:8px 11px;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:9px;font-weight:900;letter-spacing:.1em}
 .social-links-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.community-closing{display:flex;justify-content:space-between;gap:12px;margin-top:18px;padding:15px 18px;border-top:1px solid var(--line);color:var(--muted);font-size:9px;font-weight:950;letter-spacing:.16em}.community-closing span{color:#86bfff}.social-section-head h2{font-size:clamp(24px,3vw,34px);font-weight:950;letter-spacing:-.8px}.social-section-head p{max-width:58ch;color:var(--muted);font-size:12px;line-height:1.7}
 .social-link-card{position:relative;display:flex;align-items:center;gap:13px;min-width:0;padding:17px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(140deg,rgba(24,42,64,.92),rgba(14,26,43,.96));box-shadow:0 9px 22px rgba(0,0,0,.12);transition:transform .2s,border-color .2s,box-shadow .2s}
@@ -3279,7 +3304,7 @@ const $=s=>document.querySelector(s);
  function renderStandings(rows){
   if(!Array.isArray(rows)||!rows.length){standingsNode.innerHTML='<div class="football-empty">The provider has not returned a league table for this competition. Fixtures and results may still be available.</div>';return;}
   const sorted=[...rows].sort((a,b)=>(a.position??a.rank??a.league_rank??999)-(b.position??b.rank??b.league_rank??999));
-  standingsNode.innerHTML=`<div class="football-table-wrap"><table class="football-table"><thead><tr><th>Club</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr></thead><tbody>${sorted.map((r,i)=>`<tr><td>${escapeHTML(r.position??r.rank??r.league_rank??i+1)}. ${escapeHTML(r.team?.name||r.team||r.name||'Club')}</td><td>${escapeHTML(r.games_played??r.played??'—')}</td><td>${escapeHTML(r.wins??'—')}</td><td>${escapeHTML(r.draws??'—')}</td><td>${escapeHTML(r.losses??'—')}</td><td>${escapeHTML(r.goal_difference??r.goals_diff??'—')}</td><td><strong>${escapeHTML(r.points??'—')}</strong></td></tr>`).join('')}</tbody></table></div>`;
+  standingsNode.innerHTML=`<div class="football-table-meta"><span>${sorted.length} CLUBS IN THE TABLE</span><span>UPDATED WITH PROVIDER DATA</span></div><div class="football-table-wrap" role="region" aria-label="Competition standings table" tabindex="0"><table class="football-table"><thead><tr><th scope="col">Club</th><th scope="col">P</th><th scope="col">W</th><th scope="col">D</th><th scope="col">L</th><th scope="col">GD</th><th scope="col">Pts</th></tr></thead><tbody>${sorted.map((r,i)=>{const position=r.position??r.rank??r.league_rank??i+1;const club=r.team?.name||r.team||r.name||'Club';return `<tr><td><span class="football-club-cell"><span class="football-position">${escapeHTML(position)}</span><span class="football-club-name">${escapeHTML(club)}</span></span></td><td>${escapeHTML(r.games_played??r.played??'—')}</td><td>${escapeHTML(r.wins??'—')}</td><td>${escapeHTML(r.draws??'—')}</td><td>${escapeHTML(r.losses??'—')}</td><td>${escapeHTML(r.goal_difference??r.goals_diff??'—')}</td><td><strong class="football-points">${escapeHTML(r.points??'—')}</strong></td></tr>`;}).join('')}</tbody></table></div><p class="football-note">P Played · W Won · D Drawn · L Lost · GD Goal difference · Pts Points</p>`;
  }
  function shouldPoll(rows){
   const now=Date.now();
