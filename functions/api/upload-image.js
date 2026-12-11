@@ -15,8 +15,9 @@ export async function onRequestPost({ request, env }) {
     return json({ success: false, error: "Unauthorised" }, 401);
   }
 
-  // The MEDIA_BUCKET binding points to the private R2 bucket. Objects are
-  // delivered publicly only through the configured media.wfpundit.uk domain.
+  // The MEDIA_BUCKET binding points to the private R2 bucket. Article images
+  // are delivered through the site's own /api/media endpoint, so the custom
+  // media.wfpundit.uk public-domain configuration is not required.
   if (!env.MEDIA_BUCKET || typeof env.MEDIA_BUCKET.put !== "function") {
     return json({
       success: false,
