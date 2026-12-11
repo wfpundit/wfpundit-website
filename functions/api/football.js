@@ -3,6 +3,10 @@ const ALLOWED_LEAGUES = new Set([
   "wsl",
   "ligaf",
   "uwcl",
+  "nsl",
+  "uslsuperleague",
+  "premiereligue",
+  "aleaguewomen",
   "womenseuro",
   "womensworldcup"
 ]);
