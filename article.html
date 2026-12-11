@@ -838,6 +838,8 @@ body.light-mode .article-back-top{background:#2869b3;border-color:#2869b3;color:
 .article-top-links{display:flex;align-items:center;justify-content:flex-end;gap:clamp(13px,2vw,25px);font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#cbd7e5}
 .article-top-links a{padding:9px 0}.article-top-links a:hover{color:#a9d3ff}.article-top-links .article-auth-logout{padding:9px 0;border:0;background:transparent;color:inherit;font:inherit;font-size:inherit;font-weight:950;letter-spacing:inherit;text-align:left;text-transform:uppercase;cursor:pointer}.article-top-links .article-auth-logout:hover{color:#a9d3ff}.article-menu-divider,.article-top-links .article-section-link,.article-top-links .article-auth-link,.article-top-links .article-auth-logout{display:none}
 .article-top-tools{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.article-signed-in{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 10px;border:1px solid #2e9d70;border-radius:999px;background:rgba(25,145,96,.14);color:#80e0b4;font-size:9px;font-weight:950;letter-spacing:.07em;white-space:nowrap}
+.article-signed-in span{display:grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#209b6b;color:#fff;font-size:10px;line-height:1}
 .article-home-return{display:inline-flex!important;visibility:visible!important;opacity:1!important;align-items:center;justify-content:center;gap:7px;min-height:39px;padding:0 13px;border:1px solid #e3bd79;border-radius:999px;background:linear-gradient(135deg,#e3bd79,#c79a50);color:#15243a;font-size:10px;font-weight:950;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;flex:0 0 auto}
 .article-top-theme{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:39px;padding:0 13px;border:1px solid #54708e;border-radius:999px;background:#14263c;color:#eef6ff;font-size:10px;font-weight:900;letter-spacing:.04em;white-space:nowrap}
 .article-theme-icon{font-size:15px;line-height:1}
@@ -847,6 +849,7 @@ body.light-mode .article-top-header{background:rgba(247,249,252,.94);border-bott
 body.light-mode .article-top-brand{color:#17283d}
 body.light-mode .article-top-links{color:#334a64}
 body.light-mode .article-top-theme,body.light-mode .article-top-menu{background:#fff;color:#263e58;border-color:#bdcddd}
+body.light-mode .article-signed-in{background:#e7f8ef;border-color:#8bc9a8;color:#176b45}
 body.light-mode .article-home-return{background:#c99b52;color:#18283c;border-color:#b68843}
 @media(max-width:900px){.article-top-nav{gap:12px}.article-top-links{gap:clamp(8px,1.35vw,14px);font-size:9px}}
 @media(max-width:700px){
@@ -878,6 +881,7 @@ body.light-mode .article-top-links.open{background:#f7f9fc;border-bottom-color:#
       <button class="article-auth-logout" id="articleAuthLogout" type="button" hidden>Log out</button>
     </nav>
     <div class="article-top-tools">
+      <span class="article-signed-in" id="articleSignedIn" hidden><span aria-hidden="true">✓</span> SIGNED IN</span>
       <a class="article-home-return" href="/" aria-label="Return to WF Pundit home">← <span>Home</span></a>
       <button class="theme-toggle article-top-theme" id="themeToggle" type="button" aria-label="Switch to light mode" aria-pressed="false"><span class="article-theme-icon" id="articleThemeIcon" aria-hidden="true">☀</span><span class="article-theme-label" id="articleThemeLabel">Light mode</span></button>
       <button class="article-top-menu" id="articleMenuButton" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="articleSiteLinks">☰</button>
@@ -1575,11 +1579,13 @@ function renderArticleSource(article) {
 function updateArticleAuthNavigation(){
   const loginLink=document.getElementById("articleAuthLink");
   const logoutButton=document.getElementById("articleAuthLogout");
+  const signedInMark=document.getElementById("articleSignedIn");
   if(loginLink){
     loginLink.href="/account.html?mode=login&returnTo="+encodeURIComponent(getReturnUrl());
     loginLink.hidden=Boolean(currentUser);
   }
   if(logoutButton)logoutButton.hidden=!currentUser;
+  if(signedInMark)signedInMark.hidden=!currentUser;
 }
 
 const articleAuthLogout=document.getElementById("articleAuthLogout");
