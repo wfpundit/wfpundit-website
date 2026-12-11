@@ -137,6 +137,7 @@ export async function onRequestPost({ request, env }) {
           )
         `).run();
         await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_article_view_analytics_article_date ON article_view_analytics (article_id, visit_date)").run();
+        await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_article_view_analytics_date ON article_view_analytics (visit_date)").run();
         await env.DB.prepare(`
           INSERT OR IGNORE INTO article_view_analytics (visit_date, article_id, visitor_hash)
           VALUES (?, ?, ?)
