@@ -3276,12 +3276,8 @@ Welcome to WF Pundit — your destination for women's football news, breaking st
   </div>
 
 
-  <section class="match-centre-feature" id="featuredMatchCentre" aria-labelledby="featuredMatchTitle">
-    <div class="match-centre-feature-head">
-      <div><div class="match-centre-kicker">WF PUNDIT · FEATURED MATCH</div><div id="featuredMatchTitle" style="margin-top:4px;color:inherit;font-size:16px;font-weight:950">Live match coverage</div></div>
-      <span class="match-centre-status" id="featuredMatchStatus">MATCH CENTRE</span>
-    </div>
-    <div id="featuredMatchContent"><div class="match-centre-empty">Our featured match and live commentary will appear here when the newsroom selects a fixture.</div></div>
+  <section class="match-centre-feature" id="featuredMatchCentre" aria-label="Featured match" hidden>
+    <div id="featuredMatchContent"></div>
   </section>
 
   <div class="matchday-toolbar">
@@ -3319,7 +3315,6 @@ Welcome to WF Pundit — your destination for women's football news, breaking st
       <div id="footballStandings"><div class="football-empty">Standings will appear when the provider has data for the selected competition.</div></div>
     </section>
   </div>
-  <div class="matchday-friendly-note"><span aria-hidden="true">✦</span><p>Follow our featured match coverage and browse fixtures, results and competition standings across women’s football. Provider live scores and match minutes depend on data-plan coverage.</p></div>
 </section>
 
 <!-- ABOUT WF PUNDIT -->
@@ -3595,17 +3590,17 @@ const $=s=>document.querySelector(s);
 (()=>{
  const root=document.getElementById('featuredMatchCentre');
  if(!root)return;
- const content=document.getElementById('featuredMatchContent'),status=document.getElementById('featuredMatchStatus');
+ const content=document.getElementById('featuredMatchContent');
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  let timer=null,lastStatus='';
  function render(payload){
   const match=payload?.match,events=Array.isArray(payload?.events)?payload.events:[];
-  if(!match){content.innerHTML='<div class="match-centre-empty">Our newsroom has not selected a featured match yet. Check the fixtures below for other scheduled games and results.</div>';status.className='match-centre-status';status.textContent='MATCH CENTRE';lastStatus='';return}
+  if(!match){root.hidden=true;content.innerHTML='';lastStatus='';return}
+  root.hidden=false;
   const live=['live','in_progress','first_half','second_half','half_time','halftime','extra_time','penalties'].includes(String(match.status||'').toLowerCase());
   const stateLabels={scheduled:'UPCOMING',live:'LIVE',in_progress:'LIVE',first_half:'FIRST HALF',second_half:'SECOND HALF',half_time:'HALF-TIME',halftime:'HALF-TIME',extra_time:'EXTRA TIME',penalties:'PENALTIES',full_time:'FULL-TIME',final:'FULL-TIME',postponed:'POSTPONED',suspended:'SUSPENDED',abandoned:'ABANDONED'};
   const label=stateLabels[String(match.status||'').toLowerCase()]||String(match.status||'').replace(/_/g,' ').toUpperCase();
-  status.className='match-centre-status'+(live?' is-live':'');status.textContent=label;
-  lastStatus=String(match.status||'').toLowerCase();
+    lastStatus=String(match.status||'').toLowerCase();
   const minute=match.minute?String(match.minute):'';
   const score=Number(match.home_score||0)+' <i>–</i> '+Number(match.away_score||0);
   const meta=[match.competition,match.kickoff_at?new Intl.DateTimeFormat(undefined,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(new Date(match.kickoff_at)):null,match.venue,minute?minute+"'":null].filter(Boolean).map(esc).join(' · ');
@@ -3616,7 +3611,7 @@ const $=s=>document.querySelector(s);
  }
  async function load(){
   try{const response=await fetch('/api/match-centre',{headers:{Accept:'application/json'},cache:'no-store'});if(!response.ok)throw new Error('');const data=await response.json();if(data.success)render(data);else throw new Error('')}
-  catch{if(!content.querySelector('.match-centre-scoreline'))content.innerHTML='<div class="match-centre-empty">Featured match coverage is temporarily unavailable. The fixtures and results below remain available.</div>'}
+  catch{if(!content.querySelector('.match-centre-scoreline'))root.hidden=true}
   clearTimeout(timer);if(!document.hidden)timer=setTimeout(load,lastStatus==='live'||lastStatus==='in_progress'?10000:30000);
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(timer);else load()});
