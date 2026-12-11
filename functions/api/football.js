@@ -15,7 +15,7 @@ function json(data, status = 200) {
     ? "no-store"
     : isStandings
       ? "public, max-age=180"
-      : "public, max-age=15, s-maxage=15";
+      : "public, max-age=10, s-maxage=10";
   return new Response(JSON.stringify(data), {
     status,
     headers: {

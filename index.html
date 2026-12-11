@@ -3293,7 +3293,7 @@ const $=s=>document.querySelector(s);
  function scheduleNextRefresh(){
   clearTimeout(pollTimer);
   if(document.hidden||!shouldPoll(latestRows))return;
-  pollTimer=setTimeout(()=>loadMatches(false),60000);
+  pollTimer=setTimeout(()=>loadMatches(false),10000);
  }
  async function loadMatches(showLoading=true){
   if(requestInFlight)return;
