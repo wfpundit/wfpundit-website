@@ -2448,9 +2448,9 @@ body.light-mode .match-centre-feature{background:radial-gradient(ellipse at 12% 
 body.light-mode .match-centre-team,body.light-mode .match-centre-score{color:#1d3049}
 body.light-mode .match-centre-meta,body.light-mode .match-centre-no-events{color:#5e7188}
 body.light-mode .match-centre-updates-title{color:#263c58}
-body.light-mode .match-centre-event{background:#fff;border-color:#dfe7f0}
-body.light-mode .match-centre-event-copy{color:#40546d}
-@media(max-width:480px){.match-centre-feature{padding:15px 12px}.match-centre-scoreline{gap:7px}.match-centre-score{gap:6px;font-size:29px}.match-centre-team{font-size:12px}.match-centre-event{grid-template-columns:45px minmax(0,1fr);padding:9px}.match-centre-meta{font-size:9px}}
+/* Legacy event-card overrides removed: the timeline now styles the inner card,
+   not the outer event row. Keep the compact responsive rules above as the source of truth. */
+@media(max-width:480px){.match-centre-feature{padding:15px 12px}.match-centre-scoreline{gap:7px}.match-centre-score{gap:6px;font-size:29px}.match-centre-team{font-size:12px}.match-centre-meta{font-size:9px}}
 
 </style>
 <style>
