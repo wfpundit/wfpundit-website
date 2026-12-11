@@ -8,3 +8,6 @@ CREATE TABLE IF NOT EXISTS article_view_analytics (
 
 CREATE INDEX IF NOT EXISTS idx_article_view_analytics_article_date
   ON article_view_analytics (article_id, visit_date);
+
+CREATE INDEX IF NOT EXISTS idx_article_view_analytics_date
+  ON article_view_analytics (visit_date);
