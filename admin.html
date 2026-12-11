@@ -2053,13 +2053,13 @@ body.light #articleLivePreview .article-content a{color:#245d9d}
       <div class="match-admin-field"><label for="mcMinute">Match minute / note</label><input id="mcMinute" maxlength="20" placeholder="e.g. 67 or 90+4"></div>
       <div class="match-admin-field"><label for="mcStatus">Match status</label><select id="mcStatus"><option value="scheduled">Upcoming</option><option value="live">Live</option><option value="half_time">Half-time</option><option value="second_half">Second half</option><option value="extra_time">Extra time</option><option value="penalties">Penalties</option><option value="full_time">Full-time</option><option value="postponed">Postponed</option><option value="suspended">Suspended</option></select></div>
       <div class="match-admin-field match-admin-span"><label for="mcKickoff">Kick-off date and time (optional)</label><input id="mcKickoff" type="datetime-local"></div>
-      <div class="match-admin-field"><label for="mcHomePlayers">Home squad · one player per line</label><textarea id="mcHomePlayers" placeholder="Add the home team's players, one name per line"></textarea></div>
-      <div class="match-admin-field"><label for="mcAwayPlayers">Away squad · one player per line</label><textarea id="mcAwayPlayers" placeholder="Add the away team's players, one name per line"></textarea></div>
+      <div class="match-admin-field"><label for="mcHomePlayers">Home squad</label><textarea id="mcHomePlayers" placeholder="Automatically loaded players will appear here. You can also edit the list."></textarea><button type="button" class="secondary small" id="mcLoadHomeSquad">↻ AUTO-LOAD HOME SQUAD</button><p class="match-admin-help" id="mcHomeSquadStatus">Load the current squad using the competition and home team above.</p></div>
+      <div class="match-admin-field"><label for="mcAwayPlayers">Away squad</label><textarea id="mcAwayPlayers" placeholder="Automatically loaded players will appear here. You can also edit the list."></textarea><button type="button" class="secondary small" id="mcLoadAwaySquad">↻ AUTO-LOAD AWAY SQUAD</button><p class="match-admin-help" id="mcAwaySquadStatus">Load the current squad using the competition and away team above.</p></div>
     </div>
     <div class="match-admin-actions"><button type="submit" id="mcSaveButton">SAVE &amp; SHOW FEATURED MATCH</button><button type="button" class="secondary" id="mcClearButton">REMOVE FEATURED MATCH</button></div>
   </form>
   <div class="match-quick-panel" id="matchQuickPanel">
-    <div class="match-quick-heading"><span class="match-quick-kicker">TAP-TO-UPDATE</span><h3>Quick match controls</h3><p>Save the squads above once. Then choose the player and tap the event — goals update the score automatically.</p></div>
+    <div class="match-quick-heading"><span class="match-quick-kicker">TAP-TO-UPDATE</span><h3>Quick match controls</h3><p>Auto-load both team squads, save the match once, then choose a player and tap an event. Goals update the score automatically.</p></div>
     <div class="match-quick-minute"><label for="mcQuickMinute">Current match minute</label><input id="mcQuickMinute" maxlength="20" placeholder="e.g. 67 or 90+4"><button type="button" class="secondary" id="mcMinutePlusOne">+1 MIN</button><button type="button" class="secondary" id="mcMinutePlusFive">+5 MIN</button></div>
     <div class="match-quick-score">
       <div class="match-quick-team"><strong id="mcQuickHomeName">HOME TEAM</strong><span class="match-quick-score-value" id="mcQuickHomeScore">0</span><select id="mcQuickHomePlayer" aria-label="Home team player"><option value="">Choose home player</option></select><button type="button" id="mcQuickHomeGoal" class="match-quick-goal">⚽ HOME GOAL +1</button></div>
@@ -3520,6 +3520,42 @@ $("disableVisitorPushButton")?.addEventListener("click",disableVisitorPush);
   catch(error){status.textContent=error.message||"Could not publish match update."}
   finally{buttons.forEach(b=>b.disabled=false);}
  }
+ function detectSquadLeague(){
+  const value=$("mcCompetition").value.toLowerCase();
+  if(/women.?s super league|barclays|\bwsl\b/.test(value))return "wsl";
+  if(/liga f|primera division femenina/.test(value))return "ligaf";
+  if(/premi[eè]re ligue|division 1 f[eé]minine/.test(value))return "premiereligue";
+  if(/a.?league women|australian a.?league women/.test(value))return "aleaguewomen";
+  if(/usl super league/.test(value))return "uslsuperleague";
+  if(/national women.?s soccer league|\bnwsl\b/.test(value))return "nsl";
+  if(/champions league|uwcl/.test(value))return "uwcl";
+  if(/women.?s world cup/.test(value))return "womensworldcup";
+  if(/women.?s euro|euros/.test(value))return "womenseuro";
+  return "";
+ }
+ async function autoLoadSquad(team){
+  const isHome=team==="home",teamInput=$(isHome?"mcHome":"mcAway"),target=$(isHome?"mcHomePlayers":"mcAwayPlayers");
+  const button=$(isHome?"mcLoadHomeSquad":"mcLoadAwaySquad"),message=$(isHome?"mcHomeSquadStatus":"mcAwaySquadStatus");
+  const teamName=teamInput.value.trim(),league=detectSquadLeague();
+  if(!teamName){message.textContent="Enter the "+team+" team name first.";return;}
+  if(!league){message.textContent="Competition not recognised for automatic squad data. You can still enter the squad manually.";return;}
+  button.disabled=true;message.textContent="Loading current squad…";
+  try{
+   const url=new URL("/api/football",location.origin);url.searchParams.set("type","squads");url.searchParams.set("league",league);url.searchParams.set("team",teamName);
+   const response=await fetch(url.toString(),{credentials:"same-origin",headers:{"Accept":"application/json"},cache:"no-store"});
+   const result=await response.json().catch(()=>({}));
+   if(!response.ok||!result.success)throw new Error(result.error||"Squad data is temporarily unavailable.");
+   const players=Array.isArray(result.data)?result.data:[];
+   if(!players.length)throw new Error("No squad was returned for "+teamName+". Check the team name or enter the squad manually.");
+   const names=[...new Set(players.map(player=>String(player.name||"").trim()).filter(Boolean))].slice(0,40);
+   if(!names.length)throw new Error("The provider returned no usable player names for this team.");
+   target.value=names.join("\n");target.dispatchEvent(new Event("input",{bubbles:true}));refreshQuickSelectors();
+   message.textContent=names.length+" players loaded from the current "+league.toUpperCase()+" squad. Save the match to use them in quick updates.";
+  }catch(error){message.textContent=error.message||"Could not load this squad."}
+  finally{button.disabled=false;}
+ }
+ $("mcLoadHomeSquad")?.addEventListener("click",()=>autoLoadSquad("home"));
+ $("mcLoadAwaySquad")?.addEventListener("click",()=>autoLoadSquad("away"));
  form.addEventListener("submit",async e=>{
   e.preventDefault();const button=$("mcSaveButton");button.disabled=true;status.textContent="Saving featured match…";
   try{
