@@ -3135,7 +3135,7 @@ async function loadArticleAnalytics(){
     $("articleViewsPublished").textContent=Number(totals.publishedArticles||0).toLocaleString("en-GB");
     articleAnalyticsItems=Array.isArray(result.articles)?result.articles:[];
     renderArticlePerformance();
-    status.textContent="Updated just now · "+articleAnalyticsItems.length.toLocaleString("en-GB")+" published stories · UK newsroom display, daily unique article views.";
+    status.textContent="Updated just now · "+articleAnalyticsItems.length.toLocaleString("en-GB")+" published stories · daily unique article views (UTC day boundaries).";
   }catch(error){
     status.textContent=error.message||"Article performance could not be loaded.";
   }finally{if(refresh)refresh.disabled=false;}
