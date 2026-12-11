@@ -1575,7 +1575,10 @@ function renderArticleSource(article) {
 function updateArticleAuthNavigation(){
   const loginLink=document.getElementById("articleAuthLink");
   const logoutButton=document.getElementById("articleAuthLogout");
-  if(loginLink)loginLink.hidden=Boolean(currentUser);
+  if(loginLink){
+    loginLink.href="/account.html?mode=login&returnTo="+encodeURIComponent(getReturnUrl());
+    loginLink.hidden=Boolean(currentUser);
+  }
   if(logoutButton)logoutButton.hidden=!currentUser;
 }
 
