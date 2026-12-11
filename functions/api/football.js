@@ -13,102 +13,6 @@ const ALLOWED_LEAGUES = new Set([
 
 const API_BASE = "https://api.api-ninjas.com/v1";
 
-function normaliseTeamName(value) {
-  return String(value || "")
-    .toLowerCase()
-    .replace(/&/g, " and ")
-    .replace(/women'?s?|wfc|fcw|afc|fc|cf|club|football club/g, " ")
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim()
-    .replace(/\s+/g, " ");
-}
-
-async function lookupTeamCrest(name, key) {
-  if (!name || !key) return "";
-  const cache = caches.default;
-  const cleanName = String(name)
-    .replace(/\b(women'?s?|wfc)\b/gi, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-  const cacheRequest = new Request(
-    "https://wfpundit.uk/__wf_team_logo_cache/" +
-    encodeURIComponent(normaliseTeamName(cleanName))
-  );
-
-  try {
-    const cached = await cache.match(cacheRequest);
-    if (cached) {
-      const saved = await cached.json();
-      if (saved && typeof saved.logo === "string") return saved.logo;
-    }
-  } catch {}
-
-  try {
-    // API Ninjas' Logo API uses the existing API_NINJAS_KEY.
-    // Use its thumbnail field, which is available without the premium full-size image.
-    const apiUrl = new URL("https://api.api-ninjas.com/v1/logo");
-    apiUrl.searchParams.set("name", cleanName);
-    const response = await fetch(apiUrl.toString(), {
-      headers: { "X-Api-Key": key },
-      cf: { cacheTtl: 86400, cacheEverything: true }
-    });
-    if (!response.ok) return "";
-
-    const payload = await response.json();
-    const results = Array.isArray(payload) ? payload : [];
-    const wanted = normaliseTeamName(cleanName);
-    const exact = results.find(item =>
-      normaliseTeamName(item?.name) === wanted
-    );
-    const candidate = exact?.image_thumbnail;
-    const logo = typeof candidate === "string" &&
-      candidate.startsWith("https://") ? candidate : "";
-
-    await cache.put(cacheRequest, new Response(JSON.stringify({ logo }), {
-      headers: {
-        "Content-Type": "application/json",
-        "Cache-Control": "public, max-age=2592000"
-      }
-    }));
-    return logo;
-  } catch {
-    return "";
-  }
-}
-
-async function addTeamCrests(matches, key) {
-  if (!key || !Array.isArray(matches) || !matches.length) return matches;
-  const teamName = value =>
-    String(value?.name || value || "").trim();
-  const names = new Set();
-
-  for (const match of matches) {
-    const home = teamName(match?.home_team || match?.home);
-    const away = teamName(match?.away_team || match?.away);
-    if (home && !match.home_team_logo && !match.home_logo) names.add(home);
-    if (away && !match.away_team_logo && !match.away_logo) names.add(away);
-  }
-
-  // Limit lookups per response; successful and unsuccessful results are cached.
-  const selected = [...names].slice(0, 16);
-  const logos = new Map(await Promise.all(
-    selected.map(async name => [name, await lookupTeamCrest(name, key)])
-  ));
-
-  return matches.map(match => {
-    const home = teamName(match?.home_team || match?.home);
-    const away = teamName(match?.away_team || match?.away);
-    return {
-      ...match,
-      ...(match.home_team_logo || match.home_logo || !logos.get(home)
-        ? {}
-        : { home_team_logo: logos.get(home) }),
-      ...(match.away_team_logo || match.away_logo || !logos.get(away)
-        ? {}
-        : { away_team_logo: logos.get(away) })
-    };
-  });
-}
 
 function json(data, status = 200) {
   const isStandings = data?.type === "standings";
@@ -215,15 +119,11 @@ export async function onRequestGet({ request, env }) {
     }
 
     const rows = Array.isArray(data) ? data : [];
-    const enrichedRows = type === "matches"
-      ? await addTeamCrests(rows, key)
-      : rows;
-
     return json({
       success: true,
       type,
       league,
-      data: enrichedRows
+      data: rows
     });
   } catch (error) {
     return json({
