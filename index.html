@@ -2692,6 +2692,174 @@ body.light-mode #matchday .matchday-toolbar{background:linear-gradient(120deg,#f
 @media(max-width:360px){.football-match-teams{font-size:10px}.football-score{min-width:38px;font-size:13px}.matchday-filters button{padding:0 9px;font-size:9px}}
 @media(prefers-reduced-motion:reduce){.football-status--live i,.football-skeleton span{animation:none}.football-match,.matchday-filters button{transition:none}}
 </style>
+<style>
+/* WF PUNDIT MATCHDAY CENTRE — INDIGO / TEAL / GOLD COLOUR SYSTEM
+   Styling-only layer: preserves the approved layout, data and interactions. */
+#matchday{
+  --md-bg:#0c1424;
+  --md-surface:#121f33;
+  --md-raised:#192b43;
+  --md-card:#1a2b42;
+  --md-line:rgba(145,174,211,.22);
+  --md-text:#f4f7fc;
+  --md-muted:#b2c2d6;
+  --md-blue:#8795ff;
+  --md-teal:#48d5c0;
+  --md-gold:#f4c56b;
+  --md-live:#ff7180;
+  --md-finished:#aebbd0;
+}
+#matchday .matchday-toolbar{
+  border:1px solid rgba(135,160,255,.28);
+  background:linear-gradient(112deg,#202d56 0%,#152743 55%,#103a43 100%);
+  box-shadow:0 13px 30px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.07)
+}
+#matchday .matchday-select-wrap select{
+  background-color:#14243a;color:#f4f7fc;border-color:#61749a
+}
+#matchday .matchday-refresh{
+  border-color:rgba(244,197,107,.55);
+  background:linear-gradient(135deg,#f4c56b,#e8a94d);
+  color:#182238;font-weight:950
+}
+#matchday .matchday-refresh:hover{filter:brightness(1.06)}
+#matchday .matchday-stat{
+  border-color:var(--md-line);
+  background:linear-gradient(145deg,#1c304c 0%,#14243a 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.055),0 8px 20px rgba(0,0,0,.1)
+}
+#matchday .matchday-stat>span{color:#c0cde0}
+#matchday .matchday-stat>strong{color:var(--md-text)}
+#matchday .matchday-stat--live{border-color:rgba(255,113,128,.42);background:linear-gradient(145deg,#3a263b,#1c263b)}
+#matchday .matchday-stat--live>strong{color:#ff8793}
+#matchday .matchday-stat--upcoming{border-color:rgba(72,213,192,.32)}
+#matchday .matchday-stat--upcoming>strong{color:var(--md-teal)}
+#matchday .matchday-stat--finished>strong{color:#c1cce0}
+#matchday .matchday-filters button{
+  border-color:rgba(143,169,207,.3);background:rgba(255,255,255,.045);color:#d5dfed
+}
+#matchday .matchday-filters button span{background:rgba(72,213,192,.13);color:#a8f0e4}
+#matchday .matchday-filters button.is-active{
+  border-color:#f4c56b;background:linear-gradient(135deg,#f7d58e,#e9b65d);
+  color:#182238;box-shadow:0 6px 17px rgba(225,169,76,.2)
+}
+#matchday .matchday-filters button.is-active span{background:rgba(24,34,56,.12);color:#182238}
+#matchday .matchday-timezone-note{color:#aebfd4}
+#matchday .matchday-panel{
+  border-color:rgba(135,160,255,.25);
+  background:radial-gradient(ellipse at 100% 0%,rgba(72,213,192,.075),transparent 42%),linear-gradient(150deg,#192b46 0%,#111f33 62%,#0d192b 100%);
+  box-shadow:0 17px 38px rgba(0,0,0,.23),inset 0 1px 0 rgba(255,255,255,.045)
+}
+#matchday .matchday-panel-head{border-color:rgba(155,180,216,.18)}
+#matchday .matchday-panel-head h3{color:#f5f7fc}
+#matchday .panel-eyebrow{color:#f4c56b}
+#matchday .panel-icon{border-color:rgba(72,213,192,.3);background:rgba(72,213,192,.1);color:#7ce4d4}
+#matchday .football-date-heading{color:#f1f5fc}
+#matchday .football-date-heading:after{background:linear-gradient(90deg,rgba(244,197,107,.42),rgba(72,213,192,.12),transparent)}
+#matchday .football-date-heading small{color:#b7c6da}
+#matchday .football-match{
+  border-color:rgba(146,174,211,.2);
+  background:linear-gradient(120deg,rgba(43,66,96,.72),rgba(22,39,61,.88));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 5px 13px rgba(0,0,0,.08)
+}
+#matchday .football-match:before{background:#7184b9}
+#matchday .football-match--live:before{background:var(--md-live)}
+#matchday .football-match--upcoming:before{background:var(--md-teal)}
+#matchday .football-match--finished:before{background:#aebbd0}
+#matchday .football-match:hover{border-color:rgba(72,213,192,.55);box-shadow:0 8px 19px rgba(0,0,0,.15)}
+#matchday .football-match-competition{color:#c1cde0}
+#matchday .football-status{border-color:rgba(166,190,222,.22);background:rgba(166,190,222,.1);color:#d4dfed}
+#matchday .football-status--live{border-color:rgba(255,113,128,.48);background:rgba(255,113,128,.15);color:#ff9ba5}
+#matchday .football-status--live i{background:#ff7180;box-shadow:0 0 9px rgba(255,113,128,.8)}
+#matchday .football-status--upcoming{border-color:rgba(72,213,192,.34);background:rgba(72,213,192,.1);color:#75e4d4}
+#matchday .football-team{color:#f1f5fc}
+#matchday .football-score{border-color:rgba(135,149,255,.35);background:rgba(104,119,226,.18);color:#f4f6ff}
+#matchday .football-score i{color:#c1c9ed}
+#matchday .football-match--upcoming .football-score{border-color:rgba(72,213,192,.3);background:rgba(72,213,192,.09);color:#8be9dc}
+#matchday .football-match--live .football-score{border-color:rgba(255,113,128,.42);background:rgba(255,113,128,.13);color:#fff}
+#matchday .football-match-bottom{border-color:rgba(160,184,216,.16);color:#b4c3d7}
+#matchday .football-match-state{color:#c2cee0}
+#matchday .football-match--live .football-match-state{color:#ff9ba5}
+#matchday .football-table-wrap{border-color:rgba(145,174,211,.25);background:rgba(8,18,33,.48)}
+#matchday .football-table th{background:#243858;color:#f0d49b;border-color:rgba(177,197,224,.2)}
+#matchday .football-table td{color:#e8eef8;border-color:rgba(151,177,210,.14)}
+#matchday .football-table tbody tr:nth-child(even){background:rgba(125,151,190,.055)}
+#matchday .football-table tbody tr:hover{background:rgba(72,213,192,.09)}
+#matchday .football-table .football-col-club{background:#172a43}
+#matchday .football-table thead .football-col-club{background:#243858}
+#matchday .football-position{border-color:rgba(173,194,224,.23);background:rgba(173,194,224,.1);color:#d2ddec}
+#matchday .football-table tr:nth-child(1) .football-position{border-color:#f4c56b;background:rgba(244,197,107,.2);color:#ffdc91}
+#matchday .football-table tr:nth-child(2) .football-position{border-color:#b8c8db;background:rgba(184,200,219,.16);color:#e2eaf4}
+#matchday .football-table tr:nth-child(3) .football-position{border-color:#d59a70;background:rgba(213,154,112,.17);color:#f0b990}
+#matchday .football-points{border-color:rgba(72,213,192,.35);background:rgba(72,213,192,.13);color:#8ce9dc}
+#matchday .football-table-meta{color:#b5c5d9}
+#matchday .football-table-meta span:last-child{color:#77dfd0}
+#matchday .football-table-footer,#matchday .football-note{color:#b5c5d9}
+#matchday :is(button,select,a,[tabindex]):focus-visible{outline:3px solid #f4c56b;outline-offset:3px}
+body.light-mode #matchday{
+  --md-text:#18283d;--md-muted:#52657c
+}
+body.light-mode #matchday .matchday-toolbar{
+  border-color:#d4deeb;background:linear-gradient(112deg,#e9eefb 0%,#f5f8fc 58%,#e4f5f1 100%);
+  box-shadow:0 9px 23px rgba(31,55,88,.08)
+}
+body.light-mode #matchday .matchday-select-wrap select{background-color:#fff;color:#24364d;border-color:#c8d5e4}
+body.light-mode #matchday .matchday-refresh{border-color:#d6a64e;background:linear-gradient(135deg,#f6d58d,#eab85f);color:#182238}
+body.light-mode #matchday .matchday-stat{border-color:#dce5ef;background:linear-gradient(145deg,#fff,#f1f5fb);box-shadow:0 5px 15px rgba(36,61,91,.055)}
+body.light-mode #matchday .matchday-stat>span{color:#5b6e84}
+body.light-mode #matchday .matchday-stat>strong{color:#243b58}
+body.light-mode #matchday .matchday-stat--live{border-color:#f1c5cb;background:linear-gradient(145deg,#fff,#fff2f3)}
+body.light-mode #matchday .matchday-stat--live>strong{color:#b72f43}
+body.light-mode #matchday .matchday-stat--upcoming{border-color:#bce8df}
+body.light-mode #matchday .matchday-stat--upcoming>strong{color:#087d70}
+body.light-mode #matchday .matchday-stat--finished>strong{color:#61738a}
+body.light-mode #matchday .matchday-filters button{border-color:#d4dfeb;background:#fff;color:#40556d}
+body.light-mode #matchday .matchday-filters button span{background:#e3f5f1;color:#087d70}
+body.light-mode #matchday .matchday-filters button.is-active{border-color:#d8a84f;background:linear-gradient(135deg,#f6d58d,#eab85f);color:#182238}
+body.light-mode #matchday .matchday-filters button.is-active span{background:rgba(24,34,56,.1);color:#182238}
+body.light-mode #matchday .matchday-timezone-note{color:#596d84}
+body.light-mode #matchday .matchday-panel{
+  border-color:#d7e1ee;background:radial-gradient(ellipse at 100% 0%,rgba(20,166,149,.07),transparent 42%),linear-gradient(150deg,#fff 0%,#f5f8fc 100%);
+  box-shadow:0 12px 28px rgba(36,61,91,.075)
+}
+body.light-mode #matchday .matchday-panel-head{border-color:#e1e8f1}
+body.light-mode #matchday .matchday-panel-head h3{color:#1d3049}
+body.light-mode #matchday .panel-eyebrow{color:#8a641e}
+body.light-mode #matchday .panel-icon{border-color:#c5e9e2;background:#e8f7f4;color:#087d70}
+body.light-mode #matchday .football-date-heading{color:#263d57}
+body.light-mode #matchday .football-date-heading small{color:#61758c}
+body.light-mode #matchday .football-match{border-color:#dce5ef;background:linear-gradient(120deg,#fff,#f4f8fc);box-shadow:0 3px 10px rgba(36,61,91,.04)}
+body.light-mode #matchday .football-match-competition{color:#5d7188}
+body.light-mode #matchday .football-status{border-color:#dce5ef;background:#f0f4f9;color:#586b81}
+body.light-mode #matchday .football-status--live{border-color:#f0c3ca;background:#fff0f2;color:#ad3042}
+body.light-mode #matchday .football-status--upcoming{border-color:#bce8df;background:#e9f8f5;color:#087d70}
+body.light-mode #matchday .football-team{color:#20354e}
+body.light-mode #matchday .football-score{border-color:#d7dcfa;background:#eef0ff;color:#3947a0}
+body.light-mode #matchday .football-score i{color:#6773b8}
+body.light-mode #matchday .football-match--upcoming .football-score{border-color:#bce8df;background:#e9f8f5;color:#087d70}
+body.light-mode #matchday .football-match--live .football-score{border-color:#f0c3ca;background:#fff0f2;color:#a92d40}
+body.light-mode #matchday .football-match-bottom{border-color:#e5ebf3;color:#61748a}
+body.light-mode #matchday .football-match-state{color:#52677f}
+body.light-mode #matchday .football-match--live .football-match-state{color:#ad3042}
+body.light-mode #matchday .football-table-wrap{border-color:#d9e3ee;background:#fff}
+body.light-mode #matchday .football-table th{background:#263c60;color:#ffe0a0;border-color:#3b5070}
+body.light-mode #matchday .football-table td{color:#293d55;border-color:#e7edf4}
+body.light-mode #matchday .football-table tbody tr:nth-child(even){background:#f5f8fc}
+body.light-mode #matchday .football-table tbody tr:hover{background:#eaf8f5}
+body.light-mode #matchday .football-table .football-col-club{background:#f5f8fc}
+body.light-mode #matchday .football-table thead .football-col-club{background:#263c60}
+body.light-mode #matchday .football-position{border-color:#dce5ef;background:#f0f4f9;color:#52677f}
+body.light-mode #matchday .football-table tr:nth-child(1) .football-position{border-color:#e2bf72;background:#fff5dc;color:#805b14}
+body.light-mode #matchday .football-table tr:nth-child(2) .football-position{border-color:#c8d3df;background:#edf1f6;color:#52677f}
+body.light-mode #matchday .football-table tr:nth-child(3) .football-position{border-color:#e0b99e;background:#fff1e7;color:#895331}
+body.light-mode #matchday .football-points{border-color:#bce8df;background:#e9f8f5;color:#087d70}
+body.light-mode #matchday .football-table-meta{color:#61748a}
+body.light-mode #matchday .football-table-meta span:last-child{color:#087d70}
+body.light-mode #matchday .football-table-footer,body.light-mode #matchday .football-note{color:#5b6e84}
+body.light-mode #matchday :is(button,select,a,[tabindex]):focus-visible{outline-color:#3159b8}
+@media(prefers-reduced-motion:reduce){#matchday .matchday-refresh,#matchday .football-match{transition:none}}
+</style>
+
 </head><body>
 
 <div class="site-loader" id="siteLoader">
