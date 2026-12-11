@@ -10,11 +10,17 @@ const ALLOWED_LEAGUES = new Set([
 const API_BASE = "https://api.api-ninjas.com/v1";
 
 function json(data, status = 200) {
+  const isStandings = data?.type === "standings";
+  const cacheControl = status >= 400
+    ? "no-store"
+    : isStandings
+      ? "public, max-age=180"
+      : "public, max-age=15, s-maxage=15";
   return new Response(JSON.stringify(data), {
     status,
     headers: {
       "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "public, max-age=180"
+      "Cache-Control": cacheControl
     }
   });
 }
