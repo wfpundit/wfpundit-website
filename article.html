@@ -1385,7 +1385,7 @@ function renderArticleText(target, value, article) {
   for (let i=0;i<lines.length;i++) {
     const line=lines[i];
     if (!line.trim()) { flushParagraph(); flushList(); continue; }
-    const htmlStart=line.match(/^\s*<(div|section|article|table|figure|ul|ol|blockquote|aside|header)\b/i);
+    const htmlStart=line.match(/^\s*<(div|section|article|header|footer|h2|h3|h4|h5|p|span|blockquote|strong|b|em|i|u|small|ul|ol|li|table|thead|tbody|tfoot|tr|th|td|figure|figcaption|a|time|dl|dt|dd)\b/i);
     if (htmlStart) {
       flushParagraph(); flushList();
       const rootTag=htmlStart[1].toLowerCase();
