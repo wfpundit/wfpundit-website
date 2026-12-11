@@ -1808,6 +1808,25 @@ body.light #articleLivePreview .article-content blockquote{background:#f7f9fc;co
 body.light #articleLivePreview .article-content a{color:#245d9d}
 @media(max-width:600px){#articleLivePreview .summary{font-size:15px}#articleLivePreview .article-content{font-size:15px;line-height:1.8}}
 
+
+/* TAP-FIRST MATCH CENTRE */
+.match-quick-panel{margin:16px 0;padding:17px;border:1px solid rgba(47,139,231,.38);border-radius:14px;background:linear-gradient(145deg,rgba(31,113,210,.13),rgba(31,113,210,.035))}
+.match-quick-heading h3{margin:5px 0;font-size:18px}.match-quick-heading p{margin:0 0 14px;color:var(--muted);font-size:12px;line-height:1.6}
+.match-quick-kicker{font-size:9px;font-weight:950;letter-spacing:.14em;color:#55b6f1}
+.match-quick-minute{display:flex;align-items:end;gap:8px;flex-wrap:wrap;margin:12px 0}
+.match-quick-minute label{width:100%;margin:0}
+.match-quick-minute input{flex:1;min-width:110px}
+.match-quick-score{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:13px 0}
+.match-quick-team{display:grid;gap:9px;min-width:0;padding:13px;border:1px solid var(--border);border-radius:12px;background:var(--panel);text-align:center}
+.match-quick-team strong{font-size:11px;overflow-wrap:anywhere}
+.match-quick-score-value{font-size:34px;font-weight:950;line-height:1;font-variant-numeric:tabular-nums}
+.match-quick-goal{min-height:48px;background:linear-gradient(135deg,#159c6b,#08784f);font-size:12px}
+.match-quick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.match-quick-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.match-quick-actions button{flex:1 1 145px;min-height:45px}
+.match-quick-actions .red{background:linear-gradient(135deg,#e04c5d,#a91f35)}
+.match-quick-statuses button{background:#465c78}
+@media(max-width:600px){.match-quick-panel{padding:12px}.match-quick-grid{grid-template-columns:1fr}.match-quick-score{gap:7px}.match-quick-team{padding:10px}.match-quick-goal{padding:9px 6px;font-size:10px}.match-quick-minute button{flex:1}.match-quick-actions button{flex:1 1 100%}}
 /* MATCH CENTRE ADMIN CONTROLS */
 #matchCentrePanel{grid-column:1/-1}
 .match-admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -2034,10 +2053,29 @@ body.light #articleLivePreview .article-content a{color:#245d9d}
       <div class="match-admin-field"><label for="mcMinute">Match minute / note</label><input id="mcMinute" maxlength="20" placeholder="e.g. 67 or 90+4"></div>
       <div class="match-admin-field"><label for="mcStatus">Match status</label><select id="mcStatus"><option value="scheduled">Upcoming</option><option value="live">Live</option><option value="half_time">Half-time</option><option value="second_half">Second half</option><option value="extra_time">Extra time</option><option value="penalties">Penalties</option><option value="full_time">Full-time</option><option value="postponed">Postponed</option><option value="suspended">Suspended</option></select></div>
       <div class="match-admin-field match-admin-span"><label for="mcKickoff">Kick-off date and time (optional)</label><input id="mcKickoff" type="datetime-local"></div>
+      <div class="match-admin-field"><label for="mcHomePlayers">Home squad · one player per line</label><textarea id="mcHomePlayers" placeholder="Add the home team's players, one name per line"></textarea></div>
+      <div class="match-admin-field"><label for="mcAwayPlayers">Away squad · one player per line</label><textarea id="mcAwayPlayers" placeholder="Add the away team's players, one name per line"></textarea></div>
     </div>
     <div class="match-admin-actions"><button type="submit" id="mcSaveButton">SAVE &amp; SHOW FEATURED MATCH</button><button type="button" class="secondary" id="mcClearButton">REMOVE FEATURED MATCH</button></div>
   </form>
-  <p class="match-admin-help">Manual score and status changes are published immediately. Keep the minute current when you update the score.</p>
+  <div class="match-quick-panel" id="matchQuickPanel">
+    <div class="match-quick-heading"><span class="match-quick-kicker">TAP-TO-UPDATE</span><h3>Quick match controls</h3><p>Save the squads above once. Then choose the player and tap the event — goals update the score automatically.</p></div>
+    <div class="match-quick-minute"><label for="mcQuickMinute">Current match minute</label><input id="mcQuickMinute" maxlength="20" placeholder="e.g. 67 or 90+4"><button type="button" class="secondary" id="mcMinutePlusOne">+1 MIN</button><button type="button" class="secondary" id="mcMinutePlusFive">+5 MIN</button></div>
+    <div class="match-quick-score">
+      <div class="match-quick-team"><strong id="mcQuickHomeName">HOME TEAM</strong><span class="match-quick-score-value" id="mcQuickHomeScore">0</span><select id="mcQuickHomePlayer" aria-label="Home team player"><option value="">Choose home player</option></select><button type="button" id="mcQuickHomeGoal" class="match-quick-goal">⚽ HOME GOAL +1</button></div>
+      <div class="match-quick-team"><strong id="mcQuickAwayName">AWAY TEAM</strong><span class="match-quick-score-value" id="mcQuickAwayScore">0</span><select id="mcQuickAwayPlayer" aria-label="Away team player"><option value="">Choose away player</option></select><button type="button" id="mcQuickAwayGoal" class="match-quick-goal">⚽ AWAY GOAL +1</button></div>
+    </div>
+    <div class="match-quick-grid">
+      <div class="match-admin-field"><label for="mcQuickCardTeam">Card / substitution team</label><select id="mcQuickCardTeam"><option value="home">Home team</option><option value="away">Away team</option></select></div>
+      <div class="match-admin-field"><label for="mcQuickCardPlayer">Player</label><select id="mcQuickCardPlayer"><option value="">Choose player</option></select></div>
+      <div class="match-admin-field"><label for="mcQuickPlayerOff">Player coming off · substitution</label><select id="mcQuickPlayerOff"><option value="">Choose player coming off</option></select></div>
+    </div>
+    <div class="match-quick-actions"><button type="button" class="quick-card-button" data-quick-event="yellow_card">🟨 YELLOW CARD</button><button type="button" class="quick-card-button red" data-quick-event="red_card">🟥 RED CARD</button><button type="button" class="quick-card-button" data-quick-event="substitution">↔ SUBSTITUTION</button></div>
+    <div class="match-quick-actions match-quick-statuses"><button type="button" class="secondary" data-quick-status="live">START / LIVE</button><button type="button" class="secondary" data-quick-status="half_time">HALF-TIME</button><button type="button" class="secondary" data-quick-status="second_half">SECOND HALF</button><button type="button" class="secondary" data-quick-status="full_time">FULL-TIME</button></div>
+    <div class="match-quick-actions"><button type="button" class="danger" id="mcUndoQuick">↶ UNDO LAST QUICK UPDATE</button></div>
+    <p class="match-admin-help">A confirmation appears before every score or event change. Undo reverses the latest quick goal, card or substitution.</p>
+  </div>
+  <p class="match-admin-help">Manual score and status changes are also available above. Keep the minute current when you update the score.</p>
   <div style="height:1px;background:var(--line);margin:20px 0"></div>
   <h3 style="margin:0 0 10px;font-size:16px">Post a match update</h3>
   <form id="matchCentreEventForm">
@@ -3430,6 +3468,7 @@ $("disableVisitorPushButton")?.addEventListener("click",disableVisitorPush);
  const form=$("matchCentreForm"),eventForm=$("matchCentreEventForm"),status=$("matchCentreAdminStatus"),list=$("matchCentreAdminEvents");
  if(!form||!eventForm)return;
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ let currentMatch=null;
  async function api(method="GET",body){
   const response=await fetch("/api/match-centre",{method,credentials:"same-origin",headers:body?{"Content-Type":"application/json","Accept":"application/json"}:{"Accept":"application/json"},body:body?JSON.stringify(body):undefined,cache:"no-store"});
   const data=await response.json().catch(()=>({}));
@@ -3437,26 +3476,78 @@ $("disableVisitorPushButton")?.addEventListener("click",disableVisitorPush);
   return data;
  }
  function setField(id,value){const el=$(id);if(el)el.value=value??""}
+ function readSquad(id){return $(id).value.split(/\r?\n/).map(v=>v.trim()).filter(Boolean).slice(0,40)}
+ function fillPlayerSelect(id,players,placeholder){const select=$(id),old=select.value;select.replaceChildren(new Option(placeholder,""));players.forEach(name=>select.add(new Option(name,name)));if(players.includes(old))select.value=old;}
+ function refreshQuickSelectors(){
+  const home=readSquad("mcHomePlayers"),away=readSquad("mcAwayPlayers");
+  fillPlayerSelect("mcQuickHomePlayer",home,"Choose home player");
+  fillPlayerSelect("mcQuickAwayPlayer",away,"Choose away player");
+  const team=$("mcQuickCardTeam").value,players=team==="home"?home:away;
+  fillPlayerSelect("mcQuickCardPlayer",players,"Choose player");
+  fillPlayerSelect("mcQuickPlayerOff",players,"Choose player coming off");
+  $("mcQuickHomeName").textContent=$("mcHome").value.trim()||"HOME TEAM";
+  $("mcQuickAwayName").textContent=$("mcAway").value.trim()||"AWAY TEAM";
+  $("mcQuickHomeScore").textContent=$("mcHomeScore").value||"0";
+  $("mcQuickAwayScore").textContent=$("mcAwayScore").value||"0";
+ }
  async function loadMatchCentreAdmin(){
   if(!window.adminSessionReady && $("adminTools")?.hidden)return;
   try{
-   const data=await api();
-   const m=data.match;
+   const data=await api();const m=data.match;currentMatch=m;
    if(m){
     setField("mcCompetition",m.competition);setField("mcVenue",m.venue);setField("mcHome",m.home_team);setField("mcAway",m.away_team);setField("mcHomeScore",m.home_score);setField("mcAwayScore",m.away_score);setField("mcMinute",m.minute);setField("mcStatus",m.status);
+    setField("mcHomePlayers",safePlayers(m.home_players_json));setField("mcAwayPlayers",safePlayers(m.away_players_json));
     if(m.kickoff_at){const d=new Date(m.kickoff_at);if(!Number.isNaN(d.getTime()))setField("mcKickoff",new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16))}
-   }else{setField("mcCompetition","");setField("mcVenue","");setField("mcHome","");setField("mcAway","");setField("mcHomeScore",0);setField("mcAwayScore",0);setField("mcMinute","");setField("mcStatus","scheduled");setField("mcKickoff","")}
+    setField("mcQuickMinute",m.minute);
+   }else{
+    ["mcCompetition","mcVenue","mcHome","mcAway","mcMinute","mcKickoff","mcHomePlayers","mcAwayPlayers","mcQuickMinute"].forEach(id=>setField(id,""));
+    setField("mcHomeScore",0);setField("mcAwayScore",0);setField("mcStatus","scheduled");
+   }
+   refreshQuickSelectors();
    const events=Array.isArray(data.events)?data.events:[];
    list.innerHTML=events.length?events.map(e=>'<div class="match-admin-event"><strong>'+esc(e.minute||"UPDATE")+'<br>'+esc(String(e.event_type||"").replace(/_/g," ").toUpperCase())+'</strong><span>'+esc(e.description)+'</span></div>').join(""):'<p class="muted">No match updates have been published yet.</p>';
    status.textContent=m?"Featured match loaded. "+events.length+" recent updates.":"No featured match is currently published.";
   }catch(error){status.textContent=error.message||"Could not load Match Centre."}
  }
+ function safePlayers(value){try{const p=JSON.parse(value||"[]");return Array.isArray(p)?p.join("\n"):""}catch{return ""}}
+ function quickMinute(){return $("mcQuickMinute").value.trim()||$("mcMinute").value.trim()||"LIVE"}
+ async function quickPost(payload,confirmation){
+  if(!currentMatch){status.textContent="Save a featured match first.";return;}
+  if(!confirm(confirmation))return;
+  const buttons=Array.from(document.querySelectorAll("#matchQuickPanel button"));buttons.forEach(b=>b.disabled=true);
+  status.textContent="Publishing match update…";
+  try{const result=await api("POST",payload);status.textContent=result.message||"Match update published.";await loadMatchCentreAdmin();}
+  catch(error){status.textContent=error.message||"Could not publish match update."}
+  finally{buttons.forEach(b=>b.disabled=false);}
+ }
  form.addEventListener("submit",async e=>{
   e.preventDefault();const button=$("mcSaveButton");button.disabled=true;status.textContent="Saving featured match…";
   try{
-   const data={action:"save",competition:$("mcCompetition").value,venue:$("mcVenue").value,home_team:$("mcHome").value,away_team:$("mcAway").value,home_score:$("mcHomeScore").value,away_score:$("mcAwayScore").value,minute:$("mcMinute").value,status:$("mcStatus").value,kickoff_at:$("mcKickoff").value?new Date($("mcKickoff").value).toISOString():""};
-   await api("POST",data);status.textContent="Featured match saved and published.";await loadMatchCentreAdmin();
+   const data={action:"save",competition:$("mcCompetition").value,venue:$("mcVenue").value,home_team:$("mcHome").value,away_team:$("mcAway").value,home_score:$("mcHomeScore").value,away_score:$("mcAwayScore").value,minute:$("mcMinute").value,status:$("mcStatus").value,kickoff_at:$("mcKickoff").value?new Date($("mcKickoff").value).toISOString():"",home_players:readSquad("mcHomePlayers"),away_players:readSquad("mcAwayPlayers")};
+   await api("POST",data);status.textContent="Featured match and squads saved.";await loadMatchCentreAdmin();
   }catch(error){status.textContent=error.message||"Could not save featured match."}finally{button.disabled=false}
+ });
+ ["mcHomePlayers","mcAwayPlayers","mcHome","mcAway","mcHomeScore","mcAwayScore"].forEach(id=>$(id)?.addEventListener("input",refreshQuickSelectors));
+ $("mcQuickCardTeam")?.addEventListener("change",refreshQuickSelectors);
+ $("mcQuickHomeGoal")?.addEventListener("click",()=>quickPost({action:"quick_event",event_type:"goal",team:"home",player:$("mcQuickHomePlayer").value,minute:quickMinute()},"Confirm goal for "+($("mcHome").value||"home team")+"? This adds one to the home score."));
+ $("mcQuickAwayGoal")?.addEventListener("click",()=>quickPost({action:"quick_event",event_type:"goal",team:"away",player:$("mcQuickAwayPlayer").value,minute:quickMinute()},"Confirm goal for "+($("mcAway").value||"away team")+"? This adds one to the away score."));
+ document.querySelectorAll("[data-quick-event]").forEach(button=>button.addEventListener("click",()=>{
+  const type=button.dataset.quickEvent,team=$("mcQuickCardTeam").value,player=$("mcQuickCardPlayer").value,playerOff=$("mcQuickPlayerOff").value;
+  const label=type==="yellow_card"?"yellow card":type==="red_card"?"red card":"substitution";
+  quickPost({action:"quick_event",event_type:type,team,player,player_off:playerOff,minute:quickMinute()},"Confirm "+label+" for "+(player||"the selected player")+"?");
+ }));
+ document.querySelectorAll("[data-quick-status]").forEach(button=>button.addEventListener("click",()=>{
+  const value=button.dataset.quickStatus,label=button.textContent.trim();
+  quickPost({action:"quick_status",status:value,minute:quickMinute()},"Confirm match status: "+label+"?");
+ }));
+ $("mcMinutePlusOne")?.addEventListener("click",()=>adjustMinute(1));
+ $("mcMinutePlusFive")?.addEventListener("click",()=>adjustMinute(5));
+ function adjustMinute(amount){const field=$("mcQuickMinute"),m=field.value.match(/^(\d+)(?:\+(\d+))?$/);if(!m){status.textContent="Enter a numeric match minute first (for example 67).";return;}field.value=m[1]+" "+(Number(m[2]||0)+amount);if(!m[2])field.value=String(Number(m[1])+amount);}
+ $("mcUndoQuick")?.addEventListener("click",async()=>{
+  if(!confirm("Undo the latest quick goal, card or substitution?"))return;
+  const button=$("mcUndoQuick");button.disabled=true;status.textContent="Undoing last quick update…";
+  try{const result=await api("POST",{action:"undo_quick"});status.textContent=result.message;await loadMatchCentreAdmin();}
+  catch(error){status.textContent=error.message||"Could not undo update."}finally{button.disabled=false}
  });
  eventForm.addEventListener("submit",async e=>{
   e.preventDefault();const button=$("mcPostEventButton");button.disabled=true;status.textContent="Publishing match update…";
@@ -3471,7 +3562,6 @@ $("disableVisitorPushButton")?.addEventListener("click",disableVisitorPush);
  });
  window.loadMatchCentreAdmin=loadMatchCentreAdmin;
 })();
-
 let adminSessionReady = false;
 
 async function checkAdminSession() {
