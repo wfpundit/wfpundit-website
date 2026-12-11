@@ -133,15 +133,26 @@ export async function onRequestPost({ request, env }) {
             article_id INTEGER NOT NULL,
             visitor_hash TEXT NOT NULL,
             created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            country TEXT NOT NULL DEFAULT 'Unknown',
             PRIMARY KEY (visit_date, article_id, visitor_hash)
           )
         `).run();
+        const articleViewSchema = await env.DB.prepare("PRAGMA table_info(article_view_analytics)").all();
+        const articleViewColumns = new Set((articleViewSchema?.results || []).map(column => column.name));
+        if (!articleViewColumns.has("country")) {
+          try {
+            await env.DB.prepare("ALTER TABLE article_view_analytics ADD COLUMN country TEXT NOT NULL DEFAULT 'Unknown'").run();
+          } catch (error) {
+            const message = String(error?.message || error).toLowerCase();
+            if (!message.includes("duplicate column") && !message.includes("already exists")) throw error;
+          }
+        }
         await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_article_view_analytics_article_date ON article_view_analytics (article_id, visit_date)").run();
         await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_article_view_analytics_date ON article_view_analytics (visit_date)").run();
         await env.DB.prepare(`
-          INSERT OR IGNORE INTO article_view_analytics (visit_date, article_id, visitor_hash)
-          VALUES (?, ?, ?)
-        `).bind(visitDate, Number(article.id), visitorHash).run();
+          INSERT OR IGNORE INTO article_view_analytics (visit_date, article_id, visitor_hash, country)
+          VALUES (?, ?, ?, ?)
+        `).bind(visitDate, Number(article.id), visitorHash, country).run();
       }
     }
 

@@ -959,6 +959,16 @@ a:focus-visible{
 .article-performance-bar{height:5px;overflow:hidden;border-radius:10px;background:rgba(120,150,185,.16)}
 .article-performance-bar span{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#2878e8,#37c1d5);min-width:0;transition:width .3s ease}
 .article-performance-empty{padding:24px 15px;border:1px dashed var(--border);border-radius:13px;color:var(--muted);font-size:12px;line-height:1.7;text-align:center}
+.article-country-details{margin-top:11px;border:1px solid var(--border);border-radius:10px;background:rgba(37,176,202,.045);overflow:hidden}
+.article-country-details summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:36px;padding:8px 11px;color:var(--text);font-size:10px;font-weight:900;letter-spacing:.045em;cursor:pointer;list-style:none}
+.article-country-details summary::-webkit-details-marker{display:none}
+.article-country-details summary:after{content:"＋";color:#54c5df;font-size:14px}
+.article-country-details[open] summary:after{content:"−"}
+.article-country-list{display:grid;gap:6px;padding:0 11px 10px}
+.article-country-row{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted);font-size:11px}
+.article-country-row strong{color:var(--text);font-size:11px;font-variant-numeric:tabular-nums}
+.article-country-empty{padding:0 11px 10px;color:var(--muted);font-size:10px;line-height:1.5}
+
 .article-performance-note{margin:14px 0 0;padding:11px 13px;border-left:3px solid #36b8dc;border-radius:6px;background:rgba(43,132,220,.07);color:var(--muted);font-size:10px;line-height:1.7}
 @media(max-width:760px){.article-analytics-heading{flex-direction:column}.article-analytics-heading button{width:100%}.article-analytics-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.article-analytics-metric{padding:13px}.article-analytics-controls{grid-template-columns:1fr}.article-performance-card{padding:12px}}
 @media(max-width:390px){.article-performance-stats{gap:5px}.article-performance-stat{padding:8px 6px}.article-performance-stat strong{font-size:15px}.article-performance-stat span{font-size:8px}}
@@ -3112,10 +3122,34 @@ function renderArticlePerformance(){
       const count=document.createElement("strong");count.textContent=Number(value||0).toLocaleString("en-GB");
       metric.append(name,count);stats.appendChild(metric);
     });
+    const countryDetails=document.createElement("details");
+    countryDetails.className="article-country-details";
+    const countrySummary=document.createElement("summary");
+    const countryData=Array.isArray(item.countries)?item.countries:[];
+    const countryViews=countryData.reduce((sum,row)=>sum+Number(row.views||0),0);
+    countrySummary.textContent="COUNTRY BREAKDOWN · "+countryViews.toLocaleString("en-GB")+" VIEWS";
+    countryDetails.appendChild(countrySummary);
+    if(countryData.length){
+      const countryList=document.createElement("div");
+      countryList.className="article-country-list";
+      countryData.forEach(row=>{
+        const line=document.createElement("div");line.className="article-country-row";
+        const name=document.createElement("span");
+        name.textContent=row.country==="Unknown"?"Country unavailable":(readerCountryName(row.country)||row.country);
+        const count=document.createElement("strong");count.textContent=Number(row.views||0).toLocaleString("en-GB");
+        line.append(name,count);countryList.appendChild(line);
+      });
+      countryDetails.appendChild(countryList);
+    }else{
+      const emptyCountry=document.createElement("div");
+      emptyCountry.className="article-country-empty";
+      emptyCountry.textContent="Country data will appear as new article views are recorded.";
+      countryDetails.appendChild(emptyCountry);
+    }
     const bar=document.createElement("div");bar.className="article-performance-bar";
     const fill=document.createElement("span");fill.style.width=Math.max(0,Math.min(100,Number(item.views||0)/maxViews*100))+"%";
     bar.appendChild(fill);
-    card.append(top,stats,bar);
+    card.append(top,stats,countryDetails,bar);
     host.appendChild(card);
   });
   if(items.length>ARTICLE_ANALYTICS_PAGE_SIZE){
