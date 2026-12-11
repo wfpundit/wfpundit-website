@@ -337,6 +337,54 @@ body.light-mode .coverage-row:hover{background:linear-gradient(90deg,#438bd90d,t
   .closing{text-align:center}
 }
 
+
+/* Refined About hero: balanced desktop columns, clear headline and aligned actions. */
+@media (min-width:1001px){
+  .hero-inner{
+    grid-template-columns:minmax(0,1.08fr) minmax(360px,.82fr);
+    gap:clamp(48px,6.5vw,96px);
+    min-height:620px;
+    padding:82px 0 88px;
+  }
+  .hero-copy{max-width:720px}
+  .hero-copy h1{
+    max-width:680px;
+    margin:22px 0 24px;
+    font-size:clamp(64px,6.1vw,88px);
+    line-height:.98;
+    letter-spacing:-.065em;
+    text-wrap:balance;
+  }
+  .hero-copy>p{
+    max-width:590px;
+    font-size:clamp(16px,1.45vw,18px);
+    line-height:1.78;
+  }
+  .hero-actions{
+    display:flex;
+    align-items:center;
+    flex-wrap:nowrap;
+    gap:10px;
+    margin-top:30px;
+  }
+  .hero-actions .btn{
+    min-height:46px;
+    padding:0 15px;
+    gap:7px;
+    white-space:nowrap;
+    font-size:9px;
+    letter-spacing:.055em;
+  }
+  .portrait-stage{max-width:440px}
+}
+@media (min-width:701px) and (max-width:1000px){
+  .hero-copy h1{
+    max-width:760px;
+    margin-inline:auto;
+    text-wrap:balance;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -346,7 +394,7 @@ body.light-mode .coverage-row:hover{background:linear-gradient(90deg,#438bd90d,t
 <div class="nav-tools"><a class="home-return" href="/" aria-label="Return to WF Pundit home">← <span>Home</span></a><button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" aria-pressed="false"><span class="theme-icon" id="themeIcon">☀</span><span class="theme-text" id="themeLabel">Light mode</span></button><button class="menu" id="menuButton" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="siteLinks">☰</button></div>
 </div></header>
 <section class="hero"><div class="wrap hero-inner">
-<div class="hero-copy"><div class="eyebrow">Independent women's football media</div><h1>More than<br>the <span>scoreline.</span></h1><p>WF Pundit is being built around a simple belief: women's football deserves coverage with substance, ambition and a genuine connection to the people who love the game.</p><div class="hero-actions"><a class="btn" href="/#latest">Explore the stories <span aria-hidden="true">↗</span></a><a class="btn ghost" href="/#newsletter">Get the newsletter <span aria-hidden="true">↗</span></a><a class="btn gold" href="#support">Support WF Pundit <span aria-hidden="true">↗</span></a></div><div class="hero-note">Our story · Our purpose · Our next chapter</div></div>
+<div class="hero-copy"><div class="eyebrow">Independent women's football media</div><h1>More than <span>the scoreline.</span></h1><p>WF Pundit is being built around a simple belief: women's football deserves coverage with substance, ambition and a genuine connection to the people who love the game.</p><div class="hero-actions"><a class="btn" href="/#latest">Explore the stories <span aria-hidden="true">↗</span></a><a class="btn ghost" href="/#newsletter">Get the newsletter <span aria-hidden="true">↗</span></a><a class="btn gold" href="#support">Support WF Pundit <span aria-hidden="true">↗</span></a></div><div class="hero-note">Our story · Our purpose · Our next chapter</div></div>
 <figure class="portrait-stage"><div class="portrait-frame"><img src="https://media.wfpundit.uk/uploads/wf-pundit-1796053751987-93eeaa0e2b80.jpg" alt="The person behind the WF Pundit project" fetchpriority="high" decoding="async"><figcaption class="portrait-tag"><small>The person behind the vision</small><strong>Built with purpose.</strong></figcaption></div><span class="portrait-index">WF Pundit · The story</span></figure>
 </div></section>
 <main class="wrap">
