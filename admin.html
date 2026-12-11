@@ -5054,8 +5054,8 @@ function appendSafePreviewHtml(target,html){
   const el=document.createElement(tag);
   Array.from(node.attributes).forEach(attr=>{
    const name=attr.name.toLowerCase(),value=String(attr.value||"").trim();
-   if(name==="style"){value.split(";").forEach(rule=>{const at=rule.indexOf(":");if(at<1)return;const prop=rule.slice(0,at).trim().toLowerCase(),val=rule.slice(at+1).trim();if(styles.has(prop)&&val&&!/url\\s*\\(|expression\\s*\\(|javascript:|@import|[<>]/i.test(val))el.style.setProperty(prop,val);});}
-   else if(name==="class"){const list=value.split(/\\s+/).filter(x=>/^[a-zA-Z0-9_-]{1,64}$/.test(x)).slice(0,12);if(list.length)el.className=list.join(" ");}
+   if(name==="style"){value.split(";").forEach(rule=>{const at=rule.indexOf(":");if(at<1)return;const prop=rule.slice(0,at).trim().toLowerCase(),val=rule.slice(at+1).trim();if(styles.has(prop)&&val&&!/url\s*\(|expression\s*\(|javascript:|@import|[<>]/i.test(val))el.style.setProperty(prop,val);});}
+   else if(name==="class"){const list=value.split(/\s+/).filter(x=>/^[a-zA-Z0-9_-]{1,64}$/.test(x)).slice(0,12);if(list.length)el.className=list.join(" ");}
    else if((name.startsWith("aria-")||name.startsWith("data-"))&&/^[a-z][a-z0-9_-]{0,40}$/.test(name)&&value.length<=200)el.setAttribute(name,value);
    else if(["title","role","alt","width","height","colspan","rowspan","scope"].includes(name))el.setAttribute(name,value.slice(0,300));
    else if(name==="href"||name==="src"){try{const url=new URL(value);if(url.protocol==="https:")el.setAttribute(name,url.href);}catch{}}
@@ -5070,17 +5070,17 @@ function renderArticlePreviewBody(target,value){
  target.replaceChildren();let paragraph=[],list=null,listTag="";
  const flushParagraph=()=>{if(!paragraph.length)return;const p=document.createElement("p");paragraph.forEach((line,index)=>{if(index)p.appendChild(document.createElement("br"));appendPreviewInline(p,line);});target.appendChild(p);paragraph=[];};
  const flushList=()=>{if(list){target.appendChild(list);list=null;listTag="";}};
- const lines=String(value||"").replace(/\\r\\n?/g,"\\n").split("\\n");
+ const lines=String(value||"").replace(/\r\n?/g,"\n").split("\n");
  for(let i=0;i<lines.length;i++){
   const line=lines[i];
   if(!line.trim()){flushParagraph();flushList();continue;}
-  const htmlStart=line.match(/^\\s*<(div|section|article|table|figure|ul|ol|blockquote|aside|header)\\b/i);
+  const htmlStart=line.match(/^\s*<(div|section|article|table|figure|ul|ol|blockquote|aside|header)\b/i);
   if(htmlStart){
-   flushParagraph();flushList();const root=htmlStart[1].toLowerCase(),pattern=new RegExp("<\\\\/?"+root+"(?=[\\\\s/>])","gi");let depth=0,html=[];
+   flushParagraph();flushList();const root=htmlStart[1].toLowerCase(),pattern=new RegExp("<\\/?"+root+"(?=[\\s/>])","gi");let depth=0,html=[];
    for(;i<lines.length;i++){const part=lines[i];html.push(part);(part.match(pattern)||[]).forEach(token=>{if(token.startsWith("</"))depth--;else depth++;});if(depth<=0)break;}
-   appendSafePreviewHtml(target,html.join("\\n"));continue;
+   appendSafePreviewHtml(target,html.join("\n"));continue;
   }
-  const h2=line.match(/^##\\s+(.+)$/),h3=line.match(/^###\\s+(.+)$/),quote=line.match(/^>\\s?(.+)$/),bullet=line.match(/^\\s*[-*]\\s+(.+)$/),numbered=line.match(/^\\s*\\d+\\.\\s+(.+)$/);
+  const h2=line.match(/^##\s+(.+)$/),h3=line.match(/^###\s+(.+)$/),quote=line.match(/^>\s?(.+)$/),bullet=line.match(/^\s*[-*]\s+(.+)$/),numbered=line.match(/^\s*\d+\.\s+(.+)$/);
   if(h2||h3||quote){flushParagraph();flushList();const el=document.createElement(h2?"h2":h3?"h3":"blockquote");appendPreviewInline(el,(h2||h3||quote)[1].trim());target.appendChild(el);continue;}
   if(bullet||numbered){flushParagraph();const next=bullet?"ul":"ol";if(list&&listTag!==next)flushList();if(!list){list=document.createElement(next);listTag=next;}const li=document.createElement("li");appendPreviewInline(li,(bullet||numbered)[1]);list.appendChild(li);continue;}
   flushList();paragraph.push(line);
