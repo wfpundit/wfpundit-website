@@ -3258,7 +3258,7 @@ const $=s=>document.querySelector(s);
  const leagueNames={wsl:"Barclays Women's Super League",ligaf:'Liga F',uwcl:"UEFA Women's Champions League",womenseuro:"Women's EURO",womensworldcup:"FIFA Women's World Cup"};
  const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const dateLabel=value=>{if(!value)return 'Date to be confirmed';const d=new Date(value+'T12:00:00');return Number.isNaN(d.getTime())?String(value):new Intl.DateTimeFormat(undefined,{day:'numeric',month:'short',year:'numeric'}).format(d)};
- const kickoffLabel=value=>{if(!value)return '';const d=new Date(value);return Number.isNaN(d.getTime())?'':new Intl.DateTimeFormat(undefined,{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(d)};
+ const kickoffLabel=value=>{if(!value)return '';const d=new Date(value);return Number.isNaN(d.getTime())?'':new Intl.DateTimeFormat(undefined,{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'UTC'}).format(d)};
  let pollTimer=null,requestInFlight=false,latestRows=[];
  function renderMatches(rows,league){
   if(!Array.isArray(rows)||!rows.length){matchesNode.innerHTML='<div class="football-empty">No fixtures or results are available right now. Check back soon for updates.</div>';return;}
