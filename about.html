@@ -206,6 +206,107 @@ body.light-mode .team-email{color:#276b8c;border-color:#d5e0e9}
   .team-copy>p{font-size:12px;line-height:1.78}
 }
 
+
+/* About page visual elevation: layered atmosphere, editorial rhythm and tactile cards. */
+body{position:relative;isolation:isolate;background:
+  radial-gradient(ellipse at 8% 34%,#1b47701c 0,transparent 34%),
+  radial-gradient(ellipse at 94% 68%,#4a5f9b12 0,transparent 31%),var(--bg)}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.22;
+  background-image:linear-gradient(#8fb6d008 1px,transparent 1px),linear-gradient(90deg,#8fb6d008 1px,transparent 1px);
+  background-size:64px 64px;mask-image:linear-gradient(180deg,#000,transparent 82%)}
+.hero{isolation:isolate}
+.hero:after{content:"WF";position:absolute;right:-.025em;top:3%;z-index:0;
+  color:#d9ecff08;font-size:clamp(220px,39vw,560px);font-weight:1000;
+  line-height:.8;letter-spacing:-.12em;pointer-events:none;user-select:none}
+.hero-inner{min-height:660px}
+.eyebrow,.kicker{width:max-content;max-width:100%;padding:8px 12px;
+  border:1px solid #8fc5e32e;border-radius:999px;background:#8fc5e30c;
+  letter-spacing:.16em}
+.eyebrow:before,.kicker:before{width:19px}
+h1{ text-shadow:0 10px 36px #0003}
+.hero-copy>p{ text-wrap:pretty}
+.portrait-stage{filter:drop-shadow(0 28px 35px #0003)}
+.portrait-frame{border-radius:10px;outline:1px solid #c5e5ff20;outline-offset:7px}
+.portrait-stage:before{border-radius:10px;inset:32px -7px 7px 32px}
+.portrait-index{border-radius:0 0 4px 4px}
+.portrait-stage:after{content:"INDEPENDENT  •  GLOBAL  •  WOMEN'S FOOTBALL";
+  position:absolute;left:-22px;bottom:1px;z-index:4;padding:11px 15px;
+  border:1px solid #a9d7ed50;border-radius:6px;background:#0b1b2ddd;
+  color:#d9efff;font-size:8px;font-weight:950;letter-spacing:.14em;
+  box-shadow:0 12px 28px #0005;backdrop-filter:blur(12px)}
+.hero-note{display:flex;align-items:center;gap:10px}
+.hero-note:before{content:"";width:7px;height:7px;border-radius:50%;background:#80d4b5;box-shadow:0 0 0 5px #80d4b51c}
+.btn{border-radius:9px;box-shadow:0 8px 22px #0002}
+.btn.ghost{backdrop-filter:blur(10px)}
+.manifesto{position:relative;isolation:isolate}
+.manifesto:after{content:"";position:absolute;right:0;top:24%;width:38%;height:55%;z-index:-1;
+  background:radial-gradient(ellipse,#5799d014,transparent 70%);pointer-events:none}
+.manifesto-mark{width:70px;height:70px;display:grid;place-items:center;
+  border:1px solid #e3bd7955;border-radius:18px;background:linear-gradient(145deg,#e3bd791a,#4c91df12);
+  box-shadow:inset 0 1px #ffffff14}
+.manifesto blockquote{max-width:1000px;text-wrap:balance}
+.section{position:relative}
+.section:not(.coverage):not(.editorial-team):before{content:"";position:absolute;left:0;top:-1px;width:110px;height:2px;
+  background:linear-gradient(90deg,var(--gold),#6abbd5,transparent);opacity:.8}
+.section-head h2{ text-wrap:balance}
+.principles{gap:18px}
+.principle{min-height:250px;border-radius:12px;box-shadow:0 15px 35px #0002,inset 0 1px #ffffff0c;
+  transition:transform .25s,border-color .25s,box-shadow .25s}
+.principle:before{content:"";position:absolute;inset:0 0 auto;height:3px;
+  background:linear-gradient(90deg,#73c8d9,#819ce9 55%,#d5b27a);opacity:.8}
+.principle:hover{transform:translateY(-6px);border-color:#7bb8d57a;box-shadow:0 24px 44px #0004}
+.principle .num{display:inline-flex;padding:7px 10px;border:1px solid #e3bd7938;border-radius:999px;background:#e3bd790d}
+.principle h3{font-size:30px}
+.coverage{position:relative}
+.coverage-intro{position:sticky;top:110px}
+.coverage-list{border-top:0}
+.coverage-row{position:relative;grid-template-columns:52px 1fr;gap:20px;padding:22px 18px;
+  border:1px solid transparent;border-bottom-color:var(--line);border-radius:8px;transition:background .2s,border-color .2s,transform .2s}
+.coverage-row:hover{transform:translateX(5px);border-color:#75b4d32b;background:linear-gradient(90deg,#6bbbd20c,transparent)}
+.coverage-row .n{display:grid;place-items:center;width:37px;height:37px;border:1px solid #e3bd7945;border-radius:11px;background:#e3bd790d}
+.future,.support{border-radius:16px;box-shadow:0 24px 55px #0003,inset 0 1px #ffffff16}
+.future{border-color:#8cb9dc66}
+.future:before,.support:before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(115deg,#ffffff0a,transparent 35%,#ffffff05)}
+.future-note{border-radius:999px;background:#ffffff08}
+.support{position:relative;isolation:isolate;overflow:hidden}
+.support-panel{border-radius:12px;box-shadow:inset 0 1px #ffffff12}
+.support-link{transition:padding .2s,color .2s}
+.support-link:hover{padding-left:7px}
+.support-actions .btn{box-shadow:0 10px 24px #0003}
+.closing{position:relative;margin:0;padding:65px 15px 10px}
+.closing:before{content:"";display:block;width:75px;height:2px;margin:0 auto 24px;
+  background:linear-gradient(90deg,transparent,var(--gold),#79bfd6,transparent)}
+footer{position:relative}
+footer:before{content:"";position:absolute;left:0;right:0;top:0;height:2px;
+  background:linear-gradient(90deg,transparent,#4c91df,#e3bd79,#7abfd3,transparent)}
+body.light-mode{background:
+  radial-gradient(ellipse at 8% 34%,#8ebde51c 0,transparent 34%),
+  radial-gradient(ellipse at 94% 68%,#b4bde51a 0,transparent 31%),var(--bg)}
+body.light-mode:before{opacity:.34;background-image:linear-gradient(#3157790a 1px,transparent 1px),linear-gradient(90deg,#3157790a 1px,transparent 1px)}
+body.light-mode .portrait-stage:after{background:#f4f8fce8;color:#24415c;border-color:#8baecb;box-shadow:0 12px 28px #314a6525}
+body.light-mode .principle{box-shadow:0 15px 35px #314a6512,inset 0 1px #ffffff}
+body.light-mode .principle:hover{box-shadow:0 22px 42px #314a6524}
+body.light-mode .future,body.light-mode .support{box-shadow:0 20px 48px #314a6518,inset 0 1px #ffffff}
+body.light-mode .coverage-row:hover{background:linear-gradient(90deg,#438bd90d,transparent);border-color:#6d9bbd55}
+@media(max-width:900px){.hero-inner{min-height:590px}.coverage-intro{position:static}}
+@media(max-width:700px){
+  .hero-inner{min-height:0}
+  .portrait-stage{width:82%;margin:0 auto 12px;padding-right:12px}
+  .portrait-stage:before{inset:20px -5px 5px 20px}
+  .portrait-stage:after{left:-10px;bottom:-5px;padding:9px 11px;font-size:7px;letter-spacing:.1em}
+  .manifesto-mark{width:58px;height:58px;border-radius:14px}
+  .principles{gap:13px}
+  .principle{min-height:0;padding:25px 22px}
+  .principle h3{font-size:27px}
+  .coverage-row{padding:17px 10px;grid-template-columns:43px 1fr;gap:12px}
+  .future,.support{border-radius:12px}
+  .closing{padding-top:50px}
+}
+@media(prefers-reduced-motion:reduce){
+  .principle,.coverage-row,.support-link{transition:none}
+}
+
 </style>
 </head>
 <body>
