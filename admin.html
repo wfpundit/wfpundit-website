@@ -310,62 +310,30 @@ body.light .theme-toggle {
 }
 /* NEWSLETTER COMPOSER */
 
-/* PREMIUM NEWSLETTER SCHEDULING */
-.newsletter-schedule-card{
-  position:relative;
-  margin:18px 0 22px;
-  padding:18px;
-  overflow:hidden;
-  border:1px solid rgba(45,132,235,.28);
-  border-radius:14px;
-  background:linear-gradient(135deg,rgba(40,120,220,.10),rgba(40,120,220,.035) 58%,var(--input-bg));
-  box-shadow:0 8px 24px rgba(0,0,0,.06);
-}
-.newsletter-schedule-card:before{
-  content:"";
-  position:absolute;
-  top:0;left:0;right:0;
-  height:3px;
-  background:linear-gradient(90deg,#2878dc,#61b5ff);
-}
-.newsletter-schedule-top{display:flex;align-items:center;gap:12px;margin-bottom:17px}
-.newsletter-schedule-icon{
-  display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;
-  border-radius:12px;background:rgba(40,120,220,.15);color:#55a5ff;
-  font-size:29px;font-weight:700;
-}
+/* EDITORIAL-GRADE NEWSLETTER SCHEDULER */
+.newsletter-schedule-card{position:relative;isolation:isolate;overflow:hidden;margin:22px 0 25px;padding:0;border:1px solid rgba(104,169,245,.32);border-radius:19px;background:radial-gradient(ellipse at 94% 0%,rgba(49,151,239,.23),transparent 42%),linear-gradient(125deg,#0b1b30 0%,#102c4c 54%,#0b1b30 100%);box-shadow:0 18px 42px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.08)}
+.newsletter-schedule-card:before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;opacity:.14;background-image:radial-gradient(rgba(194,222,255,.8) .8px,transparent 1px);background-size:17px 17px;mask-image:linear-gradient(110deg,transparent 20%,#000 100%)}
+.newsletter-schedule-card:after{content:"◷";position:absolute;z-index:-1;right:22px;top:-52px;color:rgba(184,218,255,.055);font-size:210px;line-height:1;font-weight:300}
+.newsletter-schedule-top{display:flex;align-items:center;gap:14px;margin:0;padding:22px 22px 18px;border-bottom:1px solid rgba(190,218,250,.14)}
+.newsletter-schedule-icon{display:grid;place-items:center;flex:0 0 52px;width:52px;height:52px;border:1px solid rgba(130,196,255,.35);border-radius:16px;background:linear-gradient(145deg,rgba(77,173,242,.28),rgba(35,105,190,.2));color:#c7e8ff;font-size:30px;font-weight:500;box-shadow:0 8px 22px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.13)}
 .newsletter-schedule-heading{min-width:0;flex:1}
-.newsletter-schedule-kicker{display:block;margin-bottom:3px;color:#4b9bed;font-size:9px;font-weight:900;letter-spacing:.15em}
-.newsletter-schedule-heading h3{margin:0;font-size:16px;line-height:1.3}
-.newsletter-schedule-heading p{margin:4px 0 0;color:var(--muted);font-size:12px;line-height:1.45}
-.newsletter-timezone-pill{
-  display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;
-  padding:7px 9px;border:1px solid rgba(40,120,220,.3);border-radius:999px;
-  background:rgba(40,120,220,.10);color:#58a8ff;font-size:9px;font-weight:900;letter-spacing:.07em;
-}
-.newsletter-timezone-dot{width:6px;height:6px;border-radius:50%;background:#28b879;box-shadow:0 0 0 3px rgba(40,184,121,.13)}
-.newsletter-schedule-control{padding:13px;border:1px solid var(--border);border-radius:10px;background:var(--panel)}
-.newsletter-schedule-control label{display:block;margin:0 0 8px;color:var(--muted);font-size:10px;font-weight:900;letter-spacing:.1em}
-.newsletter-schedule-control input{
-  display:block;width:100%;min-height:48px;margin:0;padding:10px 12px;
-  border:1px solid var(--border);border-radius:8px;background:var(--input-bg);
-  color:var(--text);font-size:15px;font-weight:700;color-scheme:light dark;
-}
-.newsletter-schedule-footer{display:flex;align-items:center;gap:8px;margin-top:12px}
-.newsletter-schedule-clock{color:#4b9bed;font-size:14px}
-.newsletter-schedule-footer p{flex:1;margin:0;color:var(--muted);font-size:11px;line-height:1.5}
-.newsletter-schedule-footer strong{color:var(--text)}
-.newsletter-current-time{flex:0 0 auto;color:var(--muted);font-size:10px;font-weight:800;font-variant-numeric:tabular-nums}
-@media(max-width:520px){
-  .newsletter-schedule-card{padding:14px;margin:15px 0 19px}
-  .newsletter-schedule-top{gap:9px}
-  .newsletter-schedule-icon{width:39px;height:39px;flex-basis:39px}
-  .newsletter-schedule-heading h3{font-size:15px}
-  .newsletter-timezone-pill{padding:6px 7px;font-size:8px}
-  .newsletter-schedule-footer{align-items:flex-start;flex-wrap:wrap}
-  .newsletter-schedule-footer p{min-width:calc(100% - 30px)}
-  .newsletter-current-time{margin-left:22px}
-}
+.newsletter-schedule-kicker{display:block;margin-bottom:5px;color:#8ed8ff;font-size:9px;font-weight:950;letter-spacing:.19em}
+.newsletter-schedule-heading h3{margin:0;color:#fff;font-size:clamp(17px,2.2vw,21px);line-height:1.2;font-weight:950;letter-spacing:-.035em}
+.newsletter-schedule-heading p{margin:6px 0 0;color:#b9cce1;font-size:12px;line-height:1.55}
+.newsletter-timezone-pill{display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;padding:8px 11px;border:1px solid rgba(115,194,255,.32);border-radius:999px;background:rgba(56,146,218,.16);color:#c2e6ff;font-size:9px;font-weight:950;letter-spacing:.09em;white-space:nowrap}
+.newsletter-timezone-dot{width:7px;height:7px;border-radius:50%;background:#43dfa1;box-shadow:0 0 0 4px rgba(67,223,161,.13),0 0 12px rgba(67,223,161,.6)}
+.newsletter-schedule-control{position:relative;margin:18px 20px 0;padding:16px 17px 17px;border:1px solid rgba(160,196,235,.22);border-radius:14px;background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.045));box-shadow:inset 0 1px rgba(255,255,255,.08)}
+.newsletter-schedule-control label{display:flex;align-items:center;gap:8px;margin:0 0 10px;color:#b9d9f8;font-size:9px;font-weight:950;letter-spacing:.15em}
+.newsletter-schedule-control label:before{content:"";width:6px;height:6px;border-radius:2px;background:#54c5f2;box-shadow:0 0 9px rgba(84,197,242,.7)}
+.newsletter-schedule-control input{display:block;width:100%;min-height:54px;margin:0;padding:12px 14px;border:1px solid rgba(157,192,230,.28);border-radius:10px;background:#f7fbff;color:#12253c;font-size:16px;font-weight:800;color-scheme:light;box-shadow:0 5px 16px rgba(0,0,0,.12)}
+.newsletter-schedule-control input:focus{outline:3px solid rgba(91,181,255,.28);border-color:#69bfff}
+.newsletter-schedule-footer{display:flex;align-items:center;gap:10px;margin:0;padding:15px 22px 19px}
+.newsletter-schedule-clock{display:grid;place-items:center;flex:0 0 27px;width:27px;height:27px;border:1px solid rgba(111,191,247,.28);border-radius:9px;background:rgba(72,153,220,.15);color:#9bd9ff;font-size:13px}
+.newsletter-schedule-footer p{flex:1;margin:0;color:#b9cce1;font-size:11px;line-height:1.6}
+.newsletter-schedule-footer strong{color:#fff}
+.newsletter-current-time{flex:0 0 auto;padding:7px 9px;border:1px solid rgba(160,196,235,.2);border-radius:8px;background:rgba(255,255,255,.06);color:#d8eaff;font-size:10px;font-weight:850;font-variant-numeric:tabular-nums;white-space:nowrap}
+body.light .newsletter-schedule-card{box-shadow:0 15px 34px rgba(27,66,112,.15)}
+@media(max-width:520px){.newsletter-schedule-card{margin:17px 0 21px;border-radius:16px}.newsletter-schedule-top{gap:10px;padding:17px 14px 15px;flex-wrap:wrap}.newsletter-schedule-icon{width:43px;height:43px;flex-basis:43px;border-radius:13px;font-size:25px}.newsletter-schedule-heading{flex:1 1 calc(100% - 60px)}.newsletter-schedule-heading h3{font-size:17px}.newsletter-timezone-pill{margin-left:53px;padding:7px 9px;font-size:8px}.newsletter-schedule-control{margin:14px 12px 0;padding:13px}.newsletter-schedule-control input{min-height:52px;font-size:15px}.newsletter-schedule-footer{align-items:flex-start;flex-wrap:wrap;padding:13px 14px 16px}.newsletter-schedule-footer p{min-width:calc(100% - 40px)}.newsletter-current-time{margin-left:37px}}
 
 
 .newsletter-help {
