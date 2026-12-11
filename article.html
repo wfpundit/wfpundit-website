@@ -899,7 +899,7 @@ body.light-mode .wf-shared-greeting{color:#1c3551}
     </div>
     <div class="wf-shared-account" id="articleHeaderUser" hidden>
       <span class="wf-shared-greeting">Welcome, <span id="articleHeaderFirstName"></span> <span class="wave" aria-hidden="true">👋</span></span>
-      <a href="/account.html">MY ACCOUNT</a>
+      <a href="/account.html">MY ACCOUNT</a><button class="wf-shared-logout" id="articleHeaderLogout" type="button">LOG OUT</button>
     </div>
     <button class="wf-shared-theme" id="themeToggle" type="button" aria-label="Switch to light mode"><span class="wf-theme-icon" id="articleThemeIcon">☀</span><span id="articleThemeLabel">Light mode</span></button>
   </div>
@@ -1146,6 +1146,28 @@ const closeLoginModalButton = document.getElementById("closeLoginModal");
 let currentUser = null;
 const articleMenuButton=document.getElementById("articleMenuButton");
 const articleSiteLinks=document.getElementById("articleSiteLinks");
+const articleHeaderLogout=document.getElementById("articleHeaderLogout");
+const articleHeaderReturnTo=encodeURIComponent(window.location.pathname+window.location.search+window.location.hash);
+document.querySelectorAll("#articleHeaderAuth a").forEach(link=>{
+ const mode=link.href.includes("register")?"register":"login";
+ link.href="/account.html?mode="+mode+"&returnTo="+articleHeaderReturnTo;
+});
+if(articleHeaderLogout)articleHeaderLogout.addEventListener("click",async()=>{
+ articleHeaderLogout.disabled=true;
+ articleHeaderLogout.textContent="SIGNING OUT…";
+ try{
+  const response=await fetch("/api/logout",{method:"POST",credentials:"same-origin"});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||!result.success)throw new Error(result.error||"Unable to log out.");
+  currentUser=null;
+  updateArticleHeaderSession();
+  await checkLogin();
+ }catch(error){
+  articleHeaderLogout.disabled=false;
+  articleHeaderLogout.textContent="LOG OUT";
+  alert(error.message||"Unable to log out.");
+ }
+});
 if(articleMenuButton&&articleSiteLinks){
  articleMenuButton.addEventListener("click",()=>{
   const open=articleSiteLinks.classList.toggle("open");
