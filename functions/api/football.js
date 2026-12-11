@@ -43,9 +43,13 @@ export async function onRequestGet({ request, env }) {
   const type = url.searchParams.get("type") || "matches";
   const league = (url.searchParams.get("league") || "wsl").toLowerCase();
   const date = url.searchParams.get("date");
+  const team = String(url.searchParams.get("team") || "").trim();
 
-  if (!["matches", "standings"].includes(type)) {
+  if (!["matches", "standings", "squads"].includes(type)) {
     return json({ success: false, error: "Invalid data type." }, 400);
+  }
+  if (type === "squads" && (!team || team.length > 90)) {
+    return json({ success: false, error: "Enter a valid team name to load its squad." }, 400);
   }
 
   if (!ALLOWED_LEAGUES.has(league)) {
@@ -58,13 +62,18 @@ export async function onRequestGet({ request, env }) {
 
   const endpoint = type === "standings"
     ? "soccerstandings"
-    : "soccermatches";
+    : type === "squads"
+      ? "soccerplayers"
+      : "soccermatches";
 
-  const apiUrl = new URL(`${API_BASE}/${endpoint}`);
+  const apiUrl = new URL(API_BASE + "/" + endpoint);
   apiUrl.searchParams.set("league", league);
 
   if (type === "matches" && date) {
     apiUrl.searchParams.set("date", date);
+  }
+  if (type === "squads") {
+    apiUrl.searchParams.set("team", team);
   }
 
   try {
@@ -91,6 +100,21 @@ export async function onRequestGet({ request, env }) {
           ? data.error
           : "The football data provider could not complete the request."
       }, response.status === 429 ? 429 : 502);
+    }
+
+    if (type === "squads") {
+      const rows = Array.isArray(data) ? data : Array.isArray(data?.data) ? data.data : Array.isArray(data?.results) ? data.results : [];
+      const players = rows
+        .filter(player => player && player.roster_status !== "not_on_roster")
+        .map(player => ({
+          name: String(player.name || [player.first_name, player.last_name].filter(Boolean).join(" ")).trim(),
+          position: String(player.position || ""),
+          jersey_number: player.jersey_number ?? null
+        }))
+        .filter(player => player.name)
+        .filter((player, index, all) => all.findIndex(item => item.name.toLowerCase() === player.name.toLowerCase()) === index)
+        .slice(0, 40);
+      return json({ success: true, type, league, team, data: players });
     }
 
     return json({
