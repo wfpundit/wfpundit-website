@@ -1738,6 +1738,28 @@ body.light #weeklyRoundupPanel .actions{background:rgba(40,120,232,.035)}
 }
 
 
+
+#articleLivePreview .article-brandline{display:flex;align-items:center;gap:8px;margin:0 0 22px;color:#a9d3ff;font-size:9px;font-weight:900;letter-spacing:.14em}
+#articleLivePreview .article-brandmark{display:grid;place-items:center;width:28px;height:28px;border-radius:7px;background:#3978c8;color:#fff;font-size:11px;letter-spacing:-.04em}
+#articleLivePreview .article-brandname{font-size:13px;font-weight:950;letter-spacing:.04em}
+#articleLivePreview .article-brand-divider{width:1px;height:16px;margin:0 3px;background:#526b89}
+#articleLivePreview .article-source{margin:0 0 22px;color:#b9c6d8;font-size:12px;font-weight:700}
+#articleLivePreview .article-source a{color:#a9d3ff;text-decoration:underline;text-underline-offset:3px}
+#articleLivePreview .article-source-list{display:inline-flex;flex-wrap:wrap;gap:7px 13px;margin:0;padding:0;list-style:none}
+#articleLivePreview .article-source-list li{display:inline}
+#articleLivePreview .article-source-list li:not(:last-child):after{content:"·";margin-left:13px;color:#b9c6d8}
+#articleLivePreview .article-image-credit{margin:-15px 0 22px;color:#b9c6d8;font-size:11px;line-height:1.5}
+#articleLivePreview .article-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:22px 0}
+#articleLivePreview .article-gallery figure{margin:0;overflow:hidden;border:1px solid #2a3a50;border-radius:12px;background:#101a29}
+#articleLivePreview .article-gallery img{display:block;width:100%;max-height:420px;aspect-ratio:4/3;object-fit:cover}
+#articleLivePreview .article-gallery figcaption{padding:9px 11px;color:#b9c6d8;font-size:11px;line-height:1.5}
+#articleLivePreview .article-video{margin:24px 0;overflow:hidden;border:1px solid #2a3a50;border-radius:15px;background:#050b14}
+#articleLivePreview .article-video iframe,#articleLivePreview .article-video video{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
+body.light #articleLivePreview .article-source,body.light #articleLivePreview .article-image-credit,body.light #articleLivePreview .article-gallery figcaption{color:#66758a}
+body.light #articleLivePreview .article-source a{color:#245d9d}
+body.light #articleLivePreview .article-gallery figure{border-color:#dce3ec;background:#f7f9fc}
+@media(max-width:520px){#articleLivePreview .article-gallery{grid-template-columns:1fr}}
+
 /* Preview details follow the same visual treatment as article.html. */
 #articleLivePreview .article-content{white-space:pre-line}
 #articleLivePreview .article-content strong{font-weight:900}
@@ -2044,12 +2066,16 @@ body.light #articleLivePreview .article-content a{color:#245d9d}
     <section class="article-live-preview" id="articleLivePreview" hidden aria-label="Live article preview">
       <article class="article-card">
         <div class="article-inner">
-          <span class="category" id="articlePreviewCategory">LATEST NEWS</span>
+          <div class="article-brandline"><span class="article-brandmark">WF</span><span class="article-brandname">WF PUNDIT</span><span class="article-brand-divider"></span><span>THE WOMEN'S GAME, COVERED</span></div>
           <p class="article-kicker" id="articlePreviewKicker" hidden></p>
           <h1 id="articlePreviewTitle">Your article headline will appear here</h1>
           <p class="summary" id="articlePreviewSummary">Your article summary will appear here.</p>
-          <div class="byline"><span id="articlePreviewAuthor">WF Pundit</span><span>Preview · not yet published</span></div>
-          <img class="article-image" id="articlePreviewImage" alt="Featured article photo" hidden>
+          <div class="byline"><span id="articlePreviewAuthor">WF Pundit</span><span id="articlePreviewDate">Preview · not yet published</span></div>
+          <div class="article-source" id="articlePreviewSource" hidden></div>
+          <img class="article-image" id="articlePreviewImage" alt="" hidden>
+          <p class="article-image-credit" id="articlePreviewImageCredit" hidden></p>
+          <div class="article-gallery" id="articlePreviewGallery" hidden></div>
+          <div class="article-video" id="articlePreviewVideo" hidden></div>
           <figure class="article-pull-quote" id="articlePreviewPullQuote" hidden><blockquote></blockquote></figure>
           <div class="article-content" id="articlePreviewBody"><p>Your article text will appear here as you write.</p></div>
         </div>
@@ -5154,7 +5180,7 @@ function appendSafePreviewHtml(target,html){
 }
 function renderArticlePreviewBody(target,value){
  target.replaceChildren();let paragraph=[],list=null,listTag="";
- const flushParagraph=()=>{if(!paragraph.length)return;const p=document.createElement("p");paragraph.forEach((line,index)=>{if(index)p.appendChild(document.createElement("br"));appendPreviewInline(p,line);});target.appendChild(p);paragraph=[];};
+ let paragraphCount=0;const flushParagraph=()=>{if(!paragraph.length)return;const p=document.createElement("p");paragraph.forEach((line,index)=>{if(index)p.appendChild(document.createElement("br"));appendPreviewInline(p,line);});target.appendChild(p);paragraphCount++;appendPreviewInlineGallery(target,paragraphCount);paragraph=[];};
  const flushList=()=>{if(list){target.appendChild(list);list=null;listTag="";}};
  const lines=String(value||"").replace(/\r\n?/g,"\n").split("\n");
  for(let i=0;i<lines.length;i++){
@@ -5180,24 +5206,57 @@ function getArticlePreviewExcerpt(value,maxLength=155){
  if(lastSpace>Math.floor(maxLength*.65))clipped=clipped.slice(0,lastSpace);
  return clipped.trimEnd()+"…";
 }
+function makePreviewGalleryFigure(item,index){
+ const figure=document.createElement("figure");
+ const img=document.createElement("img");img.src=item.previewUrl||item.url;img.alt=item.caption||("Article gallery photo "+(index+1));img.loading="lazy";
+ figure.appendChild(img);
+ const caption=String(item.caption||"").trim(),credit=String(item.credit||"").trim();
+ if(caption||credit){const figcaption=document.createElement("figcaption");if(caption){const span=document.createElement("span");span.textContent=caption;figcaption.appendChild(span);}if(credit){const span=document.createElement("span");span.textContent="Photo: "+credit;figcaption.appendChild(span);}figure.appendChild(figcaption);}
+ return figure;
+}
+function appendPreviewInlineGallery(target,paragraphNumber){
+ if(!Array.isArray(articleGallery))return;
+ articleGallery.forEach((item,index)=>{if(item.placement==="inline"&&Number(item.afterParagraph||1)===paragraphNumber)target.appendChild(makePreviewGalleryFigure(item,index));});
+}
 function updateArticleWritingPreview(){
  const body=$("content"),title=$("title"),summary=$("summary"),kicker=$("kicker");if(!body)return;
- const text=body.value.trim(),words=text?text.split(/\s+/).length:0,chars=body.value.length;
+ const text=body.value.trim(),words=text?text.split(/\\s+/).length:0,chars=body.value.length;
  const count=$("articleWordCount");if(count)count.textContent=words.toLocaleString()+" words · "+chars.toLocaleString()+" characters";
  const titleNode=$("articlePreviewTitle"),summaryNode=$("articlePreviewSummary"),kickerNode=$("articlePreviewKicker");
  if(titleNode)titleNode.textContent=title?.value.trim()||"Your article headline will appear here";
  const previewExcerpt=summary?.value.trim()||getArticlePreviewExcerpt(body.value);
  if(summaryNode){summaryNode.textContent=previewExcerpt||"Your article summary will appear here";summaryNode.hidden=!previewExcerpt;}
- const categoryNode=$("articlePreviewCategory");
- if(categoryNode)categoryNode.textContent=category?.value||"LATEST NEWS";
  if(kickerNode){kickerNode.textContent=kicker?.value.trim()||"";kickerNode.hidden=!kicker?.value.trim();}
- const authorNode=$("articlePreviewAuthor");
- if(authorNode)authorNode.textContent=$("author")?.value.trim()||"WF Pundit";
- const imageNode=$("articlePreviewImage"),imageUrl=$("imageUrl")?.value.trim()||"";
- if(imageNode){imageNode.hidden=!imageUrl;if(imageUrl){imageNode.src=imageUrl;imageNode.onerror=()=>{imageNode.hidden=true;};}else{imageNode.removeAttribute("src");imageNode.onerror=null;}}
+ const authorNode=$("articlePreviewAuthor");if(authorNode)authorNode.textContent=$("author")?.value.trim()||"WF Pundit";
+ const dateNode=$("articlePreviewDate");if(dateNode)dateNode.textContent="Preview · not yet published";
+ const sourceHost=$("articlePreviewSource");if(sourceHost){
+  sourceHost.replaceChildren();const entries=String($("source")?.value||"").split(/\\r?\\n/).map(line=>line.trim()).filter(Boolean).slice(0,4);
+  if(entries.length){const label=document.createElement("strong");label.textContent=entries.length>1?"Sources: ":"Source: ";sourceHost.appendChild(label);const list=document.createElement("ul");list.className="article-source-list";
+   entries.forEach(line=>{const li=document.createElement("li"),split=line.indexOf(" — "),name=split>=0?line.slice(0,split).trim():line,urlText=split>=0?line.slice(split+3).trim():"";let safeUrl="";try{const parsed=new URL(urlText);if(parsed.protocol==="https:")safeUrl=parsed.href;}catch{}
+    if(safeUrl){const a=document.createElement("a");a.href=safeUrl;a.textContent=name;a.target="_blank";a.rel="noopener noreferrer";li.appendChild(a);}else li.textContent=name;list.appendChild(li);
+   });sourceHost.appendChild(list);sourceHost.hidden=false;
+  }else sourceHost.hidden=true;
+ }
+ const imageNode=$("articlePreviewImage"),imageUrl=$("imageUrl")?.value.trim()||"";let safeImage="";
+ try{const parsed=new URL(imageUrl);if(parsed.protocol==="https:")safeImage=parsed.href;}catch{}
+ if(imageNode){imageNode.hidden=!safeImage;if(safeImage){imageNode.src=safeImage;imageNode.onerror=()=>{imageNode.hidden=true;};}else{imageNode.removeAttribute("src");imageNode.onerror=null;}}
+ const creditNode=$("articlePreviewImageCredit"),credit=$("featuredPhotoCredit")?.value.trim()||"";
+ if(creditNode){creditNode.textContent=credit?"Photo: "+credit:"";creditNode.hidden=!credit;}
+ const galleryHost=$("articlePreviewGallery");
+ if(galleryHost){
+  galleryHost.replaceChildren();const items=Array.isArray(articleGallery)?articleGallery:[];
+  items.forEach((item,index)=>{if(item.placement==="collage"||!item.placement)galleryHost.appendChild(makePreviewGalleryFigure(item,index));});
+  galleryHost.hidden=!galleryHost.childNodes.length;
+ }
+ const videoHost=$("articlePreviewVideo"),videoSource=$("articleVideoPreview");
+ if(videoHost&&videoSource){videoHost.replaceChildren();if(!videoSource.hidden){Array.from(videoSource.childNodes).forEach(node=>videoHost.appendChild(node.cloneNode(true)));videoHost.hidden=!videoHost.childNodes.length;}else videoHost.hidden=true;}
  const quoteNode=$("articlePreviewPullQuote"),quoteText=$("pullQuote")?.value.trim()||"";
  if(quoteNode){quoteNode.hidden=!quoteText;const quote=quoteNode.querySelector("blockquote");if(quote)quote.textContent=quoteText;}
- const previewBody=$("articlePreviewBody");if(previewBody){if(text)renderArticlePreviewBody(previewBody,body.value);else{const p=document.createElement("p");p.textContent="Your article text will appear here as you write.";previewBody.replaceChildren(p);}}
+ const previewBody=$("articlePreviewBody");
+ if(previewBody){
+  if(text)renderArticlePreviewBody(previewBody,body.value);
+  else{const p=document.createElement("p");p.textContent="Your article text will appear here as you write.";previewBody.replaceChildren(p);}
+ }
 }
 function toggleArticlePreview(force){
  const panel=$("articleLivePreview"),button=$("toggleArticlePreview");if(!panel||!button)return;
@@ -5206,7 +5265,7 @@ function toggleArticlePreview(force){
 }
 $("toggleArticlePreview")?.addEventListener("click",()=>toggleArticlePreview());
 $("focusArticleEditor")?.addEventListener("click",()=>{$("content")?.focus();$("content")?.scrollIntoView({behavior:"smooth",block:"center"});});
-["content","title","summary","kicker","category","author","imageUrl","pullQuote"].forEach(id=>$(id)?.addEventListener("input",updateArticleWritingPreview));
+["content","title","summary","kicker","author","imageUrl","featuredPhotoCredit","pullQuote","source","articleVideoUrl"].forEach(id=>$(id)?.addEventListener("input",updateArticleWritingPreview));
 updateArticleWritingPreview();
 
 /* BUTTON EVENTS */
