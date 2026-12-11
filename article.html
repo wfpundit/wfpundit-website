@@ -1319,12 +1319,7 @@ function prepareZoomablePhoto(img, label) {
 // Render author-supplied HTML cards through a strict element/attribute allowlist.
 // Scripts, embeds, event handlers and unsafe URLs are discarded.
 function appendSafeArticleHtml(target, html) {
-  const parsed = new DOMParser().parseFromString("<body>" + String(html || "") + "
-<script>
-(()=>{const menu=document.getElementById('articleMenuButton');const links=document.getElementById('articleSiteLinks');if(!menu||!links)return;menu.addEventListener('click',()=>{const open=links.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Close navigation menu':'Open navigation menu');menu.textContent=open?'✕':'☰';});links.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{links.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Open navigation menu');menu.textContent='☰';}));})();
-</script>
-
-</body>", "text/html");
+  const parsed = new DOMParser().parseFromString("<body>" + String(html || "") + "</body>", "text/html");
   const allowedTags = new Set(["div","section","article","header","footer","h2","h3","h4","h5","p","span","blockquote","strong","b","em","i","u","small","br","hr","ul","ol","li","table","thead","tbody","tfoot","tr","th","td","figure","figcaption","img","a","time","dl","dt","dd"]);
   const allowedAttrs = new Set(["class","title","role","aria-label","aria-hidden","colspan","rowspan","scope","alt","src","href","target","rel","width","height"]);
   const allowedStyles = new Set(["display","position","top","right","bottom","left","inset","z-index","transform","flex-direction","flex-wrap","flex","align-items","align-content","justify-content","gap","row-gap","column-gap","grid-template-columns","grid-template-rows","grid-column","grid-row","width","max-width","min-width","height","max-height","min-height","margin","margin-top","margin-right","margin-bottom","margin-left","padding","padding-top","padding-right","padding-bottom","padding-left","border","border-top","border-right","border-bottom","border-left","border-radius","background","background-color","color","font-size","font-weight","font-style","line-height","text-align","text-transform","letter-spacing","box-shadow","overflow","overflow-x","overflow-y","white-space","vertical-align","object-fit","aspect-ratio"]);
@@ -2718,5 +2713,8 @@ initialisePage();
 </script>
 <script src="/newsletter-interaction-tracker.js" defer></script>
 <script src="/visitor-analytics.js" defer></script>
+<script>
+(()=>{const menu=document.getElementById('articleMenuButton');const links=document.getElementById('articleSiteLinks');if(!menu||!links)return;menu.addEventListener('click',()=>{const open=links.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Close navigation menu':'Open navigation menu');menu.textContent=open?'✕':'☰';});links.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{links.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Open navigation menu');menu.textContent='☰';}));})();
+</script>
 </body>
 </html>
