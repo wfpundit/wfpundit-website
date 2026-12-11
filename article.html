@@ -1200,6 +1200,18 @@ async function readJsonResponse(response) {
   return result;
 }
 
+// Bound API waits so a slow optional service cannot leave the article screen spinning.
+async function fetchJsonWithTimeout(url, options = {}, timeoutMs = 10000) {
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(url, { ...options, signal: controller.signal });
+    return await readJsonResponse(response);
+  } finally {
+    window.clearTimeout(timeoutId);
+  }
+}
+
 // Accept only valid HTTPS URLs for article links.
 function getSafeHttpsUrl(value) {
   try {
@@ -1515,11 +1527,10 @@ function renderArticleSource(article) {
 
 async function checkLogin() {
   try {
-    const response = await fetch("/api/me", {
-      credentials: "same-origin"
-    });
-
-    const result = await readJsonResponse(response);
+    const result = await fetchJsonWithTimeout("/api/me", {
+      credentials: "same-origin",
+      cache: "no-store"
+    }, 6000);
     currentUser = result.loggedIn ? result.user : null;
 
   } catch (error) {
@@ -2367,9 +2378,10 @@ async function loadArticle() {
     const articleRequest = articleSlug
       ? "/api/article?slug=" + encodeURIComponent(articleSlug)
       : "/api/article?id=" + encodeURIComponent(articleId);
-    const response = await fetch(articleRequest, { credentials: "same-origin" });
-
-    const result = await readJsonResponse(response);
+    const result = await fetchJsonWithTimeout(articleRequest, {
+      credentials: "same-origin",
+      cache: "no-store"
+    }, 15000);
     const article = result.article;
 
     if (!article) {
@@ -2378,8 +2390,6 @@ async function loadArticle() {
 
     articleId = Number(article.id);
     articleSlug = String(article.slug || articleSlug || "").trim();
-    await loadSavedArticleState();
-
     document.title = (article.title || "Women's Football News") + " | WF Pundit";
     const description = getArticleSeoDescription(article);
     let descriptionTag = document.querySelector('meta[name="description"]');
@@ -2441,7 +2451,9 @@ async function loadArticle() {
     commentsSection.hidden = false;
     updateArticleReadingProgress();
 
-    await loadComments();
+    // Saved status and comments are secondary; never hold the story back for them.
+    loadSavedArticleState();
+    loadComments();
 
   } catch (error) {
     articleStatus.textContent =
@@ -2503,8 +2515,7 @@ let isArticleSaved=false;
 async function loadSavedArticleState(){
   if(!saveButton||!currentUser)return;
   try{
-    const response=await fetch("/api/saved",{credentials:"same-origin",cache:"no-store"});
-    const result=await readJsonResponse(response);
+    const result=await fetchJsonWithTimeout("/api/saved",{credentials:"same-origin",cache:"no-store"},6000);
     isArticleSaved=Array.isArray(result.articles)&&result.articles.some(item=>Number(item.id)===Number(articleId));
   }catch(error){
     console.warn("Saved article state unavailable:",error);
@@ -2666,9 +2677,12 @@ if(photoLightbox)photoLightbox.addEventListener("close",()=>{
   photoLightboxCaption.textContent="";
 });
 async function initialisePage() {
-  await checkLogin();
+  // Start account lookup in parallel. The article itself must not wait for it.
+  const loginCheck = checkLogin();
   await loadArticle();
-  if(!articleStatus.classList.contains("error-message")) await loadKeepReading();
+  await loginCheck;
+  if (currentUser && !articleContent.hidden) loadSavedArticleState();
+  if (!articleStatus.classList.contains("error-message")) loadKeepReading();
 }
 
 initialisePage();
