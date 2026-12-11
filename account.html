@@ -67,82 +67,10 @@ body.light-mode label{color:#34445c}
 .policy-consent{display:flex;align-items:flex-start;gap:10px;margin:17px 0 19px;font-size:12px;line-height:1.65;color:var(--muted);font-weight:600}.policy-consent input{width:17px;height:17px;flex:0 0 17px;margin:2px 0 0;accent-color:#3978c8}.policy-consent a{color:var(--cyan);text-decoration:underline;text-underline-offset:3px}.policy-consent a:hover{color:#fff}
 [hidden]{display:none!important}
 @media(max-width:600px){.card{padding:0}}
-
-/* WF PUNDIT SHARED EDITORIAL HEADER */
-.wf-shared-header{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:12px max(18px,calc((100% - 1180px)/2));background:rgba(11,18,32,.97);border-bottom:1px solid #2a405b;backdrop-filter:blur(16px);box-shadow:0 8px 24px rgba(0,0,0,.12)}
-.wf-shared-brand{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;color:#fff;font-size:21px;font-weight:1000;letter-spacing:-1.2px;white-space:nowrap}
-.wf-shared-verified{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#1689ff;color:#fff;font-size:11px;font-weight:950}
-.wf-shared-nav{display:flex;align-items:center;gap:clamp(10px,1.7vw,22px);font-size:10px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:#cbd7e5}
-.wf-shared-nav a{padding:9px 0;white-space:nowrap}
-.wf-shared-nav a:hover{color:#a9d3ff}
-.wf-shared-tools{display:flex;align-items:center;gap:8px;flex:0 0 auto}
-.wf-shared-home,.wf-shared-theme,.wf-shared-menu,.wf-shared-account a,.wf-shared-logout{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:39px;padding:0 12px;border:1px solid #54708e;border-radius:999px;background:#14263c;color:#eef6ff;font-size:10px;font-weight:900;letter-spacing:.04em;white-space:nowrap}
-.wf-shared-home{background:linear-gradient(135deg,#e3bd79,#c79a50);border-color:#e3bd79;color:#15243a}
-.wf-shared-theme{gap:7px}
-.wf-shared-account{display:flex;align-items:center;gap:7px}
-.wf-shared-account a:last-child{background:linear-gradient(135deg,#438bd9,#2864a8);border-color:#438bd9}
-.wf-shared-greeting{display:inline-flex;align-items:center;gap:6px;color:#eaf4ff;font-size:11px;font-weight:900;white-space:nowrap}
-.wf-shared-greeting .wave{display:inline-block;transform-origin:70% 70%;animation:wfHeaderWave 1.8s ease-in-out infinite}
-@keyframes wfHeaderWave{0%,60%,100%{transform:rotate(0)}10%,30%,50%{transform:rotate(14deg)}20%,40%{transform:rotate(-8deg)}}
-.wf-shared-logout{background:transparent;cursor:pointer}
-.wf-shared-menu{display:none;border-radius:9px;font-size:19px;padding:0 12px;cursor:pointer}
-body.light-mode .wf-shared-header{background:rgba(245,248,252,.97);border-bottom-color:#d5dfeb}
-body.light-mode .wf-shared-brand{color:#14243a}
-body.light-mode .wf-shared-nav{color:#344b65}
-body.light-mode .wf-shared-nav a:hover{color:#176db5}
-body.light-mode .wf-shared-home{color:#15243a}
-body.light-mode .wf-shared-theme,body.light-mode .wf-shared-account a,body.light-mode .wf-shared-logout{background:#fff;color:#24415c;border-color:#aabbd0}
-body.light-mode .wf-shared-account a:last-child{background:#2869b3;color:#fff;border-color:#2869b3}
-body.light-mode .wf-shared-greeting{color:#1c3551}
-@media(max-width:900px){
- .wf-shared-header{flex-wrap:wrap;gap:10px;padding:10px 16px}
- .wf-shared-menu{display:inline-flex;order:0}
- .wf-shared-brand{order:1;margin-right:auto}
- .wf-shared-tools{order:2}
- .wf-shared-nav{display:none;order:3;flex:1 0 100%;align-items:stretch;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid #35516f;border-radius:12px;background:#101e30}
- .wf-shared-nav.open{display:flex}
- .wf-shared-nav a{padding:11px 8px;border-bottom:1px solid #ffffff12}
- .wf-shared-tools .wf-shared-home{display:none}
- .wf-shared-account{gap:5px}
- .wf-shared-account a{min-height:35px;padding:0 9px;font-size:9px}
- .wf-shared-greeting{font-size:10px}
- .wf-shared-theme{min-height:35px;padding:0 9px;font-size:9px}
-}
-@media(max-width:520px){
- .wf-shared-header{padding:9px 11px}
- .wf-shared-brand{font-size:18px}
- .wf-shared-theme{width:36px;padding:0;font-size:0}
- .wf-shared-theme .wf-theme-icon{font-size:15px}
- .wf-shared-greeting{max-width:116px;overflow:hidden;text-overflow:ellipsis}
- .wf-shared-account a{padding:0 7px;font-size:8px}
- .wf-shared-menu{min-height:35px;padding:0 10px}
-}
-[hidden]{display:none!important}
-
-body{display:block;padding:0}
-.account-wrap{width:min(960px,calc(100% - 32px));margin:34px auto 24px}
-.account-wrap>.brand{display:none}
-#accountHeaderLogout{font-family:inherit}
-@media(max-width:700px){.account-wrap{margin:20px auto}}
-
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
-
-<header class="wf-shared-header">
-  <a class="wf-shared-brand" href="/" aria-label="WF Pundit home">wf_pundit <span class="wf-shared-verified" aria-label="Verified">✓</span></a>
-      <button class="wf-shared-menu" id="accountMenuButton" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="accountSiteLinks">☰</button>
-<nav class="wf-shared-nav" id="accountSiteLinks" aria-label="Main navigation">
-    <a href="/">Home</a><a href="/#latest">Latest news</a><a href="/#matchday">Matchday</a><a href="/about.html">About</a><a href="/#newsletter">Newsletter</a><a href="/#contact">Contact</a>
-  </nav>
-  <div class="wf-shared-tools">
-    <a class="wf-shared-home" href="/">← <span>Home</span></a>
-    <div class="wf-shared-account" id="accountHeaderAuth"><a href="/account.html?mode=login">LOG IN</a><a href="/account.html?mode=register">SIGN UP</a></div>
-    <div class="wf-shared-account" id="accountHeaderUser" hidden><span class="wf-shared-greeting">Welcome, <span id="accountHeaderFirstName"></span> <span class="wave" aria-hidden="true">👋</span></span><a href="/account.html">MY ACCOUNT</a><button class="wf-shared-logout" id="accountHeaderLogout" type="button">LOG OUT</button></div>
-    <button class="wf-shared-theme" id="accountThemeToggle" type="button" aria-label="Switch to light mode"><span class="wf-theme-icon" id="accountThemeIcon">☀</span><span id="accountThemeLabel">Light mode</span></button>
-  </div>
-</header>
 <main class="account-wrap">
   <div class="brand">WF <span>PUNDIT</span></div>
 
@@ -258,43 +186,6 @@ const loggedIn = document.getElementById("loggedIn");
 const googleLoginArea = document.getElementById("googleLoginArea");
 const googleRegisterArea = document.getElementById("googleRegisterArea");
 const accountTabs = document.getElementById("accountTabs");
-const accountHeaderAuth=document.getElementById("accountHeaderAuth");
-const accountHeaderUser=document.getElementById("accountHeaderUser");
-const accountHeaderFirstName=document.getElementById("accountHeaderFirstName");
-const accountHeaderLogout=document.getElementById("accountHeaderLogout");
-const accountThemeToggle=document.getElementById("accountThemeToggle");
-function setAccountHeaderUser(user){
- const name=String(user?.displayName||user?.name||user?.firstName||"Reader").trim();
- if(accountHeaderFirstName)accountHeaderFirstName.textContent=name.split(/\s+/)[0]||"Reader";
- if(accountHeaderAuth)accountHeaderAuth.hidden=!!user;
- if(accountHeaderUser)accountHeaderUser.hidden=!user;
-}
-function setAccountTheme(theme){
- document.body.classList.toggle("light-mode",theme==="light");
- const icon=document.getElementById("accountThemeIcon");
- const label=document.getElementById("accountThemeLabel");
- if(icon)icon.textContent=theme==="light"?"☾":"☀";
- if(label)label.textContent=theme==="light"?"Dark mode":"Light mode";
- if(accountThemeToggle)accountThemeToggle.setAttribute("aria-label",theme==="light"?"Switch to dark mode":"Switch to light mode");
- try{localStorage.setItem("wf-theme",theme)}catch(error){}
-}
-setAccountTheme(document.body.classList.contains("light-mode")?"light":"dark");
-if(accountThemeToggle)accountThemeToggle.addEventListener("click",()=>setAccountTheme(document.body.classList.contains("light-mode")?"dark":"light"));
-const accountMenuButton=document.getElementById("accountMenuButton");
-const accountSiteLinks=document.getElementById("accountSiteLinks");
-if(accountMenuButton&&accountSiteLinks){
- accountMenuButton.addEventListener("click",()=>{
-  const open=accountSiteLinks.classList.toggle("open");
-  accountMenuButton.setAttribute("aria-expanded",String(open));
-  accountMenuButton.setAttribute("aria-label",open?"Close navigation menu":"Open navigation menu");
-  accountMenuButton.textContent=open?"✕":"☰";
- });
- accountSiteLinks.querySelectorAll("a").forEach(link=>link.addEventListener("click",()=>{
-  accountSiteLinks.classList.remove("open");
-  accountMenuButton.setAttribute("aria-expanded","false");
-  accountMenuButton.textContent="☰";
- }));
-}
 
 document.querySelectorAll("[data-password-toggle]").forEach(toggle => {
   toggle.addEventListener("click", () => {
@@ -449,15 +340,7 @@ if (window.google && window.google.accounts) {
 }
 
 function displayUser(user) {
-  const target=getReturnToTarget();
-  if(target){returnToRequestedPage();return;}
-  accountForms.hidden=true;
-  document.getElementById("accountAuthLayout").hidden=true;
-  loggedIn.hidden=false;
-  setAccountHeaderUser(user||{});
-  const details=document.getElementById("readerDetails");
-  if(details)details.textContent=user?.displayName||user?.name||user?.email||"WF Pundit reader";
-  loadSavedArticles();
+  returnToRequestedPage();
 }
 
 async function loadSavedArticles() {
@@ -632,8 +515,6 @@ registerForm.addEventListener("submit", async event => {
 });
 
 /* LOG OUT */
-if(accountHeaderLogout)accountHeaderLogout.addEventListener("click",()=>document.getElementById("logoutButton").click());
-
 document.getElementById("logoutButton").addEventListener("click", async () => {
   const confirmed = confirm("Are you sure you want to log out?");
   if (!confirmed) return;
@@ -658,8 +539,6 @@ document.getElementById("logoutButton").addEventListener("click", async () => {
 
     loggedIn.hidden = true;
     accountForms.hidden = false;
-    document.getElementById("accountAuthLayout").hidden=false;
-    setAccountHeaderUser(null);
     setTab("login");
     loginForm.reset();
     registerForm.reset();
@@ -681,11 +560,8 @@ async function checkLogin() {
 
     if (response.ok && result.success && result.loggedIn) {
       displayUser(result.user);
-    } else {
-      setAccountHeaderUser(null);
     }
   } catch (error) {
-    setAccountHeaderUser(null);
     console.error("Could not check reader session:", error);
   }
 }
