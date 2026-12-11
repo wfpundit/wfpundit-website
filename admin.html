@@ -2056,6 +2056,9 @@ body.light #articleLivePreview .article-content a{color:#245d9d}
       <div class="match-admin-field"><label for="mcHomePlayers">Home squad</label><textarea id="mcHomePlayers" placeholder="Automatically loaded players will appear here. You can also edit the list."></textarea><button type="button" class="secondary small" id="mcLoadHomeSquad">↻ AUTO-LOAD HOME SQUAD</button><p class="match-admin-help" id="mcHomeSquadStatus">Load the current squad using the competition and home team above.</p></div>
       <div class="match-admin-field"><label for="mcAwayPlayers">Away squad</label><textarea id="mcAwayPlayers" placeholder="Automatically loaded players will appear here. You can also edit the list."></textarea><button type="button" class="secondary small" id="mcLoadAwaySquad">↻ AUTO-LOAD AWAY SQUAD</button><p class="match-admin-help" id="mcAwaySquadStatus">Load the current squad using the competition and away team above.</p></div>
     </div>
+    <div class="match-squad-publish">
+      <label class="match-squad-publish-toggle"><input type="checkbox" id="mcSquadsPublic"><span><strong>Show team squads to the public</strong><small>Keep this off while preparing the match. Turn it on when you want the player lists displayed on WF Pundit.</small></span></label>
+    </div>
     <div class="match-admin-actions"><button type="submit" id="mcSaveButton">SAVE &amp; SHOW FEATURED MATCH</button><button type="button" class="secondary" id="mcClearButton">REMOVE FEATURED MATCH</button></div>
   </form>
   <div class="match-quick-panel" id="matchQuickPanel">
@@ -3470,7 +3473,7 @@ $("disableVisitorPushButton")?.addEventListener("click",disableVisitorPush);
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  let currentMatch=null;
  async function api(method="GET",body){
-  const response=await fetch("/api/match-centre",{method,credentials:"same-origin",headers:body?{"Content-Type":"application/json","Accept":"application/json"}:{"Accept":"application/json"},body:body?JSON.stringify(body):undefined,cache:"no-store"});
+  const response=await fetch("/api/match-centre"+(method==="GET"?"?admin=1":""),{method,credentials:"same-origin",headers:body?{"Content-Type":"application/json","Accept":"application/json"}:{"Accept":"application/json"},body:body?JSON.stringify(body):undefined,cache:"no-store"});
   const data=await response.json().catch(()=>({}));
   if(!response.ok||!data.success)throw new Error(data.error||"Match Centre request failed.");
   return data;
@@ -3496,11 +3499,11 @@ $("disableVisitorPushButton")?.addEventListener("click",disableVisitorPush);
    const data=await api();const m=data.match;currentMatch=m;
    if(m){
     setField("mcCompetition",m.competition);setField("mcVenue",m.venue);setField("mcHome",m.home_team);setField("mcAway",m.away_team);setField("mcHomeScore",m.home_score);setField("mcAwayScore",m.away_score);setField("mcMinute",m.minute);setField("mcStatus",m.status);
-    setField("mcHomePlayers",safePlayers(m.home_players_json));setField("mcAwayPlayers",safePlayers(m.away_players_json));
+    setField("mcHomePlayers",safePlayers(m.home_players_json));setField("mcAwayPlayers",safePlayers(m.away_players_json));$("mcSquadsPublic").checked=Number(m.squads_public)===1;
     if(m.kickoff_at){const d=new Date(m.kickoff_at);if(!Number.isNaN(d.getTime()))setField("mcKickoff",new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16))}
     setField("mcQuickMinute",m.minute);
    }else{
-    ["mcCompetition","mcVenue","mcHome","mcAway","mcMinute","mcKickoff","mcHomePlayers","mcAwayPlayers","mcQuickMinute"].forEach(id=>setField(id,""));
+    ["mcCompetition","mcVenue","mcHome","mcAway","mcMinute","mcKickoff","mcHomePlayers","mcAwayPlayers","mcQuickMinute"].forEach(id=>setField(id,""));$("mcSquadsPublic").checked=false;
     setField("mcHomeScore",0);setField("mcAwayScore",0);setField("mcStatus","scheduled");
    }
    refreshQuickSelectors();
@@ -3559,8 +3562,8 @@ $("disableVisitorPushButton")?.addEventListener("click",disableVisitorPush);
  form.addEventListener("submit",async e=>{
   e.preventDefault();const button=$("mcSaveButton");button.disabled=true;status.textContent="Saving featured match…";
   try{
-   const data={action:"save",competition:$("mcCompetition").value,venue:$("mcVenue").value,home_team:$("mcHome").value,away_team:$("mcAway").value,home_score:$("mcHomeScore").value,away_score:$("mcAwayScore").value,minute:$("mcMinute").value,status:$("mcStatus").value,kickoff_at:$("mcKickoff").value?new Date($("mcKickoff").value).toISOString():"",home_players:readSquad("mcHomePlayers"),away_players:readSquad("mcAwayPlayers")};
-   await api("POST",data);status.textContent="Featured match and squads saved.";await loadMatchCentreAdmin();
+   const data={action:"save",competition:$("mcCompetition").value,venue:$("mcVenue").value,home_team:$("mcHome").value,away_team:$("mcAway").value,home_score:$("mcHomeScore").value,away_score:$("mcAwayScore").value,minute:$("mcMinute").value,status:$("mcStatus").value,kickoff_at:$("mcKickoff").value?new Date($("mcKickoff").value).toISOString():"",home_players:readSquad("mcHomePlayers"),away_players:readSquad("mcAwayPlayers"),squads_public:$("mcSquadsPublic").checked};
+   await api("POST",data);status.textContent="Featured match saved. "+($("mcSquadsPublic").checked?"Team squads are now visible to the public.":"Team squads remain private.");await loadMatchCentreAdmin();
   }catch(error){status.textContent=error.message||"Could not save featured match."}finally{button.disabled=false}
  });
  ["mcHomePlayers","mcAwayPlayers","mcHome","mcAway","mcHomeScore","mcAwayScore"].forEach(id=>$(id)?.addEventListener("input",refreshQuickSelectors));
