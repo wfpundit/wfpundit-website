@@ -34,16 +34,24 @@ async function ensureTables(env) {
       created_at TEXT NOT NULL
     )
   `).run();
-  for (const statement of [
-    "ALTER TABLE wf_match_centre ADD COLUMN home_players_json TEXT NOT NULL DEFAULT '[]'",
-    "ALTER TABLE wf_match_centre ADD COLUMN away_players_json TEXT NOT NULL DEFAULT '[]'",
-    "ALTER TABLE wf_match_events ADD COLUMN quick_action INTEGER NOT NULL DEFAULT 0",
-    "ALTER TABLE wf_match_events ADD COLUMN score_delta_home INTEGER NOT NULL DEFAULT 0",
-    "ALTER TABLE wf_match_events ADD COLUMN score_delta_away INTEGER NOT NULL DEFAULT 0"
-  ]) {
-    try { await env.DB.prepare(statement).run(); } catch (error) {
-      if (!/duplicate column/i.test(String(error?.message || error))) throw error;
-    }
+  const matchColumns = await env.DB.prepare("PRAGMA table_info(wf_match_centre)").all();
+  const matchNames = new Set((matchColumns.results || []).map(column => column.name));
+  if (!matchNames.has("home_players_json")) {
+    await env.DB.prepare("ALTER TABLE wf_match_centre ADD COLUMN home_players_json TEXT NOT NULL DEFAULT '[]'").run();
+  }
+  if (!matchNames.has("away_players_json")) {
+    await env.DB.prepare("ALTER TABLE wf_match_centre ADD COLUMN away_players_json TEXT NOT NULL DEFAULT '[]'").run();
+  }
+  const eventColumns = await env.DB.prepare("PRAGMA table_info(wf_match_events)").all();
+  const eventNames = new Set((eventColumns.results || []).map(column => column.name));
+  if (!eventNames.has("quick_action")) {
+    await env.DB.prepare("ALTER TABLE wf_match_events ADD COLUMN quick_action INTEGER NOT NULL DEFAULT 0").run();
+  }
+  if (!eventNames.has("score_delta_home")) {
+    await env.DB.prepare("ALTER TABLE wf_match_events ADD COLUMN score_delta_home INTEGER NOT NULL DEFAULT 0").run();
+  }
+  if (!eventNames.has("score_delta_away")) {
+    await env.DB.prepare("ALTER TABLE wf_match_events ADD COLUMN score_delta_away INTEGER NOT NULL DEFAULT 0").run();
   }
 }
 
