@@ -1807,6 +1807,23 @@ body.light #articleLivePreview .article-content h3{color:#245fc0}
 body.light #articleLivePreview .article-content blockquote{background:#f7f9fc;color:#66758a}
 body.light #articleLivePreview .article-content a{color:#245d9d}
 @media(max-width:600px){#articleLivePreview .summary{font-size:15px}#articleLivePreview .article-content{font-size:15px;line-height:1.8}}
+
+/* MATCH CENTRE ADMIN CONTROLS */
+#matchCentrePanel{grid-column:1/-1}
+.match-admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.match-admin-field{display:grid;gap:6px;min-width:0}
+.match-admin-field label{font-size:11px;font-weight:850;color:var(--text)}
+.match-admin-field input,.match-admin-field select,.match-admin-field textarea{width:100%;min-width:0;box-sizing:border-box;padding:11px 12px;border:1px solid var(--line,#405875);border-radius:9px;background:var(--input-bg,#101d2e);color:var(--text);font:inherit;font-size:13px}
+.match-admin-field textarea{min-height:82px;resize:vertical}
+.match-admin-span{grid-column:1/-1}
+.match-admin-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.match-admin-event-list{display:grid;gap:8px;margin-top:12px}
+.match-admin-event{display:grid;grid-template-columns:60px minmax(0,1fr);gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(100,130,170,.07)}
+.match-admin-event strong{color:var(--accent,#77baff);font-size:10px}
+.match-admin-event span{font-size:12px;overflow-wrap:anywhere}
+.match-admin-help{margin:6px 0 0;color:var(--muted);font-size:11px;line-height:1.6}
+@media(max-width:600px){.match-admin-grid{grid-template-columns:1fr}.match-admin-span{grid-column:auto}}
+
 </style>
 </head>
 
@@ -1842,6 +1859,7 @@ body.light #articleLivePreview .article-content a{color:#245d9d}
   <a href="#visitorAnalyticsPanel">◫ <span>Analytics</span></a>
   <a href="#articleAnalyticsPanel">▥ <span>Article Performance</span></a>
   <a href="#readerAccountsPanel">♙ <span>Reader Accounts</span></a>
+  <a href="#matchCentrePanel">⚽ <span>Match Centre</span></a>
   <a href="#collectedNewsPanel">▤ <span>Collected News</span></a>
   <a href="#articleEditorPanel">✎ <span>Article Editor</span></a>
   <a href="#newsletterPreferencesPanel">◎ <span>Audience</span></a>
@@ -1861,6 +1879,7 @@ body.light #articleLivePreview .article-content a{color:#245d9d}
     <a href="#visitorAnalyticsPanel"><span class="shortcut-icon" aria-hidden="true">◫</span><span class="shortcut-copy"><strong>Visitor Analytics</strong><small>Track audience reach</small></span></a>
     <a href="#articleAnalyticsPanel"><span class="shortcut-icon" aria-hidden="true">▥</span><span class="shortcut-copy"><strong>Article Performance</strong><small>Track story readership</small></span></a>
     <a href="#readerAccountsPanel"><span class="shortcut-icon" aria-hidden="true">♙</span><span class="shortcut-copy"><strong>Reader Accounts</strong><small>Support your community</small></span></a>
+    <a href="#matchCentrePanel"><span class="shortcut-icon" aria-hidden="true">⚽</span><span class="shortcut-copy"><strong>Match Centre</strong><small>Manage featured live coverage</small></span></a>
     <a href="#collectedNewsPanel"><span class="shortcut-icon" aria-hidden="true">▤</span><span class="shortcut-copy"><strong>Collected News</strong><small>Review incoming stories</small></span></a>
     <a href="#articleEditorPanel"><span class="shortcut-icon" aria-hidden="true">✎</span><span class="shortcut-copy"><strong>Create Article</strong><small>Publish your coverage</small></span></a>
     <a href="#newsletterPreferencesPanel"><span class="shortcut-icon" aria-hidden="true">◎</span><span class="shortcut-copy"><strong>Audience & Preferences</strong><small>Understand reader choices</small></span></a>
@@ -1892,6 +1911,7 @@ body.light #articleLivePreview .article-content a{color:#245d9d}
   <a href="#visitorAnalyticsPanel" data-admin-nav="visitorAnalyticsPanel"><span aria-hidden="true">◫</span> Analytics</a>
   <a href="#articleAnalyticsPanel" data-admin-nav="articleAnalyticsPanel"><span aria-hidden="true">▥</span> Article Performance</a>
   <a href="#readerAccountsPanel" data-admin-nav="readerAccountsPanel"><span aria-hidden="true">♙</span> Reader Accounts</a>
+  <a href="#matchCentrePanel" data-admin-nav="matchCentrePanel"><span aria-hidden="true">⚽</span> Match Centre</a>
   <a href="#collectedNewsPanel" data-admin-nav="collectedNewsPanel"><span aria-hidden="true">▤</span> Collected News</a>
   <a href="#articleEditorPanel" data-admin-nav="articleEditorPanel"><span aria-hidden="true">✎</span> Article Editor</a>
   <a href="#newsletterPreferencesPanel" data-admin-nav="newsletterPreferencesPanel"><span aria-hidden="true">◎</span> Audience</a>
@@ -1997,6 +2017,39 @@ body.light #articleLivePreview .article-content a{color:#245d9d}
     </table>
   </div>
   <p class="visitor-privacy-note">Account deletion anonymises the reader's profile and removes private account data. Existing public comments remain visible under “Deleted account” so conversations stay intact. Deactivation signs the reader out and blocks future sign-ins until reactivated.</p>
+</section>
+
+
+<section class="panel" id="matchCentrePanel" aria-labelledby="matchCentreHeading">
+  <h2 id="matchCentreHeading">Match Centre · Featured live match</h2>
+  <p class="muted">Choose the match WF Pundit is covering. Update its score, minute and status, then publish short commentary updates. The public Matchday Centre refreshes automatically.</p>
+  <form id="matchCentreForm">
+    <div class="match-admin-grid">
+      <div class="match-admin-field"><label for="mcCompetition">Competition</label><input id="mcCompetition" maxlength="100" placeholder="e.g. Barclays Women's Super League"></div>
+      <div class="match-admin-field"><label for="mcVenue">Venue (optional)</label><input id="mcVenue" maxlength="120" placeholder="e.g. Stamford Bridge"></div>
+      <div class="match-admin-field"><label for="mcHome">Home team</label><input id="mcHome" maxlength="90" required placeholder="Home team"></div>
+      <div class="match-admin-field"><label for="mcAway">Away team</label><input id="mcAway" maxlength="90" required placeholder="Away team"></div>
+      <div class="match-admin-field"><label for="mcHomeScore">Home score</label><input id="mcHomeScore" type="number" min="0" max="99" step="1" value="0" required></div>
+      <div class="match-admin-field"><label for="mcAwayScore">Away score</label><input id="mcAwayScore" type="number" min="0" max="99" step="1" value="0" required></div>
+      <div class="match-admin-field"><label for="mcMinute">Match minute / note</label><input id="mcMinute" maxlength="20" placeholder="e.g. 67 or 90+4"></div>
+      <div class="match-admin-field"><label for="mcStatus">Match status</label><select id="mcStatus"><option value="scheduled">Upcoming</option><option value="live">Live</option><option value="half_time">Half-time</option><option value="second_half">Second half</option><option value="extra_time">Extra time</option><option value="penalties">Penalties</option><option value="full_time">Full-time</option><option value="postponed">Postponed</option><option value="suspended">Suspended</option></select></div>
+      <div class="match-admin-field match-admin-span"><label for="mcKickoff">Kick-off date and time (optional)</label><input id="mcKickoff" type="datetime-local"></div>
+    </div>
+    <div class="match-admin-actions"><button type="submit" id="mcSaveButton">SAVE &amp; SHOW FEATURED MATCH</button><button type="button" class="secondary" id="mcClearButton">REMOVE FEATURED MATCH</button></div>
+  </form>
+  <p class="match-admin-help">Manual score and status changes are published immediately. Keep the minute current when you update the score.</p>
+  <div style="height:1px;background:var(--line);margin:20px 0"></div>
+  <h3 style="margin:0 0 10px;font-size:16px">Post a match update</h3>
+  <form id="matchCentreEventForm">
+    <div class="match-admin-grid">
+      <div class="match-admin-field"><label for="mcEventType">Update type</label><select id="mcEventType"><option value="commentary">Commentary</option><option value="goal">Goal</option><option value="yellow_card">Yellow card</option><option value="red_card">Red card</option><option value="substitution">Substitution</option><option value="var">VAR</option><option value="half_time">Half-time</option><option value="full_time">Full-time</option><option value="other">Other</option></select></div>
+      <div class="match-admin-field"><label for="mcEventMinute">Minute (optional)</label><input id="mcEventMinute" maxlength="20" placeholder="e.g. 34 or 45+2"></div>
+      <div class="match-admin-field match-admin-span"><label for="mcEventDescription">What happened?</label><textarea id="mcEventDescription" maxlength="600" required placeholder="Write a concise, factual match update…"></textarea></div>
+    </div>
+    <div class="match-admin-actions"><button type="submit" id="mcPostEventButton">PUBLISH MATCH UPDATE</button></div>
+  </form>
+  <p class="muted" id="matchCentreAdminStatus" role="status" aria-live="polite">Loading Match Centre controls…</p>
+  <div id="matchCentreAdminEvents" class="match-admin-event-list"></div>
 </section>
 
 <section class="panel" id="collectedNewsPanel">
@@ -3371,6 +3424,54 @@ $("enableVisitorPushButton")?.addEventListener("click",enableVisitorPush);
 $("testVisitorPushButton")?.addEventListener("click",testVisitorPush);
 $("disableVisitorPushButton")?.addEventListener("click",disableVisitorPush);
 
+
+/* FEATURED MATCH ADMINISTRATION */
+(()=>{
+ const form=$("matchCentreForm"),eventForm=$("matchCentreEventForm"),status=$("matchCentreAdminStatus"),list=$("matchCentreAdminEvents");
+ if(!form||!eventForm)return;
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ async function api(method="GET",body){
+  const response=await fetch("/api/match-centre",{method,credentials:"same-origin",headers:body?{"Content-Type":"application/json","Accept":"application/json"}:{"Accept":"application/json"},body:body?JSON.stringify(body):undefined,cache:"no-store"});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok||!data.success)throw new Error(data.error||"Match Centre request failed.");
+  return data;
+ }
+ function setField(id,value){const el=$(id);if(el)el.value=value??""}
+ async function loadMatchCentreAdmin(){
+  if(!window.adminSessionReady && $("adminTools")?.hidden)return;
+  try{
+   const data=await api();
+   const m=data.match;
+   if(m){
+    setField("mcCompetition",m.competition);setField("mcVenue",m.venue);setField("mcHome",m.home_team);setField("mcAway",m.away_team);setField("mcHomeScore",m.home_score);setField("mcAwayScore",m.away_score);setField("mcMinute",m.minute);setField("mcStatus",m.status);
+    if(m.kickoff_at){const d=new Date(m.kickoff_at);if(!Number.isNaN(d.getTime()))setField("mcKickoff",new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16))}
+   }else{setField("mcCompetition","");setField("mcVenue","");setField("mcHome","");setField("mcAway","");setField("mcHomeScore",0);setField("mcAwayScore",0);setField("mcMinute","");setField("mcStatus","scheduled");setField("mcKickoff","")}
+   const events=Array.isArray(data.events)?data.events:[];
+   list.innerHTML=events.length?events.map(e=>'<div class="match-admin-event"><strong>'+esc(e.minute||"UPDATE")+'<br>'+esc(String(e.event_type||"").replace(/_/g," ").toUpperCase())+'</strong><span>'+esc(e.description)+'</span></div>').join(""):'<p class="muted">No match updates have been published yet.</p>';
+   status.textContent=m?"Featured match loaded. "+events.length+" recent updates.":"No featured match is currently published.";
+  }catch(error){status.textContent=error.message||"Could not load Match Centre."}
+ }
+ form.addEventListener("submit",async e=>{
+  e.preventDefault();const button=$("mcSaveButton");button.disabled=true;status.textContent="Saving featured match…";
+  try{
+   const data={action:"save",competition:$("mcCompetition").value,venue:$("mcVenue").value,home_team:$("mcHome").value,away_team:$("mcAway").value,home_score:$("mcHomeScore").value,away_score:$("mcAwayScore").value,minute:$("mcMinute").value,status:$("mcStatus").value,kickoff_at:$("mcKickoff").value};
+   await api("POST",data);status.textContent="Featured match saved and published.";await loadMatchCentreAdmin();
+  }catch(error){status.textContent=error.message||"Could not save featured match."}finally{button.disabled=false}
+ });
+ eventForm.addEventListener("submit",async e=>{
+  e.preventDefault();const button=$("mcPostEventButton");button.disabled=true;status.textContent="Publishing match update…";
+  try{await api("POST",{action:"event",event_type:$("mcEventType").value,minute:$("mcEventMinute").value,description:$("mcEventDescription").value});$("mcEventDescription").value="";$("mcEventMinute").value="";status.textContent="Match update published.";await loadMatchCentreAdmin()}
+  catch(error){status.textContent=error.message||"Could not publish this update."}finally{button.disabled=false}
+ });
+ $("mcClearButton")?.addEventListener("click",async()=>{
+  if(!confirm("Remove the featured match and its commentary from the public Matchday Centre?"))return;
+  const button=$("mcClearButton");button.disabled=true;status.textContent="Removing featured match…";
+  try{await api("DELETE",{action:"clear"});status.textContent="Featured match removed.";await loadMatchCentreAdmin()}
+  catch(error){status.textContent=error.message||"Could not remove featured match."}finally{button.disabled=false}
+ });
+ window.loadMatchCentreAdmin=loadMatchCentreAdmin;
+})();
+
 let adminSessionReady = false;
 
 async function checkAdminSession() {
@@ -3417,6 +3518,7 @@ async function checkAdminSession() {
     loadWeeklyRoundupStatus();
     loadReaderAccounts();
     toolsPanel.hidden = false;
+    if(window.loadMatchCentreAdmin) window.loadMatchCentreAdmin();
     if(mobileNavToggle) mobileNavToggle.hidden = false;
     if(mobileAdminNav) mobileAdminNav.hidden = false;
     status.textContent =
