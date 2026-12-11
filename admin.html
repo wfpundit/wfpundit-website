@@ -3454,7 +3454,7 @@ $("disableVisitorPushButton")?.addEventListener("click",disableVisitorPush);
  form.addEventListener("submit",async e=>{
   e.preventDefault();const button=$("mcSaveButton");button.disabled=true;status.textContent="Saving featured match…";
   try{
-   const data={action:"save",competition:$("mcCompetition").value,venue:$("mcVenue").value,home_team:$("mcHome").value,away_team:$("mcAway").value,home_score:$("mcHomeScore").value,away_score:$("mcAwayScore").value,minute:$("mcMinute").value,status:$("mcStatus").value,kickoff_at:$("mcKickoff").value};
+   const data={action:"save",competition:$("mcCompetition").value,venue:$("mcVenue").value,home_team:$("mcHome").value,away_team:$("mcAway").value,home_score:$("mcHomeScore").value,away_score:$("mcAwayScore").value,minute:$("mcMinute").value,status:$("mcStatus").value,kickoff_at:$("mcKickoff").value?new Date($("mcKickoff").value).toISOString():""};
    await api("POST",data);status.textContent="Featured match saved and published.";await loadMatchCentreAdmin();
   }catch(error){status.textContent=error.message||"Could not save featured match."}finally{button.disabled=false}
  });
