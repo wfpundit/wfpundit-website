@@ -3609,7 +3609,7 @@ $("clearFeaturedPhotoButton").addEventListener("click", () => {
 
 $("uploadButton").addEventListener("click", () => {
   if (pendingPhotoFile) {
-    uploadSelectedPhoto(pendingPhotoFile, $("uploadButton"), localPhotoPreviewUrl);
+    uploadSelectedPhoto(pendingPhotoFile, $("uploadButton"), localPhotoPreviewUrl).catch(() => {});
     return;
   }
   $("photo").click();
@@ -3665,7 +3665,16 @@ $("watermarkRemoteButton").addEventListener("click", async () => {
   }
 });
 
-async function uploadSelectedPhoto(sourceFile = $("photo").files[0], actionButton = $("uploadButton"), localPreviewUrl = localPhotoPreviewUrl) {
+let featuredPhotoUploadPromise = null;
+
+function uploadSelectedPhoto(sourceFile = $("photo").files[0], actionButton = $("uploadButton"), localPreviewUrl = localPhotoPreviewUrl) {
+  if (featuredPhotoUploadPromise) return featuredPhotoUploadPromise;
+  featuredPhotoUploadPromise = performFeaturedPhotoUpload(sourceFile, actionButton, localPreviewUrl)
+    .finally(() => { featuredPhotoUploadPromise = null; });
+  return featuredPhotoUploadPromise;
+}
+
+async function performFeaturedPhotoUpload(sourceFile = $("photo").files[0], actionButton = $("uploadButton"), localPreviewUrl = localPhotoPreviewUrl) {
   if (!adminSessionReady) {
     showMessage("Administrator access is required.", true);
     return;
@@ -3717,6 +3726,7 @@ async function uploadSelectedPhoto(sourceFile = $("photo").files[0], actionButto
 
   } catch (error) {
     showMessage(error.message, true);
+    throw error;
 
   } finally {
     button.disabled = false;
@@ -3918,6 +3928,25 @@ form.addEventListener("submit", async event => {
 
   if (!adminSessionReady) {
     showMessage("Administrator access is required.", true);
+    return;
+  }
+
+  // If a featured photo is selected, finish its R2 upload before building
+  // the article payload. This lets editors publish from the selected file
+  // without needing to copy or manually enter an image URL.
+  try {
+    if (featuredPhotoUploadPromise) await featuredPhotoUploadPromise;
+    else if (pendingPhotoFile) {
+      await uploadSelectedPhoto(pendingPhotoFile, $("uploadButton"), localPhotoPreviewUrl);
+    }
+    if (pendingPhotoFile) {
+      throw new Error("The featured photo has not finished uploading. Please try again.");
+    }
+    if ($("photo").files.length && !$("imageUrl").value.trim()) {
+      throw new Error("The selected featured photo could not be attached. Please upload it again.");
+    }
+  } catch (photoError) {
+    showMessage(photoError.message || "The featured photo could not be uploaded.", true);
     return;
   }
 
