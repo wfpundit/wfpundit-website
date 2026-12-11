@@ -3533,6 +3533,8 @@ $("disableVisitorPushButton")?.addEventListener("click",disableVisitorPush);
  $("mcQuickAwayGoal")?.addEventListener("click",()=>quickPost({action:"quick_event",event_type:"goal",team:"away",player:$("mcQuickAwayPlayer").value,minute:quickMinute()},"Confirm goal for "+($("mcAway").value||"away team")+"? This adds one to the away score."));
  document.querySelectorAll("[data-quick-event]").forEach(button=>button.addEventListener("click",()=>{
   const type=button.dataset.quickEvent,team=$("mcQuickCardTeam").value,player=$("mcQuickCardPlayer").value,playerOff=$("mcQuickPlayerOff").value;
+  if(!player){status.textContent="Choose a player from the saved squad first.";return;}
+  if(type==="substitution"&&(!playerOff||playerOff===player)){status.textContent="Choose a different player coming off.";return;}
   const label=type==="yellow_card"?"yellow card":type==="red_card"?"red card":"substitution";
   quickPost({action:"quick_event",event_type:type,team,player,player_off:playerOff,minute:quickMinute()},"Confirm "+label+" for "+(player||"the selected player")+"?");
  }));
@@ -3542,7 +3544,7 @@ $("disableVisitorPushButton")?.addEventListener("click",disableVisitorPush);
  }));
  $("mcMinutePlusOne")?.addEventListener("click",()=>adjustMinute(1));
  $("mcMinutePlusFive")?.addEventListener("click",()=>adjustMinute(5));
- function adjustMinute(amount){const field=$("mcQuickMinute"),m=field.value.match(/^(\d+)(?:\+(\d+))?$/);if(!m){status.textContent="Enter a numeric match minute first (for example 67).";return;}field.value=m[1]+" "+(Number(m[2]||0)+amount);if(!m[2])field.value=String(Number(m[1])+amount);}
+ function adjustMinute(amount){const field=$("mcQuickMinute"),m=field.value.trim().match(/^(\d+)(?:\+(\d+))?$/);if(!m){status.textContent="Enter a numeric match minute first (for example 67 or 90+4).";return;}field.value=m[2]!==undefined?m[1]+"+"+(Number(m[2])+amount):String(Number(m[1])+amount);}
  $("mcUndoQuick")?.addEventListener("click",async()=>{
   if(!confirm("Undo the latest quick goal, card or substitution?"))return;
   const button=$("mcUndoQuick");button.disabled=true;status.textContent="Undoing last quick update…";
