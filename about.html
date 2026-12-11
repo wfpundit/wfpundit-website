@@ -39,7 +39,7 @@ main{padding-bottom:80px}.manifesto{display:grid;grid-template-columns:.55fr 1.4
 .team-photo.female .silhouette:after{border-radius:48% 48% 8% 8% / 65% 65% 8% 8%;clip-path:polygon(31% 0,69% 0,100% 100%,0 100%)}
 .team-photo.male .silhouette:before{border-radius:48% 48% 40% 40%;box-shadow:0 0 0 8px #ffffff0a,0 -8px 0 2px #8fa9c1}
 .team-photo.male .silhouette:after{background:linear-gradient(135deg,#c5d4e3,#718ba5)}
-.team-photo .photo-label{position:absolute;left:0;right:0;bottom:18px;text-align:center;color:#d6e5f5;font-size:8px;font-weight:950;letter-spacing:.16em;text-transform:uppercase}
+
 .team-copy{align-self:center;padding:25px 24px}
 .team-role{display:block;margin-bottom:12px;color:var(--gold);font-size:9px;font-weight:950;letter-spacing:.13em;line-height:1.5;text-transform:uppercase}
 .team-copy h3{margin:0 0 12px;font-family:Georgia,serif;font-size:clamp(23px,2.2vw,30px);font-weight:500;line-height:1.08;letter-spacing:-.03em}
@@ -50,7 +50,7 @@ body.light-mode .team-photo .silhouette:before{background:linear-gradient(135deg
 body.light-mode .team-photo.female .silhouette:before{box-shadow:0 0 0 8px #203b5610,-8px -2px 0 5px #526d89,8px -2px 0 5px #526d89,0 13px 0 8px #526d89}
 body.light-mode .team-photo.male .silhouette:before{box-shadow:0 0 0 8px #203b5610,0 -8px 0 2px #526d89}
 body.light-mode .team-photo .silhouette:after{background:linear-gradient(135deg,#526d89,#294763)}
-body.light-mode .team-photo .photo-label{color:#233e59}
+body.light-mode 
 @media(max-width:900px){.team-grid{grid-template-columns:1fr}.team-card{max-width:720px}}
 @media(max-width:520px){.editorial-team{padding:58px 0 0}.team-card{grid-template-columns:116px 1fr;min-height:230px}.team-photo{min-height:230px}.team-photo .silhouette{transform:scale(.82)}.team-copy{padding:19px 16px}.team-copy h3{font-size:23px}.team-copy p{font-size:11px}}
 
@@ -96,7 +96,7 @@ body.light-mode{color-scheme:light;--ink:#17283d;--muted:#52677f;--bg:#f2f5f9;--
   </div>
   <div class="team-grid">
     <article class="team-card">
-      <div class="team-photo female" role="img" aria-label="Female portrait placeholder for Laura Vance"><span class="silhouette" aria-hidden="true"></span><span class="photo-label">Portrait coming soon</span></div>
+      <div class="team-photo female" role="img" aria-label="Female portrait placeholder for Laura Vance"><span class="silhouette" aria-hidden="true"></span></div>
       <div class="team-copy">
         <span class="team-role">Senior Women's Football Writer</span>
         <h3>Laura Vance</h3>
