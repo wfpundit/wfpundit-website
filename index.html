@@ -38,6 +38,9 @@
 --max:1400px
 }
 html{scroll-behavior:smooth}
+/* Keep direct homepage section links clear of the sticky navigation. */
+#latest,#matchday,#newsletter,#contact{scroll-margin-top:96px}
+@media(max-width:700px){#latest,#matchday,#newsletter,#contact{scroll-margin-top:84px}}
 html,body{
   width:100%;
   max-width:100%;
