@@ -829,79 +829,18 @@ body.light-mode .article-back-top{background:#2869b3;border-color:#2869b3;color:
 @media(max-width:640px){.article-reading-meta{margin:-5px 0 15px;font-size:10px}.article-toc{margin-top:15px}.article-toc summary{min-height:42px;padding:10px 12px}.article-back-top{right:12px;bottom:14px;min-height:39px;padding:8px 12px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.article-back-top{transition:none}}
 
-
-/* WF PUNDIT SHARED EDITORIAL HEADER */
-.wf-shared-header{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:12px max(18px,calc((100% - 1180px)/2));background:rgba(11,18,32,.97);border-bottom:1px solid #2a405b;backdrop-filter:blur(16px);box-shadow:0 8px 24px rgba(0,0,0,.12)}
-.wf-shared-brand{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;color:#fff;font-size:21px;font-weight:1000;letter-spacing:-1.2px;white-space:nowrap}
-.wf-shared-verified{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#1689ff;color:#fff;font-size:11px;font-weight:950}
-.wf-shared-nav{display:flex;align-items:center;gap:clamp(10px,1.7vw,22px);font-size:10px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:#cbd7e5}
-.wf-shared-nav a{padding:9px 0;white-space:nowrap}
-.wf-shared-nav a:hover{color:#a9d3ff}
-.wf-shared-tools{display:flex;align-items:center;gap:8px;flex:0 0 auto}
-.wf-shared-home,.wf-shared-theme,.wf-shared-menu,.wf-shared-account a,.wf-shared-logout{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:39px;padding:0 12px;border:1px solid #54708e;border-radius:999px;background:#14263c;color:#eef6ff;font-size:10px;font-weight:900;letter-spacing:.04em;white-space:nowrap}
-.wf-shared-home{background:linear-gradient(135deg,#e3bd79,#c79a50);border-color:#e3bd79;color:#15243a}
-.wf-shared-theme{gap:7px}
-.wf-shared-account{display:flex;align-items:center;gap:7px}
-.wf-shared-account a:last-child{background:linear-gradient(135deg,#438bd9,#2864a8);border-color:#438bd9}
-.wf-shared-greeting{display:inline-flex;align-items:center;gap:6px;color:#eaf4ff;font-size:11px;font-weight:900;white-space:nowrap}
-.wf-shared-greeting .wave{display:inline-block;transform-origin:70% 70%;animation:wfHeaderWave 1.8s ease-in-out infinite}
-@keyframes wfHeaderWave{0%,60%,100%{transform:rotate(0)}10%,30%,50%{transform:rotate(14deg)}20%,40%{transform:rotate(-8deg)}}
-.wf-shared-logout{background:transparent;cursor:pointer}
-.wf-shared-menu{display:none;border-radius:9px;font-size:19px;padding:0 12px;cursor:pointer}
-body.light-mode .wf-shared-header{background:rgba(245,248,252,.97);border-bottom-color:#d5dfeb}
-body.light-mode .wf-shared-brand{color:#14243a}
-body.light-mode .wf-shared-nav{color:#344b65}
-body.light-mode .wf-shared-nav a:hover{color:#176db5}
-body.light-mode .wf-shared-home{color:#15243a}
-body.light-mode .wf-shared-theme,body.light-mode .wf-shared-account a,body.light-mode .wf-shared-logout{background:#fff;color:#24415c;border-color:#aabbd0}
-body.light-mode .wf-shared-account a:last-child{background:#2869b3;color:#fff;border-color:#2869b3}
-body.light-mode .wf-shared-greeting{color:#1c3551}
-@media(max-width:900px){
- .wf-shared-header{flex-wrap:wrap;gap:10px;padding:10px 16px}
- .wf-shared-menu{display:inline-flex;order:0}
- .wf-shared-brand{order:1;margin-right:auto}
- .wf-shared-tools{order:2}
- .wf-shared-nav{display:none;order:3;flex:1 0 100%;align-items:stretch;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid #35516f;border-radius:12px;background:#101e30}
- .wf-shared-nav.open{display:flex}
- .wf-shared-nav a{padding:11px 8px;border-bottom:1px solid #ffffff12}
- .wf-shared-tools .wf-shared-home{display:none}
- .wf-shared-account{gap:5px}
- .wf-shared-account a{min-height:35px;padding:0 9px;font-size:9px}
- .wf-shared-greeting{font-size:10px}
- .wf-shared-theme{min-height:35px;padding:0 9px;font-size:9px}
-}
-@media(max-width:520px){
- .wf-shared-header{padding:9px 11px}
- .wf-shared-brand{font-size:18px}
- .wf-shared-theme{width:36px;padding:0;font-size:0}
- .wf-shared-theme .wf-theme-icon{font-size:15px}
- .wf-shared-greeting{max-width:116px;overflow:hidden;text-overflow:ellipsis}
- .wf-shared-account a{padding:0 7px;font-size:8px}
- .wf-shared-menu{min-height:35px;padding:0 10px}
-}
-[hidden]{display:none!important}
-
 </style>
 </head>
 
 <body>
-
-<header class="wf-shared-header">
-  <a class="wf-shared-brand" href="/" aria-label="WF Pundit home">wf_pundit <span class="wf-shared-verified" aria-label="Verified">✓</span></a>
-      <button class="wf-shared-menu" id="articleMenuButton" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="articleSiteLinks">☰</button>
-<nav class="wf-shared-nav" id="articleSiteLinks" aria-label="Main navigation">
-    <a href="/">Home</a><a href="/#latest">Latest news</a><a href="/#matchday">Matchday</a><a href="/about.html">About</a><a href="/#newsletter">Newsletter</a><a href="/#contact">Contact</a>
-  </nav>
-  <div class="wf-shared-tools">
-    <a class="wf-shared-home" href="/" aria-label="Return to homepage">← <span>Home</span></a>
-    <div class="wf-shared-account" id="articleHeaderAuth">
-      <a href="/account.html?mode=login">LOG IN</a><a href="/account.html?mode=register">SIGN UP</a>
-    </div>
-    <div class="wf-shared-account" id="articleHeaderUser" hidden>
-      <span class="wf-shared-greeting">Welcome, <span id="articleHeaderFirstName"></span> <span class="wave" aria-hidden="true">👋</span></span>
-      <a href="/account.html">MY ACCOUNT</a><button class="wf-shared-logout" id="articleHeaderLogout" type="button">LOG OUT</button>
-    </div>
-    <button class="wf-shared-theme" id="themeToggle" type="button" aria-label="Switch to light mode"><span class="wf-theme-icon" id="articleThemeIcon">☀</span><span id="articleThemeLabel">Light mode</span></button>
+<header class="site-header">
+  <a class="brand" href="/">WF <span>PUNDIT</span></a>
+  <div class="header-actions">
+    <a class="back-link" href="/">← HOME</a>
+    <button class="theme-toggle" id="themeToggle" type="button">☀️ Light Mode</button>
+  </div>
+  <div class="article-reading-progress" id="articleReadingProgress" role="progressbar" aria-label="Article reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <span id="articleReadingProgressFill"></span>
   </div>
 </header>
 
@@ -1144,64 +1083,13 @@ const modalRegisterLink = document.getElementById("modalRegisterLink");
 const closeLoginModalButton = document.getElementById("closeLoginModal");
 
 let currentUser = null;
-const articleMenuButton=document.getElementById("articleMenuButton");
-const articleSiteLinks=document.getElementById("articleSiteLinks");
-const articleHeaderLogout=document.getElementById("articleHeaderLogout");
-const articleHeaderReturnTo=encodeURIComponent(window.location.pathname+window.location.search+window.location.hash);
-document.querySelectorAll("#articleHeaderAuth a").forEach(link=>{
- const mode=link.href.includes("register")?"register":"login";
- link.href="/account.html?mode="+mode+"&returnTo="+articleHeaderReturnTo;
-});
-if(articleHeaderLogout)articleHeaderLogout.addEventListener("click",async()=>{
- articleHeaderLogout.disabled=true;
- articleHeaderLogout.textContent="SIGNING OUT…";
- try{
-  const response=await fetch("/api/logout",{method:"POST",credentials:"same-origin"});
-  const result=await response.json().catch(()=>({}));
-  if(!response.ok||!result.success)throw new Error(result.error||"Unable to log out.");
-  currentUser=null;
-  updateArticleHeaderSession();
-  await checkLogin();
- }catch(error){
-  articleHeaderLogout.disabled=false;
-  articleHeaderLogout.textContent="LOG OUT";
-  alert(error.message||"Unable to log out.");
- }
-});
-if(articleMenuButton&&articleSiteLinks){
- articleMenuButton.addEventListener("click",()=>{
-  const open=articleSiteLinks.classList.toggle("open");
-  articleMenuButton.setAttribute("aria-expanded",String(open));
-  articleMenuButton.setAttribute("aria-label",open?"Close navigation menu":"Open navigation menu");
-  articleMenuButton.textContent=open?"✕":"☰";
- });
- articleSiteLinks.querySelectorAll("a").forEach(link=>link.addEventListener("click",()=>{
-  articleSiteLinks.classList.remove("open");
-  articleMenuButton.setAttribute("aria-expanded","false");
-  articleMenuButton.textContent="☰";
- }));
-}
-function updateArticleHeaderSession(){
- const auth=document.getElementById("articleHeaderAuth");
- const userPanel=document.getElementById("articleHeaderUser");
- const firstName=document.getElementById("articleHeaderFirstName");
- if(!auth||!userPanel)return;
- const displayName=String(currentUser?.displayName||currentUser?.name||currentUser?.firstName||"Reader").trim();
- const first=displayName.split(/\s+/)[0]||"Reader";
- auth.hidden=!!currentUser;
- userPanel.hidden=!currentUser;
- if(firstName)firstName.textContent=first;
-}
 
 function applyTheme(theme) {
   document.body.classList.toggle("light-mode", theme === "light");
 
   if (themeToggle) {
-    const icon=document.getElementById("articleThemeIcon");
-    const label=document.getElementById("articleThemeLabel");
-    if(icon) icon.textContent=theme==="light"?"☾":"☀";
-    if(label) label.textContent=theme==="light"?"Dark mode":"Light mode";
-    themeToggle.setAttribute("aria-label",theme==="light"?"Switch to dark mode":"Switch to light mode");
+    themeToggle.textContent =
+      theme === "light" ? "🌙 Dark Mode" : "☀️ Light Mode";
   }
 
   try {
@@ -1649,7 +1537,6 @@ async function checkLogin() {
     currentUser = null;
   }
 
-  updateArticleHeaderSession();
   if (currentUser) {
     commentLoginPrompt.hidden = true;
     commentForm.hidden = false;
