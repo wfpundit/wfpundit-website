@@ -33,7 +33,7 @@ function bytesToBase64Url(bytes) {
 async function encryptToken(value, encodedKey) {
   const keyBytes = base64UrlToBytes(encodedKey);
   if (keyBytes.length !== 32) throw new Error("Invalid encryption key configuration.");
-  const key = await crypto.subtle.importKey("raw", keyBytes, "AES-GCM", false, ["encrypt"]);
+  const key = await crypto.subtle.importKey("raw", keyBytes, { name: "AES-GCM" }, false, ["encrypt"]);
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const encrypted = await crypto.subtle.encrypt(
     { name: "AES-GCM", iv },
@@ -43,37 +43,13 @@ async function encryptToken(value, encodedKey) {
   return bytesToBase64Url(iv) + "." + bytesToBase64Url(new Uint8Array(encrypted));
 }
 
-function htmlPage(title, message, status = 200) {
-  const safeTitle = String(title).replace(/[&<>"]/g, "");
-  const safeMessage = String(message).replace(/[&<>"]/g, "");
-  return new Response(
-    "<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>" +
-    safeTitle +
-    " | WF Pundit</title><body style=\"font:16px system-ui;max-width:560px;margin:12vh auto;padding:24px;line-height:1.6\"><h1>" +
-    safeTitle +
-    "</h1><p>" +
-    safeMessage +
-    "</p></body></html>",
-    {
-      status,
-      headers: {
-        "Content-Type": "text/html; charset=utf-8",
-        "Cache-Control": "no-store",
-        "X-Content-Type-Options": "nosniff",
-        "Referrer-Policy": "no-referrer",
-        "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'"
-      }
-    }
-  );
-}
-
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
   const code = url.searchParams.get("code");
   const returnedState = url.searchParams.get("state");
   const oauthError = url.searchParams.get("error");
 
-  // Safe availability check: opening this URL directly should not trigger OAuth.
+  // A direct browser visit is a safe availability check, not an OAuth attempt.
   if (!code && !returnedState && !oauthError) {
     return json({
       success: true,
@@ -84,8 +60,15 @@ export async function onRequestGet({ request, env }) {
   }
 
   if (oauthError) {
-    return htmlPage("Connection not completed", "MyHappr authorisation was cancelled or declined. No connection was saved.", 400)
-      .withHeaders ? htmlPage("Connection not completed", "MyHappr authorisation was cancelled or declined. No connection was saved.", 400) : new Response("Connection not completed. No connection was saved.", { status: 400, headers: { "Content-Type": "text/plain; charset=utf-8", "Set-Cookie": clearStateCookie(), "Cache-Control": "no-store" } });
+    return new Response("MyHappr authorisation was cancelled or declined. No connection was saved.", {
+      status: 400,
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Set-Cookie": clearStateCookie(),
+        "Cache-Control": "no-store",
+        "Referrer-Policy": "no-referrer"
+      }
+    });
   }
 
   const cookieState = readCookie(request, "wf_myhappr_oauth_state");
