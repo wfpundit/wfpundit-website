@@ -34,8 +34,13 @@ export async function onRequestGet({ request, env }) {
   authorize.searchParams.set("scope", SCOPES.join(" "));
   authorize.searchParams.set("state", state);
 
-  return Response.redirect(authorize.toString(), 302, {
-    "Set-Cookie": "wf_myhappr_oauth_state=" + state + "; Path=/api/myhappr; HttpOnly; Secure; SameSite=Lax; Max-Age=600",
-    "Cache-Control": "no-store"
+  return new Response(null, {
+    status: 302,
+    headers: {
+      "Location": authorize.toString(),
+      "Set-Cookie": "wf_myhappr_oauth_state=" + state + "; Path=/api/myhappr; HttpOnly; Secure; SameSite=Lax; Max-Age=600",
+      "Cache-Control": "no-store",
+      "Referrer-Policy": "no-referrer"
+    }
   });
 }
