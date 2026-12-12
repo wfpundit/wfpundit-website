@@ -534,6 +534,170 @@ body.light-mode .hero-actions .btn.ghost:hover{
  border-color:#6f91b4!important;
 }
 </style>
+
+<style id="wfp-blue-love-note-support">
+/* Blue Love Note support experience: warm, editorial and restrained. */
+.support.wfp-support{
+  display:block!important;
+  grid-template-columns:none!important;
+  gap:0!important;
+  margin-top:78px!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+}
+.wfp-note-card{
+  width:100%;
+  max-width:900px;
+  margin:0 auto;
+  padding:clamp(28px,5vw,54px);
+  border:1px solid #d5e3f4;
+  border-radius:20px;
+  background:linear-gradient(155deg,#f7faff 0%,#edf4fd 58%,#e6f0fc 100%);
+  color:#17385f;
+  text-align:center;
+  box-shadow:0 24px 60px rgba(3,18,38,.16),inset 0 1px 0 rgba(255,255,255,.9);
+}
+.wfp-note-mark{
+  display:grid;
+  place-items:center;
+  width:48px;
+  height:48px;
+  margin:0 auto 17px;
+  border:1px solid #c8dbf2;
+  border-radius:50%;
+  background:#e6f0fc;
+  color:#3979c5;
+  font-size:21px;
+  box-shadow:0 0 0 6px rgba(70,127,194,.07);
+}
+.wfp-note-kicker{
+  color:#4778b5;
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+}
+.wfp-note-card h2{
+  max-width:700px;
+  margin:12px auto 14px;
+  color:#17385f;
+  font-family:Georgia,"Times New Roman",serif;
+  font-size:clamp(34px,5vw,54px);
+  font-weight:600;
+  line-height:1.06;
+  letter-spacing:-.045em;
+  text-transform:none;
+}
+.wfp-note-intro{
+  max-width:640px;
+  margin:0 auto 25px!important;
+  color:#536b88!important;
+  font-size:15px!important;
+  line-height:1.8!important;
+}
+.wfp-note-letter{
+  max-width:700px;
+  margin:0 auto 25px;
+  padding:clamp(20px,3vw,30px);
+  border:1px solid #dce7f4;
+  border-radius:13px;
+  background:rgba(255,255,255,.9);
+  color:#425b78;
+  text-align:left;
+  box-shadow:0 10px 28px rgba(35,70,110,.06);
+}
+.wfp-note-letter>strong{
+  display:block;
+  margin-bottom:10px;
+  color:#254c7b;
+  font-family:Georgia,"Times New Roman",serif;
+  font-size:19px;
+  font-weight:600;
+}
+.wfp-note-letter p{
+  margin:0 0 12px!important;
+  color:#536b88!important;
+  font-size:13px!important;
+  line-height:1.8!important;
+}
+.wfp-note-letter p.wfp-note-thanks{
+  margin:14px 0 0!important;
+  color:#285b98!important;
+  font-family:Georgia,"Times New Roman",serif;
+  font-size:16px!important;
+  font-weight:600;
+  text-align:right;
+}
+.wfp-note-thanks span{color:#3979c5;margin-left:3px}
+.wfp-support-button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:11px;
+  min-width:250px;
+  min-height:54px;
+  padding:0 25px;
+  border:1px solid #2f70c5;
+  border-radius:12px;
+  background:linear-gradient(135deg,#4389df 0%,#2867b6 100%);
+  color:#fff;
+  font:850 12px/1.2 Inter,ui-sans-serif,system-ui,sans-serif;
+  letter-spacing:.09em;
+  text-transform:uppercase;
+  cursor:pointer;
+  box-shadow:0 10px 22px rgba(38,103,182,.23),inset 0 1px 0 rgba(255,255,255,.2);
+  transition:transform .2s ease,box-shadow .2s ease,filter .2s ease;
+}
+.wfp-support-button:hover{
+  transform:translateY(-2px);
+  filter:brightness(1.04);
+  box-shadow:0 15px 28px rgba(38,103,182,.3),inset 0 1px 0 rgba(255,255,255,.2);
+}
+.wfp-support-button:active{transform:translateY(0)}
+.wfp-support-button:focus-visible{outline:3px solid #75aef0;outline-offset:4px}
+.wfp-support-button-heart{font-size:16px;line-height:1}
+.wfp-support-button-arrow{font-size:17px;line-height:1}
+.wfp-myhapp r-note{display:none}
+#wfpMyHapprNote{
+  margin:12px 0 0!important;
+  color:#7288a2!important;
+  font-size:11px!important;
+  line-height:1.6!important;
+}
+.wfp-support-secondary{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:10px 26px;
+  max-width:900px;
+  margin:20px auto 0;
+}
+.wfp-support-secondary a{
+  color:#b9d7f5;
+  font-size:11px;
+  font-weight:750;
+  text-decoration:none;
+  text-underline-offset:4px;
+}
+.wfp-support-secondary a:hover{text-decoration:underline;color:#fff}
+body.light-mode .wfp-support-secondary a{color:#2d6095}
+body.light-mode .wfp-support-secondary a:hover{color:#17385f}
+@media(max-width:700px){
+  .support.wfp-support{margin-top:58px!important}
+  .wfp-note-card{padding:29px 19px;border-radius:16px}
+  .wfp-note-card h2{font-size:clamp(32px,9vw,43px)}
+  .wfp-note-intro{font-size:14px!important}
+  .wfp-note-letter{padding:20px 17px}
+  .wfp-note-letter p{font-size:12px!important}
+  .wfp-support-button{width:100%;min-width:0;min-height:52px}
+  .wfp-support-secondary{display:grid;grid-template-columns:1fr;gap:12px;text-align:center}
+}
+@media(prefers-reduced-motion:reduce){
+  .wfp-support-button{transition:none}
+}
+</style>
+
 </head>
 <body>
 <header id="top"><div class="wrap nav">
@@ -570,28 +734,46 @@ body.light-mode .hero-actions .btn.ghost:hover{
   </div>
 </section>
 
-<section class="support" id="support" aria-labelledby="supportTitle">
-  <div class="support-main">
-    <div class="kicker">Be part of the journey</div>
-    <h2 id="supportTitle">A stronger platform starts with people who care.</h2>
-    <p>Independent platforms grow through readers who believe the work matters. Your support can help WF Pundit reach more fans, improve the range and quality of its coverage and create room for more women's football stories.</p>
-    <p>Read and share our work, subscribe to the newsletter, send story tips and feedback, or contact us if you would like to contribute your skills or explore a suitable collaboration. Every genuine show of support helps shape what this platform can become.</p>
-  </div>
-  <aside class="support-panel">
-    <h3>Ways to back the newsroom</h3>
-    <a class="support-link" href="/#latest">Read and share our stories <span aria-hidden="true">↗</span></a>
-    <a class="support-link" href="/#newsletter">Join the newsletter <span aria-hidden="true">↗</span></a>
-    <a class="support-link" href="mailto:support@wfpundit.uk?subject=Story%20tip%20or%20feedback">Send a story tip or feedback <span aria-hidden="true">↗</span></a>
-    <a class="support-link" href="mailto:support@wfpundit.uk?subject=Contributing%20or%20collaboration%20enquiry">Explore contributing or collaborating <span aria-hidden="true">↗</span></a>
-  </aside>
+<section class="support wfp-support" id="support" aria-labelledby="supportTitle">
+  <div class="wfp-note-card">
+    <div class="wfp-note-mark" aria-hidden="true">♥</div>
+    <div class="wfp-note-kicker">A NOTE TO OUR READERS</div>
+    <h2 id="supportTitle">A little love for the game.</h2>
+    <p class="wfp-note-intro">Women's football gives us moments worth remembering. Help us keep telling the stories that make this game special.</p>
 
-  <div class="support-actions" aria-label="Ways to support WF Pundit">
-    <!-- Change this temporary email destination to /donate.html when the dedicated donation page is ready. -->
-    <a class="btn gold" href="mailto:support@wfpundit.uk?subject=Supporting%20WF%20Pundit">Support WF Pundit <span aria-hidden="true">↗</span></a>
-    <a class="btn ghost" href="mailto:support@wfpundit.uk?subject=Contributing%20or%20collaboration%20enquiry">Collaborate with us <span aria-hidden="true">↗</span></a>
-    <a class="btn" href="/#newsletter">Join the newsletter <span aria-hidden="true">↗</span></a>
+    <div class="wfp-note-letter">
+      <strong>Dear women's football fans,</strong>
+      <p>WF Pundit is committed to thoughtful, independent coverage of the players, clubs and stories shaping the women's game. Your contribution helps us continue that work and reach more supporters.</p>
+      <p class="wfp-note-thanks">Thank you for being part of our story. <span aria-hidden="true">♥</span></p>
+    </div>
+
+    <button
+      type="button"
+      class="wfp-support-button"
+      data-myhappr-username="wfpundit"
+      data-color="#3B82F6"
+      data-button-color="#3B82F6"
+      data-text-color="#FFFFFF"
+      data-radius="12px"
+      data-text="Support WF Pundit"
+      data-title="Support WF Pundit"
+      data-theme="light"
+      data-card-bg="#FFFFFF"
+      data-card-text="#09090b"
+      aria-describedby="wfpMyHapprNote"
+    >
+      <span class="wfp-support-button-heart" aria-hidden="true">♥</span>
+      <span>Support WF Pundit</span>
+      <span class="wfp-support-button-arrow" aria-hidden="true">↗</span>
+    </button>
+    <p class="wfp-myhapp r-note" id="wfpMyHapprNote">Choose your contribution in the MyHappr window that opens.</p>
   </div>
-  <p class="support-note">A dedicated reader-support page is planned. Until it is ready, the support link connects you directly with our newsroom.</p>
+
+  <div class="wfp-support-secondary" aria-label="Other ways to support WF Pundit">
+    <a href="/#latest">Read and share our stories</a>
+    <a href="/#newsletter">Join the newsletter</a>
+    <a href="mailto:support@wfpundit.uk?subject=Story%20tip%20or%20collaboration">Contact the newsroom</a>
+  </div>
 </section>
 
 <section class="section editorial-team" id="editorial-team" aria-labelledby="teamTitle">
@@ -661,5 +843,6 @@ window.addEventListener('resize',updateBackToTop,{passive:true});
 updateBackToTop();
 document.getElementById('year').textContent=new Date().getFullYear();
 </script>
+<script src="https://myhappr.com/widget.js" defer></script>
 </body>
 </html>
