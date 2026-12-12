@@ -10,7 +10,7 @@ export async function onRequestGet({ request, env }) {
   if (!auth.ok) {
     return json({
       success: false,
-      connected: auth.status !== 409 || !auth.reauthorizationRequired,
+      connected: auth.status !== 409 && !auth.reauthorizationRequired,
       reauthorizationRequired: Boolean(auth.reauthorizationRequired),
       error: auth.error
     }, auth.status);
