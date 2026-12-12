@@ -2013,6 +2013,36 @@ body.light #articleLivePreview .article-content a{color:#245d9d}
   <p class="article-performance-note">Counting method: one view per browser for each article per day. Repeat refreshes, administrator visits and recognised bots are excluded. Article tracking starts when this feature goes live; older views cannot be reconstructed from the previous site-wide analytics.</p>
 </section>
 
+<section class="panel" id="myHapprPanel" aria-labelledby="myHapprHeading">
+  <div class="visitor-analytics-heading">
+    <div>
+      <div class="analytics-kicker">CREATOR SUPPORT · MYHAPPR</div>
+      <h2 id="myHapprHeading">MyHappr Contributions</h2>
+      <p class="muted">View your creator profile, recent contributions and account notifications. Access tokens renew securely when needed.</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="secondary" id="refreshMyHapprButton">REFRESH</button>
+      <a class="secondary" id="connectMyHapprButton" href="/api/myhappr/connect" style="display:inline-flex;align-items:center;text-decoration:none">RECONNECT</a>
+    </div>
+  </div>
+  <p class="muted" id="myHapprStatus" role="status" aria-live="polite">Checking MyHappr connection…</p>
+  <div class="reader-metrics-grid" aria-label="MyHappr overview">
+    <article class="reader-metric"><span>Creator</span><strong id="myHapprCreatorName" style="font-size:18px">—</strong><small id="myHapprCreatorHandle">MyHappr profile</small></article>
+    <article class="reader-metric"><span>Recent contributions</span><strong id="myHapprContributionCount">—</strong><small>Latest 20 transactions</small></article>
+    <article class="reader-metric"><span>Notifications</span><strong id="myHapprNotificationCount">—</strong><small>Latest 20 notifications</small></article>
+    <article class="reader-metric"><span>Account type</span><strong id="myHapprProStatus" style="font-size:18px">—</strong><small id="myHapprCreatorEmail">Creator account</small></article>
+  </div>
+  <div class="visitor-data-block" style="margin-top:14px">
+    <h3>Recent contributions</h3>
+    <div class="visitor-table-wrap"><table class="visitor-table"><thead><tr><th>Supporter</th><th>Amount</th><th>Message</th><th>Date</th></tr></thead><tbody id="myHapprTransactions"><tr><td colspan="4">Contribution history will appear here.</td></tr></tbody></table></div>
+  </div>
+  <div class="visitor-data-block" style="margin-top:14px">
+    <h3>Recent notifications</h3>
+    <div id="myHapprNotifications" class="article-performance-list"><div class="article-performance-empty">Notifications will appear here.</div></div>
+  </div>
+  <p class="visitor-privacy-note">This is a read-only integration. WF Pundit uses encrypted server-side OAuth tokens to retrieve information from MyHappr. It does not initiate payments, access payout controls or store payment-card details.</p>
+</section>
+
 <section class="panel" id="readerAccountsPanel" aria-labelledby="readerAccountsHeading">
   <div class="visitor-analytics-heading">
     <div>
@@ -5510,6 +5540,57 @@ $("toggleArticlePreview")?.addEventListener("click",()=>toggleArticlePreview());
 $("focusArticleEditor")?.addEventListener("click",()=>{$("content")?.focus();$("content")?.scrollIntoView({behavior:"smooth",block:"center"});});
 ["content","title","summary","kicker","author","imageUrl","featuredPhotoCredit","pullQuote","source","articleVideoUrl"].forEach(id=>$(id)?.addEventListener("input",updateArticleWritingPreview));
 updateArticleWritingPreview();
+
+async function loadMyHapprDashboard(){
+ const status=$("myHapprStatus"),button=$("refreshMyHapprButton");
+ if(!status)return;
+ if(button)button.disabled=true;
+ status.textContent="Securely checking the MyHappr connection…";
+ try{
+  const response=await fetch("/api/myhappr/dashboard",{method:"GET",credentials:"same-origin",cache:"no-store"});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||!result.success){
+   status.textContent=result.error||"Unable to load MyHappr information.";
+   if(result.reauthorizationRequired)status.textContent+=" Use RECONNECT to authorise WF Pundit again.";
+   return;
+  }
+  const profile=result.profile||{};
+  $("myHapprCreatorName").textContent=profile.display_name||profile.username||"Connected";
+  $("myHapprCreatorHandle").textContent=profile.username?"@"+profile.username:"MyHappr creator profile";
+  $("myHapprCreatorEmail").textContent=profile.email||"Email not provided";
+  $("myHapprProStatus").textContent=profile.is_pro_user?"Pro":"Standard";
+  $("myHapprContributionCount").textContent=(result.transactions||[]).length.toLocaleString("en-GB");
+  $("myHapprNotificationCount").textContent=(result.notifications||[]).length.toLocaleString("en-GB");
+  const tx=$("myHapprTransactions");tx.replaceChildren();
+  const transactions=Array.isArray(result.transactions)?result.transactions:[];
+  if(!transactions.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=4;td.textContent="No recent contributions were returned.";tr.appendChild(td);tx.appendChild(tr);}
+  transactions.forEach(item=>{
+   const tr=document.createElement("tr");
+   const cells=[
+    item.supporter_name||"Anonymous",
+    [item.amount,item.currency].filter(v=>v!==undefined&&v!==null&&String(v)!=="").join(" ")||"—",
+    item.message||"—",
+    item.created_at?new Date(item.created_at).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short",timeZone:"Europe/London"}):"—"
+   ];
+   cells.forEach(value=>{const td=document.createElement("td");td.textContent=String(value);tr.appendChild(td);});
+   tx.appendChild(tr);
+  });
+  const notices=$("myHapprNotifications");notices.replaceChildren();
+  const notifications=Array.isArray(result.notifications)?result.notifications:[];
+  if(!notifications.length){const empty=document.createElement("div");empty.className="article-performance-empty";empty.textContent="No recent notifications were returned.";notices.appendChild(empty);}
+  notifications.forEach(item=>{
+   const card=document.createElement("article");card.className="article-performance-row";
+   const title=document.createElement("strong");title.textContent=item.title||item.type||"MyHappr notification";
+   const message=document.createElement("p");message.textContent=item.message||"";
+   const date=document.createElement("small");date.textContent=item.created_at?new Date(item.created_at).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short",timeZone:"Europe/London"}):"";
+   card.append(title,message,date);notices.appendChild(card);
+  });
+  status.textContent="Connected · information updated just now"+(result.partialErrors?.length? " · Some information could not be loaded: "+result.partialErrors.join("; "):"");
+ }catch(error){status.textContent=error.message||"Unable to load MyHappr information.";}
+ finally{if(button)button.disabled=false;}
+}
+$("refreshMyHapprButton")?.addEventListener("click",loadMyHapprDashboard);
+if($("myHapprPanel"))loadMyHapprDashboard();
 
 /* BUTTON EVENTS */
 
