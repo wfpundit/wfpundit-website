@@ -22,7 +22,7 @@ function classifyBrowser(userAgent) {
 }
 
 function isLikelyBot(userAgent) {
-  return /bot\b|crawler|spider|headless|preview|lighthouse|pagespeed|uptimerobot|monitoring|slurp|facebookexternalhit|bingpreview|googleother|gptbot|claudebot|bytespider|semrushbot|ahrefsbot|dotbot|mj12bot|yandexbot|baiduspider|duckduckbot|applebot|twitterbot|linkedinbot|telegrambot|whatsapp/i.test(String(userAgent || ""));
+  return /bot\b|crawler|spider|headless|preview|lighthouse|pagespeed|uptimerobot|monitoring|slurp|facebookexternalhit|bingpreview|googleother|gptbot|claudebot|bytespider|semrushbot|ahrefsbot|dotbot|mj12bot|yandexbot|baiduspider|duckduckbot|applebot|twitterbot|linkedinbot|telegrambot|whatsapp|phantomjs|selenium|playwright|puppeteer|webdriver|scrapy|httpclient|python-requests|curl\/|wget\//i.test(String(userAgent || ""));
 }
 
 let pageViewsColumnReady;
@@ -71,6 +71,9 @@ export async function onRequestPost({ request, env }) {
     if (length > 2000) return json({ success: false, error: "Request is too large." }, 413);
     body = await request.json();
   } catch { return json({ success: false, error: "Invalid analytics request." }, 400); }
+
+  // Do not count browser automation even when it uses a normal-looking user agent.
+  if (body.automatedBrowser === true) return json({ success: true, ignored: true });
 
   const visitorId = String(body.visitorId || "");
   if (!/^[a-f0-9-]{36}$/i.test(visitorId)) return json({ success: false, error: "Invalid browser visitor identifier." }, 400);
