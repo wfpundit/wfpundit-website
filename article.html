@@ -838,7 +838,7 @@ body.light-mode .article-back-top{background:#2869b3;border-color:#2869b3;color:
 .article-top-links{display:flex;align-items:center;justify-content:flex-end;gap:clamp(13px,2vw,25px);font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#cbd7e5}
 .article-top-links a{padding:9px 0}.article-top-links a:hover{color:#a9d3ff}.article-top-links .article-auth-logout{padding:9px 0;border:0;background:transparent;color:inherit;font:inherit;font-size:inherit;font-weight:950;letter-spacing:inherit;text-align:left;text-transform:uppercase;cursor:pointer}.article-top-links .article-auth-logout:hover{color:#a9d3ff}.article-menu-divider,.article-top-links .article-section-link,.article-top-links .article-auth-link,.article-top-links .article-auth-logout{display:none}
 .article-top-tools{display:flex;align-items:center;gap:10px;flex:0 0 auto}
-.article-auth-stack{position:relative;top:7px;display:flex;flex:0 0 78px;width:78px;max-width:78px;min-width:78px;box-sizing:border-box;flex-direction:column;align-items:flex-end;justify-content:flex-start;gap:2px;overflow:hidden}
+.article-auth-stack{position:relative;top:0;display:flex;flex:0 0 78px;width:78px;max-width:78px;min-width:78px;box-sizing:border-box;flex-direction:column;align-items:flex-end;justify-content:flex-start;gap:2px;overflow:hidden}
 .article-auth-greeting{display:block;width:100%;max-width:100%;overflow:hidden;text-overflow:ellipsis;text-align:right;color:var(--text);font-size:9px;font-weight:800;line-height:1.1;white-space:nowrap;letter-spacing:0}
 .article-auth-greeting .article-wave{display:inline-block;margin-left:2px;transform-origin:70% 70%;animation:articleGreetingWave 1.8s ease-in-out infinite}
 @keyframes articleGreetingWave{0%,60%,100%{transform:rotate(0deg)}10%,30%,50%{transform:rotate(14deg)}20%,40%{transform:rotate(-8deg)}}
@@ -1607,7 +1607,11 @@ function updateArticleAuthNavigation(){
     }else{
       signedInMark.href=signInUrl;
       signedInMark.setAttribute("aria-label","Sign in");
-      signedInMark.textContent="SIGN IN";
+      signedInMark.replaceChildren();
+      const signInMark=document.createElement("span");
+      signInMark.setAttribute("aria-hidden","true");
+      signInMark.textContent="!";
+      signedInMark.append(signInMark,document.createTextNode(" SIGN IN"));
     }
   }
   if(authGreeting)authGreeting.hidden=!currentUser;
