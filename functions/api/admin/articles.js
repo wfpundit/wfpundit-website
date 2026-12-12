@@ -3,12 +3,57 @@ import { adminAuthorised } from "../_auth.js";
 
 const INDEXNOW_KEY = "71cd2b2d065449dc981247d39110c800";
 
-async function submitIndexNow(articleSlug) {
+async function ensureIndexNowState(env) {
+  await env.DB.prepare(`
+    CREATE TABLE IF NOT EXISTS wf_indexnow_state (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      cooldown_until INTEGER NOT NULL DEFAULT 0
+    )
+  `).run();
+  await env.DB.prepare(`
+    INSERT OR IGNORE INTO wf_indexnow_state (id, cooldown_until)
+    VALUES (1, 0)
+  `).run();
+}
+
+function indexNowRetryDelayMs(retryAfter, now = Date.now()) {
+  if (retryAfter) {
+    const seconds = Number(retryAfter);
+    if (Number.isFinite(seconds) && seconds > 0) {
+      return Math.ceil(seconds * 1000);
+    }
+    const retryDate = Date.parse(retryAfter);
+    if (Number.isFinite(retryDate) && retryDate > now) {
+      return retryDate - now;
+    }
+  }
+  // IndexNow's 429 guidance recommends a 15-minute pause without Retry-After.
+  return 15 * 60 * 1000;
+}
+
+async function submitIndexNow(articleSlug, env) {
   const articleUrl =
     "https://www.wfpundit.uk/article?slug=" +
     encodeURIComponent(articleSlug);
 
   try {
+    await ensureIndexNowState(env);
+    const now = Date.now();
+    const state = await env.DB.prepare(
+      "SELECT cooldown_until FROM wf_indexnow_state WHERE id = 1"
+    ).first();
+    const cooldownUntil = Number(state?.cooldown_until || 0);
+
+    if (cooldownUntil > now) {
+      return {
+        success: false,
+        skipped: true,
+        httpStatus: 429,
+        outcome: "rate_limit_cooldown",
+        retryAfterSeconds: Math.ceil((cooldownUntil - now) / 1000)
+      };
+    }
+
     const response = await fetch("https://api.indexnow.org/indexnow", {
       method: "POST",
       headers: {
@@ -22,6 +67,29 @@ async function submitIndexNow(articleSlug) {
         urlList: [articleUrl]
       })
     });
+
+    if (response.status === 429) {
+      const delayMs = indexNowRetryDelayMs(
+        response.headers.get("Retry-After"),
+        now
+      );
+      const nextAllowedAt = now + delayMs;
+      await env.DB.prepare(
+        "UPDATE wf_indexnow_state SET cooldown_until = MAX(cooldown_until, ?) WHERE id = 1"
+      ).bind(nextAllowedAt).run();
+
+      console.warn(
+        "WF Pundit IndexNow rate limited; submissions paused for",
+        Math.ceil(delayMs / 1000),
+        "seconds."
+      );
+      return {
+        success: false,
+        httpStatus: 429,
+        outcome: "rate_limited",
+        retryAfterSeconds: Math.ceil(delayMs / 1000)
+      };
+    }
 
     const diagnostic = {
       success: response.ok,
@@ -334,7 +402,7 @@ export async function onRequestPost({ request, env }) {
         category: data.category || "Women's Football",
         image_url: data.image_url || ""
       });
-      indexNow = await submitIndexNow(slug);
+      indexNow = await submitIndexNow(slug, env);
     }
 
     return json({
@@ -475,7 +543,7 @@ export async function onRequestPut({ request, env }) {
       const publicUrlChanged = String(existing.slug || "") !== slug;
 
       if (isNewlyPublished || publicUrlChanged) {
-        indexNow = await submitIndexNow(slug);
+        indexNow = await submitIndexNow(slug, env);
       } else {
         indexNow = {
           success: true,
