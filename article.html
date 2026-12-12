@@ -1596,7 +1596,7 @@ function updateArticleAuthNavigation(){
   if(authStack)authStack.hidden=!currentUser;
   if(signedInMark)signedInMark.hidden=!currentUser;
   if(authGreeting&&currentUser){
-    const fullName=String(currentUser.firstName||currentUser.first_name||currentUser.name||currentUser.fullName||currentUser.full_name||"").trim();
+    const fullName=String(currentUser.displayName||currentUser.display_name||currentUser.firstName||currentUser.first_name||currentUser.name||currentUser.fullName||currentUser.full_name||"").trim();
     const emailName=String(currentUser.email||"").split("@")[0].trim();
     const firstName=(fullName||emailName||"there").split(/[\s._-]+/)[0];
     const displayName=firstName.length>5?firstName.slice(0,5)+"..":firstName;
