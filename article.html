@@ -887,7 +887,7 @@ body.light-mode .article-top-links.open{background:#f7f9fc;border-bottom-color:#
       <button class="article-auth-logout" id="articleAuthLogout" type="button" hidden>Log out</button>
     </nav>
     <div class="article-top-tools">
-      <span class="article-auth-stack" id="articleAuthStack" hidden><span class="article-signed-in" id="articleSignedIn"><span aria-hidden="true">✓</span> SIGNED IN</span><span class="article-auth-greeting" id="articleAuthGreeting"></span></span>
+      <span class="article-auth-stack" id="articleAuthStack"><a class="article-signed-in" id="articleSignedIn" href="/account.html?mode=login" aria-label="Sign in">SIGN IN</a><span class="article-auth-greeting" id="articleAuthGreeting" hidden></span></span>
       <a class="article-home-return" href="/" aria-label="Return to WF Pundit home">← <span>Home</span></a>
       <button class="theme-toggle article-top-theme" id="themeToggle" type="button" aria-label="Switch to light mode" aria-pressed="false"><span class="article-theme-icon" id="articleThemeIcon" aria-hidden="true">☀</span><span class="article-theme-label" id="articleThemeLabel">Light mode</span></button>
       <button class="article-top-menu" id="articleMenuButton" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="articleSiteLinks">☰</button>
@@ -1588,13 +1588,29 @@ function updateArticleAuthNavigation(){
   const signedInMark=document.getElementById("articleSignedIn");
   const authStack=document.getElementById("articleAuthStack");
   const authGreeting=document.getElementById("articleAuthGreeting");
+  const signInUrl="/account.html?mode=login&returnTo="+encodeURIComponent(getReturnUrl());
   if(loginLink){
-    loginLink.href="/account.html?mode=login&returnTo="+encodeURIComponent(getReturnUrl());
+    loginLink.href=signInUrl;
     loginLink.hidden=Boolean(currentUser);
   }
   if(logoutButton)logoutButton.hidden=!currentUser;
-  if(authStack)authStack.hidden=!currentUser;
-  if(signedInMark)signedInMark.hidden=!currentUser;
+  if(authStack)authStack.hidden=false;
+  if(signedInMark){
+    if(currentUser){
+      signedInMark.removeAttribute("href");
+      signedInMark.setAttribute("aria-label","Signed in");
+      signedInMark.replaceChildren();
+      const check=document.createElement("span");
+      check.setAttribute("aria-hidden","true");
+      check.textContent="✓";
+      signedInMark.append(check,document.createTextNode(" SIGNED IN"));
+    }else{
+      signedInMark.href=signInUrl;
+      signedInMark.setAttribute("aria-label","Sign in");
+      signedInMark.textContent="SIGN IN";
+    }
+  }
+  if(authGreeting)authGreeting.hidden=!currentUser;
   if(authGreeting&&currentUser){
     const fullName=String(currentUser.displayName||currentUser.display_name||currentUser.firstName||currentUser.first_name||currentUser.name||currentUser.fullName||currentUser.full_name||"").trim();
     const emailName=String(currentUser.email||"").split("@")[0].trim();
