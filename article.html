@@ -846,6 +846,9 @@ body.light-mode .article-auth-greeting{color:#17283d}
 @media(prefers-reduced-motion:reduce){.article-auth-greeting .article-wave{animation:none}}
 .article-signed-in{display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:0 7px;border:1px solid #2e9d70;border-radius:999px;background:rgba(25,145,96,.14);color:#80e0b4;font-size:8px;font-weight:950;letter-spacing:.035em;white-space:nowrap}
 .article-signed-in span{display:grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#209b6b;color:#fff;font-size:10px;line-height:1}
+.article-sign-in-alert{animation:articleSignInPulse 1.5s ease-in-out infinite}
+@keyframes articleSignInPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(1.08)}}
+@media(prefers-reduced-motion:reduce){.article-sign-in-alert{animation:none}}
 .article-home-return{display:inline-flex!important;visibility:visible!important;opacity:1!important;align-items:center;justify-content:center;gap:7px;min-height:39px;padding:0 13px;border:1px solid #e3bd79;border-radius:999px;background:linear-gradient(135deg,#e3bd79,#c79a50);color:#15243a;font-size:10px;font-weight:950;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;flex:0 0 auto}
 .article-top-theme{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:39px;padding:0 13px;border:1px solid #54708e;border-radius:999px;background:#14263c;color:#eef6ff;font-size:10px;font-weight:900;letter-spacing:.04em;white-space:nowrap}
 .article-theme-icon{font-size:15px;line-height:1}
@@ -1609,6 +1612,7 @@ function updateArticleAuthNavigation(){
       signedInMark.setAttribute("aria-label","Sign in");
       signedInMark.replaceChildren();
       const signInMark=document.createElement("span");
+      signInMark.className="article-sign-in-alert";
       signInMark.setAttribute("aria-hidden","true");
       signInMark.textContent="!";
       signedInMark.append(signInMark,document.createTextNode(" SIGN IN"));
