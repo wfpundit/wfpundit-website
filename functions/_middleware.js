@@ -135,6 +135,17 @@ export async function onRequest({ request, env, next }) {
       if (lookupTimer) clearTimeout(lookupTimer);
 
         if (article) {
+          // Consolidate legacy ID-based article links onto the permanent slug URL.
+          // This keeps old shared links working while giving search engines one
+          // consistent address for the article across links, canonicals and sitemap.
+          const canonicalSlug = String(article.slug || "").trim();
+          const validCanonicalSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(canonicalSlug) && canonicalSlug.length <= 180;
+          if (hasValidId && !requestedSlug && validCanonicalSlug) {
+            const canonicalUrl = new URL("/article", "https://www.wfpundit.uk");
+            canonicalUrl.searchParams.set("slug", canonicalSlug);
+            return Response.redirect(canonicalUrl.toString(), 301);
+          }
+
           const response = await next();
           const contentType = response.headers.get("content-type") || "";
 
