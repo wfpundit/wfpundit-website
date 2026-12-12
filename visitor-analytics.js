@@ -65,6 +65,8 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           visitorId,
+          automatedBrowser: navigator.webdriver === true ||
+            Boolean(window.callPhantom || window._phantom || window.__nightmare),
           page: window.location.pathname,
           articleSlug: /^\/article(?:\.html)?\/?$/i.test(window.location.pathname)
             ? (new URLSearchParams(window.location.search).get("slug") || "")
