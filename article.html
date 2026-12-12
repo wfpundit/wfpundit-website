@@ -1599,8 +1599,9 @@ function updateArticleAuthNavigation(){
     const fullName=String(currentUser.firstName||currentUser.first_name||currentUser.name||currentUser.fullName||currentUser.full_name||"").trim();
     const emailName=String(currentUser.email||"").split("@")[0].trim();
     const firstName=(fullName||emailName||"there").split(/[\s._-]+/)[0];
+    const displayName=firstName.length>5?firstName.slice(0,5)+"..":firstName;
     authGreeting.replaceChildren();
-    authGreeting.append("Hello "+firstName);
+    authGreeting.append("Hello "+displayName);
     const wave=document.createElement("span");
     wave.className="article-wave";
     wave.setAttribute("aria-hidden","true");
