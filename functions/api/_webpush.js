@@ -94,7 +94,9 @@ export async function sendWebPush(subscription, payload, env) {
       "Authorization": authorization,
       "Content-Encoding": "aes128gcm",
       "Content-Type": "application/octet-stream",
-      "TTL": "60",
+      "TTL": String(Number.isFinite(Number(payload.ttl)) && Number(payload.ttl) > 0
+        ? Math.min(2419200, Number(payload.ttl))
+        : 60),
       "Urgency": "normal"
     },
     body

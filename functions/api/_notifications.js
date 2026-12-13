@@ -1,5 +1,6 @@
 
 import { buildFeedbackSection } from "./_email-feedback.js";
+import { notifyVisitorPushSubscribers } from "./_visitor-push.js";
 import { ensureNewsletterSubscribersTable, matchesNewsletterArticle } from "./_newsletter.js";
 
 function escapeHtml(value) {
@@ -226,6 +227,13 @@ async function sendArticleEmail(env, user, article, articleUrl) {
 
 export async function notifyPublishedArticle(env, article) {
   try {
+    // Browser push is independent of accounts and newsletter preferences.
+    // Delivery failures must never interrupt article publication or other alerts.
+    try {
+      await notifyVisitorPushSubscribers(env, article);
+    } catch (pushError) {
+      console.error("WF Pundit visitor push notification failed:", pushError);
+    }
     await ensureNotificationTables(env);
 
     const users = await env.DB.prepare(`

@@ -396,6 +396,7 @@ export async function onRequestPost({ request, env }) {
     if (status === "published") {
       await notifyPublishedArticle(env, {
         id: articleId,
+        slug,
         title,
         summary: data.summary || "",
         content: data.content || "",
@@ -527,6 +528,7 @@ export async function onRequestPut({ request, env }) {
       if (existing.status !== "published") {
         await notifyPublishedArticle(env, {
           id,
+          slug,
           title,
           summary: data.summary || "",
           content: data.content || "",

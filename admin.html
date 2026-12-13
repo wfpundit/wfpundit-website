@@ -2138,6 +2138,19 @@ body.light .admin-topbar .admin-theme-icon{
 .live-broadcast-audience-note{margin:10px 0 0;color:var(--muted);font-size:9px;line-height:1.5}
 @media(max-width:520px){.live-broadcast-country-list{grid-template-columns:1fr}}
 </style>
+
+<style>
+.reader-push-composer{margin-top:20px;padding:19px;border:1px solid rgba(65,145,225,.3);border-radius:14px;background:linear-gradient(145deg,rgba(40,120,232,.10),rgba(40,120,232,.025))}
+.reader-push-composer h3{margin:0 0 7px;font-size:17px;font-weight:900}
+.reader-push-composer>p{line-height:1.65}
+.reader-push-count-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:15px 0;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--input-bg)}
+.reader-push-count-row span{display:block;color:var(--muted);font-size:10px;font-weight:900;letter-spacing:.08em}
+.reader-push-count-row strong{display:block;margin-top:3px;font-size:25px;font-variant-numeric:tabular-nums}
+.reader-push-composer label{margin-top:13px}
+.reader-push-composer textarea{min-height:84px}
+@media(max-width:520px){.reader-push-composer{padding:14px}.reader-push-count-row{align-items:flex-start;flex-direction:column}}
+</style>
+
 </head>
 
 <body>
@@ -2255,7 +2268,25 @@ body.light .admin-topbar .admin-theme-icon{
       <button type="button" class="secondary" id="disableVisitorPushButton" disabled>TURN OFF</button>
     </div>
     <p class="muted" id="visitorPushStatus" role="status" aria-live="polite">Checking notification support…</p>
+  
+  <div class="reader-push-composer" id="readerPushComposer">
+    <div class="analytics-kicker">READER ALERTS · ANONYMOUS BROWSER SUBSCRIBERS</div>
+    <h3>Send a notification to WF Pundit visitors</h3>
+    <p class="muted">Reach visitors who allowed browser notifications. They do not need an account, email address or newsletter subscription.</p>
+    <div class="reader-push-count-row">
+      <div><span>SUBSCRIBED BROWSERS</span><strong id="readerPushSubscriberCount">—</strong></div>
+      <button type="button" class="secondary small" id="refreshReaderPushCount">REFRESH COUNT</button>
+    </div>
+    <label for="readerPushTitle">Notification headline</label>
+    <input id="readerPushTitle" maxlength="90" placeholder="e.g. BREAKING: Major women's football news">
+    <label for="readerPushMessage">Short message</label>
+    <textarea id="readerPushMessage" maxlength="220" rows="3" placeholder="Write a concise update for readers…"></textarea>
+    <label for="readerPushUrl">WF Pundit destination link</label>
+    <input id="readerPushUrl" value="/" placeholder="/article?slug=your-story">
+    <div class="actions"><button type="button" id="sendReaderPushButton" disabled>SEND TO SUBSCRIBED VISITORS</button></div>
+    <p class="muted" id="readerPushStatus" role="status" aria-live="polite">Checking visitor notification settings…</p>
   </div>
+</div>
 </section>
 
 <section class="panel" id="articleAnalyticsPanel" aria-labelledby="articleAnalyticsHeading">
@@ -6275,6 +6306,7 @@ updateSubcategories();
 checkAdminSession();
 </script>
 
+<script src="/admin-push-broadcast.js" defer></script>
 <script src="/back-to-top.js?v=1" defer></script>
 </body>
 </html>
