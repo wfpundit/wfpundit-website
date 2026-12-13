@@ -1,0 +1,185 @@
+import { adminAuthorised, json, validOrigin } from "./_auth.js";
+
+async function ensureTables(env) {
+  await env.DB.prepare(`
+    CREATE TABLE IF NOT EXISTS wf_live_broadcasts (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      title TEXT NOT NULL,
+      intro TEXT NOT NULL DEFAULT '',
+      status TEXT NOT NULL DEFAULT 'scheduled',
+      scheduled_at TEXT NOT NULL,
+      started_at TEXT,
+      ended_at TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    )
+  `).run();
+  await env.DB.prepare(`
+    CREATE TABLE IF NOT EXISTS wf_live_broadcast_updates (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      broadcast_id INTEGER NOT NULL,
+      body TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      FOREIGN KEY (broadcast_id) REFERENCES wf_live_broadcasts(id) ON DELETE CASCADE
+    )
+  `).run();
+  await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_wf_live_broadcast_status_schedule ON wf_live_broadcasts(status, scheduled_at)").run();
+  await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_wf_live_updates_broadcast_id ON wf_live_broadcast_updates(broadcast_id, id)").run();
+}
+
+function cleanText(value, max, label, required = false) {
+  const text = String(value ?? "").trim();
+  if (required && !text) throw new Error(label + " is required.");
+  if (text.length > max) throw new Error(label + " is too long.");
+  return text;
+}
+
+async function activateScheduled(env, now) {
+  await env.DB.prepare(`
+    UPDATE wf_live_broadcasts
+    SET status = 'live',
+        started_at = COALESCE(started_at, scheduled_at),
+        updated_at = ?
+    WHERE status = 'scheduled' AND scheduled_at <= ?
+  `).bind(now, now).run();
+}
+
+export async function onRequestGet({ request, env }) {
+  try {
+    await ensureTables(env);
+    const now = new Date().toISOString();
+    await activateScheduled(env, now);
+
+    const adminView = new URL(request.url).searchParams.get("admin") === "1";
+    if (adminView) {
+      if (!(await adminAuthorised(request, env))) {
+        return json({ success: false, error: "Administrator access is required." }, 401);
+      }
+      const broadcasts = await env.DB.prepare(`
+        SELECT b.id, b.title, b.intro, b.status, b.scheduled_at,
+               b.started_at, b.ended_at, b.created_at, b.updated_at,
+               (SELECT COUNT(*) FROM wf_live_broadcast_updates u WHERE u.broadcast_id = b.id) AS update_count
+        FROM wf_live_broadcasts b
+        ORDER BY CASE b.status WHEN 'live' THEN 0 WHEN 'scheduled' THEN 1 ELSE 2 END,
+                 COALESCE(b.started_at, b.scheduled_at) DESC, b.id DESC
+        LIMIT 30
+      `).all();
+      const live = (broadcasts.results || []).find(item => item.status === "live") || null;
+      let updates = [];
+      if (live) {
+        const result = await env.DB.prepare(`
+          SELECT id, body, created_at
+          FROM wf_live_broadcast_updates
+          WHERE broadcast_id = ?
+          ORDER BY id DESC
+          LIMIT 30
+        `).bind(live.id).all();
+        updates = (result.results || []).reverse();
+      }
+      return json({ success: true, broadcasts: broadcasts.results || [], live, updates, server_time: now });
+    }
+
+    const live = await env.DB.prepare(`
+      SELECT id, title, intro, status, scheduled_at, started_at, updated_at
+      FROM wf_live_broadcasts
+      WHERE status = 'live'
+      ORDER BY started_at DESC, id DESC
+      LIMIT 1
+    `).first();
+    if (!live) return json({ success: true, broadcast: null, updates: [], server_time: now });
+
+    const result = await env.DB.prepare(`
+      SELECT id, body, created_at
+      FROM wf_live_broadcast_updates
+      WHERE broadcast_id = ?
+      ORDER BY id DESC
+      LIMIT 40
+    `).bind(live.id).all();
+
+    return json({
+      success: true,
+      broadcast: live,
+      updates: (result.results || []).reverse(),
+      server_time: now
+    });
+  } catch (error) {
+    console.error("Live broadcast read failed:", error);
+    return json({ success: false, error: "Live broadcast is temporarily unavailable." }, 500);
+  }
+}
+
+export async function onRequestPost({ request, env }) {
+  if (!(await adminAuthorised(request, env))) {
+    return json({ success: false, error: "Administrator access is required." }, 401);
+  }
+  if (!validOrigin(request)) {
+    return json({ success: false, error: "This request could not be verified." }, 403);
+  }
+
+  try {
+    await ensureTables(env);
+    const data = await request.json();
+    const action = String(data.action || "");
+    const now = new Date().toISOString();
+
+    if (action === "create") {
+      const title = cleanText(data.title, 140, "Headline", true);
+      const intro = cleanText(data.intro, 600, "Introduction");
+      const scheduledValue = cleanText(data.scheduled_at, 50, "Scheduled time", true);
+      const scheduledMs = Date.parse(scheduledValue);
+      if (!Number.isFinite(scheduledMs)) throw new Error("Choose a valid broadcast date and time.");
+      const scheduledAt = new Date(scheduledMs).toISOString();
+      const startsNow = scheduledMs <= Date.now();
+      const status = startsNow ? "live" : "scheduled";
+      await env.DB.prepare(`
+        INSERT INTO wf_live_broadcasts
+          (title, intro, status, scheduled_at, started_at, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+      `).bind(title, intro, status, scheduledAt, startsNow ? now : null, now, now).run();
+      return json({
+        success: true,
+        message: startsNow ? "Your broadcast is now live." : "Your broadcast has been scheduled.",
+        status
+      }, 201);
+    }
+
+    const id = Number(data.broadcast_id);
+    if (!Number.isSafeInteger(id) || id <= 0) {
+      return json({ success: false, error: "Choose a valid broadcast." }, 400);
+    }
+
+    if (action === "publish_update") {
+      const body = cleanText(data.body, 1800, "Live update", true);
+      const live = await env.DB.prepare("SELECT id FROM wf_live_broadcasts WHERE id = ? AND status = 'live'").bind(id).first();
+      if (!live) return json({ success: false, error: "This broadcast is no longer live." }, 409);
+      await env.DB.prepare("INSERT INTO wf_live_broadcast_updates (broadcast_id, body, created_at) VALUES (?, ?, ?)").bind(id, body, now).run();
+      await env.DB.prepare("UPDATE wf_live_broadcasts SET updated_at = ? WHERE id = ?").bind(now, id).run();
+      return json({ success: true, message: "Live update published." }, 201);
+    }
+
+    if (action === "end") {
+      const result = await env.DB.prepare(`
+        UPDATE wf_live_broadcasts
+        SET status = 'ended', ended_at = ?, updated_at = ?
+        WHERE id = ? AND status = 'live'
+      `).bind(now, now, id).run();
+      if (!result.meta?.changes) return json({ success: false, error: "This broadcast is no longer live." }, 409);
+      return json({ success: true, message: "Broadcast ended. The LIVE indicator has been removed." });
+    }
+
+    if (action === "cancel") {
+      const result = await env.DB.prepare(`
+        UPDATE wf_live_broadcasts
+        SET status = 'cancelled', updated_at = ?
+        WHERE id = ? AND status = 'scheduled'
+      `).bind(now, id).run();
+      if (!result.meta?.changes) return json({ success: false, error: "Only a scheduled broadcast can be cancelled." }, 409);
+      return json({ success: true, message: "Scheduled broadcast cancelled." });
+    }
+
+    return json({ success: false, error: "Choose a valid live broadcast action." }, 400);
+  } catch (error) {
+    console.error("Live broadcast update failed:", error);
+    return json({ success: false, error: error.message || "Could not update the live broadcast." }, 400);
+  }
+}
