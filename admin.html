@@ -4058,7 +4058,8 @@ $("disableVisitorPushButton")?.addEventListener("click",disableVisitorPush);
      countryViewsNode.replaceChildren(makeEmpty("Audience figures will appear when a broadcast is live."));
    }
    const broadcasts=data.broadcasts||[];
-   renderList(draftList,broadcasts.filter(x=>x.status==="draft"),"draft");\n   renderList(scheduledList,broadcasts.filter(x=>x.status==="scheduled"),"scheduled");
+   renderList(draftList,broadcasts.filter(x=>x.status==="draft"),"draft");
+   renderList(scheduledList,broadcasts.filter(x=>x.status==="scheduled"),"scheduled");
    renderList(historyList,broadcasts.filter(x=>x.status==="ended"||x.status==="cancelled").slice(0,5),"history");
  }
  async function api(method="GET",body){
