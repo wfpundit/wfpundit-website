@@ -33,6 +33,18 @@ async function ensureTables(env) {
   `).run();
   await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_wf_live_broadcast_status_schedule ON wf_live_broadcasts(status, scheduled_at)").run();
   await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_wf_live_updates_broadcast_id ON wf_live_broadcast_updates(broadcast_id, id)").run();
+  await env.DB.prepare(`
+    CREATE TABLE IF NOT EXISTS wf_live_broadcast_views (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      broadcast_id INTEGER NOT NULL,
+      visitor_hash TEXT NOT NULL,
+      country_code TEXT NOT NULL DEFAULT 'UN',
+      created_at TEXT NOT NULL,
+      UNIQUE (broadcast_id, visitor_hash),
+      FOREIGN KEY (broadcast_id) REFERENCES wf_live_broadcasts(id) ON DELETE CASCADE
+    )
+  `).run();
+  await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_wf_live_views_broadcast_country ON wf_live_broadcast_views(broadcast_id, country_code)").run();
 }
 
 function cleanText(value, max, label, required = false) {
@@ -110,6 +122,23 @@ export async function onRequestGet({ request, env }) {
         LIMIT 30
       `).all();
       const live = (broadcasts.results || []).find(item => item.status === "live") || null;
+      if (live) {
+        const viewCount = await env.DB.prepare(
+          "SELECT COUNT(*) AS total FROM wf_live_broadcast_views WHERE broadcast_id = ?"
+        ).bind(live.id).first();
+        const countryCounts = await env.DB.prepare(`
+          SELECT country_code, COUNT(*) AS views
+          FROM wf_live_broadcast_views
+          WHERE broadcast_id = ?
+          GROUP BY country_code
+          ORDER BY views DESC, country_code ASC
+        `).bind(live.id).all();
+        live.view_count = Number(viewCount?.total || 0);
+        live.country_views = (countryCounts.results || []).map(row => ({
+          country_code: row.country_code,
+          views: Number(row.views || 0)
+        }));
+      }
       let updates = [];
       if (live) {
         const result = await env.DB.prepare(`
@@ -160,6 +189,36 @@ export async function onRequestGet({ request, env }) {
 }
 
 export async function onRequestPost({ request, env }) {
+  if (request.method === "POST") {
+    try {
+      const data = await request.json();
+      if (data.action === "track_view") {
+        if (!validOrigin(request)) return json({ success: false, error: "This request could not be verified." }, 403);
+        await ensureTables(env);
+        const id = Number(data.broadcast_id);
+        const visitorToken = String(data.visitor_token || "");
+        if (!Number.isSafeInteger(id) || id <= 0 || !/^[a-f0-9-]{32,80}$/i.test(visitorToken)) {
+          return json({ success: false, error: "Invalid live view record." }, 400);
+        }
+        const live = await env.DB.prepare(
+          "SELECT id FROM wf_live_broadcasts WHERE id = ? AND status = 'live' LIMIT 1"
+        ).bind(id).first();
+        if (!live) return json({ success: false, error: "This broadcast is no longer live." }, 409);
+        const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(visitorToken));
+        const visitorHash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+        const country = String(request.cf?.country || request.headers.get("CF-IPCountry") || "UN").toUpperCase();
+        const countryCode = /^[A-Z]{2}$/.test(country) ? country : "UN";
+        await env.DB.prepare(`
+          INSERT OR IGNORE INTO wf_live_broadcast_views (broadcast_id, visitor_hash, country_code, created_at)
+          VALUES (?, ?, ?, ?)
+        `).bind(id, visitorHash, countryCode, new Date().toISOString()).run();
+        return json({ success: true });
+      }
+    } catch (error) {
+      console.error("Live view tracking failed:", error);
+      return json({ success: false, error: "Live view could not be recorded." }, 400);
+    }
+  }
   if (!(await adminAuthorised(request, env))) {
     return json({ success: false, error: "Administrator access is required." }, 401);
   }
