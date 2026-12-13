@@ -14,20 +14,24 @@
     .wf-live-trigger-copy strong{font-size:10px;font-weight:950;letter-spacing:.13em;color:#ff8b9a}
     .wf-live-trigger-copy small{max-width:220px;overflow:hidden;color:#f0f6ff;font-size:12px;font-weight:850;line-height:1.25;text-overflow:ellipsis;white-space:nowrap}
     .wf-live-trigger-arrow{margin-left:auto;color:#8bdfff;font-size:19px;line-height:1}
-    #wfLiveBroadcastPanel{position:fixed;left:16px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:9997;display:flex;flex-direction:column;width:min(390px,calc(100vw - 32px));max-height:min(68vh,620px);overflow:hidden;border:1px solid rgba(116,176,224,.38);border-radius:19px;background:linear-gradient(155deg,#142b44,#0b1727 75%);color:#f4f8ff;box-shadow:0 24px 65px rgba(0,0,0,.42);backdrop-filter:blur(18px)}
-    .wf-live-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:17px 17px 13px;border-bottom:1px solid rgba(166,198,228,.16)}
-    .wf-live-panel-brand{display:flex;align-items:center;gap:7px;color:#ff8796;font-size:9px;font-weight:950;letter-spacing:.15em}
+    #wfLiveBroadcastPanel{position:fixed;left:16px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:9997;display:flex;flex-direction:column;width:min(430px,calc(100vw - 32px));max-height:min(76vh,720px);overflow:hidden;border:1px solid rgba(116,176,224,.42);border-radius:21px;background:linear-gradient(155deg,#142b44,#091624 78%);color:#f4f8ff;box-shadow:0 26px 75px rgba(0,0,0,.46);backdrop-filter:blur(18px)}
+    .wf-live-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:19px 19px 15px;border-bottom:1px solid rgba(166,198,228,.14)}
+    .wf-live-panel-brand{display:flex;align-items:center;gap:8px;color:#ff8796;font-size:9px;font-weight:950;letter-spacing:.17em}
     .wf-live-panel-brand:before{content:"";width:7px;height:7px;border-radius:50%;background:#ff5267;box-shadow:0 0 10px #ff5267}
-    .wf-live-panel-head h2{margin:8px 0 0;color:#fff;font-size:19px;font-weight:950;line-height:1.15;letter-spacing:-.035em}
-    #wfLiveBroadcastClose{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border:1px solid rgba(175,203,228,.22);border-radius:10px;background:rgba(255,255,255,.06);color:#eaf4ff;font-size:20px;cursor:pointer}
-    .wf-live-panel-intro{margin:0;padding:12px 17px 14px;color:#c4d3e4;font-size:12px;line-height:1.65;border-bottom:1px solid rgba(166,198,228,.12);white-space:pre-wrap}
-    .wf-live-panel-feed{display:grid;gap:0;overflow:auto;overscroll-behavior:contain;padding:4px 17px 12px}
-    .wf-live-feed-item{position:relative;padding:13px 0 13px 17px;border-bottom:1px solid rgba(166,198,228,.12)}
-    .wf-live-feed-item:before{content:"";position:absolute;left:0;top:18px;width:7px;height:7px;border-radius:50%;background:#53c4ef;box-shadow:0 0 9px rgba(83,196,239,.45)}
-    .wf-live-feed-item time{display:block;margin-bottom:5px;color:#7edfff;font-size:9px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
-    .wf-live-feed-item p{margin:0;color:#f0f5fb;font-size:12px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+    .wf-live-panel-head h2{margin:9px 0 0;color:#fff;font-size:clamp(20px,4vw,24px);font-weight:950;line-height:1.12;letter-spacing:-.045em}
+    #wfLiveBroadcastClose{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border:1px solid rgba(175,203,228,.22);border-radius:11px;background:rgba(255,255,255,.06);color:#eaf4ff;font-size:20px;cursor:pointer}
+    .wf-live-panel-photo{display:block;width:100%;max-height:225px;aspect-ratio:16/8.5;object-fit:cover;background:#10243a;border-bottom:1px solid rgba(166,198,228,.14)}
+    .wf-live-panel-photo[hidden]{display:none!important}
+    .wf-live-panel-intro{margin:0;padding:14px 19px 16px;color:#cbd9e8;font-size:12px;line-height:1.75;border-bottom:1px solid rgba(166,198,228,.12);white-space:pre-wrap}
+    .wf-live-panel-feed-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 19px 6px;color:#7edfff;font-size:9px;font-weight:950;letter-spacing:.15em}
+    .wf-live-panel-feed-heading span{color:#8ea5bd;font-size:8px;font-weight:800;letter-spacing:.09em}
+    .wf-live-panel-feed{display:grid;gap:0;overflow:auto;overscroll-behavior:contain;padding:0 19px 12px}
+    .wf-live-feed-item{position:relative;padding:14px 0 14px 18px;border-bottom:1px solid rgba(166,198,228,.12)}
+    .wf-live-feed-item:before{content:"";position:absolute;left:0;top:19px;width:7px;height:7px;border-radius:50%;background:#53c4ef;box-shadow:0 0 9px rgba(83,196,239,.45)}
+    .wf-live-feed-item time{display:block;margin-bottom:6px;color:#7edfff;font-size:9px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+    .wf-live-feed-item p{margin:0;color:#f0f5fb;font-size:12px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
     .wf-live-feed-empty{padding:20px 0;color:#9fb1c7;font-size:11px;line-height:1.6;text-align:center}
-    .wf-live-panel-foot{padding:9px 17px 12px;color:#8499b3;font-size:9px;letter-spacing:.04em;border-top:1px solid rgba(166,198,228,.12)}
+    .wf-live-panel-foot{padding:10px 19px 13px;color:#91a6bc;font-size:9px;letter-spacing:.05em;border-top:1px solid rgba(166,198,228,.12)}
     @keyframes wfLivePulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.78)}}
     @media(max-width:520px){
       #wfLiveBroadcastDock{left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px))}
@@ -35,10 +39,12 @@
       .wf-live-orb{width:31px;height:31px;flex-basis:31px}
       .wf-live-trigger-copy small{max-width:calc(100vw - 112px);font-size:11px}
       #wfLiveBroadcastPanel{left:12px;bottom:calc(74px + env(safe-area-inset-bottom,0px));width:calc(100vw - 24px);max-height:min(70vh,600px);border-radius:17px}
-      .wf-live-panel-head{padding:15px 14px 12px}
-      .wf-live-panel-intro{padding:11px 14px 13px}
-      .wf-live-panel-feed{padding:3px 14px 10px}
-      .wf-live-panel-foot{padding:9px 14px 11px}
+      .wf-live-panel-head{padding:16px 15px 13px}
+      .wf-live-panel-photo{max-height:190px}
+      .wf-live-panel-intro{padding:12px 15px 14px}
+      .wf-live-panel-feed-heading{padding:12px 15px 5px}
+      .wf-live-panel-feed{padding:0 15px 10px}
+      .wf-live-panel-foot{padding:9px 15px 11px}
     }
     @media(prefers-reduced-motion:reduce){.wf-live-orb:before{animation:none}#wfLiveBroadcastTrigger{transition:none}}
   `;
@@ -55,12 +61,14 @@
     </button>
     <section id="wfLiveBroadcastPanel" role="dialog" aria-modal="false" aria-labelledby="wfLiveBroadcastPanelTitle" hidden>
       <header class="wf-live-panel-head">
-        <div><div class="wf-live-panel-brand">LIVE BROADCAST</div><h2 id="wfLiveBroadcastPanelTitle"></h2></div>
+        <div><div class="wf-live-panel-brand">WF PUNDIT · THE LIVE DESK</div><h2 id="wfLiveBroadcastPanelTitle"></h2></div>
         <button id="wfLiveBroadcastClose" type="button" aria-label="Close live broadcast">×</button>
       </header>
+      <img class="wf-live-panel-photo" id="wfLiveBroadcastPhoto" alt="" hidden>
       <p class="wf-live-panel-intro" id="wfLiveBroadcastIntro" hidden></p>
+      <div class="wf-live-panel-feed-heading">LATEST UPDATES <span>REFRESHES AUTOMATICALLY</span></div>
       <div class="wf-live-panel-feed" id="wfLiveBroadcastFeed" aria-live="polite"></div>
-      <footer class="wf-live-panel-foot">WF PUNDIT · LIVE NEWSROOM UPDATES</footer>
+      <footer class="wf-live-panel-foot">WF PUNDIT · THE WOMEN’S GAME, AS IT UNFOLDS</footer>
     </section>
   `;
   document.body.appendChild(dock);
@@ -70,6 +78,7 @@
   const close = dock.querySelector("#wfLiveBroadcastClose");
   const title = dock.querySelector("#wfLiveBroadcastPanelTitle");
   const intro = dock.querySelector("#wfLiveBroadcastIntro");
+  const photo = dock.querySelector("#wfLiveBroadcastPhoto");
   const feed = dock.querySelector("#wfLiveBroadcastFeed");
   const triggerTitle = dock.querySelector("#wfLiveBroadcastTriggerTitle");
   let currentId = null;
@@ -96,6 +105,25 @@
     currentId = broadcast.id;
     triggerTitle.textContent = broadcast.title || "Live coverage";
     title.textContent = broadcast.title || "Live coverage";
+    const imageUrl = String(broadcast.image_url || "").trim();
+    let safeImageUrl = "";
+    try {
+      const parsedImageUrl = new URL(imageUrl);
+      if (parsedImageUrl.protocol === "https:" && parsedImageUrl.hostname === "www.wfpundit.uk" && parsedImageUrl.pathname === "/api/media") {
+        safeImageUrl = parsedImageUrl.href;
+      }
+    } catch {}
+    if (safeImageUrl) {
+      photo.src = safeImageUrl;
+      photo.alt = broadcast.title || "WF Pundit live coverage";
+      photo.hidden = false;
+      photo.onerror = () => { photo.hidden = true; };
+    } else {
+      photo.hidden = true;
+      photo.removeAttribute("src");
+      photo.onerror = null;
+    }
+
     const introText = String(broadcast.intro || "").trim();
     intro.textContent = introText;
     intro.hidden = !introText;
