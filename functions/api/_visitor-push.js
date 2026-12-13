@@ -53,6 +53,7 @@ export async function notifyVisitorPushSubscribers(env, article) {
     body: (summary || "A new women's football story is now available on WF Pundit.").slice(0, 220),
     url: articleUrl,
     tag: "wf-pundit-article-" + String(article.id || Date.now()),
+    ttl: 86400,
     icon: "/assets/wf-pundit-notification.svg",
     badge: "/assets/wf-pundit-notification.svg"
   };
