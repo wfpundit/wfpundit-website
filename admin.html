@@ -3903,17 +3903,14 @@ $("disableVisitorPushButton")?.addEventListener("click",disableVisitorPush);
    const doc=readerPreview.contentDocument;
    if(!doc)return;
    readerPreviewReady=true;
-   const panel=doc.getElementById("wfLiveBroadcastPanel");
-   const trigger=doc.getElementById("wfLiveBroadcastTrigger");
-   const topbar=doc.getElementById("wfLiveBroadcastTopbar");
-   const close=doc.getElementById("wfLiveBroadcastClose");
+   // The preview runs the real public Live Desk script, so its controls already
+   // have their production click handlers. Only replace the share outcome,
+   // because a draft preview does not have a public broadcast URL yet.
    const share=doc.getElementById("wfLiveBroadcastShare");
    const shareStatus=doc.getElementById("wfLiveBroadcastShareStatus");
-   const setOpen=open=>{panel.hidden=!open;trigger.setAttribute("aria-expanded",String(open));};
-   trigger.addEventListener("click",()=>setOpen(panel.hidden));
-   topbar.addEventListener("click",()=>setOpen(true));
-   close.addEventListener("click",()=>setOpen(false));
-   share.addEventListener("click",()=>{shareStatus.textContent="Your share link will be available once the broadcast is live.";});
+   share?.addEventListener("click",()=>{
+     if(shareStatus)shareStatus.textContent="Your share link will be available once the broadcast is live.";
+   });
    syncReaderPreview();
  });
  photoInput.addEventListener("change",()=>{
