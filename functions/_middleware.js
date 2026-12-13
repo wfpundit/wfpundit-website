@@ -104,6 +104,72 @@ export async function onRequest({ request, env, next }) {
     });
   }
 
+  // Give scheduled/live broadcast share links rich social previews.
+  // Drafts are deliberately excluded from this public lookup.
+  const liveShareId = url.searchParams.get("live") || "";
+  if ((url.pathname === "/" || url.pathname === "/index.html") &&
+      /^\\d+$/.test(liveShareId) && Number.isSafeInteger(Number(liveShareId)) &&
+      Number(liveShareId) > 0 && env.DB) {
+    try {
+      const broadcast = await env.DB.prepare(`
+        SELECT id, title, intro, image_url, status, scheduled_at
+        FROM wf_live_broadcasts
+        WHERE id = ? AND status IN ('scheduled','live')
+        LIMIT 1
+      `).bind(Number(liveShareId)).first();
+      if (broadcast) {
+        const response = await next();
+        if ((response.headers.get("content-type") || "").includes("text/html")) {
+          let document = await response.text();
+          const escapeHtml = value => String(value || "").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+          const title = String(broadcast.title || "WF Pundit Live Coverage").trim();
+          const description = cleanArticleDescription(
+            broadcast.intro || (broadcast.status === "scheduled"
+              ? "Upcoming live coverage from WF Pundit. Follow the story as it unfolds."
+              : "Follow live women's football news and matchday updates from WF Pundit."),
+            200
+          );
+          const image = String(broadcast.image_url || "").trim();
+          const canonical = "https://www.wfpundit.uk/?live=" + encodeURIComponent(broadcast.id);
+          const safeTitle = escapeHtml(title + " | WF Pundit");
+          const safeDescription = escapeHtml(description);
+          const safeImage = escapeHtml(image);
+          const tags = `
+<title>${safeTitle}</title>
+<meta name="description" content="${safeDescription}">
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="${escapeHtml(canonical)}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WF Pundit">
+<meta property="og:title" content="${safeTitle}">
+<meta property="og:description" content="${safeDescription}">
+<meta property="og:url" content="${escapeHtml(canonical)}">
+<meta property="og:locale" content="en_GB">
+${image ? `<meta property="og:image" content="${safeImage}">
+<meta property="og:image:secure_url" content="${safeImage}">
+<meta property="og:image:alt" content="${escapeHtml(title)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="${safeImage}">` : `<meta name="twitter:card" content="summary">`}
+<meta name="twitter:title" content="${safeTitle}">
+<meta name="twitter:description" content="${safeDescription}">
+`;
+          document = document.replace(/<title>[\\s\\S]*?<\\/title>/i, "");
+          document = document.replace(/<link\\s+rel=["']canonical["'][^>]*>/ig, "");
+          document = document.replace(/<meta\\s+(?:property|name)=["'](?:description|robots|og:[^"']+|twitter:[^"']+)["'][^>]*>/ig, "");
+          document = document.replace(/<\\/head>/i, tags + "\\n</head>");
+          const headers = new Headers(response.headers);
+          headers.delete("content-length");headers.delete("content-encoding");headers.delete("content-md5");headers.delete("content-range");headers.delete("etag");
+          headers.set("content-type","text/html; charset=utf-8");
+          headers.set("cache-control","public, max-age=0, s-maxage=60");
+          return addVisitorAnalyticsScript(new Response(document,{status:response.status,statusText:response.statusText,headers}));
+        }
+        return response;
+      }
+    } catch (error) {
+      console.error("WF Pundit live broadcast social metadata:", error);
+    }
+  }
+
   // Give article pages crawlable, article-specific metadata before the
   // browser or social crawler receives the HTML.
   const requestedSlug = String(url.searchParams.get("slug") || "").trim();
