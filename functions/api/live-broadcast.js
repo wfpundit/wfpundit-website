@@ -6,6 +6,7 @@ async function ensureTables(env) {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       title TEXT NOT NULL,
       intro TEXT NOT NULL DEFAULT '',
+      image_url TEXT NOT NULL DEFAULT '',
       status TEXT NOT NULL DEFAULT 'scheduled',
       scheduled_at TEXT NOT NULL,
       started_at TEXT,
@@ -14,6 +15,13 @@ async function ensureTables(env) {
       updated_at TEXT NOT NULL
     )
   `).run();
+
+  // Add the optional photo field to broadcasts created before this update.
+  const tableInfo = await env.DB.prepare("PRAGMA table_info(wf_live_broadcasts)").all();
+  const columns = new Set((tableInfo.results || []).map(column => column.name));
+  if (!columns.has("image_url")) {
+    await env.DB.prepare("ALTER TABLE wf_live_broadcasts ADD COLUMN image_url TEXT NOT NULL DEFAULT ''").run();
+  }
   await env.DB.prepare(`
     CREATE TABLE IF NOT EXISTS wf_live_broadcast_updates (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -32,6 +40,27 @@ function cleanText(value, max, label, required = false) {
   if (required && !text) throw new Error(label + " is required.");
   if (text.length > max) throw new Error(label + " is too long.");
   return text;
+}
+
+function cleanImageUrl(value) {
+  const text = cleanText(value, 2048, "Broadcast photo");
+  if (!text) return "";
+  let url;
+  try {
+    url = new URL(text);
+  } catch {
+    throw new Error("Upload the broadcast photo using the newsroom photo picker.");
+  }
+  const key = url.searchParams.get("key") || "";
+  if (
+    url.protocol !== "https:" ||
+    url.hostname !== "www.wfpundit.uk" ||
+    url.pathname !== "/api/media" ||
+    !key.startsWith("uploads/wf-pundit-")
+  ) {
+    throw new Error("Use a photo uploaded to WF Pundit's secure media storage.");
+  }
+  return url.toString();
 }
 
 async function activateScheduled(env, now) {
@@ -72,7 +101,7 @@ export async function onRequestGet({ request, env }) {
         return json({ success: false, error: "Administrator access is required." }, 401);
       }
       const broadcasts = await env.DB.prepare(`
-        SELECT b.id, b.title, b.intro, b.status, b.scheduled_at,
+        SELECT b.id, b.title, b.intro, b.image_url, b.status, b.scheduled_at,
                b.started_at, b.ended_at, b.created_at, b.updated_at,
                (SELECT COUNT(*) FROM wf_live_broadcast_updates u WHERE u.broadcast_id = b.id) AS update_count
         FROM wf_live_broadcasts b
@@ -96,7 +125,7 @@ export async function onRequestGet({ request, env }) {
     }
 
     const live = await env.DB.prepare(`
-      SELECT id, title, intro, status, scheduled_at, started_at, updated_at
+      SELECT id, title, intro, image_url, status, scheduled_at, started_at, updated_at
       FROM wf_live_broadcasts
       WHERE status = 'live'
       ORDER BY started_at DESC, id DESC
@@ -141,6 +170,7 @@ export async function onRequestPost({ request, env }) {
     if (action === "create") {
       const title = cleanText(data.title, 140, "Headline", true);
       const intro = cleanText(data.intro, 600, "Introduction");
+      const imageUrl = cleanImageUrl(data.image_url);
       const scheduledValue = cleanText(data.scheduled_at, 50, "Scheduled time", true);
       const scheduledMs = Date.parse(scheduledValue);
       if (!Number.isFinite(scheduledMs)) throw new Error("Choose a valid broadcast date and time.");
@@ -149,9 +179,9 @@ export async function onRequestPost({ request, env }) {
       const status = startsNow ? "live" : "scheduled";
       await env.DB.prepare(`
         INSERT INTO wf_live_broadcasts
-          (title, intro, status, scheduled_at, started_at, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?)
-      `).bind(title, intro, status, scheduledAt, startsNow ? now : null, now, now).run();
+          (title, intro, image_url, status, scheduled_at, started_at, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      `).bind(title, intro, imageUrl, status, scheduledAt, startsNow ? now : null, now, now).run();
       return json({
         success: true,
         message: startsNow ? "Your broadcast is now live." : "Your broadcast has been scheduled.",
