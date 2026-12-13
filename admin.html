@@ -1862,6 +1862,20 @@ body.light #articleLivePreview .article-content a{color:#245d9d}
 
 
 /* LIVE BROADCAST — EDITORIAL CONTROL ROOM */
+/* SOCIAL SHARE CARD PREVIEW */
+.live-broadcast-social-preview{margin-top:16px;padding:15px;border:1px solid var(--border);border-radius:14px;background:rgba(65,122,170,.045)}
+.live-broadcast-social-preview-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.live-broadcast-social-preview-heading strong{font-size:11px;font-weight:950;letter-spacing:.08em}
+.live-broadcast-social-preview-heading span{color:#65bde4;font-size:8px;font-weight:900;letter-spacing:.1em}
+.live-broadcast-social-preview>p{margin:7px 0 12px;color:var(--muted);font-size:10px;line-height:1.5}
+.live-broadcast-social-card{display:flex;max-width:620px;min-height:120px;overflow:hidden;border:1px solid var(--border);border-radius:11px;background:var(--input-bg)}
+.live-broadcast-social-card>img{width:34%;max-width:190px;min-height:120px;object-fit:cover;background:#1b2c40}
+.live-broadcast-social-copy{display:flex;flex:1;min-width:0;flex-direction:column;align-items:flex-start;gap:6px;padding:13px}
+.live-broadcast-social-copy small{color:var(--muted);font-size:8px;font-weight:900;letter-spacing:.1em}
+.live-broadcast-social-copy strong{color:var(--text);font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.live-broadcast-social-copy p{margin:0;color:var(--muted);font-size:10px;line-height:1.5}
+.live-broadcast-social-copy>span{margin-top:auto;color:var(--muted);font-size:8px;font-weight:900;letter-spacing:.08em}
+@media(max-width:520px){.live-broadcast-social-preview{padding:12px}.live-broadcast-social-card>img{width:31%;min-height:108px}.live-broadcast-social-copy{padding:10px}.live-broadcast-social-copy strong{font-size:12px}}
 /* Live newsroom draft/schedule list actions */
 .live-broadcast-list-item{flex-wrap:wrap}
 .live-broadcast-list-item>div{flex:1 1 150px;min-width:0}
@@ -2400,6 +2414,15 @@ body.light .admin-topbar .admin-theme-icon{
       <p class="live-broadcast-preview-hint">Tap the LIVE strip or LIVE card inside the preview to open and close the story panel.</p>
       <iframe id="liveBroadcastReaderPreview" title="Preview of the live broadcast as WF Pundit readers will see it" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
     </div>
+  </div>
+
+  <div class="live-broadcast-social-preview" aria-label="Social media share preview">
+    <div class="live-broadcast-social-preview-heading"><strong>SHARE CARD PREVIEW</strong><span>LINK PREVIEW · FACEBOOK / WHATSAPP / X</span></div>
+    <p>Approximation of the headline, image and description social platforms can read from your scheduled share link. Each platform may display it slightly differently.</p>
+    <article class="live-broadcast-social-card">
+      <img id="liveBroadcastSocialImage" alt="" hidden>
+      <div class="live-broadcast-social-copy"><small>WF PUNDIT · WOMEN’S FOOTBALL</small><strong id="liveBroadcastSocialTitle">Your live story headline</strong><p id="liveBroadcastSocialDescription">Upcoming live coverage from WF Pundit. Follow the story as it unfolds.</p><span>WWW.WFPUNDIT.UK</span></div>
+    </article>
   </div>
 
   <div class="live-broadcast-current" id="liveBroadcastCurrent" hidden>
@@ -3874,7 +3897,18 @@ $("disableVisitorPushButton")?.addEventListener("click",disableVisitorPush);
    syncReaderPreview();
  }
  function buildReaderPreviewDocument(){return "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<base href=\"/\">\n<link rel=\"stylesheet\" href=\"/live-broadcast.css\">\n<style>\nhtml,body{margin:0;min-height:100%;background:#f5f8fc;color:#172334;font-family:Arial,Helvetica,sans-serif}\n.preview-site-header{height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 20px;background:#fff;border-bottom:1px solid #e5eaf0;color:#152338}\n.preview-site-brand{font-size:21px;font-weight:950;letter-spacing:-1px}\n.preview-site-brand span{color:#287fc0}\n.preview-site-context{font-size:9px;font-weight:800;letter-spacing:.12em;color:#61758b}\nbody{padding-bottom:90px}\n@media(max-width:520px){.preview-site-header{height:56px;padding:0 13px}.preview-site-brand{font-size:18px}.preview-site-context{font-size:7px}}\n</style>\n</head>\n<body>\n<header class=\"preview-site-header site-header\"><div class=\"preview-site-brand\">WF<span>PUNDIT</span></div><div class=\"preview-site-context\">THE WOMEN’S GAME, AS IT UNFOLDS</div></header>\n<script>\nwindow.__WF_LIVE_PREVIEW__=true;\nwindow.__WF_LIVE_PREVIEW_DATA__={success:true,broadcast:{id:null,title:\"Your live headline\",intro:\"\",image_url:\"\",status:\"live\"},updates:[]};\nconst nativeFetch=window.fetch.bind(window);\nwindow.fetch=(input,init)=>{\n  if(String(input).includes(\"/api/live-broadcast\"))return Promise.resolve(new Response(JSON.stringify(window.__WF_LIVE_PREVIEW_DATA__),{status:200,headers:{\"Content-Type\":\"application/json\"}}));\n  return nativeFetch(input,init);\n};\n<\/script>\n<script src=\"/live-broadcast.js\"><\/script>\n</body>\n</html>";}
+ function syncSocialPreview(){
+   const headline=$id("liveBroadcastTitle").value.trim()||"Your live story headline";
+   const description=$id("liveBroadcastIntro").value.trim()||"Upcoming live coverage from WF Pundit. Follow the story as it unfolds.";
+   const imageUrl=photoObjectUrl||retainedDraftImageUrl||"";
+   $id("liveBroadcastSocialTitle").textContent=headline;
+   $id("liveBroadcastSocialDescription").textContent=description;
+   const image=$id("liveBroadcastSocialImage");
+   if(imageUrl){image.src=imageUrl;image.alt=headline;image.hidden=false;image.onerror=()=>{image.hidden=true;};}
+   else{image.hidden=true;image.removeAttribute("src");image.onerror=null;}
+ }
  function syncReaderPreview(){
+   syncSocialPreview();
    if(!readerPreviewReady)return;
    const doc=readerPreview.contentDocument;
    if(!doc)return;
