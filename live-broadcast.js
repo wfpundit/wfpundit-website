@@ -76,6 +76,8 @@
   let panelOpen = false;
   let busy = false;
   let viewTrackedId = null;
+  let seenBroadcastId = null;
+  const seenUpdateKeys = new Set();
   function getViewerToken(){
     const key="wf_live_viewer_token_v1";
     try{
@@ -144,11 +146,21 @@
       else { photo.hidden=true;photo.removeAttribute("src");photo.onerror=null; }
       const introText=String(broadcast.intro||"").trim();intro.textContent=introText;context.hidden=!introText;
       const updates=Array.isArray(data.updates)?data.updates:[];
+      const broadcastKey=String(broadcast.id??"");
+      if(seenBroadcastId!==broadcastKey){seenBroadcastId=broadcastKey;seenUpdateKeys.clear();}
       updateCount.textContent=updates.length.toLocaleString()+(updates.length===1?" UPDATE":" UPDATES");
       feed.replaceChildren();
       if(!updates.length){const empty=document.createElement("div");empty.className="wf-live-feed-empty";empty.textContent="Coverage is underway. The newsroom’s first update will appear here shortly.";feed.appendChild(empty);}
       else updates.slice().reverse().forEach((item,index)=>{
+        const updateKey=item.id!==undefined&&item.id!==null?"id:"+String(item.id):"fallback:"+String(item.created_at||"")+":"+String(item.body||"");
+        const isNewUpdate=!seenUpdateKeys.has(updateKey);
         const row=document.createElement("article");row.className="wf-live-feed-item"+(index===0?" is-latest":"");
+        row.dataset.updateKey=updateKey;
+        if(isNewUpdate){
+          row.classList.add("is-entering");
+          row.style.setProperty("--wf-live-entry-delay",Math.min(index*55,220)+"ms");
+        }
+        seenUpdateKeys.add(updateKey);
         const meta=document.createElement("div");meta.className="wf-live-feed-meta";
         const time=document.createElement("time");time.dateTime=item.created_at||"";time.textContent=formatTime(item.created_at);meta.appendChild(time);
         if(index===0){const latest=document.createElement("span");latest.className="wf-live-feed-latest";latest.textContent="LATEST UPDATE";meta.appendChild(latest);}
