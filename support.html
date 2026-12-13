@@ -42,6 +42,8 @@ h1{max-width:800px;margin:18px 0 16px;font-size:clamp(43px,7vw,76px);font-weight
 .point span{color:var(--gold);font-weight:950}
 .inline-panel{min-width:0;padding:clamp(18px,3vw,28px);border-radius:18px;background:linear-gradient(145deg,#eaf3fd,#f8fbff);color:#17385f;box-shadow:0 24px 60px #0003}
 .inline-panel h2{margin:0 0 8px;font-family:Georgia,"Times New Roman",serif;font-size:27px;font-weight:600;line-height:1.12}
+.inline-panel h2{display:flex;align-items:center;gap:10px}
+.inline-support-money{display:inline-grid;place-items:center;flex:none;width:30px;height:30px;border:1px solid #c99b4d;border-radius:50%;background:linear-gradient(145deg,#fff4d8,#f0d39a);color:#76501d;font-family:Inter,ui-sans-serif,system-ui,sans-serif;font-size:17px;font-weight:900;line-height:1;box-shadow:0 3px 9px #17385f20}
 .inline-panel>p{margin:0 0 18px;color:#536b88;font-size:12px;line-height:1.7}
 .inline-frame{width:100%;min-width:0;line-height:0}
 .inline-frame iframe{display:block;width:100%;height:600px;border:0;border-radius:12px;background:#fff}
@@ -119,7 +121,7 @@ body.light-mode .support-thanks p{color:#52677f}
 <a class="back-link" href="/about.html#support">← Back to our reader note and live goal</a>
 </section>
 <section class="inline-panel" aria-labelledby="inlineSupportTitle">
-<h2 id="inlineSupportTitle">Make a contribution</h2>
+<h2 id="inlineSupportTitle"><span class="inline-support-money" aria-hidden="true">£</span><span>Make a contribution</span></h2>
 <p>Choose your support amount using the MyHappr checkout below.</p>
 <div class="inline-frame">
 <iframe
