@@ -4104,7 +4104,8 @@ $("disableVisitorPushButton")?.addEventListener("click",disableVisitorPush);
        if(!imageUrl)throw new Error("The photo upload did not return a saved image URL.");
      }
      status.textContent=instant?"Starting your broadcast…":"Scheduling your broadcast…";
-     const result=await api("POST",{action:"create",title,intro,image_url:imageUrl,scheduled_at:scheduledAt});\n     editingDraftId=null;retainedDraftImageUrl="";
+     const result=await api("POST",{action:"create",title,intro,image_url:imageUrl,scheduled_at:scheduledAt});
+     editingDraftId=null;retainedDraftImageUrl="";
      status.textContent=result.message||"Broadcast created.";
      form.reset();clearSelectedPhoto();$id("liveBroadcastSchedule").value=defaultUkDateTime();
      await refresh(true);
