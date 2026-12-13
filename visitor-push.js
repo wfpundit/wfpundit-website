@@ -1,0 +1,136 @@
+/* WF PUNDIT — OPTIONAL BROWSER PUSH FOR ANONYMOUS VISITORS */
+(() => {
+  "use strict";
+  const DISMISSED_KEY = "wf_pundit_push_invitation_dismissed_at";
+  const DISMISS_DAYS = 30;
+  const endpoint = "/api/push/subscription";
+
+  function decodeApplicationKey(value) {
+    const padding = "=".repeat((4 - value.length % 4) % 4);
+    const raw = atob(String(value || "").replace(/-/g, "+").replace(/_/g, "/") + padding);
+    return Uint8Array.from(raw, character => character.charCodeAt(0));
+  }
+
+  async function post(action, subscription) {
+    const response = await fetch(endpoint, {
+      method: "POST",
+      credentials: "same-origin",
+      cache: "no-store",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({ action, ...subscription })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.success) throw new Error(result.error || "Notification setup failed.");
+    return result;
+  }
+
+  function dismissedRecently() {
+    try {
+      const value = Number(localStorage.getItem(DISMISSED_KEY) || 0);
+      return value > 0 && Date.now() - value < DISMISS_DAYS * 86400000;
+    } catch { return false; }
+  }
+
+  function rememberDismissal() {
+    try { localStorage.setItem(DISMISSED_KEY, String(Date.now())); } catch {}
+  }
+
+  function buildInvitation() {
+    const style = document.createElement("style");
+    style.textContent = `
+      .wf-push-invite{position:fixed;z-index:80;right:16px;bottom:88px;width:min(360px,calc(100vw - 28px));padding:17px;border:1px solid rgba(100,165,225,.42);border-radius:16px;background:linear-gradient(145deg,#142b47,#0b1728);color:#f5f8fc;box-shadow:0 18px 48px rgba(0,0,0,.32);font-family:Inter,system-ui,sans-serif;animation:wfPushInviteIn .35s ease both}
+      .wf-push-invite[hidden]{display:none}
+      .wf-push-invite .wf-push-kicker{margin:0 0 6px;color:#8dc9ff;font-size:9px;font-weight:900;letter-spacing:.15em;text-transform:uppercase}
+      .wf-push-invite h2{margin:0 0 6px;font-size:16px;line-height:1.3;font-weight:900;color:#fff}
+      .wf-push-invite p{margin:0;color:#c4d3e5;font-size:12px;line-height:1.55}
+      .wf-push-invite .wf-push-actions{display:flex;gap:8px;margin-top:13px}
+      .wf-push-invite button{min-height:38px;padding:8px 12px;border-radius:8px;border:1px solid #4389d9;font-size:11px;font-weight:850;cursor:pointer}
+      .wf-push-invite .wf-push-enable{flex:1;background:linear-gradient(135deg,#4389d9,#2865aa);color:#fff}
+      .wf-push-invite .wf-push-later{background:rgba(255,255,255,.07);border-color:rgba(190,215,242,.25);color:#dce8f6}
+      .wf-push-invite button:disabled{opacity:.6;cursor:wait}
+      @keyframes wfPushInviteIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+      @media(prefers-reduced-motion:reduce){.wf-push-invite{animation:none}}
+      @media(max-width:480px){.wf-push-invite{right:12px;bottom:82px;width:calc(100vw - 24px)}}
+    `;
+    document.head.appendChild(style);
+    const card = document.createElement("aside");
+    card.className = "wf-push-invite";
+    card.setAttribute("aria-label", "WF Pundit browser notification invitation");
+    card.innerHTML = `
+      <div class="wf-push-kicker">WF PUNDIT · MATCHDAY TO EVERY DAY</div>
+      <h2>Stay ahead of the game.</h2>
+      <p>Get important women’s football stories and breaking updates on this device. No account or email needed.</p>
+      <div class="wf-push-actions">
+        <button type="button" class="wf-push-enable">ENABLE ALERTS</button>
+        <button type="button" class="wf-push-later">NOT NOW</button>
+      </div>
+    `;
+    document.body.appendChild(card);
+    return card;
+  }
+
+  async function registerAndSubscribe(publicKey) {
+    const registration = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
+    let subscription = await registration.pushManager.getSubscription();
+    if (!subscription) {
+      subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: decodeApplicationKey(publicKey)
+      });
+    }
+    await post("subscribe", subscription.toJSON());
+    return subscription;
+  }
+
+  async function initialise() {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return;
+    if (Notification.permission === "denied") return;
+
+    let settings;
+    try {
+      const response = await fetch(endpoint, { credentials: "same-origin", cache: "no-store" });
+      settings = await response.json();
+      if (!response.ok || !settings.success || !settings.configured || !settings.publicKey) return;
+    } catch { return; }
+
+    if (Notification.permission === "granted") {
+      try { await registerAndSubscribe(settings.publicKey); } catch (error) {
+        console.warn("WF Pundit browser alerts could not be restored:", error);
+      }
+      return;
+    }
+
+    if (dismissedRecently()) return;
+    window.setTimeout(() => {
+      if (!document.body || Notification.permission !== "default" || dismissedRecently()) return;
+      const card = buildInvitation();
+      const enable = card.querySelector(".wf-push-enable");
+      const later = card.querySelector(".wf-push-later");
+      later.addEventListener("click", () => { rememberDismissal(); card.remove(); });
+      enable.addEventListener("click", async () => {
+        enable.disabled = true;
+        enable.textContent = "PLEASE WAIT…";
+        try {
+          const permission = await Notification.requestPermission();
+          if (permission !== "granted") throw new Error("Notifications were not enabled. You can change this later in your browser settings.");
+          await registerAndSubscribe(settings.publicKey);
+          card.innerHTML = '<div class="wf-push-kicker">YOU’RE ALL SET</div><h2>WF Pundit alerts are on.</h2><p>You’ll receive important new stories and breaking updates on this device.</p>';
+          window.setTimeout(() => card.remove(), 4200);
+        } catch (error) {
+          const message = document.createElement("p");
+          message.textContent = error.message || "Could not enable notifications.";
+          message.style.marginTop = "10px";
+          card.appendChild(message);
+          enable.disabled = false;
+          enable.textContent = "TRY AGAIN";
+        }
+      });
+    }, 14000);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initialise, { once: true });
+  } else {
+    initialise();
+  }
+})();
