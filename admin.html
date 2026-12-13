@@ -2355,7 +2355,7 @@ body.light .admin-topbar .admin-theme-icon{
   <div class="live-broadcast-current" id="liveBroadcastCurrent" hidden>
     <img class="live-broadcast-current-photo" id="liveBroadcastCurrentPhoto" alt="" hidden>
     <div class="live-broadcast-current-top">
-      <div><div class="live-broadcast-live-label"><span></span> LIVE NOW</div><h3 id="liveBroadcastCurrentTitle"></h3><p id="liveBroadcastCurrentMeta" class="muted"></p></div>
+      <div><div class="live-broadcast-live-label"><span></span> LIVE NOW</div><h3 id="liveBroadcastCurrentTitle"></h3><p id="liveBroadcastCurrentMeta" class="muted"></p><button type="button" class="secondary" id="liveBroadcastShareLink">↗ COPY PUBLIC SHARE LINK</button><small id="liveBroadcastShareStatus" role="status" aria-live="polite"></small></div>
       <button type="button" class="danger" id="liveBroadcastEnd">END BROADCAST</button>
     </div>
     <form id="liveBroadcastUpdateForm" class="live-broadcast-update-form">
@@ -3893,6 +3893,7 @@ $("disableVisitorPushButton")?.addEventListener("click",disableVisitorPush);
    if(live){
      currentTitle.textContent=live.title;
      currentMeta.textContent="Started "+formatUk(live.started_at||live.scheduled_at);
+     $id("liveBroadcastShareLink").dataset.url="https://www.wfpundit.uk/?live="+encodeURIComponent(live.id);
      const photoUrl=String(live.image_url||"").trim();
      if(photoUrl){
        currentPhoto.src=photoUrl;
@@ -3985,6 +3986,13 @@ $("disableVisitorPushButton")?.addEventListener("click",disableVisitorPush);
      updateText.value="";status.textContent=r.message||"Live update published.";await refresh(true);
    }catch(error){status.textContent=error.message||"Could not publish the update.";}
    finally{button.disabled=false;}
+ });
+ $id("liveBroadcastShareLink").addEventListener("click",async()=>{
+   const url=$id("liveBroadcastShareLink").dataset.url;
+   const output=$id("liveBroadcastShareStatus");
+   if(!url)return;
+   try{await navigator.clipboard.writeText(url);output.textContent="Link copied — ready to share.";}
+   catch(error){output.textContent=url;}
  });
  $id("liveBroadcastEnd").addEventListener("click",async()=>{
    const live=state.live;if(!live)return;
