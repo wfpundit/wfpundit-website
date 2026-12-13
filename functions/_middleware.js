@@ -108,7 +108,7 @@ export async function onRequest({ request, env, next }) {
   // Drafts are deliberately excluded from this public lookup.
   const liveShareId = url.searchParams.get("live") || "";
   if ((url.pathname === "/" || url.pathname === "/index.html") &&
-      /^\\d+$/.test(liveShareId) && Number.isSafeInteger(Number(liveShareId)) &&
+      /^\d+$/.test(liveShareId) && Number.isSafeInteger(Number(liveShareId)) &&
       Number(liveShareId) > 0 && env.DB) {
     try {
       const broadcast = await env.DB.prepare(`
@@ -153,10 +153,10 @@ ${image ? `<meta property="og:image" content="${safeImage}">
 <meta name="twitter:title" content="${safeTitle}">
 <meta name="twitter:description" content="${safeDescription}">
 `;
-          document = document.replace(/<title>[\\s\\S]*?<\\/title>/i, "");
-          document = document.replace(/<link\\s+rel=["']canonical["'][^>]*>/ig, "");
-          document = document.replace(/<meta\\s+(?:property|name)=["'](?:description|robots|og:[^"']+|twitter:[^"']+)["'][^>]*>/ig, "");
-          document = document.replace(/<\\/head>/i, tags + "\\n</head>");
+          document = document.replace(/<title>[\s\S]*?<\/title>/i, "");
+          document = document.replace(/<link\s+rel=["']canonical["'][^>]*>/ig, "");
+          document = document.replace(/<meta\s+(?:property|name)=["'](?:description|robots|og:[^"']+|twitter:[^"']+)["'][^>]*>/ig, "");
+          document = document.replace(/<\/head>/i, tags + "\n</head>");
           const headers = new Headers(response.headers);
           headers.delete("content-length");headers.delete("content-encoding");headers.delete("content-md5");headers.delete("content-range");headers.delete("etag");
           headers.set("content-type","text/html; charset=utf-8");
