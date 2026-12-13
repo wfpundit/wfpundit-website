@@ -4,6 +4,15 @@
   const style = document.createElement("style");
   style.textContent = `
     #wfLiveBroadcastDock{position:fixed;left:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:9996;font-family:inherit}
+    #wfLiveBroadcastTopbar{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:9px 14px;background:linear-gradient(90deg,#102a45,#173e61,#102a45);border-bottom:1px solid rgba(126,223,255,.3);color:#f4f8ff;font:800 11px/1.35 inherit;text-align:center;cursor:pointer}
+    #wfLiveBroadcastTopbar[hidden]{display:none!important}
+    #wfLiveBroadcastTopbar strong{color:#ff8b9a;font-size:9px;letter-spacing:.15em}
+    #wfLiveBroadcastTopbar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    #wfLiveBroadcastTopbar em{color:#8bdfff;font-size:10px;font-style:normal}
+    .wf-live-panel-share{display:flex;justify-content:center;padding:11px 16px;border-top:1px solid rgba(166,198,228,.12)}
+    #wfLiveBroadcastShare{min-height:36px;padding:0 15px;border:1px solid rgba(126,223,255,.42);border-radius:20px;background:rgba(68,147,201,.14);color:#dff5ff;font-size:9px;font-weight:950;letter-spacing:.1em;cursor:pointer}
+    #wfLiveBroadcastShare:active{transform:scale(.98)}
+    #wfLiveBroadcastShareStatus{align-self:center;margin-left:8px;color:#9fb6ca;font-size:9px}
     #wfLiveBroadcastDock[hidden],#wfLiveBroadcastPanel[hidden]{display:none!important}
     #wfLiveBroadcastTrigger{display:flex;align-items:center;gap:11px;max-width:min(310px,calc(100vw - 32px));min-height:56px;padding:8px 15px 8px 11px;border:1px solid rgba(125,200,255,.5);border-radius:16px;background:linear-gradient(135deg,rgba(13,35,59,.98),rgba(8,20,35,.98));color:#f5f9ff;text-align:left;box-shadow:0 12px 32px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.11);backdrop-filter:blur(16px);cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s}
     #wfLiveBroadcastTrigger:hover{transform:translateY(-2px);border-color:rgba(126,223,255,.9);box-shadow:0 15px 36px rgba(0,0,0,.32)}
@@ -68,10 +77,20 @@
       <p class="wf-live-panel-intro" id="wfLiveBroadcastIntro" hidden></p>
       <div class="wf-live-panel-feed-heading">LATEST UPDATES <span>REFRESHES AUTOMATICALLY</span></div>
       <div class="wf-live-panel-feed" id="wfLiveBroadcastFeed" aria-live="polite"></div>
+      <div class="wf-live-panel-share"><button id="wfLiveBroadcastShare" type="button">↗ SHARE THIS LIVE STORY</button><span id="wfLiveBroadcastShareStatus" role="status" aria-live="polite"></span></div>
       <footer class="wf-live-panel-foot">WF PUNDIT · THE WOMEN’S GAME, AS IT UNFOLDS</footer>
     </section>
   `;
   document.body.appendChild(dock);
+
+  const topbar=document.createElement("button");
+  topbar.id="wfLiveBroadcastTopbar";
+  topbar.type="button";
+  topbar.hidden=true;
+  topbar.innerHTML='<strong>LIVE NOW</strong><span id="wfLiveBroadcastTopbarTitle"></span><em>FOLLOW COVERAGE ↗</em>';
+  const siteHeader=document.querySelector(".site-header,header[role=banner],body > header,header");
+  if(siteHeader&&siteHeader.parentNode)siteHeader.insertAdjacentElement("afterend",topbar);
+  else document.body.insertBefore(topbar,document.body.firstChild);
 
   const trigger = dock.querySelector("#wfLiveBroadcastTrigger");
   const panel = dock.querySelector("#wfLiveBroadcastPanel");
@@ -81,6 +100,10 @@
   const photo = dock.querySelector("#wfLiveBroadcastPhoto");
   const feed = dock.querySelector("#wfLiveBroadcastFeed");
   const triggerTitle = dock.querySelector("#wfLiveBroadcastTriggerTitle");
+  const shareButton=dock.querySelector("#wfLiveBroadcastShare");
+  const shareStatus=dock.querySelector("#wfLiveBroadcastShareStatus");
+  const topbarTitle=topbar.querySelector("#wfLiveBroadcastTopbarTitle");
+  const requestedId=Number(new URLSearchParams(location.search).get("live")||0);
   let currentId = null;
   let panelOpen = false;
   let busy = false;
@@ -95,6 +118,7 @@
     const broadcast = data.broadcast;
     if (!broadcast) {
       dock.hidden = true;
+      topbar.hidden=true;
       panel.hidden = true;
       trigger.setAttribute("aria-expanded","false");
       currentId = null;
@@ -102,7 +126,10 @@
       return;
     }
     dock.hidden = false;
+    topbar.hidden=false;
     currentId = broadcast.id;
+    topbarTitle.textContent=broadcast.title||"Live coverage";
+    if(requestedId&&Number(broadcast.id)===requestedId)panelOpen=true;
     triggerTitle.textContent = broadcast.title || "Live coverage";
     title.textContent = broadcast.title || "Live coverage";
     const imageUrl = String(broadcast.image_url || "").trim();
@@ -156,7 +183,8 @@
     if (busy) return;
     busy = true;
     try {
-      const response = await fetch("/api/live-broadcast",{method:"GET",credentials:"omit",cache:"no-store",headers:{Accept:"application/json"}});
+      const endpoint=requestedId?"/api/live-broadcast?id="+encodeURIComponent(requestedId):"/api/live-broadcast";
+      const response = await fetch(endpoint,{method:"GET",credentials:"omit",cache:"no-store",headers:{Accept:"application/json"}});
       const data = await response.json();
       if (response.ok && data.success) render(data);
     } catch (error) {
@@ -166,6 +194,17 @@
     }
   }
 
+  topbar.addEventListener("click",()=>{panelOpen=true;panel.hidden=false;trigger.setAttribute("aria-expanded","true");refresh();});
+  shareButton.addEventListener("click",async()=>{
+    if(!currentId)return;
+    const url="https://www.wfpundit.uk/?live="+encodeURIComponent(currentId);
+    const shareData={title:title.textContent||"WF Pundit Live",text:"Follow this live story on WF Pundit.",url};
+    try{
+      if(navigator.share){await navigator.share(shareData);shareStatus.textContent="Share sheet opened.";}
+      else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);shareStatus.textContent="Link copied. Ready to share.";}
+      else{window.prompt("Copy this live broadcast link:",url);shareStatus.textContent="Copy the link to share it.";}
+    }catch(error){if(error?.name!=="AbortError")shareStatus.textContent="Unable to share right now.";}
+  });
   trigger.addEventListener("click",() => {
     panelOpen = !panelOpen;
     panel.hidden = !panelOpen;
