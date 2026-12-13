@@ -2374,6 +2374,7 @@ body.light .admin-topbar .admin-theme-icon{
           <small>Times use Europe/London, including British Summer Time when applicable.</small>
         </div>
         <div class="live-broadcast-form-actions">
+          <button type="button" class="secondary" id="liveBroadcastSaveDraft">SAVE AS DRAFT</button>
           <button type="submit" id="liveBroadcastScheduleButton">SCHEDULE BROADCAST</button>
           <button type="button" class="secondary" id="liveBroadcastStartNow">GO LIVE NOW</button>
         </div>
@@ -2416,6 +2417,10 @@ body.light .admin-topbar .admin-theme-icon{
   </div>
 
   <div class="live-broadcast-lists">
+    <div class="live-broadcast-list-block">
+      <div class="live-broadcast-list-heading"><h3>Private drafts</h3><span>ONLY YOU</span></div>
+      <div id="liveBroadcastDraftList"><p class="muted">No saved drafts.</p></div>
+    </div>
     <div class="live-broadcast-list-block">
       <div class="live-broadcast-list-heading"><h3>Scheduled broadcasts</h3><span>UP NEXT</span></div>
       <div id="liveBroadcastScheduledList"><p class="muted">No broadcasts scheduled.</p></div>
@@ -3831,6 +3836,10 @@ $("disableVisitorPushButton")?.addEventListener("click",disableVisitorPush);
  const updateForm=$id("liveBroadcastUpdateForm");
  const updateText=$id("liveBroadcastUpdateText");
  const scheduledList=$id("liveBroadcastScheduledList");
+ const draftList=$id("liveBroadcastDraftList");
+ const saveDraftButton=$id("liveBroadcastSaveDraft");
+ let editingDraftId=null;
+ let retainedDraftImageUrl="";
  const historyList=$id("liveBroadcastHistoryList");
  const adminFeed=$id("liveBroadcastAdminFeed");
  const viewCountNode=$id("liveBroadcastViewCount");
@@ -3980,7 +3989,7 @@ $("disableVisitorPushButton")?.addEventListener("click",disableVisitorPush);
      const row=document.createElement("div");row.className="live-broadcast-list-item";
      const copy=document.createElement("div"),heading=document.createElement("strong"),meta=document.createElement("small");
      heading.textContent=item.title;
-     meta.textContent=mode==="scheduled"?"Starts "+formatUk(item.scheduled_at):"Ended "+formatUk(item.ended_at||item.updated_at)+" · "+Number(item.update_count||0)+" updates";
+     meta.textContent=mode==="draft"?"Private draft · saved "+formatUk(item.updated_at):mode==="scheduled"?"Starts "+formatUk(item.scheduled_at):"Ended "+formatUk(item.ended_at||item.updated_at)+" · "+Number(item.update_count||0)+" updates";
      copy.append(heading,meta);row.appendChild(copy);
      if(mode==="scheduled"){
        const button=document.createElement("button");button.type="button";button.textContent="CANCEL";
@@ -4049,7 +4058,7 @@ $("disableVisitorPushButton")?.addEventListener("click",disableVisitorPush);
      countryViewsNode.replaceChildren(makeEmpty("Audience figures will appear when a broadcast is live."));
    }
    const broadcasts=data.broadcasts||[];
-   renderList(scheduledList,broadcasts.filter(x=>x.status==="scheduled"),"scheduled");
+   renderList(draftList,broadcasts.filter(x=>x.status==="draft"),"draft");\n   renderList(scheduledList,broadcasts.filter(x=>x.status==="scheduled"),"scheduled");
    renderList(historyList,broadcasts.filter(x=>x.status==="ended"||x.status==="cancelled").slice(0,5),"history");
  }
  async function api(method="GET",body){
@@ -4094,12 +4103,67 @@ $("disableVisitorPushButton")?.addEventListener("click",disableVisitorPush);
        if(!imageUrl)throw new Error("The photo upload did not return a saved image URL.");
      }
      status.textContent=instant?"Starting your broadcast…":"Scheduling your broadcast…";
-     const result=await api("POST",{action:"create",title,intro,image_url:imageUrl,scheduled_at:scheduledAt});
+     const result=await api("POST",{action:"create",title,intro,image_url:imageUrl,scheduled_at:scheduledAt});\n     editingDraftId=null;retainedDraftImageUrl="";
      status.textContent=result.message||"Broadcast created.";
      form.reset();clearSelectedPhoto();$id("liveBroadcastSchedule").value=defaultUkDateTime();
      await refresh(true);
    }catch(error){status.textContent=error.message||"Could not create the broadcast.";}
    finally{scheduleButton.disabled=false;startNowButton.disabled=false;button.disabled=false;}
+ }
+ async function uploadSelectedPhoto(){
+   const file=photoInput.files?.[0]||null;
+   if(!file)return retainedDraftImageUrl;
+   const uploadForm=new FormData();uploadForm.append("photo",file,file.name||"live-broadcast-photo");
+   const response=await fetch("/api/upload-image",{method:"POST",credentials:"same-origin",body:uploadForm});
+   const result=await response.json().catch(()=>({}));
+   if(!response.ok||!result.success)throw new Error(result.error||"The broadcast photo could not be uploaded.");
+   const url=result.image_url||result.url||"";
+   if(!url)throw new Error("The photo upload did not return a saved image URL.");
+   return url;
+ }
+ async function saveDraft(){
+   const title=$id("liveBroadcastTitle").value.trim(),intro=$id("liveBroadcastIntro").value.trim();
+   if(!title){$id("liveBroadcastTitle").focus();status.textContent="Add a headline before saving the draft.";return;}
+   saveDraftButton.disabled=true;scheduleButton.disabled=true;startNowButton.disabled=true;
+   try{
+     status.textContent="Saving your private draft…";
+     const imageUrl=await uploadSelectedPhoto();
+     const scheduledAt=ukLocalToIso($id("liveBroadcastSchedule").value||defaultUkDateTime());
+     const payload={action:editingDraftId?"update_draft":"save_draft",title,intro,image_url:imageUrl,scheduled_at:scheduledAt};
+     if(editingDraftId)payload.broadcast_id=editingDraftId;
+     const result=await api("POST",payload);
+     status.textContent=result.message||"Draft saved privately.";
+     editingDraftId=null;retainedDraftImageUrl="";form.reset();clearSelectedPhoto();$id("liveBroadcastSchedule").value=defaultUkDateTime();
+     await refresh(true);
+   }catch(error){status.textContent=error.message||"Could not save the draft.";}
+   finally{saveDraftButton.disabled=false;scheduleButton.disabled=false;startNowButton.disabled=false;}
+ }
+ function editDraft(item){
+   editingDraftId=Number(item.id);retainedDraftImageUrl=item.image_url||"";
+   $id("liveBroadcastTitle").value=item.title||"";
+   $id("liveBroadcastIntro").value=item.intro||"";
+   $id("liveBroadcastSchedule").value=(()=>{const p=ukParts(new Date(item.scheduled_at));return p.year+"-"+p.month+"-"+p.day+"T"+p.hour+":"+p.minute;})();
+   clearSelectedPhoto();retainedDraftImageUrl=item.image_url||"";
+   status.textContent="Editing private draft #"+item.id+". Save changes or schedule it when ready.";
+   $id("liveBroadcastTitle").scrollIntoView({behavior:"smooth",block:"center"});
+   syncReaderPreview();
+ }
+ async function scheduleDraft(item){
+   const value=prompt("Enter the UK start date and time (YYYY-MM-DDTHH:MM):",(()=>{const p=ukParts(new Date(item.scheduled_at));return p.year+"-"+p.month+"-"+p.day+"T"+p.hour+":"+p.minute;})());
+   if(!value)return;
+   let scheduledAt;try{scheduledAt=ukLocalToIso(value);}catch(error){status.textContent=error.message;return;}
+   try{const result=await api("POST",{action:"schedule_draft",broadcast_id:item.id,scheduled_at:scheduledAt});status.textContent=result.message+" Share link: "+result.share_url;await refresh(true);}
+   catch(error){status.textContent=error.message||"Could not schedule the draft.";}
+ }
+ async function deleteDraft(item){
+   if(!confirm("Delete this private draft?"))return;
+   try{const result=await api("POST",{action:"delete_draft",broadcast_id:item.id});status.textContent=result.message;await refresh(true);}
+   catch(error){status.textContent=error.message||"Could not delete the draft.";}
+ }
+ async function copyShareLink(id){
+   const url="https://www.wfpundit.uk/?live="+encodeURIComponent(id);
+   try{await navigator.clipboard.writeText(url);status.textContent="Scheduled share link copied: "+url;}
+   catch(error){status.textContent="Share link: "+url;}
  }
  async function cancelBroadcast(item){
    if(!confirm("Cancel the scheduled broadcast “"+item.title+"”?"))return;
@@ -4107,7 +4171,7 @@ $("disableVisitorPushButton")?.addEventListener("click",disableVisitorPush);
    try{const r=await api("POST",{action:"cancel",broadcast_id:item.id});status.textContent=r.message;await refresh(true);}
    catch(error){status.textContent=error.message||"Could not cancel the broadcast.";}
  }
- form.addEventListener("submit",event=>{event.preventDefault();createBroadcast(false);});
+ form.addEventListener("submit",event=>{event.preventDefault();createBroadcast(false);});\n saveDraftButton.addEventListener("click",saveDraft);
  startNowButton.addEventListener("click",()=>createBroadcast(true));
  updateForm.addEventListener("submit",async event=>{
    event.preventDefault();
