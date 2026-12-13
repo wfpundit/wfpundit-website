@@ -1919,6 +1919,10 @@ body.light #articleLivePreview .article-content a{color:#245d9d}
 .live-broadcast-reader-preview-head strong{font-size:12px;font-weight:950;letter-spacing:.04em}
 .live-broadcast-reader-preview-head span{padding:6px 9px;border:1px solid rgba(62,183,142,.3);border-radius:999px;background:rgba(35,177,132,.08);color:#64d8b0;font-size:8px;font-weight:950;letter-spacing:.12em}
 .live-broadcast-reader-preview p{margin:0 0 12px;color:var(--muted);font-size:10px;line-height:1.6}
+.live-broadcast-preview-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border:1px solid rgba(111,190,239,.48);border-radius:11px;background:linear-gradient(135deg,#168fc4,#1769e8);color:#fff;font-size:11px;font-weight:950;letter-spacing:.055em;box-shadow:0 8px 20px rgba(23,105,232,.22)}
+.live-broadcast-preview-button:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.live-broadcast-preview-hint{margin:14px 0 10px!important}
+#liveBroadcastPreviewStage[hidden]{display:none!important}
 #liveBroadcastReaderPreview{display:block;width:100%;height:720px;border:1px solid rgba(103,163,207,.25);border-radius:13px;background:#0b1727}
 @media(max-width:700px){#liveBroadcastReaderPreview{height:620px}}
 body.light .live-broadcast-reader-preview{background:rgba(64,113,164,.025)}
@@ -2366,8 +2370,12 @@ body.light .admin-topbar .admin-theme-icon{
       <strong>READER VIEW · LIVE PREVIEW</strong>
       <span>LIVE SITE DESIGN</span>
     </div>
-    <p>This is the visitor-facing broadcast experience. Tap the LIVE strip or LIVE card inside the preview to open and close the story panel. It updates as you edit the headline, introduction or photo.</p>
-    <iframe id="liveBroadcastReaderPreview" title="Preview of the live broadcast as WF Pundit readers will see it" loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    <p>Open the reader preview whenever you are ready. It shows the visitor-facing broadcast strip and story panel, using your current headline, introduction and selected photo.</p>
+    <button type="button" class="live-broadcast-preview-button" id="liveBroadcastPreviewButton" aria-expanded="false" aria-controls="liveBroadcastPreviewStage">▶ PREVIEW AS READERS SEE IT</button>
+    <div id="liveBroadcastPreviewStage" hidden>
+      <p class="live-broadcast-preview-hint">Tap the LIVE strip or LIVE card inside the preview to open and close the story panel.</p>
+      <iframe id="liveBroadcastReaderPreview" title="Preview of the live broadcast as WF Pundit readers will see it" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </div>
   </div>
 
   <div class="live-broadcast-current" id="liveBroadcastCurrent" hidden>
@@ -3809,7 +3817,10 @@ $("disableVisitorPushButton")?.addEventListener("click",disableVisitorPush);
  const photoPreviewImage=$id("liveBroadcastPhotoPreviewImage");
  const currentPhoto=$id("liveBroadcastCurrentPhoto");
  const readerPreview=$id("liveBroadcastReaderPreview");
+ const readerPreviewButton=$id("liveBroadcastPreviewButton");
+ const readerPreviewStage=$id("liveBroadcastPreviewStage");
  let readerPreviewReady=false;
+ let readerPreviewOpened=false;
  let photoObjectUrl="";
  let state={live:null,broadcasts:[],updates:[]};
  let loading=false;
@@ -3843,7 +3854,24 @@ $("disableVisitorPushButton")?.addEventListener("click",disableVisitorPush);
    doc.defaultView.__WF_REFRESH_LIVE_PREVIEW__(draftData);
  }
  }
- readerPreview.srcdoc=buildReaderPreviewDocument();
+ function openReaderPreview(){
+   if(!readerPreviewOpened){
+     readerPreviewOpened=true;
+     readerPreview.srcdoc=buildReaderPreviewDocument();
+   }
+   readerPreviewStage.hidden=false;
+   readerPreviewButton.setAttribute("aria-expanded","true");
+   readerPreviewButton.textContent="HIDE READER PREVIEW";
+   if(readerPreviewReady)syncReaderPreview();
+ }
+ function closeReaderPreview(){
+   readerPreviewStage.hidden=true;
+   readerPreviewButton.setAttribute("aria-expanded","false");
+   readerPreviewButton.textContent="▶ PREVIEW AS READERS SEE IT";
+ }
+ readerPreviewButton?.addEventListener("click",()=>{
+   if(readerPreviewStage.hidden)openReaderPreview();else closeReaderPreview();
+ });
  readerPreview.addEventListener("load",()=>{
    const doc=readerPreview.contentDocument;
    if(!doc)return;
