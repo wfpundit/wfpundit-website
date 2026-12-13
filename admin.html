@@ -3837,10 +3837,24 @@ async function makeWatermarkedPhoto(file) {
   let sourceHeight = 0;
   let releaseSource = () => {};
 
-  // Prefer createImageBitmap, but fall back to a regular browser Image.
-  // This avoids making uploads depend on createImageBitmap support in mobile browsers.
+  // Reuse the already-loaded local preview when possible. Mobile browsers can
+  // display the preview successfully but fail when asked to decode the same File again.
+  const previewImage = $("preview");
+  if (
+    localPhotoPreviewUrl &&
+    previewImage &&
+    previewImage.src === localPhotoPreviewUrl &&
+    previewImage.complete &&
+    previewImage.naturalWidth > 0
+  ) {
+    source = previewImage;
+    sourceWidth = previewImage.naturalWidth;
+    sourceHeight = previewImage.naturalHeight;
+  }
+
+  // If there is no usable preview, try createImageBitmap and then a browser Image.
   try {
-    if (typeof createImageBitmap === "function") {
+    if (!source && typeof createImageBitmap === "function") {
       try {
         source = await createImageBitmap(file);
         sourceWidth = source.width;
