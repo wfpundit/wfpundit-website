@@ -682,6 +682,58 @@ body.light-mode .hero-actions .btn.ghost:hover{
 .wfp-support-secondary a:hover{text-decoration:underline;color:#fff}
 body.light-mode .wfp-support-secondary a{color:#2d6095}
 body.light-mode .wfp-support-secondary a:hover{color:#17385f}
+.wfp-goal-section{
+  max-width:900px;
+  margin:34px auto 0;
+  padding:34px 22px 0;
+  border-top:1px solid #d5e3f4;
+  text-align:center;
+}
+.wfp-goal-copy{max-width:620px;margin:0 auto 22px}
+.wfp-goal-copy h3{
+  margin:9px 0 8px;
+  color:#17385f;
+  font-family:Georgia,"Times New Roman",serif;
+  font-size:clamp(27px,4vw,37px);
+  font-weight:600;
+  line-height:1.12;
+  letter-spacing:-.035em;
+}
+.wfp-goal-copy p{
+  margin:0!important;
+  color:#536b88!important;
+  font-size:13px!important;
+  line-height:1.75!important;
+}
+.wfp-goal-frame{width:100%;max-width:440px;margin:0 auto;line-height:0}
+.wfp-goal-frame iframe{
+  display:block;
+  width:100%;
+  max-width:440px;
+  height:260px;
+  margin:0 auto;
+  border:0;
+  border-radius:24px;
+  overflow:hidden;
+  background:transparent;
+}
+.wfp-goal-footnote{
+  max-width:440px;
+  margin:12px auto 0!important;
+  color:#7288a2!important;
+  font-size:10px!important;
+  line-height:1.6!important;
+}
+.wfp-support-secondary a.wfp-support-page-link{
+  color:#e3bd79;
+  font-weight:900;
+}
+body.light-mode .wfp-support-secondary a.wfp-support-page-link{color:#245f9c}
+@media(max-width:700px){
+  .wfp-goal-section{margin-top:27px;padding:27px 0 0}
+  .wfp-goal-copy h3{font-size:29px}
+  .wfp-goal-frame iframe{height:260px}
+}
 @media(max-width:700px){
   .support.wfp-support{margin-top:58px!important}
   .wfp-note-card{padding:29px 19px;border-radius:16px}
@@ -768,10 +820,32 @@ body.light-mode .wfp-support-secondary a:hover{color:#17385f}
     <p class="wfp-myhapp r-note" id="wfpMyHapprNote">Choose your contribution in the MyHappr window that opens.</p>
   </div>
 
+  <div class="wfp-goal-section" aria-labelledby="wfpGoalTitle">
+    <div class="wfp-goal-copy">
+      <div class="wfp-note-kicker">OUR COMMUNITY, MAKING A DIFFERENCE</div>
+      <h3 id="wfpGoalTitle">Help us take the next step.</h3>
+      <p>Follow the live progress of our Support WF Pundit goal. Every contribution helps us keep building independent coverage of the women's game.</p>
+    </div>
+    <div class="wfp-goal-frame">
+      <iframe
+        src="https://myhappr.com/embed/wfpundit/wf-pundit/goal?text=Support+WF+Pundit&color=%233B82F6&textColor=%23FFFFFF&radius=24px&title=Support+WF+Pundit&theme=light&cardBg=%23FFFFFF&cardText=%2309090b"
+        title="Live Support WF Pundit funding goal"
+        width="100%"
+        height="260"
+        frameborder="0"
+        scrolling="no"
+        loading="lazy"
+        style="max-width: 440px; border-radius: 24px; overflow: hidden;"
+      ></iframe>
+    </div>
+    <p class="wfp-goal-footnote">Live funding progress provided securely by MyHappr. Supporters can contribute without creating an account.</p>
+  </div>
+
   <div class="wfp-support-secondary" aria-label="Other ways to support WF Pundit">
     <a href="/#latest">Read and share our stories</a>
     <a href="/#newsletter">Join the newsletter</a>
     <a href="mailto:support@wfpundit.uk?subject=Story%20tip%20or%20collaboration">Contact the newsroom</a>
+    <a class="wfp-support-page-link" href="/support.html">Explore the full support page ↗</a>
   </div>
 </section>
 
