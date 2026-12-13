@@ -1918,6 +1918,27 @@ body.light .live-broadcast-create,body.light .live-broadcast-list-block{backgrou
 body.light .live-broadcast-current{background:linear-gradient(145deg,rgba(210,48,75,.045),rgba(40,112,170,.025))}
 body.light .live-broadcast-admin-status.is-live{color:#b72c49}
 body.light .live-broadcast-live-label{color:#bd304c}
+.live-broadcast-admin{padding:clamp(15px,2.8vw,24px);border-radius:18px}
+.live-broadcast-admin-heading h2{font-size:clamp(23px,3.2vw,31px);letter-spacing:-.045em}
+.live-broadcast-admin-heading p{max-width:690px;font-size:12px;line-height:1.75}
+.live-broadcast-admin-kicker{font-size:9px;letter-spacing:.19em}
+.live-broadcast-create{margin-top:20px;padding:clamp(14px,2.5vw,20px);border-radius:17px}
+.live-broadcast-create-heading{margin-bottom:17px}
+.live-broadcast-create-heading h3{font-size:16px;letter-spacing:-.025em}
+.live-broadcast-create-heading p{font-size:11px;line-height:1.6}
+.live-broadcast-field input[type="file"]{padding:9px;background:var(--input-bg);font-size:11px}
+.live-broadcast-photo-preview{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;margin-top:3px;padding:9px;border:1px solid rgba(79,177,225,.25);border-radius:12px;background:rgba(53,130,180,.07)}
+.live-broadcast-photo-preview[hidden]{display:none!important}
+.live-broadcast-photo-preview img{display:block;width:100%;height:116px;grid-column:1/-1;object-fit:cover;border-radius:8px;background:#10243a}
+.live-broadcast-photo-preview strong{color:#69c9eb;font-size:8px;letter-spacing:.14em}
+.live-broadcast-photo-preview button{min-height:30px;padding:0 10px;border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--muted);font-size:8px;font-weight:900}
+.live-broadcast-current-photo{display:block;width:100%;max-height:190px;aspect-ratio:16/7;object-fit:cover;margin-bottom:15px;border-radius:12px;background:#10243a}
+.live-broadcast-current-photo[hidden]{display:none!important}
+.live-broadcast-current{padding:clamp(14px,2.5vw,20px);border-radius:17px}
+.live-broadcast-current-top h3{font-size:clamp(18px,2.8vw,23px);letter-spacing:-.025em}
+.live-broadcast-admin-feed-item{padding:12px 0}
+.live-broadcast-admin-message{padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:rgba(70,118,165,.035);line-height:1.6}
+body.light .live-broadcast-photo-preview{background:rgba(64,113,164,.035)}
 @media(max-width:700px){
  .live-broadcast-admin-heading{flex-direction:column}
  .live-broadcast-form-grid{grid-template-columns:1fr}
@@ -2286,9 +2307,9 @@ body.light .admin-topbar .admin-theme-icon{
 <section class="panel live-broadcast-admin" id="liveBroadcastPanel" aria-labelledby="liveBroadcastHeading">
   <div class="live-broadcast-admin-heading">
     <div>
-      <div class="live-broadcast-admin-kicker">WF PUNDIT · LIVE NEWSROOM</div>
-      <h2 id="liveBroadcastHeading">Live Broadcast</h2>
-      <p class="muted">Schedule a live coverage window, then publish updates as the story develops. Readers will see a discreet LIVE indicator across the website while the broadcast is active.</p>
+      <div class="live-broadcast-admin-kicker">WF PUNDIT · THE LIVE NEWSROOM</div>
+      <h2 id="liveBroadcastHeading">The Story, As It Happens</h2>
+      <p class="muted">A dedicated live desk for breaking news and matchday coverage. Set your headline, add an optional editorial photo and publish updates as the story unfolds. Readers will see a discreet LIVE indicator across the website.</p>
     </div>
     <div class="live-broadcast-admin-status" id="liveBroadcastStatusBadge"><span></span> CHECKING</div>
   </div>
@@ -2296,17 +2317,27 @@ body.light .admin-topbar .admin-theme-icon{
   <div class="live-broadcast-create">
     <div class="live-broadcast-create-heading">
       <span class="live-broadcast-icon" aria-hidden="true">●</span>
-      <div><h3>Prepare a broadcast</h3><p>Set the headline and choose when readers should see it.</p></div>
+      <div><h3>Build your live story</h3><p>One headline, one image if you have it, and a start time. You can post updates whenever news develops.</p></div>
     </div>
     <form id="liveBroadcastForm">
       <div class="live-broadcast-form-grid">
         <div class="live-broadcast-field live-broadcast-wide">
-          <label for="liveBroadcastTitle">Broadcast headline</label>
-          <input id="liveBroadcastTitle" maxlength="140" required placeholder="e.g. Transfer news: the latest developments">
+          <label for="liveBroadcastTitle">Story headline <span>REQUIRED</span></label>
+          <input id="liveBroadcastTitle" maxlength="140" required placeholder="e.g. Arsenal v Chelsea: live match coverage">
         </div>
         <div class="live-broadcast-field live-broadcast-wide">
-          <label for="liveBroadcastIntro">Short introduction <span>OPTIONAL</span></label>
-          <textarea id="liveBroadcastIntro" maxlength="600" rows="2" placeholder="Give readers a little context before the updates begin…"></textarea>
+          <label for="liveBroadcastIntro">The story so far <span>OPTIONAL</span></label>
+          <textarea id="liveBroadcastIntro" maxlength="600" rows="3" placeholder="Give readers the key context before the live updates begin…"></textarea>
+        </div>
+        <div class="live-broadcast-field live-broadcast-wide">
+          <label for="liveBroadcastPhoto">Editorial photo <span>OPTIONAL</span></label>
+          <input id="liveBroadcastPhoto" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+          <small>Choose one clear match or news image. JPG, PNG, WEBP or GIF · up to 24 MB. It will be stored securely with WF Pundit when you schedule or go live.</small>
+          <div class="live-broadcast-photo-preview" id="liveBroadcastPhotoPreview" hidden>
+            <img id="liveBroadcastPhotoPreviewImage" alt="Selected broadcast photo preview">
+            <strong>PHOTO READY FOR YOUR BROADCAST</strong>
+            <button type="button" id="liveBroadcastPhotoClear">REMOVE PHOTO</button>
+          </div>
         </div>
         <div class="live-broadcast-field">
           <label for="liveBroadcastSchedule">Start date and time <span>UK TIME</span></label>
@@ -2322,6 +2353,7 @@ body.light .admin-topbar .admin-theme-icon{
   </div>
 
   <div class="live-broadcast-current" id="liveBroadcastCurrent" hidden>
+    <img class="live-broadcast-current-photo" id="liveBroadcastCurrentPhoto" alt="" hidden>
     <div class="live-broadcast-current-top">
       <div><div class="live-broadcast-live-label"><span></span> LIVE NOW</div><h3 id="liveBroadcastCurrentTitle"></h3><p id="liveBroadcastCurrentMeta" class="muted"></p></div>
       <button type="button" class="danger" id="liveBroadcastEnd">END BROADCAST</button>
@@ -3754,8 +3786,38 @@ $("disableVisitorPushButton")?.addEventListener("click",disableVisitorPush);
  const historyList=$id("liveBroadcastHistoryList");
  const adminFeed=$id("liveBroadcastAdminFeed");
  const statusBadge=$id("liveBroadcastStatusBadge");
+ const photoInput=$id("liveBroadcastPhoto");
+ const photoPreview=$id("liveBroadcastPhotoPreview");
+ const photoPreviewImage=$id("liveBroadcastPhotoPreviewImage");
+ const currentPhoto=$id("liveBroadcastCurrentPhoto");
+ let photoObjectUrl="";
  let state={live:null,broadcasts:[],updates:[]};
  let loading=false;
+
+ function clearSelectedPhoto(){
+   if(photoObjectUrl){URL.revokeObjectURL(photoObjectUrl);photoObjectUrl="";}
+   photoInput.value="";
+   photoPreviewImage.removeAttribute("src");
+   photoPreview.hidden=true;
+ }
+ photoInput.addEventListener("change",()=>{
+   const file=photoInput.files?.[0];
+   if(!file){clearSelectedPhoto();return;}
+   if(!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)){
+     status.textContent="Choose a JPG, PNG, WEBP or GIF image.";
+     clearSelectedPhoto();return;
+   }
+   if(file.size>24*1024*1024){
+     status.textContent="Choose an image smaller than 24 MB.";
+     clearSelectedPhoto();return;
+   }
+   if(photoObjectUrl)URL.revokeObjectURL(photoObjectUrl);
+   photoObjectUrl=URL.createObjectURL(file);
+   photoPreviewImage.src=photoObjectUrl;
+   photoPreview.hidden=false;
+   status.textContent="Photo selected. It will upload securely when you schedule or go live.";
+ });
+ $id("liveBroadcastPhotoClear").addEventListener("click",clearSelectedPhoto);
 
  function esc(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
  function ukParts(date){
@@ -3831,10 +3893,24 @@ $("disableVisitorPushButton")?.addEventListener("click",disableVisitorPush);
    if(live){
      currentTitle.textContent=live.title;
      currentMeta.textContent="Started "+formatUk(live.started_at||live.scheduled_at);
+     const photoUrl=String(live.image_url||"").trim();
+     if(photoUrl){
+       currentPhoto.src=photoUrl;
+       currentPhoto.alt=live.title||"Live broadcast photo";
+       currentPhoto.hidden=false;
+       currentPhoto.onerror=()=>{currentPhoto.hidden=true;};
+     }else{
+       currentPhoto.hidden=true;
+       currentPhoto.removeAttribute("src");
+       currentPhoto.onerror=null;
+     }
      renderFeed(data.updates||[]);
    }else{
      currentTitle.textContent="";
      currentMeta.textContent="";
+     currentPhoto.hidden=true;
+     currentPhoto.removeAttribute("src");
+     currentPhoto.onerror=null;
      renderFeed([]);
    }
    const broadcasts=data.broadcasts||[];
@@ -3861,20 +3937,34 @@ $("disableVisitorPushButton")?.addEventListener("click",disableVisitorPush);
  async function createBroadcast(instant){
    const title=$id("liveBroadcastTitle").value.trim();
    const intro=$id("liveBroadcastIntro").value.trim();
+   const photoFile=photoInput.files?.[0]||null;
    if(!title){$id("liveBroadcastTitle").focus();status.textContent="Add a headline for your broadcast.";return;}
    let scheduledAt;
    try{scheduledAt=instant?new Date().toISOString():ukLocalToIso($id("liveBroadcastSchedule").value);}
    catch(error){status.textContent=error.message;return;}
    const button=instant?startNowButton:scheduleButton;
    button.disabled=true;
-   status.textContent=instant?"Starting your broadcast…":"Scheduling your broadcast…";
+   scheduleButton.disabled=true;
+   startNowButton.disabled=true;
    try{
-     const result=await api("POST",{action:"create",title,intro,scheduled_at:scheduledAt});
+     let imageUrl="";
+     if(photoFile){
+       status.textContent="Uploading your broadcast photo securely…";
+       const uploadForm=new FormData();
+       uploadForm.append("photo",photoFile,photoFile.name||"live-broadcast-photo");
+       const uploadResponse=await fetch("/api/upload-image",{method:"POST",credentials:"same-origin",body:uploadForm});
+       const uploadResult=await uploadResponse.json().catch(()=>({}));
+       if(!uploadResponse.ok||!uploadResult.success)throw new Error(uploadResult.error||"The broadcast photo could not be uploaded.");
+       imageUrl=uploadResult.image_url||uploadResult.url||"";
+       if(!imageUrl)throw new Error("The photo upload did not return a saved image URL.");
+     }
+     status.textContent=instant?"Starting your broadcast…":"Scheduling your broadcast…";
+     const result=await api("POST",{action:"create",title,intro,image_url:imageUrl,scheduled_at:scheduledAt});
      status.textContent=result.message||"Broadcast created.";
-     form.reset();$id("liveBroadcastSchedule").value=defaultUkDateTime();
+     form.reset();clearSelectedPhoto();$id("liveBroadcastSchedule").value=defaultUkDateTime();
      await refresh(true);
    }catch(error){status.textContent=error.message||"Could not create the broadcast.";}
-   finally{button.disabled=false;}
+   finally{scheduleButton.disabled=false;startNowButton.disabled=false;button.disabled=false;}
  }
  async function cancelBroadcast(item){
    if(!confirm("Cancel the scheduled broadcast “"+item.title+"”?"))return;
