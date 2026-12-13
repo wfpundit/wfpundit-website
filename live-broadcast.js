@@ -57,6 +57,36 @@
   let currentId = null;
   let panelOpen = false;
   let busy = false;
+  let viewTrackedId = null;
+  function getViewerToken(){
+    const key="wf_live_viewer_token_v1";
+    try{
+      let token=localStorage.getItem(key);
+      if(!token){
+        token=crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,"0")).join("");
+        localStorage.setItem(key,token);
+      }
+      return token;
+    }catch(error){
+      if(!window.__wfLiveSessionToken){
+        window.__wfLiveSessionToken=crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,"0")).join("");
+      }
+      return window.__wfLiveSessionToken;
+    }
+  }
+  async function recordBroadcastView(id){
+    if(!id||viewTrackedId===id)return;
+    viewTrackedId=id;
+    try{
+      await fetch("/api/live-broadcast",{
+        method:"POST",credentials:"omit",cache:"no-store",
+        headers:{"Content-Type":"application/json","Accept":"application/json"},
+        body:JSON.stringify({action:"track_view",broadcast_id:id,visitor_token:getViewerToken()})
+      });
+    }catch(error){
+      viewTrackedId=null;
+    }
+  }
 
   const formatTime = value => {
     const date = new Date(value);
@@ -137,6 +167,7 @@
     }
     panel.hidden = !panelOpen;
     trigger.setAttribute("aria-expanded",String(panelOpen));
+    if(panelOpen)recordBroadcastView(broadcast.id);
   }
 
   if (window.__WF_LIVE_PREVIEW__) {
@@ -158,7 +189,7 @@
     }
   }
 
-  topbar.addEventListener("click",()=>{panelOpen=true;panel.hidden=false;trigger.setAttribute("aria-expanded","true");refresh();});
+  topbar.addEventListener("click",()=>{panelOpen=true;panel.hidden=false;trigger.setAttribute("aria-expanded","true");recordBroadcastView(currentId);refresh();});
   shareButton.addEventListener("click",async()=>{
     if(!currentId)return;
     const url="https://www.wfpundit.uk/?live="+encodeURIComponent(currentId);
@@ -173,7 +204,7 @@
     panelOpen = !panelOpen;
     panel.hidden = !panelOpen;
     trigger.setAttribute("aria-expanded",String(panelOpen));
-    if (panelOpen) refresh();
+    if (panelOpen){recordBroadcastView(currentId);refresh();}
   });
   close.addEventListener("click",() => {
     panelOpen = false;
