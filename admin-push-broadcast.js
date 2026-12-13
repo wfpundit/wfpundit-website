@@ -10,6 +10,7 @@
   const message = $("readerPushMessage");
   const url = $("readerPushUrl");
   if (!status || !send) return;
+  let authRetries = 0;
 
   async function request(path, options = {}) {
     const response = await fetch(path, {
@@ -39,12 +40,16 @@
     } catch (error) {
       status.textContent = error.message || "Could not load visitor notification settings.";
       send.disabled = true;
+      if (/administrator access required/i.test(String(error.message || "")) && authRetries < 5) {
+        authRetries++;
+        window.setTimeout(refreshCount, 1200);
+      }
     } finally {
       refresh.disabled = false;
     }
   }
 
-  refresh.addEventListener("click", refreshCount);
+  refresh.addEventListener("click", () => { authRetries = 0; refreshCount(); });
   send.addEventListener("click", async () => {
     send.disabled = true;
     status.textContent = "Sending your notification to subscribed browsers…";
