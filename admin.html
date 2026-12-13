@@ -1860,47 +1860,75 @@ body.light #articleLivePreview .article-content a{color:#245d9d}
 @media(max-width:600px){#articleLivePreview .summary{font-size:15px}#articleLivePreview .article-content{font-size:15px;line-height:1.8}}
 
 
-/* TAP-FIRST MATCH CENTRE */
-.match-quick-panel{margin:16px 0;padding:17px;border:1px solid rgba(47,139,231,.38);border-radius:14px;background:linear-gradient(145deg,rgba(31,113,210,.13),rgba(31,113,210,.035))}
-.match-quick-heading h3{margin:5px 0;font-size:18px}.match-quick-heading p{margin:0 0 14px;color:var(--muted);font-size:12px;line-height:1.6}
-.match-quick-kicker{font-size:9px;font-weight:950;letter-spacing:.14em;color:#55b6f1}
-.match-quick-minute{display:flex;align-items:end;gap:8px;flex-wrap:wrap;margin:12px 0}
-.match-quick-minute label{width:100%;margin:0}
-.match-quick-minute input{flex:1;min-width:110px}
-.match-quick-score{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:13px 0}
-.match-quick-team{display:grid;gap:9px;min-width:0;padding:13px;border:1px solid var(--border);border-radius:12px;background:var(--panel);text-align:center}
-.match-quick-team strong{font-size:11px;overflow-wrap:anywhere}
-.match-quick-score-value{font-size:34px;font-weight:950;line-height:1;font-variant-numeric:tabular-nums}
-.match-quick-goal{min-height:48px;background:linear-gradient(135deg,#159c6b,#08784f);font-size:12px}
-.match-quick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.match-quick-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.match-quick-actions button{flex:1 1 145px;min-height:45px}
-.match-quick-actions .red{background:linear-gradient(135deg,#e04c5d,#a91f35)}
-.match-quick-statuses button{background:#465c78}
-@media(max-width:600px){.match-quick-panel{padding:12px}.match-quick-grid{grid-template-columns:1fr}.match-quick-score{gap:7px}.match-quick-team{padding:10px}.match-quick-goal{padding:9px 6px;font-size:10px}.match-quick-minute button{flex:1}.match-quick-actions button{flex:1 1 100%}}
-/* MATCH CENTRE ADMIN CONTROLS */
-#matchCentrePanel{grid-column:1/-1}
-.match-admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.match-admin-field{display:grid;gap:6px;min-width:0}
-.match-admin-field label{font-size:11px;font-weight:850;color:var(--text)}
-.match-admin-field input,.match-admin-field select,.match-admin-field textarea{width:100%;min-width:0;box-sizing:border-box;padding:11px 12px;border:1px solid var(--line,#405875);border-radius:9px;background:var(--input-bg,#101d2e);color:var(--text);font:inherit;font-size:13px}
-.match-admin-field textarea{min-height:82px;resize:vertical}
-.match-admin-span{grid-column:1/-1}
-.match-admin-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
-.match-squad-publish{margin-top:14px;padding:13px 14px;border:1px solid rgba(76,151,220,.35);border-radius:12px;background:linear-gradient(110deg,rgba(59,126,192,.13),rgba(59,126,192,.035))}
-.match-squad-publish-toggle{display:flex;align-items:flex-start;gap:11px;cursor:pointer}
-.match-squad-publish-toggle input{flex:0 0 auto;width:19px;height:19px;margin:2px 0 0;accent-color:#4e9ce6}
-.match-squad-publish-toggle span{display:grid;gap:4px}
-.match-squad-publish-toggle strong{color:var(--text);font-size:12px;font-weight:950}
-.match-squad-publish-toggle small{max-width:620px;color:var(--muted);font-size:11px;line-height:1.55}
-.match-admin-field>button.secondary{justify-self:start;margin-top:3px}
-
-.match-admin-event-list{display:grid;gap:8px;margin-top:12px}
-.match-admin-event{display:grid;grid-template-columns:60px minmax(0,1fr);gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(100,130,170,.07)}
-.match-admin-event strong{color:var(--accent,#77baff);font-size:10px}
-.match-admin-event span{font-size:12px;overflow-wrap:anywhere}
-.match-admin-help{margin:6px 0 0;color:var(--muted);font-size:11px;line-height:1.6}
-@media(max-width:600px){.match-admin-grid{grid-template-columns:1fr}.match-admin-span{grid-column:auto}}
+/* LIVE BROADCAST — EDITORIAL CONTROL ROOM */
+.live-broadcast-admin{grid-column:1/-1;border-color:rgba(79,177,225,.3);background:radial-gradient(ellipse at 100% 0%,rgba(49,157,212,.11),transparent 34rem),var(--panel)}
+.live-broadcast-admin-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.live-broadcast-admin-heading h2{margin:5px 0 7px}
+.live-broadcast-admin-heading p{max-width:780px;line-height:1.65}
+.live-broadcast-admin-kicker{color:#65c9eb;font-size:9px;font-weight:950;letter-spacing:.17em}
+.live-broadcast-admin-status{display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;padding:8px 11px;border:1px solid var(--border);border-radius:999px;color:var(--muted);font-size:9px;font-weight:950;letter-spacing:.1em}
+.live-broadcast-admin-status span{width:7px;height:7px;border-radius:50%;background:#90a1b5}
+.live-broadcast-admin-status.is-live{border-color:rgba(247,89,112,.42);color:#ff9aaa;background:rgba(233,54,82,.08)}
+.live-broadcast-admin-status.is-live span{background:#ff5267;box-shadow:0 0 10px #ff5267}
+.live-broadcast-create{margin-top:18px;padding:17px;border:1px solid var(--border);border-radius:15px;background:rgba(70,118,165,.055)}
+.live-broadcast-create-heading{display:flex;align-items:center;gap:11px;margin-bottom:15px}
+.live-broadcast-icon{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:linear-gradient(145deg,#258fce,#1760a4);color:#fff;font-size:13px;box-shadow:0 7px 18px rgba(20,91,150,.2)}
+.live-broadcast-create-heading h3{margin:0;font-size:15px;font-weight:950}
+.live-broadcast-create-heading p{margin:3px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
+.live-broadcast-form-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,.7fr);gap:13px}
+.live-broadcast-field{display:grid;align-content:start;gap:6px;min-width:0}
+.live-broadcast-wide{grid-column:1/-1}
+.live-broadcast-field label,.live-broadcast-update-form label{display:flex;align-items:center;gap:8px;color:var(--text);font-size:11px;font-weight:900}
+.live-broadcast-field label span{color:#66c5e7;font-size:8px;font-weight:950;letter-spacing:.1em}
+.live-broadcast-field input,.live-broadcast-field textarea,.live-broadcast-update-form textarea{width:100%;min-width:0;box-sizing:border-box;padding:11px 12px;border:1px solid var(--border);border-radius:10px;background:var(--input-bg);color:var(--text);font:inherit;font-size:13px}
+.live-broadcast-field textarea,.live-broadcast-update-form textarea{min-height:68px;resize:vertical;line-height:1.55}
+.live-broadcast-field input:focus,.live-broadcast-field textarea:focus,.live-broadcast-update-form textarea:focus{outline:none;border-color:#429cd6;box-shadow:0 0 0 3px rgba(66,156,214,.12)}
+.live-broadcast-field small{color:var(--muted);font-size:9px;line-height:1.5}
+.live-broadcast-form-actions{display:flex;align-items:end;gap:8px;flex-wrap:wrap}
+.live-broadcast-form-actions button{min-height:42px;flex:1 1 150px}
+.live-broadcast-current{margin-top:17px;padding:17px;border:1px solid rgba(245,86,111,.32);border-radius:15px;background:linear-gradient(145deg,rgba(210,48,75,.09),rgba(40,112,170,.045))}
+.live-broadcast-current-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.live-broadcast-current-top h3{margin:8px 0 5px;color:var(--text);font-size:19px;line-height:1.25}
+.live-broadcast-current-top p{margin:0;font-size:10px}
+.live-broadcast-live-label{display:flex;align-items:center;gap:7px;color:#ff8193;font-size:9px;font-weight:950;letter-spacing:.15em}
+.live-broadcast-live-label span{width:7px;height:7px;border-radius:50%;background:#ff5267;box-shadow:0 0 10px #ff5267}
+.live-broadcast-current-top .danger{flex:0 0 auto;min-height:36px;padding:0 12px;font-size:9px}
+.live-broadcast-update-form{display:grid;gap:8px;margin-top:16px;padding-top:15px;border-top:1px solid rgba(245,86,111,.18)}
+.live-broadcast-update-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.live-broadcast-update-actions small{color:var(--muted);font-size:9px}
+.live-broadcast-update-actions button{min-height:39px;padding:0 15px;font-size:10px}
+.live-broadcast-admin-feed-heading{margin-top:17px;color:var(--muted);font-size:9px;font-weight:950;letter-spacing:.14em}
+.live-broadcast-admin-feed{display:grid;gap:0;margin-top:5px}
+.live-broadcast-admin-feed-item{padding:10px 0;border-bottom:1px solid var(--border)}
+.live-broadcast-admin-feed-item:last-child{border-bottom:0}
+.live-broadcast-admin-feed-item time{display:block;margin-bottom:4px;color:#60c7e9;font-size:9px;font-weight:900}
+.live-broadcast-admin-feed-item p{margin:0;color:var(--text);font-size:11px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.live-broadcast-lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:17px}
+.live-broadcast-list-block{min-width:0;padding:14px;border:1px solid var(--border);border-radius:13px;background:rgba(70,118,165,.035)}
+.live-broadcast-list-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
+.live-broadcast-list-heading h3{margin:0;color:var(--text);font-size:13px;font-weight:950}
+.live-broadcast-list-heading span{color:#67bfdf;font-size:8px;font-weight:950;letter-spacing:.12em}
+.live-broadcast-list-item{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.live-broadcast-list-item:last-child{border-bottom:0}
+.live-broadcast-list-item strong{display:block;color:var(--text);font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+.live-broadcast-list-item small{display:block;margin-top:4px;color:var(--muted);font-size:9px;line-height:1.5}
+.live-broadcast-list-item button{flex:0 0 auto;min-height:29px;padding:0 9px;border:1px solid rgba(224,100,119,.36);border-radius:8px;background:rgba(212,50,76,.08);color:#ff9aaa;font-size:8px;font-weight:950}
+.live-broadcast-admin-message{margin:13px 0 0;font-size:10px}
+body.light .live-broadcast-create,body.light .live-broadcast-list-block{background:rgba(64,113,164,.035)}
+body.light .live-broadcast-current{background:linear-gradient(145deg,rgba(210,48,75,.045),rgba(40,112,170,.025))}
+body.light .live-broadcast-admin-status.is-live{color:#b72c49}
+body.light .live-broadcast-live-label{color:#bd304c}
+@media(max-width:700px){
+ .live-broadcast-admin-heading{flex-direction:column}
+ .live-broadcast-form-grid{grid-template-columns:1fr}
+ .live-broadcast-lists{grid-template-columns:1fr}
+ .live-broadcast-create,.live-broadcast-current{padding:13px}
+ .live-broadcast-current-top{flex-direction:column}
+ .live-broadcast-current-top .danger{width:100%}
+ .live-broadcast-update-actions{align-items:stretch}
+ .live-broadcast-update-actions button{width:100%}
+ .live-broadcast-admin-status{align-self:flex-start}
+}
 
 
 /* ADMIN HEADER — MATCH THE PUBLIC SITE HOME AND THEME CONTROLS */
@@ -2064,7 +2092,7 @@ body.light .admin-topbar .admin-theme-icon{
   <a href="#articleAnalyticsPanel">▥ <span>Article Performance</span></a>
   <a href="#myHapprPanel">♥ <span>MyHappr Contributions</span></a>
   <a href="#readerAccountsPanel">♙ <span>Reader Accounts</span></a>
-  <a href="#matchCentrePanel">⚽ <span>Match Centre</span></a>
+  <a href="#liveBroadcastPanel">● <span>Live Broadcast</span></a>
   <a href="#collectedNewsPanel">▤ <span>Collected News</span></a>
   <a href="#articleEditorPanel">✎ <span>Article Editor</span></a>
   <a href="#newsletterPreferencesPanel">◎ <span>Audience</span></a>
@@ -2084,7 +2112,7 @@ body.light .admin-topbar .admin-theme-icon{
     <a href="#articleAnalyticsPanel"><span class="shortcut-icon" aria-hidden="true">▥</span><span class="shortcut-copy"><strong>Article Performance</strong><small>Track story readership</small></span></a>
     <a href="#myHapprPanel"><span class="shortcut-icon" aria-hidden="true">♥</span><span class="shortcut-copy"><strong>MyHappr Contributions</strong><small>Review reader support</small></span></a>
     <a href="#readerAccountsPanel"><span class="shortcut-icon" aria-hidden="true">♙</span><span class="shortcut-copy"><strong>Reader Accounts</strong><small>Support your community</small></span></a>
-    <a href="#matchCentrePanel"><span class="shortcut-icon" aria-hidden="true">⚽</span><span class="shortcut-copy"><strong>Match Centre</strong><small>Manage featured live coverage</small></span></a>
+    <a href="#liveBroadcastPanel"><span class="shortcut-icon" aria-hidden="true">●</span><span class="shortcut-copy"><strong>Live Broadcast</strong><small>Schedule and publish live updates</small></span></a>
     <a href="#collectedNewsPanel"><span class="shortcut-icon" aria-hidden="true">▤</span><span class="shortcut-copy"><strong>Collected News</strong><small>Review incoming stories</small></span></a>
     <a href="#articleEditorPanel"><span class="shortcut-icon" aria-hidden="true">✎</span><span class="shortcut-copy"><strong>Create Article</strong><small>Publish your coverage</small></span></a>
     <a href="#newsletterPreferencesPanel"><span class="shortcut-icon" aria-hidden="true">◎</span><span class="shortcut-copy"><strong>Audience & Preferences</strong><small>Understand reader choices</small></span></a>
@@ -2116,7 +2144,7 @@ body.light .admin-topbar .admin-theme-icon{
   <a href="#articleAnalyticsPanel" data-admin-nav="articleAnalyticsPanel"><span aria-hidden="true">▥</span> Article Performance</a>
   <a href="#myHapprPanel" data-admin-nav="myHapprPanel"><span aria-hidden="true">♥</span> MyHappr Contributions</a>
   <a href="#readerAccountsPanel" data-admin-nav="readerAccountsPanel"><span aria-hidden="true">♙</span> Reader Accounts</a>
-  <a href="#matchCentrePanel" data-admin-nav="matchCentrePanel"><span aria-hidden="true">⚽</span> Match Centre</a>
+  <a href="#liveBroadcastPanel" data-admin-nav="liveBroadcastPanel"><span aria-hidden="true">●</span> Live Broadcast</a>
   <a href="#collectedNewsPanel" data-admin-nav="collectedNewsPanel"><span aria-hidden="true">▤</span> Collected News</a>
   <a href="#articleEditorPanel" data-admin-nav="articleEditorPanel"><span aria-hidden="true">✎</span> Article Editor</a>
   <a href="#newsletterPreferencesPanel" data-admin-nav="newsletterPreferencesPanel"><span aria-hidden="true">◎</span> Audience</a>
@@ -2255,58 +2283,69 @@ body.light .admin-topbar .admin-theme-icon{
 </section>
 
 
-<section class="panel" id="matchCentrePanel" aria-labelledby="matchCentreHeading">
-  <h2 id="matchCentreHeading">Match Centre · Featured live match</h2>
-  <p class="muted">Choose the match WF Pundit is covering. Update its score, minute and status, then publish short commentary updates. The public Matchday Centre refreshes automatically.</p>
-  <form id="matchCentreForm">
-    <div class="match-admin-grid">
-      <div class="match-admin-field"><label for="mcCompetition">Competition</label><input id="mcCompetition" maxlength="100" placeholder="e.g. Barclays Women's Super League"></div>
-      <div class="match-admin-field"><label for="mcVenue">Venue (optional)</label><input id="mcVenue" maxlength="120" placeholder="e.g. Stamford Bridge"></div>
-      <div class="match-admin-field"><label for="mcHome">Home team</label><input id="mcHome" maxlength="90" required placeholder="Home team"></div>
-      <div class="match-admin-field"><label for="mcAway">Away team</label><input id="mcAway" maxlength="90" required placeholder="Away team"></div>
-      <div class="match-admin-field"><label for="mcHomeScore">Home score</label><input id="mcHomeScore" type="number" min="0" max="99" step="1" value="0" required></div>
-      <div class="match-admin-field"><label for="mcAwayScore">Away score</label><input id="mcAwayScore" type="number" min="0" max="99" step="1" value="0" required></div>
-      <div class="match-admin-field"><label for="mcMinute">Match minute / note</label><input id="mcMinute" maxlength="20" placeholder="e.g. 67 or 90+4"></div>
-      <div class="match-admin-field"><label for="mcStatus">Match status</label><select id="mcStatus"><option value="scheduled">Upcoming</option><option value="live">Live</option><option value="half_time">Half-time</option><option value="second_half">Second half</option><option value="extra_time">Extra time</option><option value="penalties">Penalties</option><option value="full_time">Full-time</option><option value="postponed">Postponed</option><option value="suspended">Suspended</option></select></div>
-      <div class="match-admin-field match-admin-span"><label for="mcKickoff">Kick-off date and time (optional)</label><input id="mcKickoff" type="datetime-local"></div>
-      <div class="match-admin-field"><label for="mcHomePlayers">Home squad</label><textarea id="mcHomePlayers" placeholder="Automatically loaded players will appear here. You can also edit the list."></textarea><button type="button" class="secondary small" id="mcLoadHomeSquad">↻ AUTO-LOAD HOME SQUAD</button><p class="match-admin-help" id="mcHomeSquadStatus">Load the current squad using the competition and home team above.</p></div>
-      <div class="match-admin-field"><label for="mcAwayPlayers">Away squad</label><textarea id="mcAwayPlayers" placeholder="Automatically loaded players will appear here. You can also edit the list."></textarea><button type="button" class="secondary small" id="mcLoadAwaySquad">↻ AUTO-LOAD AWAY SQUAD</button><p class="match-admin-help" id="mcAwaySquadStatus">Load the current squad using the competition and away team above.</p></div>
+<section class="panel live-broadcast-admin" id="liveBroadcastPanel" aria-labelledby="liveBroadcastHeading">
+  <div class="live-broadcast-admin-heading">
+    <div>
+      <div class="live-broadcast-admin-kicker">WF PUNDIT · LIVE NEWSROOM</div>
+      <h2 id="liveBroadcastHeading">Live Broadcast</h2>
+      <p class="muted">Schedule a live coverage window, then publish updates as the story develops. Readers will see a discreet LIVE indicator across the website while the broadcast is active.</p>
     </div>
-    <div class="match-squad-publish">
-      <label class="match-squad-publish-toggle"><input type="checkbox" id="mcSquadsPublic"><span><strong>Show team squads to the public</strong><small>Keep this off while preparing the match. Turn it on when you want the player lists displayed on WF Pundit.</small></span></label>
-    </div>
-    <div class="match-admin-actions"><button type="submit" id="mcSaveButton">SAVE MATCH &amp; VISIBILITY</button><button type="button" class="secondary" id="mcClearButton">REMOVE FEATURED MATCH</button></div>
-  </form>
-  <div class="match-quick-panel" id="matchQuickPanel">
-    <div class="match-quick-heading"><span class="match-quick-kicker">TAP-TO-UPDATE</span><h3>Quick match controls</h3><p>Auto-load both team squads, save the match once, then choose a player and tap an event. Goals update the score automatically.</p></div>
-    <div class="match-quick-minute"><label for="mcQuickMinute">Current match minute</label><input id="mcQuickMinute" maxlength="20" placeholder="e.g. 67 or 90+4"><button type="button" class="secondary" id="mcMinutePlusOne">+1 MIN</button><button type="button" class="secondary" id="mcMinutePlusFive">+5 MIN</button></div>
-    <div class="match-quick-score">
-      <div class="match-quick-team"><strong id="mcQuickHomeName">HOME TEAM</strong><span class="match-quick-score-value" id="mcQuickHomeScore">0</span><select id="mcQuickHomePlayer" aria-label="Home team player"><option value="">Choose home player</option></select><button type="button" id="mcQuickHomeGoal" class="match-quick-goal">⚽ HOME GOAL +1</button></div>
-      <div class="match-quick-team"><strong id="mcQuickAwayName">AWAY TEAM</strong><span class="match-quick-score-value" id="mcQuickAwayScore">0</span><select id="mcQuickAwayPlayer" aria-label="Away team player"><option value="">Choose away player</option></select><button type="button" id="mcQuickAwayGoal" class="match-quick-goal">⚽ AWAY GOAL +1</button></div>
-    </div>
-    <div class="match-quick-grid">
-      <div class="match-admin-field"><label for="mcQuickCardTeam">Card / substitution team</label><select id="mcQuickCardTeam"><option value="home">Home team</option><option value="away">Away team</option></select></div>
-      <div class="match-admin-field"><label for="mcQuickCardPlayer">Player</label><select id="mcQuickCardPlayer"><option value="">Choose player</option></select></div>
-      <div class="match-admin-field"><label for="mcQuickPlayerOff">Player coming off · substitution</label><select id="mcQuickPlayerOff"><option value="">Choose player coming off</option></select></div>
-    </div>
-    <div class="match-quick-actions"><button type="button" class="quick-card-button" data-quick-event="yellow_card">🟨 YELLOW CARD</button><button type="button" class="quick-card-button red" data-quick-event="red_card">🟥 RED CARD</button><button type="button" class="quick-card-button" data-quick-event="substitution">↔ SUBSTITUTION</button></div>
-    <div class="match-quick-actions match-quick-statuses"><button type="button" class="secondary" data-quick-status="live">START / LIVE</button><button type="button" class="secondary" data-quick-status="half_time">HALF-TIME</button><button type="button" class="secondary" data-quick-status="second_half">SECOND HALF</button><button type="button" class="secondary" data-quick-status="full_time">FULL-TIME</button></div>
-    <div class="match-quick-actions"><button type="button" class="danger" id="mcUndoQuick">↶ UNDO LAST QUICK UPDATE</button></div>
-    <p class="match-admin-help">A confirmation appears before every score or event change. Undo reverses the latest quick goal, card or substitution.</p>
+    <div class="live-broadcast-admin-status" id="liveBroadcastStatusBadge"><span></span> CHECKING</div>
   </div>
-  <p class="match-admin-help">Manual score and status changes are also available above. Keep the minute current when you update the score.</p>
-  <div style="height:1px;background:var(--line);margin:20px 0"></div>
-  <h3 style="margin:0 0 10px;font-size:16px">Post a match update</h3>
-  <form id="matchCentreEventForm">
-    <div class="match-admin-grid">
-      <div class="match-admin-field"><label for="mcEventType">Update type</label><select id="mcEventType"><option value="commentary">Commentary</option><option value="goal">Goal</option><option value="yellow_card">Yellow card</option><option value="red_card">Red card</option><option value="substitution">Substitution</option><option value="var">VAR</option><option value="half_time">Half-time</option><option value="full_time">Full-time</option><option value="other">Other</option></select></div>
-      <div class="match-admin-field"><label for="mcEventMinute">Minute (optional)</label><input id="mcEventMinute" maxlength="20" placeholder="e.g. 34 or 45+2"></div>
-      <div class="match-admin-field match-admin-span"><label for="mcEventDescription">What happened?</label><textarea id="mcEventDescription" maxlength="600" required placeholder="Write a concise, factual match update…"></textarea></div>
+
+  <div class="live-broadcast-create">
+    <div class="live-broadcast-create-heading">
+      <span class="live-broadcast-icon" aria-hidden="true">●</span>
+      <div><h3>Prepare a broadcast</h3><p>Set the headline and choose when readers should see it.</p></div>
     </div>
-    <div class="match-admin-actions"><button type="submit" id="mcPostEventButton">PUBLISH MATCH UPDATE</button></div>
-  </form>
-  <p class="muted" id="matchCentreAdminStatus" role="status" aria-live="polite">Loading Match Centre controls…</p>
-  <div id="matchCentreAdminEvents" class="match-admin-event-list"></div>
+    <form id="liveBroadcastForm">
+      <div class="live-broadcast-form-grid">
+        <div class="live-broadcast-field live-broadcast-wide">
+          <label for="liveBroadcastTitle">Broadcast headline</label>
+          <input id="liveBroadcastTitle" maxlength="140" required placeholder="e.g. Transfer news: the latest developments">
+        </div>
+        <div class="live-broadcast-field live-broadcast-wide">
+          <label for="liveBroadcastIntro">Short introduction <span>OPTIONAL</span></label>
+          <textarea id="liveBroadcastIntro" maxlength="600" rows="2" placeholder="Give readers a little context before the updates begin…"></textarea>
+        </div>
+        <div class="live-broadcast-field">
+          <label for="liveBroadcastSchedule">Start date and time <span>UK TIME</span></label>
+          <input id="liveBroadcastSchedule" type="datetime-local" required>
+          <small>Times use Europe/London, including British Summer Time when applicable.</small>
+        </div>
+        <div class="live-broadcast-form-actions">
+          <button type="submit" id="liveBroadcastScheduleButton">SCHEDULE BROADCAST</button>
+          <button type="button" class="secondary" id="liveBroadcastStartNow">GO LIVE NOW</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="live-broadcast-current" id="liveBroadcastCurrent" hidden>
+    <div class="live-broadcast-current-top">
+      <div><div class="live-broadcast-live-label"><span></span> LIVE NOW</div><h3 id="liveBroadcastCurrentTitle"></h3><p id="liveBroadcastCurrentMeta" class="muted"></p></div>
+      <button type="button" class="danger" id="liveBroadcastEnd">END BROADCAST</button>
+    </div>
+    <form id="liveBroadcastUpdateForm" class="live-broadcast-update-form">
+      <label for="liveBroadcastUpdateText">Post a live update</label>
+      <textarea id="liveBroadcastUpdateText" maxlength="1800" rows="3" required placeholder="Write your next newsroom update…"></textarea>
+      <div class="live-broadcast-update-actions"><small>Updates appear newest first in the reader feed.</small><button type="submit" id="liveBroadcastPublishUpdate">PUBLISH UPDATE ↗</button></div>
+    </form>
+    <div class="live-broadcast-admin-feed-heading">RECENT BROADCAST UPDATES</div>
+    <div id="liveBroadcastAdminFeed" class="live-broadcast-admin-feed"><p class="muted">No updates have been posted yet.</p></div>
+  </div>
+
+  <div class="live-broadcast-lists">
+    <div class="live-broadcast-list-block">
+      <div class="live-broadcast-list-heading"><h3>Scheduled broadcasts</h3><span>UP NEXT</span></div>
+      <div id="liveBroadcastScheduledList"><p class="muted">No broadcasts scheduled.</p></div>
+    </div>
+    <div class="live-broadcast-list-block">
+      <div class="live-broadcast-list-heading"><h3>Recent broadcasts</h3><span>HISTORY</span></div>
+      <div id="liveBroadcastHistoryList"><p class="muted">No previous broadcasts.</p></div>
+    </div>
+  </div>
+  <p class="live-broadcast-admin-message muted" id="liveBroadcastAdminMessage" role="status" aria-live="polite">Preparing the live newsroom…</p>
 </section>
 
 <section class="panel" id="collectedNewsPanel">
@@ -3698,142 +3737,177 @@ $("testVisitorPushButton")?.addEventListener("click",testVisitorPush);
 $("disableVisitorPushButton")?.addEventListener("click",disableVisitorPush);
 
 
-/* FEATURED MATCH ADMINISTRATION */
+/* LIVE BROADCAST ADMINISTRATION */
 (()=>{
- const form=$("matchCentreForm"),eventForm=$("matchCentreEventForm"),status=$("matchCentreAdminStatus"),list=$("matchCentreAdminEvents");
- if(!form||!eventForm)return;
- const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- let currentMatch=null;
- async function api(method="GET",body){
-  const response=await fetch("/api/match-centre"+(method==="GET"?"?admin=1":""),{method,credentials:"same-origin",headers:body?{"Content-Type":"application/json","Accept":"application/json"}:{"Accept":"application/json"},body:body?JSON.stringify(body):undefined,cache:"no-store"});
-  const data=await response.json().catch(()=>({}));
-  if(!response.ok||!data.success)throw new Error(data.error||"Match Centre request failed.");
-  return data;
+ const form=$("liveBroadcastForm");
+ if(!form)return;
+ const $id=id=>document.getElementById(id);
+ const status=$id("liveBroadcastAdminMessage");
+ const scheduleButton=$id("liveBroadcastScheduleButton");
+ const startNowButton=$id("liveBroadcastStartNow");
+ const currentCard=$id("liveBroadcastCurrent");
+ const currentTitle=$id("liveBroadcastCurrentTitle");
+ const currentMeta=$id("liveBroadcastCurrentMeta");
+ const updateForm=$id("liveBroadcastUpdateForm");
+ const updateText=$id("liveBroadcastUpdateText");
+ const scheduledList=$id("liveBroadcastScheduledList");
+ const historyList=$id("liveBroadcastHistoryList");
+ const adminFeed=$id("liveBroadcastAdminFeed");
+ const statusBadge=$id("liveBroadcastStatusBadge");
+ let state={live:null,broadcasts:[],updates:[]};
+ let loading=false;
+
+ function esc(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+ function ukParts(date){
+   const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(date);
+   return Object.fromEntries(parts.filter(p=>p.type!=="literal").map(p=>[p.type,p.value]));
  }
- function setField(id,value){const el=$(id);if(el)el.value=value??""}
- function readSquad(id){return $(id).value.split(/\r?\n/).map(v=>v.trim()).filter(Boolean).slice(0,40)}
- function fillPlayerSelect(id,players,placeholder){const select=$(id),old=select.value;select.replaceChildren(new Option(placeholder,""));players.forEach(name=>select.add(new Option(name,name)));if(players.includes(old))select.value=old;}
- function refreshQuickSelectors(){
-  const home=readSquad("mcHomePlayers"),away=readSquad("mcAwayPlayers");
-  fillPlayerSelect("mcQuickHomePlayer",home,"Choose home player");
-  fillPlayerSelect("mcQuickAwayPlayer",away,"Choose away player");
-  const team=$("mcQuickCardTeam").value,players=team==="home"?home:away;
-  fillPlayerSelect("mcQuickCardPlayer",players,"Choose player");
-  fillPlayerSelect("mcQuickPlayerOff",players,"Choose player coming off");
-  $("mcQuickHomeName").textContent=$("mcHome").value.trim()||"HOME TEAM";
-  $("mcQuickAwayName").textContent=$("mcAway").value.trim()||"AWAY TEAM";
-  $("mcQuickHomeScore").textContent=$("mcHomeScore").value||"0";
-  $("mcQuickAwayScore").textContent=$("mcAwayScore").value||"0";
+ function defaultUkDateTime(){
+   const p=ukParts(new Date());
+   return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
  }
- async function loadMatchCentreAdmin(){
-  if(!window.adminSessionReady && $("adminTools")?.hidden)return;
-  try{
-   const data=await api();const m=data.match;currentMatch=m;
-   if(m){
-    setField("mcCompetition",m.competition);setField("mcVenue",m.venue);setField("mcHome",m.home_team);setField("mcAway",m.away_team);setField("mcHomeScore",m.home_score);setField("mcAwayScore",m.away_score);setField("mcMinute",m.minute);setField("mcStatus",m.status);
-    setField("mcHomePlayers",safePlayers(m.home_players_json));setField("mcAwayPlayers",safePlayers(m.away_players_json));$("mcSquadsPublic").checked=Number(m.squads_public)===1;
-    if(m.kickoff_at){const d=new Date(m.kickoff_at);if(!Number.isNaN(d.getTime()))setField("mcKickoff",new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16))}
-    setField("mcQuickMinute",m.minute);
-   }else{
-    ["mcCompetition","mcVenue","mcHome","mcAway","mcMinute","mcKickoff","mcHomePlayers","mcAwayPlayers","mcQuickMinute"].forEach(id=>setField(id,""));$("mcSquadsPublic").checked=false;
-    setField("mcHomeScore",0);setField("mcAwayScore",0);setField("mcStatus","scheduled");
+ function ukLocalToIso(value){
+   const match=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value);
+   if(!match)throw new Error("Choose a valid UK date and time.");
+   const desired=[Number(match[1]),Number(match[2]),Number(match[3]),Number(match[4]),Number(match[5])];
+   const desiredUtc=Date.UTC(desired[0],desired[1]-1,desired[2],desired[3],desired[4]);
+   let guess=desiredUtc;
+   for(let i=0;i<6;i++){
+     const p=ukParts(new Date(guess));
+     const represented=Date.UTC(Number(p.year),Number(p.month)-1,Number(p.day),Number(p.hour),Number(p.minute));
+     const delta=desiredUtc-represented;
+     if(delta===0)break;
+     guess+=delta;
    }
-   refreshQuickSelectors();
-   const events=Array.isArray(data.events)?data.events:[];
-   list.innerHTML=events.length?events.map(e=>'<div class="match-admin-event"><strong>'+esc(e.minute||"UPDATE")+'<br>'+esc(String(e.event_type||"").replace(/_/g," ").toUpperCase())+'</strong><span>'+esc(e.description)+'</span></div>').join(""):'<p class="muted">No match updates have been published yet.</p>';
-   status.textContent=m?"Featured match loaded. "+events.length+" recent updates.":"No featured match is currently published.";
-  }catch(error){status.textContent=error.message||"Could not load Match Centre."}
+   const final=ukParts(new Date(guess));
+   const actual=[Number(final.year),Number(final.month),Number(final.day),Number(final.hour),Number(final.minute)];
+   if(actual.some((v,i)=>v!==desired[i]))throw new Error("That time does not exist in UK local time because the clocks change. Choose another time.");
+   return new Date(guess).toISOString();
  }
- function safePlayers(value){try{const p=JSON.parse(value||"[]");return Array.isArray(p)?p.join("\n"):""}catch{return ""}}
- function quickMinute(){return $("mcQuickMinute").value.trim()||$("mcMinute").value.trim()||"LIVE"}
- async function quickPost(payload,confirmation){
-  if(!currentMatch){status.textContent="Save a featured match first.";return;}
-  if(!confirm(confirmation))return;
-  const buttons=Array.from(document.querySelectorAll("#matchQuickPanel button"));buttons.forEach(b=>b.disabled=true);
-  status.textContent="Publishing match update…";
-  try{const result=await api("POST",payload);status.textContent=result.message||"Match update published.";await loadMatchCentreAdmin();}
-  catch(error){status.textContent=error.message||"Could not publish match update."}
-  finally{buttons.forEach(b=>b.disabled=false);}
+ function formatUk(value){
+   const d=new Date(value);
+   if(Number.isNaN(d.getTime()))return "Time not available";
+   return new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",weekday:"short",day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(d)+" UK";
  }
- function detectSquadLeague(){
-  const value=$("mcCompetition").value.toLowerCase();
-  if(/women.?s super league|barclays|\bwsl\b/.test(value))return "wsl";
-  if(/liga f|primera division femenina/.test(value))return "ligaf";
-  if(/premi[eè]re ligue|division 1 f[eé]minine/.test(value))return "premiereligue";
-  if(/a.?league women|australian a.?league women/.test(value))return "aleaguewomen";
-  if(/usl super league/.test(value))return "uslsuperleague";
-  if(/national women.?s soccer league|\bnwsl\b/.test(value))return "nsl";
-  if(/champions league|uwcl/.test(value))return "uwcl";
-  if(/women.?s world cup/.test(value))return "womensworldcup";
-  if(/women.?s euro|euros/.test(value))return "womenseuro";
-  return "";
+ function makeEmpty(message){
+   const p=document.createElement("p");p.className="muted";p.textContent=message;return p;
  }
- async function autoLoadSquad(team){
-  const isHome=team==="home",teamInput=$(isHome?"mcHome":"mcAway"),target=$(isHome?"mcHomePlayers":"mcAwayPlayers");
-  const button=$(isHome?"mcLoadHomeSquad":"mcLoadAwaySquad"),message=$(isHome?"mcHomeSquadStatus":"mcAwaySquadStatus");
-  const teamName=teamInput.value.trim(),league=detectSquadLeague();
-  if(!teamName){message.textContent="Enter the "+team+" team name first.";return;}
-  if(!league){message.textContent="Competition not recognised for automatic squad data. You can still enter the squad manually.";return;}
-  button.disabled=true;message.textContent="Loading current squad…";
-  try{
-   const url=new URL("/api/football",location.origin);url.searchParams.set("type","squads");url.searchParams.set("league",league);url.searchParams.set("team",teamName);
-   const response=await fetch(url.toString(),{credentials:"same-origin",headers:{"Accept":"application/json"},cache:"no-store"});
-   const result=await response.json().catch(()=>({}));
-   if(!response.ok||!result.success)throw new Error(result.error||"Squad data is temporarily unavailable.");
-   const players=Array.isArray(result.data)?result.data:[];
-   if(!players.length)throw new Error("No squad was returned for "+teamName+". Check the team name or enter the squad manually.");
-   const names=[...new Set(players.map(player=>String(player.name||"").trim()).filter(Boolean))].slice(0,40);
-   if(!names.length)throw new Error("The provider returned no usable player names for this team.");
-   target.value=names.join("\n");target.dispatchEvent(new Event("input",{bubbles:true}));refreshQuickSelectors();
-   message.textContent=names.length+" players loaded from the current "+league.toUpperCase()+" squad. Save the match to use them in quick updates.";
-  }catch(error){message.textContent=error.message||"Could not load this squad."}
-  finally{button.disabled=false;}
+ function renderList(target,items,mode){
+   target.replaceChildren();
+   if(!items.length){
+     target.appendChild(makeEmpty(mode==="scheduled"?"No broadcasts scheduled.":"No previous broadcasts."));
+     return;
+   }
+   items.forEach(item=>{
+     const row=document.createElement("div");row.className="live-broadcast-list-item";
+     const copy=document.createElement("div"),heading=document.createElement("strong"),meta=document.createElement("small");
+     heading.textContent=item.title;
+     meta.textContent=mode==="scheduled"?"Starts "+formatUk(item.scheduled_at):"Ended "+formatUk(item.ended_at||item.updated_at)+" · "+Number(item.update_count||0)+" updates";
+     copy.append(heading,meta);row.appendChild(copy);
+     if(mode==="scheduled"){
+       const button=document.createElement("button");button.type="button";button.textContent="CANCEL";
+       button.addEventListener("click",()=>cancelBroadcast(item));row.appendChild(button);
+     }
+     target.appendChild(row);
+   });
  }
- $("mcLoadHomeSquad")?.addEventListener("click",()=>autoLoadSquad("home"));
- $("mcLoadAwaySquad")?.addEventListener("click",()=>autoLoadSquad("away"));
- form.addEventListener("submit",async e=>{
-  e.preventDefault();const button=$("mcSaveButton");button.disabled=true;status.textContent="Saving featured match…";
-  try{
-   const data={action:"save",competition:$("mcCompetition").value,venue:$("mcVenue").value,home_team:$("mcHome").value,away_team:$("mcAway").value,home_score:$("mcHomeScore").value,away_score:$("mcAwayScore").value,minute:$("mcMinute").value,status:$("mcStatus").value,kickoff_at:$("mcKickoff").value?new Date($("mcKickoff").value).toISOString():"",home_players:readSquad("mcHomePlayers"),away_players:readSquad("mcAwayPlayers"),squads_public:$("mcSquadsPublic").checked};
-   await api("POST",data);status.textContent="Featured match saved. "+($("mcSquadsPublic").checked?"Team squads are now visible to the public.":"Team squads remain private.");await loadMatchCentreAdmin();
-  }catch(error){status.textContent=error.message||"Could not save featured match."}finally{button.disabled=false}
+ function renderFeed(updates){
+   adminFeed.replaceChildren();
+   if(!updates.length){adminFeed.appendChild(makeEmpty("Your broadcast is live. Publish the first update when you're ready."));return;}
+   updates.slice().reverse().forEach(item=>{
+     const row=document.createElement("article");row.className="live-broadcast-admin-feed-item";
+     const time=document.createElement("time");time.textContent=formatUk(item.created_at);
+     const body=document.createElement("p");body.textContent=item.body||"";
+     row.append(time,body);adminFeed.appendChild(row);
+   });
+ }
+ function render(data){
+   state=data;
+   const live=data.live;
+   currentCard.hidden=!live;
+   statusBadge.classList.toggle("is-live",Boolean(live));
+   statusBadge.querySelector("span").style.background=live?"#ff5267":"#90a1b5";
+   statusBadge.lastChild.textContent=live?" LIVE NOW":" READY";
+   if(live){
+     currentTitle.textContent=live.title;
+     currentMeta.textContent="Started "+formatUk(live.started_at||live.scheduled_at);
+     renderFeed(data.updates||[]);
+   }else{
+     currentTitle.textContent="";
+     currentMeta.textContent="";
+     renderFeed([]);
+   }
+   const broadcasts=data.broadcasts||[];
+   renderList(scheduledList,broadcasts.filter(x=>x.status==="scheduled"),"scheduled");
+   renderList(historyList,broadcasts.filter(x=>x.status==="ended"||x.status==="cancelled").slice(0,5),"history");
+ }
+ async function api(method="GET",body){
+   const response=await fetch("/api/live-broadcast"+(method==="GET"?"?admin=1":""),{
+     method,credentials:"same-origin",cache:"no-store",
+     headers:body?{"Content-Type":"application/json","Accept":"application/json"}:{"Accept":"application/json"},
+     body:body?JSON.stringify(body):undefined
+   });
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok||!data.success)throw new Error(data.error||"The live broadcast could not be updated.");
+   return data;
+ }
+ async function refresh(silent=false){
+   if(loading)return;
+   loading=true;
+   try{render(await api());}
+   catch(error){if(!silent)status.textContent=error.message||"Could not load live broadcasts.";}
+   finally{loading=false;}
+ }
+ async function createBroadcast(instant){
+   const title=$id("liveBroadcastTitle").value.trim();
+   const intro=$id("liveBroadcastIntro").value.trim();
+   if(!title){$id("liveBroadcastTitle").focus();status.textContent="Add a headline for your broadcast.";return;}
+   let scheduledAt;
+   try{scheduledAt=instant?new Date().toISOString():ukLocalToIso($id("liveBroadcastSchedule").value);}
+   catch(error){status.textContent=error.message;return;}
+   const button=instant?startNowButton:scheduleButton;
+   button.disabled=true;
+   status.textContent=instant?"Starting your broadcast…":"Scheduling your broadcast…";
+   try{
+     const result=await api("POST",{action:"create",title,intro,scheduled_at:scheduledAt});
+     status.textContent=result.message||"Broadcast created.";
+     form.reset();$id("liveBroadcastSchedule").value=defaultUkDateTime();
+     await refresh(true);
+   }catch(error){status.textContent=error.message||"Could not create the broadcast.";}
+   finally{button.disabled=false;}
+ }
+ async function cancelBroadcast(item){
+   if(!confirm("Cancel the scheduled broadcast “"+item.title+"”?"))return;
+   status.textContent="Cancelling scheduled broadcast…";
+   try{const r=await api("POST",{action:"cancel",broadcast_id:item.id});status.textContent=r.message;await refresh(true);}
+   catch(error){status.textContent=error.message||"Could not cancel the broadcast.";}
+ }
+ form.addEventListener("submit",event=>{event.preventDefault();createBroadcast(false);});
+ startNowButton.addEventListener("click",()=>createBroadcast(true));
+ updateForm.addEventListener("submit",async event=>{
+   event.preventDefault();
+   const live=state.live,body=updateText.value.trim(),button=$id("liveBroadcastPublishUpdate");
+   if(!live){status.textContent="There is no active broadcast to update.";return;}
+   if(!body){updateText.focus();return;}
+   button.disabled=true;status.textContent="Publishing your update…";
+   try{
+     const r=await api("POST",{action:"publish_update",broadcast_id:live.id,body});
+     updateText.value="";status.textContent=r.message||"Live update published.";await refresh(true);
+   }catch(error){status.textContent=error.message||"Could not publish the update.";}
+   finally{button.disabled=false;}
  });
- ["mcHomePlayers","mcAwayPlayers","mcHome","mcAway","mcHomeScore","mcAwayScore"].forEach(id=>$(id)?.addEventListener("input",refreshQuickSelectors));
- $("mcQuickCardTeam")?.addEventListener("change",refreshQuickSelectors);
- $("mcQuickHomeGoal")?.addEventListener("click",()=>quickPost({action:"quick_event",event_type:"goal",team:"home",player:$("mcQuickHomePlayer").value,minute:quickMinute()},"Confirm goal for "+($("mcHome").value||"home team")+"? This adds one to the home score."));
- $("mcQuickAwayGoal")?.addEventListener("click",()=>quickPost({action:"quick_event",event_type:"goal",team:"away",player:$("mcQuickAwayPlayer").value,minute:quickMinute()},"Confirm goal for "+($("mcAway").value||"away team")+"? This adds one to the away score."));
- document.querySelectorAll("[data-quick-event]").forEach(button=>button.addEventListener("click",()=>{
-  const type=button.dataset.quickEvent,team=$("mcQuickCardTeam").value,player=$("mcQuickCardPlayer").value,playerOff=$("mcQuickPlayerOff").value;
-  if(!player){status.textContent="Choose a player from the saved squad first.";return;}
-  if(type==="substitution"&&(!playerOff||playerOff===player)){status.textContent="Choose a different player coming off.";return;}
-  const label=type==="yellow_card"?"yellow card":type==="red_card"?"red card":"substitution";
-  quickPost({action:"quick_event",event_type:type,team,player,player_off:playerOff,minute:quickMinute()},"Confirm "+label+" for "+(player||"the selected player")+"?");
- }));
- document.querySelectorAll("[data-quick-status]").forEach(button=>button.addEventListener("click",()=>{
-  const value=button.dataset.quickStatus,label=button.textContent.trim();
-  quickPost({action:"quick_status",status:value,minute:quickMinute()},"Confirm match status: "+label+"?");
- }));
- $("mcMinutePlusOne")?.addEventListener("click",()=>adjustMinute(1));
- $("mcMinutePlusFive")?.addEventListener("click",()=>adjustMinute(5));
- function adjustMinute(amount){const field=$("mcQuickMinute"),m=field.value.trim().match(/^(\d+)(?:\+(\d+))?$/);if(!m){status.textContent="Enter a numeric match minute first (for example 67 or 90+4).";return;}field.value=m[2]!==undefined?m[1]+"+"+(Number(m[2])+amount):String(Number(m[1])+amount);}
- $("mcUndoQuick")?.addEventListener("click",async()=>{
-  if(!confirm("Undo the latest quick goal, card or substitution?"))return;
-  const button=$("mcUndoQuick");button.disabled=true;status.textContent="Undoing last quick update…";
-  try{const result=await api("POST",{action:"undo_quick"});status.textContent=result.message;await loadMatchCentreAdmin();}
-  catch(error){status.textContent=error.message||"Could not undo update."}finally{button.disabled=false}
+ $id("liveBroadcastEnd").addEventListener("click",async()=>{
+   const live=state.live;if(!live)return;
+   if(!confirm("End “"+live.title+"”? The LIVE indicator will disappear from the website."))return;
+   const button=$id("liveBroadcastEnd");button.disabled=true;status.textContent="Ending broadcast…";
+   try{const r=await api("POST",{action:"end",broadcast_id:live.id});status.textContent=r.message||"Broadcast ended.";await refresh(true);}
+   catch(error){status.textContent=error.message||"Could not end the broadcast.";}
+   finally{button.disabled=false;}
  });
- eventForm.addEventListener("submit",async e=>{
-  e.preventDefault();const button=$("mcPostEventButton");button.disabled=true;status.textContent="Publishing match update…";
-  try{await api("POST",{action:"event",event_type:$("mcEventType").value,minute:$("mcEventMinute").value,description:$("mcEventDescription").value});$("mcEventDescription").value="";$("mcEventMinute").value="";status.textContent="Match update published.";await loadMatchCentreAdmin()}
-  catch(error){status.textContent=error.message||"Could not publish this update."}finally{button.disabled=false}
- });
- $("mcClearButton")?.addEventListener("click",async()=>{
-  if(!confirm("Remove the featured match and its commentary from the public Matchday Centre?"))return;
-  const button=$("mcClearButton");button.disabled=true;status.textContent="Removing featured match…";
-  try{await api("DELETE",{action:"clear"});status.textContent="Featured match removed.";await loadMatchCentreAdmin()}
-  catch(error){status.textContent=error.message||"Could not remove featured match."}finally{button.disabled=false}
- });
- window.loadMatchCentreAdmin=loadMatchCentreAdmin;
+ $id("liveBroadcastSchedule").value=defaultUkDateTime();
+ window.loadLiveBroadcastAdmin=()=>refresh(false);
+ window.loadLiveBroadcastAdmin();
+ window.setInterval(()=>refresh(true),15000);
 })();
 let adminSessionReady = false;
 
@@ -3881,7 +3955,7 @@ async function checkAdminSession() {
     loadWeeklyRoundupStatus();
     loadReaderAccounts();
     toolsPanel.hidden = false;
-    if(window.loadMatchCentreAdmin) window.loadMatchCentreAdmin();
+    if(window.loadLiveBroadcastAdmin) window.loadLiveBroadcastAdmin();
     if(mobileNavToggle) mobileNavToggle.hidden = false;
     if(mobileAdminNav) mobileAdminNav.hidden = false;
     status.textContent =
