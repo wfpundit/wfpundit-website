@@ -3832,95 +3832,135 @@ async function makeWatermarkedPhoto(file) {
     throw new Error("Please confirm that you own this photo or have permission to modify it.");
   }
 
-  const bitmap = await createImageBitmap(file);
-  const maxDimension = 1600;
-  const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-  const ctx = canvas.getContext("2d");
-  if (!ctx) {
-    bitmap.close();
-    throw new Error("Could not prepare the article photo.");
-  }
+  let source = null;
+  let sourceWidth = 0;
+  let sourceHeight = 0;
+  let releaseSource = () => {};
 
-  // Preserve the original photograph without adding a headline or text graphic.
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-
-  if (addWatermark) {
-    const fontSize = Math.max(16, Math.round(canvas.width * 0.022));
-    const pad = Math.round(fontSize * 0.55);
-    const badge = Math.round(fontSize * 1.12);
-    const gap = Math.round(fontSize * 0.35);
-    const word = "wf_pundit";
-    ctx.font = "800 " + fontSize + "px Arial, sans-serif";
-    const wordWidth = ctx.measureText(word).width;
-    const pillW = pad * 2 + wordWidth + gap + badge;
-    const pillH = pad * 2 + badge;
-    const x = Math.round(canvas.width * 0.018);
-    const y = x;
-    const radius = Math.round(pillH * 0.22);
-
-    ctx.fillStyle = "rgba(5,15,35,0.78)";
-    ctx.beginPath();
-    if (typeof ctx.roundRect === "function") {
-      ctx.roundRect(x, y, pillW, pillH, radius);
-    } else {
-      ctx.moveTo(x + radius, y);
-      ctx.lineTo(x + pillW - radius, y);
-      ctx.quadraticCurveTo(x + pillW, y, x + pillW, y + radius);
-      ctx.lineTo(x + pillW, y + pillH - radius);
-      ctx.quadraticCurveTo(x + pillW, y + pillH, x + pillW - radius, y + pillH);
-      ctx.lineTo(x + radius, y + pillH);
-      ctx.quadraticCurveTo(x, y + pillH, x, y + pillH - radius);
-      ctx.lineTo(x, y + radius);
-      ctx.quadraticCurveTo(x, y, x + radius, y);
+  // Prefer createImageBitmap, but fall back to a regular browser Image.
+  // This avoids making uploads depend on createImageBitmap support in mobile browsers.
+  try {
+    if (typeof createImageBitmap === "function") {
+      try {
+        source = await createImageBitmap(file);
+        sourceWidth = source.width;
+        sourceHeight = source.height;
+        releaseSource = () => {
+          if (source && typeof source.close === "function") source.close();
+        };
+      } catch (bitmapError) {
+        source = null;
+      }
     }
-    ctx.closePath();
-    ctx.fill();
 
+    if (!source) {
+      const objectUrl = URL.createObjectURL(file);
+      try {
+        source = await new Promise((resolve, reject) => {
+          const image = new Image();
+          image.onload = () => resolve(image);
+          image.onerror = () => reject(new Error("Your browser could not read this photo. Try saving it as a JPG or PNG and uploading it again."));
+          image.src = objectUrl;
+        });
+        sourceWidth = source.naturalWidth;
+        sourceHeight = source.naturalHeight;
+        releaseSource = () => URL.revokeObjectURL(objectUrl);
+      } catch (imageError) {
+        URL.revokeObjectURL(objectUrl);
+        throw imageError;
+      }
+    }
+
+    if (!sourceWidth || !sourceHeight) {
+      throw new Error("The selected photo has no readable image dimensions. Please choose another JPG or PNG.");
+    }
+
+    const maxDimension = 1600;
+    const scale = Math.min(1, maxDimension / Math.max(sourceWidth, sourceHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(sourceWidth * scale));
+    canvas.height = Math.max(1, Math.round(sourceHeight * scale));
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Could not prepare the article photo. Please try again.");
+
+    // Preserve the original photograph without adding a headline or text graphic.
     ctx.fillStyle = "#ffffff";
-    ctx.textBaseline = "middle";
-    ctx.fillText(word, x + pad, y + pillH / 2);
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
 
-    const cx = x + pad + wordWidth + gap + badge / 2;
-    const cy = y + pillH / 2;
-    ctx.beginPath();
-    ctx.arc(cx, cy, badge / 2, 0, Math.PI * 2);
-    ctx.fillStyle = "#168cff";
-    ctx.fill();
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = Math.max(2, badge * 0.12);
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    ctx.beginPath();
-    ctx.moveTo(cx - badge * 0.22, cy);
-    ctx.lineTo(cx - badge * 0.05, cy + badge * 0.18);
-    ctx.lineTo(cx + badge * 0.25, cy - badge * 0.2);
-    ctx.stroke();
+    if (addWatermark) {
+      const fontSize = Math.max(16, Math.round(canvas.width * 0.022));
+      const pad = Math.round(fontSize * 0.55);
+      const badge = Math.round(fontSize * 1.12);
+      const gap = Math.round(fontSize * 0.35);
+      const word = "wf_pundit";
+      ctx.font = "800 " + fontSize + "px Arial, sans-serif";
+      const wordWidth = ctx.measureText(word).width;
+      const pillW = pad * 2 + wordWidth + gap + badge;
+      const pillH = pad * 2 + badge;
+      const x = Math.round(canvas.width * 0.018);
+      const y = x;
+      const radius = Math.round(pillH * 0.22);
+
+      ctx.fillStyle = "rgba(5,15,35,0.78)";
+      ctx.beginPath();
+      if (typeof ctx.roundRect === "function") {
+        ctx.roundRect(x, y, pillW, pillH, radius);
+      } else {
+        ctx.moveTo(x + radius, y);
+        ctx.lineTo(x + pillW - radius, y);
+        ctx.quadraticCurveTo(x + pillW, y, x + pillW, y + radius);
+        ctx.lineTo(x + pillW, y + pillH - radius);
+        ctx.quadraticCurveTo(x + pillW, y + pillH, x + pillW - radius, y + pillH);
+        ctx.lineTo(x + radius, y + pillH);
+        ctx.quadraticCurveTo(x, y + pillH, x, y + pillH - radius);
+        ctx.lineTo(x, y + radius);
+        ctx.quadraticCurveTo(x, y, x + radius, y);
+      }
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.textBaseline = "middle";
+      ctx.fillText(word, x + pad, y + pillH / 2);
+
+      const cx = x + pad + wordWidth + gap + badge / 2;
+      const cy = y + pillH / 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, badge / 2, 0, Math.PI * 2);
+      ctx.fillStyle = "#168cff";
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = Math.max(2, badge * 0.12);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(cx - badge * 0.22, cy);
+      ctx.lineTo(cx - badge * 0.05, cy + badge * 0.18);
+      ctx.lineTo(cx + badge * 0.25, cy - badge * 0.2);
+      ctx.stroke();
+    }
+
+    // Export a lightweight JPEG for consistent storage and social previews.
+    let blob = null;
+    for (const quality of [0.86, 0.80, 0.74, 0.68]) {
+      blob = await new Promise((resolve, reject) => {
+        canvas.toBlob(result => result
+          ? resolve(result)
+          : reject(new Error("Could not export the prepared photo. Please try another image.")), "image/jpeg", quality);
+      });
+      if (blob.size <= 4.5 * 1024 * 1024) break;
+    }
+
+    if (!blob || blob.size > 4.5 * 1024 * 1024) {
+      throw new Error("This photo is too large to prepare for social previews. Please choose a smaller image.");
+    }
+
+    const filename = file.name.replace(/\\.[^\\.]+$/, "") + "-wf-pundit.jpg";
+    return new File([blob], filename, { type: "image/jpeg" });
+  } finally {
+    releaseSource();
   }
-
-  bitmap.close();
-
-  // Export a lightweight JPEG that social crawlers can fetch and display.
-  let blob = null;
-  for (const quality of [0.86, 0.80, 0.74, 0.68]) {
-    blob = await new Promise((resolve, reject) => {
-      canvas.toBlob(result => result
-        ? resolve(result)
-        : reject(new Error("Could not export the article photo.")), "image/jpeg", quality);
-    });
-    if (blob.size <= 4.5 * 1024 * 1024) break;
-  }
-
-  if (!blob || blob.size > 4.5 * 1024 * 1024) {
-    throw new Error("This photo is too large to prepare for social previews. Please choose a smaller image.");
-  }
-
-  const filename = file.name.replace(/\.[^.]+$/, "") + "-wf-pundit.jpg";
-  return new File([blob], filename, { type: "image/jpeg" });
 }
 
 $("imageUrl").addEventListener("input", () => {
