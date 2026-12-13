@@ -51,6 +51,12 @@
   const siteHeader=document.querySelector(".site-header,header[role=banner],body > header,header");
   if(siteHeader&&siteHeader.parentNode)siteHeader.insertAdjacentElement("afterend",topbar);
   else document.body.insertBefore(topbar,document.body.firstChild);
+  const upcomingSection=document.createElement("section");
+  upcomingSection.id="wfLiveUpcomingSection";
+  upcomingSection.className="wf-live-upcoming";
+  upcomingSection.hidden=true;
+  upcomingSection.setAttribute("aria-label","Upcoming live coverage");
+  topbar.insertAdjacentElement("afterend",upcomingSection);
 
   const trigger = dock.querySelector("#wfLiveBroadcastTrigger");
   const panel = dock.querySelector("#wfLiveBroadcastPanel");
@@ -108,79 +114,70 @@
 
   function render(data) {
     const broadcast = data.broadcast;
-    if (!broadcast) {
-      dock.hidden = true;
-      topbar.hidden=true;
-      panel.hidden = true;
-      trigger.setAttribute("aria-expanded","false");
-      currentId = null;
-      panelOpen = false;
-      return;
-    }
-    dock.hidden = false;
-    topbar.hidden=false;
-    currentId = broadcast.id;
-    topbarTitle.textContent=broadcast.title||"Live coverage";
-    if(requestedId&&Number(broadcast.id)===requestedId)panelOpen=true;
-    triggerTitle.textContent = broadcast.title || "Live coverage";
-    title.textContent = broadcast.title || "Live coverage";
-    const imageUrl = String(broadcast.image_url || "").trim();
-    let safeImageUrl = "";
-    try {
-      const parsedImageUrl = new URL(imageUrl);
-      if ((window.__WF_LIVE_PREVIEW__ && parsedImageUrl.protocol === "blob:") ||
-          (parsedImageUrl.protocol === "https:" && parsedImageUrl.hostname === "www.wfpundit.uk" && parsedImageUrl.pathname === "/api/media")) {
-        safeImageUrl = parsedImageUrl.href;
-      }
-    } catch {}
-    if (safeImageUrl) {
-      photo.src = safeImageUrl;
-      photo.alt = broadcast.title || "WF Pundit live coverage";
-      photo.hidden = false;
-      photo.onerror = () => { photo.hidden = true; };
+    const upcoming = Array.isArray(data.upcoming) ? data.upcoming.slice() : [];
+    if (broadcast && broadcast.status === "scheduled" && !upcoming.some(item => Number(item.id) === Number(broadcast.id))) upcoming.unshift(broadcast);
+    const formatUpcoming = value => {
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return "Time to be confirmed";
+      return new Intl.DateTimeFormat(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"}).format(date);
+    };
+    if (broadcast && broadcast.status === "scheduled") {
+      dock.hidden = true; topbar.hidden = true; panel.hidden = true;
+      trigger.setAttribute("aria-expanded","false"); currentId = null; panelOpen = false;
+    } else if (!broadcast) {
+      dock.hidden = true; topbar.hidden=true; panel.hidden = true;
+      trigger.setAttribute("aria-expanded","false"); currentId = null; panelOpen = false;
     } else {
-      photo.hidden = true;
-      photo.removeAttribute("src");
-      photo.onerror = null;
-    }
-
-    const introText = String(broadcast.intro || "").trim();
-    intro.textContent = introText;
-    context.hidden = !introText;
-
-    const updates = Array.isArray(data.updates) ? data.updates : [];
-    updateCount.textContent = updates.length.toLocaleString() + (updates.length === 1 ? " UPDATE" : " UPDATES");
-    feed.replaceChildren();
-    if (!updates.length) {
-      const empty = document.createElement("div");
-      empty.className = "wf-live-feed-empty";
-      empty.textContent = "Coverage is underway. The newsroom’s first update will appear here shortly.";
-      feed.appendChild(empty);
-    } else {
-      updates.slice().reverse().forEach((item,index) => {
-        const row = document.createElement("article");
-        row.className = "wf-live-feed-item" + (index===0 ? " is-latest" : "");
-        const meta = document.createElement("div");
-        meta.className = "wf-live-feed-meta";
-        const time = document.createElement("time");
-        time.dateTime = item.created_at || "";
-        time.textContent = formatTime(item.created_at);
-        meta.appendChild(time);
-        if(index===0){
-          const latest = document.createElement("span");
-          latest.className = "wf-live-feed-latest";
-          latest.textContent = "LATEST UPDATE";
-          meta.appendChild(latest);
-        }
-        const body = document.createElement("p");
-        body.textContent = item.body || "";
-        row.append(meta,body);
-        feed.appendChild(row);
+      dock.hidden = false; topbar.hidden=false; currentId = broadcast.id;
+      topbarTitle.textContent=broadcast.title||"Live coverage";
+      if(requestedId&&Number(broadcast.id)===requestedId)panelOpen=true;
+      triggerTitle.textContent = broadcast.title || "Live coverage";
+      title.textContent = broadcast.title || "Live coverage";
+      const imageUrl = String(broadcast.image_url || "").trim();
+      let safeImageUrl = "";
+      try {
+        const parsedImageUrl = new URL(imageUrl);
+        if ((window.__WF_LIVE_PREVIEW__ && parsedImageUrl.protocol === "blob:") ||
+            (parsedImageUrl.protocol === "https:" && parsedImageUrl.hostname === "www.wfpundit.uk" && parsedImageUrl.pathname === "/api/media")) safeImageUrl = parsedImageUrl.href;
+      } catch {}
+      if (safeImageUrl) { photo.src=safeImageUrl;photo.alt=broadcast.title||"WF Pundit live coverage";photo.hidden=false;photo.onerror=()=>{photo.hidden=true;}; }
+      else { photo.hidden=true;photo.removeAttribute("src");photo.onerror=null; }
+      const introText=String(broadcast.intro||"").trim();intro.textContent=introText;context.hidden=!introText;
+      const updates=Array.isArray(data.updates)?data.updates:[];
+      updateCount.textContent=updates.length.toLocaleString()+(updates.length===1?" UPDATE":" UPDATES");
+      feed.replaceChildren();
+      if(!updates.length){const empty=document.createElement("div");empty.className="wf-live-feed-empty";empty.textContent="Coverage is underway. The newsroom’s first update will appear here shortly.";feed.appendChild(empty);}
+      else updates.slice().reverse().forEach((item,index)=>{
+        const row=document.createElement("article");row.className="wf-live-feed-item"+(index===0?" is-latest":"");
+        const meta=document.createElement("div");meta.className="wf-live-feed-meta";
+        const time=document.createElement("time");time.dateTime=item.created_at||"";time.textContent=formatTime(item.created_at);meta.appendChild(time);
+        if(index===0){const latest=document.createElement("span");latest.className="wf-live-feed-latest";latest.textContent="LATEST UPDATE";meta.appendChild(latest);}
+        const body=document.createElement("p");body.textContent=item.body||"";row.append(meta,body);feed.appendChild(row);
       });
+      panel.hidden=!panelOpen;trigger.setAttribute("aria-expanded",String(panelOpen));
+      if(panelOpen)recordBroadcastView(broadcast.id);
     }
-    panel.hidden = !panelOpen;
-    trigger.setAttribute("aria-expanded",String(panelOpen));
-    if(panelOpen)recordBroadcastView(broadcast.id);
+    upcomingSection.replaceChildren();
+    upcomingSection.hidden=!upcoming.length;
+    if(upcoming.length){
+      const heading=document.createElement("div");heading.className="wf-live-upcoming-heading";
+      const kicker=document.createElement("span");kicker.textContent="WF PUNDIT · THE LIVE DESK";
+      const titleNode=document.createElement("strong");titleNode.textContent="UPCOMING LIVE COVERAGE";
+      heading.append(kicker,titleNode);
+      const list=document.createElement("div");list.className="wf-live-upcoming-list";
+      upcoming.slice(0,8).forEach(item=>{
+        const card=document.createElement("article");card.className="wf-live-upcoming-card";
+        const imageUrl=String(item.image_url||"").trim();
+        try{const parsed=new URL(imageUrl);if(parsed.protocol==="https:"&&parsed.hostname==="www.wfpundit.uk"&&parsed.pathname==="/api/media"){const img=document.createElement("img");img.src=parsed.href;img.alt="";img.loading="lazy";card.appendChild(img);}}catch{}
+        const copy=document.createElement("div");copy.className="wf-live-upcoming-copy";
+        const label=document.createElement("span");label.textContent="SCHEDULED COVERAGE";
+        const headline=document.createElement("h3");headline.textContent=item.title||"Upcoming live coverage";
+        const time=document.createElement("time");time.dateTime=item.scheduled_at||"";time.textContent=formatUpcoming(item.scheduled_at);
+        const link=document.createElement("a");link.href="/?live="+encodeURIComponent(item.id);link.textContent="VIEW COVERAGE DETAILS ↗";
+        copy.append(label,headline,time,link);card.appendChild(copy);list.appendChild(card);
+      });
+      upcomingSection.append(heading,list);
+    }
   }
 
   if (window.__WF_LIVE_PREVIEW__) {
