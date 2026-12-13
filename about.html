@@ -819,6 +819,107 @@ body.light-mode .wfp-goal-section{
 @media(prefers-reduced-motion:reduce){
   .wfp-support-button{transition:none}
 }
+
+/* Refined editorial hierarchy for the reader love note */
+.wfp-note-card{
+  position:relative;
+  align-items:stretch;
+  padding:clamp(27px,3.2vw,42px);
+  border:1px solid #c5d7eb;
+  border-radius:16px;
+  background:linear-gradient(145deg,#fbfdff 0%,#f2f7fd 54%,#e8f1fb 100%);
+  text-align:left;
+  box-shadow:0 22px 48px rgba(9,31,57,.16),inset 0 1px 0 #fff;
+}
+.wfp-note-card:before{
+  content:"";
+  position:absolute;
+  top:0;left:28px;right:28px;
+  height:3px;
+  border-radius:0 0 3px 3px;
+  background:linear-gradient(90deg,#2d6eaf 0%,#8db6df 58%,#d8b779 100%);
+}
+.wfp-note-mark{
+  width:38px;height:38px;
+  margin:0 0 18px;
+  border-color:#d4e2f1;
+  background:#edf4fc;
+  color:#3979b9;
+  font-size:17px;
+  box-shadow:none;
+}
+.wfp-note-card>.wfp-note-kicker{font-size:9px;letter-spacing:.2em;color:#537da9}
+.wfp-note-card h2{
+  max-width:none;
+  margin:10px 0 11px;
+  font-size:clamp(30px,3.15vw,40px);
+  line-height:1.04;
+  letter-spacing:-.04em;
+}
+.wfp-note-intro{
+  max-width:490px;
+  margin:0 0 23px!important;
+  color:#536b84!important;
+  font-size:13px!important;
+  line-height:1.8!important;
+}
+.wfp-note-letter{
+  max-width:none;
+  margin:0 0 20px;
+  padding:22px 23px;
+  border:1px solid #dce6f1;
+  border-left:3px solid #8eafd1;
+  border-radius:5px 11px 11px 5px;
+  background:rgba(255,255,255,.82);
+  box-shadow:0 8px 22px rgba(35,70,110,.045);
+}
+.wfp-note-letter>strong{
+  margin-bottom:12px;
+  color:#274c73;
+  font-family:Inter,ui-sans-serif,system-ui,sans-serif;
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:.11em;
+  text-transform:uppercase;
+}
+.wfp-note-letter p{
+  color:#4e637c!important;
+  font-size:12px!important;
+  line-height:1.85!important;
+}
+.wfp-note-letter p.wfp-note-thanks{
+  margin-top:17px!important;
+  padding-top:14px;
+  border-top:1px solid #e4ebf3;
+  color:#59728d!important;
+  font-family:Inter,ui-sans-serif,system-ui,sans-serif;
+  font-size:10px!important;
+  font-weight:700;
+  line-height:1.6!important;
+  letter-spacing:.04em;
+  text-align:left;
+}
+.wfp-note-thanks span.wfp-note-signoff{
+  display:block;
+  margin:3px 0 0;
+  color:#244e7b;
+  font-family:Georgia,"Times New Roman",serif;
+  font-size:16px;
+  font-weight:600;
+  letter-spacing:0;
+}
+.wfp-note-card .wfp-support-button{align-self:flex-start;width:min(100%,310px)}
+.wfp-note-card #wfpMyHapprNote{text-align:left}
+@media(max-width:700px){
+  .wfp-note-card{padding:27px 20px}
+  .wfp-note-card:before{left:20px;right:20px}
+  .wfp-note-mark{margin-bottom:15px}
+  .wfp-note-card h2{font-size:clamp(30px,8.5vw,38px)}
+  .wfp-note-intro{font-size:12px!important;margin-bottom:19px!important}
+  .wfp-note-letter{padding:19px 17px}
+  .wfp-note-card .wfp-support-button{width:100%}
+}
+
 </style>
 
 </head>
@@ -868,12 +969,12 @@ body.light-mode .wfp-goal-section{
     <div class="wfp-note-mark" aria-hidden="true">♥</div>
     <div class="wfp-note-kicker">A NOTE TO OUR READERS</div>
     <h2>A little love for the game.</h2>
-    <p class="wfp-note-intro">Women's football gives us moments worth remembering. Help us keep telling the stories that make this game special.</p>
+    <p class="wfp-note-intro">The women's game is full of stories worth seeing, sharing and remembering. Your support helps us give those stories the care and attention they deserve.</p>
 
     <div class="wfp-note-letter">
       <strong>Dear women's football fans,</strong>
-      <p>WF Pundit is committed to thoughtful, independent coverage of the players, clubs and stories shaping the women's game. Your contribution helps us continue that work and reach more supporters.</p>
-      <p class="wfp-note-thanks">Thank you for being part of our story. <span aria-hidden="true">♥</span></p>
+      <p>WF Pundit was built on a simple belief: the women's game deserves thoughtful, independent coverage. Every contribution helps us keep reporting on the players, clubs and moments that move the game forward — and bring those stories to more supporters.</p>
+      <p class="wfp-note-thanks">With gratitude,<br><span class="wfp-note-signoff">The WF Pundit team</span></p>
     </div>
 
     <button
