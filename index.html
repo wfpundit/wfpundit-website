@@ -1763,12 +1763,9 @@ body.light-mode .foot .brand{color:#1c2939}/* DESKTOP-SITE HEADER ON TABLETS AND
     transform:translateX(13px)
   }
 
-  .theme-label{
-    display:inline;
-    min-width:52px;
-    font-size:9px;
-    font-weight:900
-  }
+  /* Hide the mode caption at desktop-site widths rather than allowing
+     a clipped "Light Mode" label to appear beside the switch. */
+  .theme-label{display:none!important}
 
   body.light-mode .theme-toggle{
     border-color:#8da9c8;
@@ -1845,6 +1842,9 @@ body.light-mode .foot .brand{color:#1c2939}/* DESKTOP-SITE HEADER ON TABLETS AND
     max-width:130px;
     min-width:112px;
   }
+
+  .navright>.theme-toggle .theme-label,
+  .navright>.theme-toggle .theme-label{display:none!important}
 
   .navright>.theme-toggle{
     display:inline-flex;
