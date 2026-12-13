@@ -278,6 +278,22 @@ export async function onRequestPost({ request, env }) {
       return json({ success: true, message: "Draft updated.", broadcast_id: id, status: "draft" });
     }
 
+    if (action === "publish_draft") {
+      const id = Number(data.broadcast_id);
+      if (!Number.isSafeInteger(id) || id <= 0) throw new Error("Choose a valid draft.");
+      const title = cleanText(data.title, 140, "Headline", true);
+      const intro = cleanText(data.intro, 600, "Introduction");
+      const imageUrl = cleanImageUrl(data.image_url);
+      const result = await env.DB.prepare(`
+        UPDATE wf_live_broadcasts
+        SET title = ?, intro = ?, image_url = ?, status = 'live',
+            started_at = ?, updated_at = ?
+        WHERE id = ? AND status = 'draft'
+      `).bind(title, intro, imageUrl, now, now, id).run();
+      if (!result.meta?.changes) return json({ success: false, error: "This draft is no longer available." }, 404);
+      return json({ success: true, message: "Your draft is now live.", broadcast_id: id, status: "live", share_url: "https://www.wfpundit.uk/?live=" + id });
+    }
+
     if (action === "schedule_draft") {
       const id = Number(data.broadcast_id);
       if (!Number.isSafeInteger(id) || id <= 0) throw new Error("Choose a valid draft.");
