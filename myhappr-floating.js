@@ -30,6 +30,8 @@
   document.body.appendChild(button);
   const backToTop=document.querySelector('.back-to-top');
   if(backToTop) backToTop.style.bottom='calc(78px + env(safe-area-inset-bottom,0px))';
+  const articleBackToTop=document.getElementById('articleBackTop');
+  if(articleBackToTop) articleBackToTop.style.bottom='calc(78px + env(safe-area-inset-bottom,0px))';
   if(!document.querySelector('script[src="https://myhappr.com/widget.js"]')){
     const script=document.createElement('script');
     script.src='https://myhappr.com/widget.js';
