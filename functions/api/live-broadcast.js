@@ -320,7 +320,7 @@ export async function onRequestPost({ request, env }) {
       return json({
         success: true,
         broadcast_id: broadcastId,
-        share_url: broadcastId && startsNow ? "https://www.wfpundit.uk/?live=" + broadcastId : "",
+        share_url: broadcastId ? "https://www.wfpundit.uk/?live=" + broadcastId : "",
         message: startsNow ? "Your broadcast is now live." : "Your broadcast has been scheduled.",
         status
       }, 201);
