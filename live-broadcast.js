@@ -25,7 +25,7 @@
       </header>
       <img class="wf-live-panel-photo" id="wfLiveBroadcastPhoto" alt="" hidden>
       <p class="wf-live-panel-intro" id="wfLiveBroadcastIntro" hidden></p>
-      <div class="wf-live-panel-feed-heading">LATEST UPDATES <span>REFRESHES AUTOMATICALLY</span></div>
+      <div class="wf-live-panel-feed-heading">LATEST COMMENTARY <span>NEWEST FIRST · AUTO-REFRESH</span></div>
       <div class="wf-live-panel-feed" id="wfLiveBroadcastFeed" aria-live="polite"></div>
       <div class="wf-live-panel-share"><button id="wfLiveBroadcastShare" type="button">↗ SHARE THIS LIVE STORY</button><span id="wfLiveBroadcastShareStatus" role="status" aria-live="polite"></span></div>
       <footer class="wf-live-panel-foot">WF PUNDIT · THE WOMEN’S GAME, AS IT UNFOLDS</footer>
@@ -114,15 +114,24 @@
       empty.textContent = "The broadcast is live. The first newsroom update will appear here shortly.";
       feed.appendChild(empty);
     } else {
-      updates.slice().reverse().forEach(item => {
+      updates.slice().reverse().forEach((item,index) => {
         const row = document.createElement("article");
-        row.className = "wf-live-feed-item";
+        row.className = "wf-live-feed-item" + (index===0 ? " is-latest" : "");
+        const meta = document.createElement("div");
+        meta.className = "wf-live-feed-meta";
         const time = document.createElement("time");
         time.dateTime = item.created_at || "";
         time.textContent = formatTime(item.created_at);
+        meta.appendChild(time);
+        if(index===0){
+          const latest = document.createElement("span");
+          latest.className = "wf-live-feed-latest";
+          latest.textContent = "LATEST";
+          meta.appendChild(latest);
+        }
         const body = document.createElement("p");
         body.textContent = item.body || "";
-        row.append(time,body);
+        row.append(meta,body);
         feed.appendChild(row);
       });
     }
