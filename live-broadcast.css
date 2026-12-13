@@ -51,3 +51,90 @@
       .wf-live-panel-foot{padding:9px 15px 11px}
     }
     @media(prefers-reduced-motion:reduce){.wf-live-orb:before{animation:none}#wfLiveBroadcastTrigger{transition:none}}
+
+/* PREMIUM LIVE COMMENTARY FEED */
+#wfLiveBroadcastTopbar span,
+.wf-live-trigger-copy small,
+.wf-live-panel-head h2{
+  text-transform:uppercase;
+}
+#wfLiveBroadcastTopbar span{letter-spacing:.025em}
+.wf-live-trigger-copy small{letter-spacing:.025em}
+.wf-live-panel-head h2{
+  font-size:clamp(18px,3.8vw,23px);
+  line-height:1.18;
+  letter-spacing:.015em;
+  overflow-wrap:anywhere;
+}
+.wf-live-panel-feed-heading{
+  padding-top:15px;
+  padding-bottom:9px;
+}
+.wf-live-panel-feed{
+  gap:9px;
+  padding-bottom:15px;
+}
+.wf-live-feed-item{
+  margin:0;
+  padding:13px 13px 14px 16px;
+  border:1px solid rgba(137,174,209,.17);
+  border-radius:13px;
+  background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.015));
+  box-shadow:0 5px 14px rgba(0,0,0,.08);
+}
+.wf-live-feed-item:before{
+  left:0;
+  top:19px;
+  width:3px;
+  height:22px;
+  border-radius:0 5px 5px 0;
+  background:#55c5eb;
+  box-shadow:0 0 10px rgba(83,196,239,.25);
+}
+.wf-live-feed-item.is-latest{
+  border-color:rgba(83,196,239,.42);
+  background:linear-gradient(115deg,rgba(29,139,190,.17),rgba(255,255,255,.025) 75%);
+  box-shadow:inset 0 0 0 1px rgba(83,196,239,.04),0 7px 18px rgba(0,0,0,.12);
+}
+.wf-live-feed-meta{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:8px;
+}
+.wf-live-feed-item time{
+  margin:0;
+  color:#91dff5;
+  font-size:9px;
+  letter-spacing:.07em;
+}
+.wf-live-feed-latest{
+  display:inline-flex;
+  align-items:center;
+  padding:4px 7px;
+  border:1px solid rgba(52,190,146,.32);
+  border-radius:999px;
+  background:rgba(35,177,132,.1);
+  color:#7be0bd;
+  font-size:7px;
+  font-weight:950;
+  letter-spacing:.13em;
+}
+.wf-live-feed-item p{
+  color:#f5f8fc;
+  font-size:12px;
+  font-weight:550;
+  line-height:1.78;
+}
+.wf-live-feed-empty{
+  padding:22px 14px;
+  border:1px dashed rgba(137,174,209,.23);
+  border-radius:12px;
+  background:rgba(255,255,255,.025);
+}
+@media(max-width:520px){
+  .wf-live-panel-head h2{font-size:18px}
+  .wf-live-feed-item{padding:12px 11px 13px 14px}
+  .wf-live-feed-item p{font-size:12px}
+}
