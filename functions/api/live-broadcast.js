@@ -117,7 +117,7 @@ export async function onRequestGet({ request, env }) {
                b.started_at, b.ended_at, b.created_at, b.updated_at,
                (SELECT COUNT(*) FROM wf_live_broadcast_updates u WHERE u.broadcast_id = b.id) AS update_count
         FROM wf_live_broadcasts b
-        ORDER BY CASE b.status WHEN 'live' THEN 0 WHEN 'scheduled' THEN 1 ELSE 2 END,
+        ORDER BY CASE b.status WHEN 'live' THEN 0 WHEN 'scheduled' THEN 1 WHEN 'draft' THEN 2 ELSE 3 END,
                  COALESCE(b.started_at, b.scheduled_at) DESC, b.id DESC
         LIMIT 30
       `).all();
@@ -153,11 +153,12 @@ export async function onRequestGet({ request, env }) {
       return json({ success: true, broadcasts: broadcasts.results || [], live, updates, server_time: now });
     }
 
-    const requestedId = Number(new URL(request.url).searchParams.get("id") || 0);
+    const publicUrl = new URL(request.url);
+    const requestedId = Number(publicUrl.searchParams.get("id") || 0);
     const live = requestedId > 0
       ? await env.DB.prepare(`
           SELECT id, title, intro, image_url, status, scheduled_at, started_at, updated_at
-          FROM wf_live_broadcasts WHERE id = ? AND status = 'live' LIMIT 1
+          FROM wf_live_broadcasts WHERE id = ? AND status IN ('live','scheduled') LIMIT 1
         `).bind(requestedId).first()
       : await env.DB.prepare(`
           SELECT id, title, intro, image_url, status, scheduled_at, started_at, updated_at
@@ -166,7 +167,17 @@ export async function onRequestGet({ request, env }) {
           ORDER BY started_at DESC, id DESC
           LIMIT 1
         `).first();
-    if (!live) return json({ success: true, broadcast: null, updates: [], server_time: now });
+    const upcoming = await env.DB.prepare(`
+      SELECT id, title, intro, image_url, scheduled_at
+      FROM wf_live_broadcasts
+      WHERE status = 'scheduled' AND scheduled_at > ?
+      ORDER BY scheduled_at ASC, id ASC
+      LIMIT 8
+    `).bind(now).all();
+    if (!live) return json({ success: true, broadcast: null, updates: [], upcoming: upcoming.results || [], server_time: now });
+    if (live.status === "scheduled") {
+      return json({ success: true, broadcast: live, updates: [], upcoming: upcoming.results || [], server_time: now });
+    }
 
     const result = await env.DB.prepare(`
       SELECT id, body, created_at
@@ -180,6 +191,7 @@ export async function onRequestGet({ request, env }) {
       success: true,
       broadcast: live,
       updates: (result.results || []).reverse(),
+      upcoming: upcoming.results || [],
       server_time: now
     });
   } catch (error) {
@@ -230,6 +242,64 @@ export async function onRequestPost({ request, env }) {
     const data = await request.json();
     const action = String(data.action || "");
     const now = new Date().toISOString();
+
+    if (action === "save_draft") {
+      const title = cleanText(data.title, 140, "Headline", true);
+      const intro = cleanText(data.intro, 600, "Introduction");
+      const imageUrl = cleanImageUrl(data.image_url);
+      const scheduledValue = cleanText(data.scheduled_at || now, 50, "Scheduled time");
+      const scheduledMs = Date.parse(scheduledValue);
+      if (!Number.isFinite(scheduledMs)) throw new Error("Choose a valid broadcast date and time.");
+      const scheduledAt = new Date(scheduledMs).toISOString();
+      const created = await env.DB.prepare(`
+        INSERT INTO wf_live_broadcasts
+          (title, intro, image_url, status, scheduled_at, created_at, updated_at)
+        VALUES (?, ?, ?, 'draft', ?, ?, ?)
+      `).bind(title, intro, imageUrl, scheduledAt, now, now).run();
+      const broadcastId = Number(created.meta?.last_row_id || 0);
+      return json({ success: true, broadcast_id: broadcastId, message: "Draft saved privately.", status: "draft" }, 201);
+    }
+
+    if (action === "update_draft") {
+      const id = Number(data.broadcast_id);
+      if (!Number.isSafeInteger(id) || id <= 0) throw new Error("Choose a valid draft.");
+      const title = cleanText(data.title, 140, "Headline", true);
+      const intro = cleanText(data.intro, 600, "Introduction");
+      const imageUrl = cleanImageUrl(data.image_url);
+      const scheduledValue = cleanText(data.scheduled_at || now, 50, "Scheduled time");
+      const scheduledMs = Date.parse(scheduledValue);
+      if (!Number.isFinite(scheduledMs)) throw new Error("Choose a valid broadcast date and time.");
+      const result = await env.DB.prepare(`
+        UPDATE wf_live_broadcasts
+        SET title = ?, intro = ?, image_url = ?, scheduled_at = ?, updated_at = ?
+        WHERE id = ? AND status = 'draft'
+      `).bind(title, intro, imageUrl, new Date(scheduledMs).toISOString(), now, id).run();
+      if (!result.meta?.changes) return json({ success: false, error: "This draft is no longer available." }, 404);
+      return json({ success: true, message: "Draft updated.", broadcast_id: id, status: "draft" });
+    }
+
+    if (action === "schedule_draft") {
+      const id = Number(data.broadcast_id);
+      if (!Number.isSafeInteger(id) || id <= 0) throw new Error("Choose a valid draft.");
+      const scheduledValue = cleanText(data.scheduled_at, 50, "Scheduled time", true);
+      const scheduledMs = Date.parse(scheduledValue);
+      if (!Number.isFinite(scheduledMs) || scheduledMs <= Date.now()) throw new Error("Choose a future UK date and time.");
+      const result = await env.DB.prepare(`
+        UPDATE wf_live_broadcasts
+        SET status = 'scheduled', scheduled_at = ?, updated_at = ?
+        WHERE id = ? AND status = 'draft'
+      `).bind(new Date(scheduledMs).toISOString(), now, id).run();
+      if (!result.meta?.changes) return json({ success: false, error: "This draft is no longer available." }, 404);
+      return json({ success: true, message: "Draft scheduled. Its public preview link is ready.", broadcast_id: id, status: "scheduled", share_url: "https://www.wfpundit.uk/?live=" + id });
+    }
+
+    if (action === "delete_draft") {
+      const id = Number(data.broadcast_id);
+      if (!Number.isSafeInteger(id) || id <= 0) throw new Error("Choose a valid draft.");
+      const result = await env.DB.prepare("DELETE FROM wf_live_broadcasts WHERE id = ? AND status = 'draft'").bind(id).run();
+      if (!result.meta?.changes) return json({ success: false, error: "This draft is no longer available." }, 404);
+      return json({ success: true, message: "Draft deleted." });
+    }
 
     if (action === "create") {
       const title = cleanText(data.title, 140, "Headline", true);
