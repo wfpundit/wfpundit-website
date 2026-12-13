@@ -1851,6 +1851,41 @@ body.light #articleLivePreview .article-content a{color:#245d9d}
 .match-admin-help{margin:6px 0 0;color:var(--muted);font-size:11px;line-height:1.6}
 @media(max-width:600px){.match-admin-grid{grid-template-columns:1fr}.match-admin-span{grid-column:auto}}
 
+
+/* ADMIN HEADER — MATCH THE PUBLIC SITE HOME AND THEME CONTROLS */
+.admin-topbar{display:flex;align-items:center;gap:14px;flex-wrap:nowrap}
+.admin-topbar h1{flex:1;min-width:0}
+.admin-home-button{
+  display:inline-flex;align-items:center;justify-content:center;gap:12px;
+  flex:0 0 auto;min-height:62px;padding:0 27px;border:1px solid rgba(235,198,126,.9);
+  border-radius:999px;background:linear-gradient(135deg,#f0ce83,#d6a94f);
+  color:#142238;text-decoration:none;font-size:15px;font-weight:950;letter-spacing:.04em;
+  box-shadow:0 8px 22px rgba(0,0,0,.16);transition:transform .2s ease,filter .2s ease;
+}
+.admin-home-button:hover{transform:translateY(-2px);filter:brightness(1.05)}
+.admin-theme-icon{
+  display:inline-flex;align-items:center;justify-content:center;
+  flex:0 0 66px;width:66px;height:66px;min-height:66px;padding:0;
+  border:2px solid rgba(112,153,190,.55);border-radius:50%;
+  background:rgba(19,39,61,.88);color:#edf6ff;
+  box-shadow:0 7px 18px rgba(0,0,0,.14);
+}
+.admin-theme-icon .theme-icon{font-size:30px;line-height:1}
+.admin-theme-icon .theme-label{display:none}
+body.light .admin-theme-icon{background:#edf4fb;color:#20334a;border-color:#b8cbe0}
+@media(max-width:760px){
+ .admin-topbar{gap:9px}
+ .admin-home-button{min-height:48px;padding:0 15px;font-size:12px;gap:7px}
+ .admin-theme-icon{flex-basis:48px;width:48px;height:48px;min-height:48px}
+ .admin-theme-icon .theme-icon{font-size:23px}
+}
+@media(max-width:380px){
+ .admin-topbar h1{font-size:14px}
+ .admin-home-button{min-height:42px;padding:0 10px;font-size:10px}
+ .admin-theme-icon{flex-basis:42px;width:42px;height:42px;min-height:42px}
+ .admin-theme-icon .theme-icon{font-size:20px}
+}
+
 </style>
 </head>
 
@@ -1865,23 +1900,17 @@ body.light #articleLivePreview .article-content a{color:#245d9d}
 
   <h1>WF Pundit Admin</h1>
 
+  <a class="admin-home-button" href="/" aria-label="Go to WF Pundit homepage">← <span>HOME</span></a>
   <button type="button"
-    class="theme-toggle"
+    class="theme-toggle admin-theme-icon"
     id="themeButton"
     aria-label="Switch to light mode"
     aria-pressed="false">
-
-    <span class="theme-track" aria-hidden="true">
-      <span class="theme-thumb">
-        <span class="theme-icon" id="themeIcon">☼</span>
-      </span>
-    </span>
-
+    <span class="theme-icon" id="themeIcon" aria-hidden="true">☼</span>
     <span class="theme-label" id="themeLabel">Light Mode</span>
   </button>
 </header>
 <nav class="mobile-admin-nav" id="mobileAdminNav" aria-label="Mobile admin dashboard navigation" hidden>
-  <a href="/" aria-label="Go to WF Pundit homepage">⌂ <span>Home</span></a>
   <a href="#visitorAnalyticsPanel">◫ <span>Analytics</span></a>
   <a href="#articleAnalyticsPanel">▥ <span>Article Performance</span></a>
   <a href="#myHapprPanel">♥ <span>MyHappr Contributions</span></a>
@@ -1902,7 +1931,6 @@ body.light #articleLivePreview .article-content a{color:#245d9d}
   <h2 id="adminHeroTitle">Your newsroom,<br>in control.</h2>
   <p>Shape the women’s football conversation. Review collected stories, publish your coverage and keep your readers informed — all from one place.</p>
   <nav class="admin-shortcuts" aria-label="All newsroom sections">
-    <a class="home-shortcut" href="/" aria-label="Back to WF Pundit homepage"><span class="shortcut-icon" aria-hidden="true">⌂</span><span class="shortcut-copy"><strong>Home</strong></span></a>
     <a href="#visitorAnalyticsPanel"><span class="shortcut-icon" aria-hidden="true">◫</span><span class="shortcut-copy"><strong>Visitor Analytics</strong><small>Track audience reach</small></span></a>
     <a href="#articleAnalyticsPanel"><span class="shortcut-icon" aria-hidden="true">▥</span><span class="shortcut-copy"><strong>Article Performance</strong><small>Track story readership</small></span></a>
     <a href="#myHapprPanel"><span class="shortcut-icon" aria-hidden="true">♥</span><span class="shortcut-copy"><strong>MyHappr Contributions</strong><small>Review reader support</small></span></a>
