@@ -1862,6 +1862,13 @@ body.light #articleLivePreview .article-content a{color:#245d9d}
 
 
 /* LIVE BROADCAST — EDITORIAL CONTROL ROOM */
+/* Live newsroom draft/schedule list actions */
+.live-broadcast-list-item{flex-wrap:wrap}
+.live-broadcast-list-item>div{flex:1 1 150px;min-width:0}
+.live-broadcast-list-item button{border-color:rgba(71,153,220,.38);background:rgba(42,128,204,.10);color:#79c6f4}
+.live-broadcast-list-item button:last-child{border-color:rgba(224,100,119,.36);background:rgba(212,50,76,.08);color:#ff9aaa}
+@media(max-width:520px){.live-broadcast-list-item{align-items:center}.live-broadcast-list-item button{min-height:32px;padding:0 10px}}
+
 .live-broadcast-admin{grid-column:1/-1;border-color:rgba(79,177,225,.3);background:radial-gradient(ellipse at 100% 0%,rgba(49,157,212,.11),transparent 34rem),var(--panel)}
 .live-broadcast-admin-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
 .live-broadcast-admin-heading h2{margin:5px 0 7px}
@@ -4164,9 +4171,10 @@ $("disableVisitorPushButton")?.addEventListener("click",disableVisitorPush);
    syncReaderPreview();
  }
  async function scheduleDraft(item){
-   const value=prompt("Enter the UK start date and time (YYYY-MM-DDTHH:MM):",(()=>{const p=ukParts(new Date(item.scheduled_at));return p.year+"-"+p.month+"-"+p.day+"T"+p.hour+":"+p.minute;})());
-   if(!value)return;
-   let scheduledAt;try{scheduledAt=ukLocalToIso(value);}catch(error){status.textContent=error.message;return;}
+   const scheduledAt=item.scheduled_at;
+   if(!scheduledAt||!Number.isFinite(Date.parse(scheduledAt))||Date.parse(scheduledAt)<=Date.now()){
+     editDraft(item);status.textContent="Choose a future UK start time, save the draft, then schedule it.";return;
+   }
    try{const result=await api("POST",{action:"schedule_draft",broadcast_id:item.id,scheduled_at:scheduledAt});status.textContent=result.message+" Share link: "+result.share_url;await refresh(true);}
    catch(error){status.textContent=error.message||"Could not schedule the draft.";}
  }
