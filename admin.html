@@ -1886,6 +1886,48 @@ body.light .admin-theme-icon{background:#edf4fb;color:#20334a;border-color:#b8cb
  .admin-theme-icon .theme-icon{font-size:20px}
 }
 
+/* ABOUT PAGE HEADER — EXACT CONTROL LAYOUT */
+.admin-topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+  flex-wrap:nowrap;min-height:92px;padding:12px 0 18px;
+  border-bottom:1px solid var(--border)
+}
+.admin-brand{display:flex;align-items:center;gap:12px;min-width:0;color:var(--text);text-decoration:none;font-size:clamp(23px,3vw,34px);font-weight:950;letter-spacing:-1.6px;white-space:nowrap}
+.admin-verified{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#1689ff;color:#fff;font-size:22px;font-weight:900;line-height:1}
+.admin-header-tools{display:flex;align-items:center;justify-content:flex-end;gap:14px;flex:0 0 auto}
+.admin-topbar .home-return{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:62px;padding:0 27px;border:1px solid rgba(235,198,126,.9);border-radius:999px;background:linear-gradient(135deg,#f0ce83,#d6a94f);color:#142238;text-decoration:none;font-size:15px;font-weight:950;letter-spacing:.04em;white-space:nowrap;box-shadow:0 8px 22px rgba(0,0,0,.16);transition:transform .2s ease,filter .2s ease}
+.admin-topbar .home-return:hover{transform:translateY(-2px);filter:brightness(1.05)}
+.admin-topbar .admin-theme-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 66px;width:66px;height:66px;min-height:66px;padding:0;border:2px solid rgba(112,153,190,.55);border-radius:50%;background:rgba(19,39,61,.88);color:#edf6ff;box-shadow:0 7px 18px rgba(0,0,0,.14)}
+.admin-topbar .admin-theme-icon .theme-icon{font-size:30px;line-height:1}
+.admin-topbar .admin-theme-icon .theme-label{display:none}
+body.light .admin-topbar .admin-theme-icon{background:#edf4fb;color:#20334a;border-color:#b8cbe0}
+.mobile-nav-toggle{display:none}
+@media(max-width:760px){
+ .admin-topbar{min-height:88px;gap:10px;padding:12px 0 16px}
+ .admin-brand{font-size:clamp(21px,5vw,29px);letter-spacing:-1.2px;gap:8px}
+ .admin-verified{width:27px;height:27px;font-size:18px}
+ .admin-header-tools{gap:9px}
+ .admin-topbar .home-return{min-height:54px;padding:0 18px;font-size:13px;gap:8px}
+ .admin-topbar .admin-theme-icon{flex-basis:56px;width:56px;height:56px;min-height:56px}
+ .admin-topbar .admin-theme-icon .theme-icon{font-size:26px}
+ .mobile-nav-toggle:not([hidden]){position:relative;inset:auto;z-index:1;display:inline-flex;align-items:center;justify-content:center;flex:0 0 56px;width:56px;height:56px;min-height:56px;margin:0;padding:0;border:2px solid rgba(112,153,190,.55);border-radius:13px;background:rgba(19,39,61,.88);color:#edf6ff;box-shadow:0 7px 18px rgba(0,0,0,.14)}
+ .mobile-nav-toggle-icon{display:grid;gap:6px;width:27px}
+ .mobile-nav-toggle-icon i{width:27px;height:4px;background:#edf6ff}
+ body.light .mobile-nav-toggle:not([hidden]){background:#edf4fb;color:#20334a;border-color:#b8cbe0}
+ body.light .mobile-nav-toggle-icon i{background:#20334a}
+}
+@media(max-width:420px){
+ .admin-topbar{gap:6px}
+ .admin-brand{font-size:19px;letter-spacing:-1px;gap:6px}
+ .admin-verified{width:23px;height:23px;font-size:15px}
+ .admin-header-tools{gap:6px}
+ .admin-topbar .home-return{min-height:46px;padding:0 11px;font-size:11px}
+ .admin-topbar .admin-theme-icon,.mobile-nav-toggle:not([hidden]){flex-basis:46px;width:46px;height:46px;min-height:46px}
+ .admin-topbar .admin-theme-icon .theme-icon{font-size:22px}
+ .mobile-nav-toggle-icon{width:23px;gap:5px}
+ .mobile-nav-toggle-icon i{width:23px;height:3px}
+}
+
 </style>
 </head>
 
@@ -1893,22 +1935,19 @@ body.light .admin-theme-icon{background:#edf4fb;color:#20334a;border-color:#b8cb
 <div class="container">
 
 <header class="admin-topbar" id="adminDashboardTop">
-  <button type="button" class="mobile-nav-toggle" id="mobileNavToggle" aria-controls="mobileAdminNav" aria-expanded="false" hidden>
-    <span class="mobile-nav-toggle-icon" aria-hidden="true"><i></i><i></i><i></i></span>
-    <span>NEWSROOM MENU</span><span class="mobile-nav-chevron" aria-hidden="true">⌄</span>
-  </button>
-
-  <h1>WF Pundit Admin</h1>
-
-  <a class="admin-home-button" href="/" aria-label="Go to WF Pundit homepage">← <span>HOME</span></a>
-  <button type="button"
-    class="theme-toggle admin-theme-icon"
-    id="themeButton"
-    aria-label="Switch to light mode"
-    aria-pressed="false">
-    <span class="theme-icon" id="themeIcon" aria-hidden="true">☼</span>
-    <span class="theme-label" id="themeLabel">Light Mode</span>
-  </button>
+  <a class="admin-brand" href="/" aria-label="WF Pundit home">
+    <span>wf_pundit</span><span class="admin-verified" aria-label="Verified">✓</span>
+  </a>
+  <div class="admin-header-tools">
+    <a class="home-return" href="/" aria-label="Return to WF Pundit home">← <span>HOME</span></a>
+    <button class="theme-toggle admin-theme-icon" id="themeButton" type="button" aria-label="Switch to light mode" aria-pressed="false">
+      <span class="theme-icon" id="themeIcon" aria-hidden="true">☀</span>
+      <span class="theme-label" id="themeLabel">Light mode</span>
+    </button>
+    <button type="button" class="mobile-nav-toggle" id="mobileNavToggle" aria-label="Open newsroom menu" aria-controls="mobileAdminNav" aria-expanded="false" hidden>
+      <span class="mobile-nav-toggle-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+    </button>
+  </div>
 </header>
 <nav class="mobile-admin-nav" id="mobileAdminNav" aria-label="Mobile admin dashboard navigation" hidden>
   <a href="#visitorAnalyticsPanel">◫ <span>Analytics</span></a>
@@ -1956,7 +1995,6 @@ body.light .admin-theme-icon{background:#edf4fb;color:#20334a;border-color:#b8cb
     <a id="adminSignInLink" href="/account.html?returnTo=%2Fadmin.html" hidden>
       Sign in with your WF Pundit account
     </a>
-    <a href="/" class="muted">Return to WF Pundit</a>
   </div>
 </section>
 
@@ -3026,8 +3064,8 @@ function applyTheme(theme) {
 
   document.body.classList.toggle("light", isLight);
 
-  themeIcon.textContent = isLight ? "🌙" : "☀️";
-  themeLabel.textContent = isLight ? "Dark" : "Light";
+  themeIcon.textContent = isLight ? "☾" : "☀";
+  themeLabel.textContent = isLight ? "Dark mode" : "Light mode";
 
   themeButton.setAttribute(
     "aria-label",
