@@ -50,7 +50,15 @@ export async function onRequestPost({ request, env }) {
     try { parsed = new URL(endpoint); } catch {
       return json({ success: false, error: "Invalid browser push endpoint." }, 400);
     }
-    if (parsed.protocol !== "https:" || endpoint.length > 2048 ||
+    const allowedPushHost =
+      parsed.hostname === "fcm.googleapis.com" ||
+      parsed.hostname === "web.push.apple.com" ||
+      parsed.hostname === "updates.push.services.mozilla.com" ||
+      parsed.hostname.endsWith(".push.services.mozilla.com") ||
+      parsed.hostname.endsWith(".notify.windows.com");
+    if (parsed.protocol !== "https:" || !allowedPushHost ||
+        parsed.username || parsed.password || (parsed.port && parsed.port !== "443") ||
+        endpoint.length > 2048 ||
         !/^[A-Za-z0-9_-]{80,200}$/.test(p256dh) ||
         !/^[A-Za-z0-9_-]{16,100}$/.test(auth)) {
       return json({ success: false, error: "Invalid browser push subscription." }, 400);
