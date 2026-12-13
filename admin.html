@@ -2101,6 +2101,21 @@ body.light .admin-topbar .admin-theme-icon{
   .admin-topbar .admin-theme-icon .theme-icon{font-size:15px}
 }
 
+/* LIVE BROADCAST AUDIENCE ANALYTICS — SCOPED TO THE LIVE NEWSROOM */
+.live-broadcast-audience{margin:15px 0 19px;padding:15px;border:1px solid rgba(82,174,220,.28);border-radius:14px;background:linear-gradient(135deg,rgba(36,126,190,.11),rgba(20,49,78,.08))}
+.live-broadcast-audience-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.live-broadcast-audience-heading>div:first-child{display:grid;gap:4px}
+.live-broadcast-audience-heading span,.live-broadcast-country-heading{color:#69c9eb;font-size:8px;font-weight:950;letter-spacing:.16em}
+.live-broadcast-audience-heading strong{font-size:14px;font-weight:900}
+.live-broadcast-audience-total{text-align:right}
+.live-broadcast-audience-total strong{display:block;font-size:25px;line-height:1.1;font-variant-numeric:tabular-nums}
+.live-broadcast-audience-total small{color:var(--muted);font-size:8px;font-weight:900;letter-spacing:.12em}
+.live-broadcast-country-heading{margin-top:16px}
+.live-broadcast-country-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:9px}
+.live-broadcast-country-row{display:flex;justify-content:space-between;gap:8px;padding:9px 10px;border:1px solid var(--border);border-radius:8px;background:rgba(110,150,190,.055);font-size:10px}
+.live-broadcast-country-row strong{font-variant-numeric:tabular-nums}
+.live-broadcast-audience-note{margin:10px 0 0;color:var(--muted);font-size:9px;line-height:1.5}
+@media(max-width:520px){.live-broadcast-country-list{grid-template-columns:1fr}}
 </style>
 </head>
 
@@ -2385,6 +2400,12 @@ body.light .admin-topbar .admin-theme-icon{
       <div><div class="live-broadcast-live-label"><span></span> LIVE NOW</div><h3 id="liveBroadcastCurrentTitle"></h3><p id="liveBroadcastCurrentMeta" class="muted"></p><button type="button" class="secondary" id="liveBroadcastShareLink">↗ COPY PUBLIC SHARE LINK</button><small id="liveBroadcastShareStatus" role="status" aria-live="polite"></small></div>
       <button type="button" class="danger" id="liveBroadcastEnd">END BROADCAST</button>
     </div>
+    <section class="live-broadcast-audience" aria-label="Broadcast audience analytics">
+      <div class="live-broadcast-audience-heading"><div><span>LIVE AUDIENCE</span><strong>Broadcast reach</strong></div><div class="live-broadcast-audience-total"><strong id="liveBroadcastViewCount">0</strong><small>UNIQUE VIEWS</small></div></div>
+      <div class="live-broadcast-country-heading">COUNTRIES VIEWING</div>
+      <div id="liveBroadcastCountryViews" class="live-broadcast-country-list"><p class="muted">Audience figures will appear as readers open the live story.</p></div>
+      <p class="live-broadcast-audience-note">Anonymous, broadcast-wide audience estimates. A browser is counted once per broadcast.</p>
+    </section>
     <form id="liveBroadcastUpdateForm" class="live-broadcast-update-form">
       <label for="liveBroadcastUpdateText">Post a live update</label>
       <textarea id="liveBroadcastUpdateText" maxlength="1800" rows="3" required placeholder="Write your next newsroom update…"></textarea>
@@ -3812,6 +3833,8 @@ $("disableVisitorPushButton")?.addEventListener("click",disableVisitorPush);
  const scheduledList=$id("liveBroadcastScheduledList");
  const historyList=$id("liveBroadcastHistoryList");
  const adminFeed=$id("liveBroadcastAdminFeed");
+ const viewCountNode=$id("liveBroadcastViewCount");
+ const countryViewsNode=$id("liveBroadcastCountryViews");
  const statusBadge=$id("liveBroadcastStatusBadge");
  const photoInput=$id("liveBroadcastPhoto");
  const photoPreview=$id("liveBroadcastPhotoPreview");
@@ -3845,14 +3868,17 @@ $("disableVisitorPushButton")?.addEventListener("click",disableVisitorPush);
    });
    const introNode=doc.getElementById("wfLiveBroadcastIntro");
    if(introNode){introNode.textContent=introText;introNode.hidden=!introText;}
-   const draftData={
+   const activeLive=state.live;
+   const previewData={
    success:true,
-   broadcast:{id:null,title:headline,intro:introText,image_url:photoObjectUrl||"",status:"live"},
-   updates:[]
+   broadcast:activeLive
+     ? {...activeLive}
+     : {id:null,title:headline,intro:introText,image_url:photoObjectUrl||"",status:"live"},
+   updates:activeLive&&Array.isArray(state.updates)?state.updates:[]
  };
  if(doc.defaultView&&typeof doc.defaultView.__WF_REFRESH_LIVE_PREVIEW__==="function"){
-   doc.defaultView.__WF_LIVE_PREVIEW_DATA__=draftData;
-   doc.defaultView.__WF_REFRESH_LIVE_PREVIEW__(draftData);
+   doc.defaultView.__WF_LIVE_PREVIEW_DATA__=previewData;
+   doc.defaultView.__WF_REFRESH_LIVE_PREVIEW__(previewData);
  }
  }
  function openReaderPreview(){
@@ -3979,6 +4005,7 @@ $("disableVisitorPushButton")?.addEventListener("click",disableVisitorPush);
  function render(data){
    state=data;
    const live=data.live;
+   if(readerPreviewReady)syncReaderPreview();
    currentCard.hidden=!live;
    statusBadge.classList.toggle("is-live",Boolean(live));
    statusBadge.querySelector("span").style.background=live?"#ff5267":"#90a1b5";
@@ -3999,6 +4026,21 @@ $("disableVisitorPushButton")?.addEventListener("click",disableVisitorPush);
        currentPhoto.onerror=null;
      }
      renderFeed(data.updates||[]);
+     viewCountNode.textContent=Number(live.view_count||0).toLocaleString();
+     countryViewsNode.replaceChildren();
+     const countryNames=new Intl.DisplayNames(["en"],{type:"region"});
+     const countryRows=Array.isArray(live.country_views)?live.country_views:[];
+     if(!countryRows.length){
+       countryViewsNode.appendChild(makeEmpty("No audience views recorded yet."));
+     }else{
+       countryRows.forEach(item=>{
+         const row=document.createElement("div");row.className="live-broadcast-country-row";
+         const name=document.createElement("span");
+         name.textContent=item.country_code==="UN"?"Unknown":(countryNames.of(item.country_code)||item.country_code);
+         const count=document.createElement("strong");count.textContent=Number(item.views||0).toLocaleString();
+         row.append(name,count);countryViewsNode.appendChild(row);
+       });
+     }
    }else{
      currentTitle.textContent="";
      currentMeta.textContent="";
@@ -4006,6 +4048,8 @@ $("disableVisitorPushButton")?.addEventListener("click",disableVisitorPush);
      currentPhoto.removeAttribute("src");
      currentPhoto.onerror=null;
      renderFeed([]);
+     viewCountNode.textContent="0";
+     countryViewsNode.replaceChildren(makeEmpty("Audience figures will appear when a broadcast is live."));
    }
    const broadcasts=data.broadcasts||[];
    renderList(scheduledList,broadcasts.filter(x=>x.status==="scheduled"),"scheduled");
