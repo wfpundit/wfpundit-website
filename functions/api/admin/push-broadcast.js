@@ -60,6 +60,7 @@ export async function onRequestPost({ request, env }) {
       body: message,
       url,
       tag: "wf-pundit-editorial-" + Date.now(),
+      ttl: 86400,
       icon: "/assets/wf-pundit-notification.svg",
       badge: "/assets/wf-pundit-notification.svg"
     });
