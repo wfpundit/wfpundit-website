@@ -77,6 +77,18 @@ const previewPayload={
  ],
  server_time:"2026-12-13T19:15:00.000Z"
 };
+try{
+ const shared=new URLSearchParams(location.search).get("demo");
+ if(shared){
+  const demo=JSON.parse(shared);
+  if(demo.title)previewPayload.broadcast.title=demo.title;
+  if(demo.intro)previewPayload.broadcast.intro=demo.intro;
+  if(Array.isArray(demo.updates))previewPayload.updates=demo.updates;
+  const heading=document.querySelector(".stage-title"),copy=document.querySelector(".stage-copy");
+  if(heading)heading.textContent=previewPayload.broadcast.title;
+  if(copy)copy.textContent=previewPayload.broadcast.intro;
+ }
+}catch(e){}
 const nativeFetch=window.fetch.bind(window);
 window.fetch=(input,init={})=>{
  const url=typeof input==="string"?input:input.url;
