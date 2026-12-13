@@ -827,6 +827,8 @@ body.light-mode .article-toc summary{color:#1c2939}
 body.light-mode .article-toc a{color:#52647b}
 body.light-mode .article-back-top{background:#2869b3;border-color:#2869b3;color:#fff}
 @media(max-width:640px){.article-reading-meta{margin:-5px 0 15px;font-size:10px}.article-toc{margin-top:15px}.article-toc summary{min-height:42px;padding:10px 12px}.article-back-top{right:12px;bottom:14px;min-height:39px;padding:8px 12px}}
+/* Keep the article control clear of the fixed MyHappr support button on every screen size. */
+#articleBackTop{bottom:calc(78px + env(safe-area-inset-bottom,0px))!important}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.article-back-top{transition:none}}
 
 
