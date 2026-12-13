@@ -86,7 +86,8 @@
     let safeImageUrl = "";
     try {
       const parsedImageUrl = new URL(imageUrl);
-      if (parsedImageUrl.protocol === "https:" && parsedImageUrl.hostname === "www.wfpundit.uk" && parsedImageUrl.pathname === "/api/media") {
+      if ((window.__WF_LIVE_PREVIEW__ && parsedImageUrl.protocol === "blob:") ||
+          (parsedImageUrl.protocol === "https:" && parsedImageUrl.hostname === "www.wfpundit.uk" && parsedImageUrl.pathname === "/api/media")) {
         safeImageUrl = parsedImageUrl.href;
       }
     } catch {}
@@ -127,6 +128,10 @@
     }
     panel.hidden = !panelOpen;
     trigger.setAttribute("aria-expanded",String(panelOpen));
+  }
+
+  if (window.__WF_LIVE_PREVIEW__) {
+    window.__WF_REFRESH_LIVE_PREVIEW__ = data => render(data);
   }
 
   async function refresh() {
