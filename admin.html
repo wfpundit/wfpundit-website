@@ -1914,6 +1914,15 @@ body.light #articleLivePreview .article-content a{color:#245d9d}
 .live-broadcast-list-item small{display:block;margin-top:4px;color:var(--muted);font-size:9px;line-height:1.5}
 .live-broadcast-list-item button{flex:0 0 auto;min-height:29px;padding:0 9px;border:1px solid rgba(224,100,119,.36);border-radius:8px;background:rgba(212,50,76,.08);color:#ff9aaa;font-size:8px;font-weight:950}
 .live-broadcast-admin-message{margin:13px 0 0;font-size:10px}
+.live-broadcast-reader-preview{margin-top:20px;padding:15px;border:1px solid rgba(91,176,225,.27);border-radius:15px;background:rgba(53,130,180,.045)}
+.live-broadcast-reader-preview-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.live-broadcast-reader-preview-head strong{font-size:12px;font-weight:950;letter-spacing:.04em}
+.live-broadcast-reader-preview-head span{padding:6px 9px;border:1px solid rgba(62,183,142,.3);border-radius:999px;background:rgba(35,177,132,.08);color:#64d8b0;font-size:8px;font-weight:950;letter-spacing:.12em}
+.live-broadcast-reader-preview p{margin:0 0 12px;color:var(--muted);font-size:10px;line-height:1.6}
+#liveBroadcastReaderPreview{display:block;width:100%;height:720px;border:1px solid rgba(103,163,207,.25);border-radius:13px;background:#0b1727}
+@media(max-width:700px){#liveBroadcastReaderPreview{height:620px}}
+body.light .live-broadcast-reader-preview{background:rgba(64,113,164,.025)}
+
 body.light .live-broadcast-create,body.light .live-broadcast-list-block{background:rgba(64,113,164,.035)}
 body.light .live-broadcast-current{background:linear-gradient(145deg,rgba(210,48,75,.045),rgba(40,112,170,.025))}
 body.light .live-broadcast-admin-status.is-live{color:#b72c49}
@@ -2350,6 +2359,15 @@ body.light .admin-topbar .admin-theme-icon{
         </div>
       </div>
     </form>
+  </div>
+
+  <div class="live-broadcast-reader-preview">
+    <div class="live-broadcast-reader-preview-head">
+      <strong>READER VIEW · LIVE PREVIEW</strong>
+      <span>LIVE SITE DESIGN</span>
+    </div>
+    <p>This is the visitor-facing broadcast experience. Tap the LIVE strip or LIVE card inside the preview to open and close the story panel. It updates as you edit the headline, introduction or photo.</p>
+    <iframe id="liveBroadcastReaderPreview" title="Preview of the live broadcast as WF Pundit readers will see it" loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe>
   </div>
 
   <div class="live-broadcast-current" id="liveBroadcastCurrent" hidden>
@@ -3790,6 +3808,8 @@ $("disableVisitorPushButton")?.addEventListener("click",disableVisitorPush);
  const photoPreview=$id("liveBroadcastPhotoPreview");
  const photoPreviewImage=$id("liveBroadcastPhotoPreviewImage");
  const currentPhoto=$id("liveBroadcastCurrentPhoto");
+ const readerPreview=$id("liveBroadcastReaderPreview");
+ let readerPreviewReady=false;
  let photoObjectUrl="";
  let state={live:null,broadcasts:[],updates:[]};
  let loading=false;
@@ -3799,7 +3819,44 @@ $("disableVisitorPushButton")?.addEventListener("click",disableVisitorPush);
    photoInput.value="";
    photoPreviewImage.removeAttribute("src");
    photoPreview.hidden=true;
+   syncReaderPreview();
  }
+ function buildReaderPreviewDocument(){return "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<base href=\"/\">\n<link rel=\"stylesheet\" href=\"/live-broadcast.css\">\n<style>\nhtml,body{width:100%;height:100%;margin:0;padding:0;overflow:hidden;background:#0b1727;color:#f4f8ff;font-family:Arial,Helvetica,sans-serif}\n#previewStage{position:relative;width:100%;height:100%;min-height:100%;overflow:hidden;background:radial-gradient(ellipse at 80% 0%,rgba(35,123,174,.18),transparent 25rem),linear-gradient(145deg,#102139,#081522 76%)}\n.preview-site-header{height:65px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 18px;border-bottom:1px solid rgba(165,195,224,.15);background:rgba(6,17,30,.48)}\n.preview-site-brand{color:#f5f9ff;font-size:22px;font-weight:950;letter-spacing:-1.1px;white-space:nowrap}\n.preview-site-brand span{color:#58bde9}\n.preview-site-tagline{color:#91a8bf;font-size:8px;font-weight:800;letter-spacing:.12em;text-align:right}\n#wfLiveBroadcastTopbar{position:relative;z-index:1}\n#wfLiveBroadcastDock{position:absolute;left:16px;bottom:16px}\n#wfLiveBroadcastPanel{position:absolute;left:16px;bottom:86px}\n#wfLiveBroadcastTrigger{max-width:min(310px,calc(100vw - 32px))}\n@media(max-width:520px){\n .preview-site-header{height:58px;padding:0 13px}\n .preview-site-brand{font-size:19px}\n .preview-site-tagline{font-size:7px}\n #wfLiveBroadcastDock{left:12px;bottom:12px}\n #wfLiveBroadcastPanel{left:12px;bottom:74px}\n}\n</style>\n</head>\n<body>\n<div id=\"previewStage\">\n  <header class=\"preview-site-header\"><div class=\"preview-site-brand\">WF<span>PUNDIT</span></div><div class=\"preview-site-tagline\">THE WOMEN’S GAME, AS IT UNFOLDS</div></header>\n  <button id=\"wfLiveBroadcastTopbar\" type=\"button\"><strong>LIVE NOW</strong><span id=\"wfLiveBroadcastTopbarTitle\">Your live headline</span><em>FOLLOW COVERAGE ↗</em></button>\n  <div id=\"wfLiveBroadcastDock\">\n    <button id=\"wfLiveBroadcastTrigger\" type=\"button\" aria-expanded=\"false\" aria-controls=\"wfLiveBroadcastPanel\">\n      <span class=\"wf-live-orb\" aria-hidden=\"true\"></span>\n      <span class=\"wf-live-trigger-copy\"><strong>LIVE NOW · WF PUNDIT</strong><small id=\"wfLiveBroadcastTriggerTitle\">Your live headline</small></span>\n      <span class=\"wf-live-trigger-arrow\" aria-hidden=\"true\">↗</span>\n    </button>\n    <section id=\"wfLiveBroadcastPanel\" role=\"dialog\" aria-modal=\"false\" aria-labelledby=\"wfLiveBroadcastPanelTitle\" hidden>\n      <header class=\"wf-live-panel-head\">\n        <div><div class=\"wf-live-panel-brand\">WF PUNDIT · THE LIVE DESK</div><h2 id=\"wfLiveBroadcastPanelTitle\">Your live headline</h2></div>\n        <button id=\"wfLiveBroadcastClose\" type=\"button\" aria-label=\"Close live broadcast\">×</button>\n      </header>\n      <img class=\"wf-live-panel-photo\" id=\"wfLiveBroadcastPhoto\" alt=\"\" hidden>\n      <p class=\"wf-live-panel-intro\" id=\"wfLiveBroadcastIntro\" hidden></p>\n      <div class=\"wf-live-panel-feed-heading\">LATEST UPDATES <span>REFRESHES AUTOMATICALLY</span></div>\n      <div class=\"wf-live-panel-feed\" id=\"wfLiveBroadcastFeed\"><div class=\"wf-live-feed-empty\">The broadcast is live. The first newsroom update will appear here shortly.</div></div>\n      <div class=\"wf-live-panel-share\"><button id=\"wfLiveBroadcastShare\" type=\"button\">↗ SHARE THIS LIVE STORY</button><span id=\"wfLiveBroadcastShareStatus\" role=\"status\" aria-live=\"polite\"></span></div>\n      <footer class=\"wf-live-panel-foot\">WF PUNDIT · THE WOMEN’S GAME, AS IT UNFOLDS</footer>\n    </section>\n  </div>\n</div>\n</body>\n</html>";}
+ function syncReaderPreview(){
+   if(!readerPreviewReady)return;
+   const doc=readerPreview.contentDocument;
+   if(!doc)return;
+   const headline=$id("liveBroadcastTitle").value.trim()||"Your live headline";
+   const introText=$id("liveBroadcastIntro").value.trim();
+   ["wfLiveBroadcastTopbarTitle","wfLiveBroadcastTriggerTitle","wfLiveBroadcastPanelTitle"].forEach(id=>{
+     const node=doc.getElementById(id);if(node)node.textContent=headline;
+   });
+   const introNode=doc.getElementById("wfLiveBroadcastIntro");
+   if(introNode){introNode.textContent=introText;introNode.hidden=!introText;}
+   const image=doc.getElementById("wfLiveBroadcastPhoto");
+   if(image){
+     if(photoObjectUrl){image.src=photoObjectUrl;image.alt=headline;image.hidden=false;image.onerror=()=>{image.hidden=true;};}
+     else{image.hidden=true;image.removeAttribute("src");image.onerror=null;}
+   }
+ }
+ readerPreview.srcdoc=buildReaderPreviewDocument();
+ readerPreview.addEventListener("load",()=>{
+   const doc=readerPreview.contentDocument;
+   if(!doc)return;
+   readerPreviewReady=true;
+   const panel=doc.getElementById("wfLiveBroadcastPanel");
+   const trigger=doc.getElementById("wfLiveBroadcastTrigger");
+   const topbar=doc.getElementById("wfLiveBroadcastTopbar");
+   const close=doc.getElementById("wfLiveBroadcastClose");
+   const share=doc.getElementById("wfLiveBroadcastShare");
+   const shareStatus=doc.getElementById("wfLiveBroadcastShareStatus");
+   const setOpen=open=>{panel.hidden=!open;trigger.setAttribute("aria-expanded",String(open));};
+   trigger.addEventListener("click",()=>setOpen(panel.hidden));
+   topbar.addEventListener("click",()=>setOpen(true));
+   close.addEventListener("click",()=>setOpen(false));
+   share.addEventListener("click",()=>{shareStatus.textContent="Your share link will be available once the broadcast is live.";});
+   syncReaderPreview();
+ });
  photoInput.addEventListener("change",()=>{
    const file=photoInput.files?.[0];
    if(!file){clearSelectedPhoto();return;}
@@ -3815,9 +3872,12 @@ $("disableVisitorPushButton")?.addEventListener("click",disableVisitorPush);
    photoObjectUrl=URL.createObjectURL(file);
    photoPreviewImage.src=photoObjectUrl;
    photoPreview.hidden=false;
+   syncReaderPreview();
    status.textContent="Photo selected. It will upload securely when you schedule or go live.";
  });
  $id("liveBroadcastPhotoClear").addEventListener("click",clearSelectedPhoto);
+ $id("liveBroadcastTitle").addEventListener("input",syncReaderPreview);
+ $id("liveBroadcastIntro").addEventListener("input",syncReaderPreview);
 
  function esc(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
  function ukParts(date){
