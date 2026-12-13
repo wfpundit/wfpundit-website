@@ -60,7 +60,7 @@ export async function notifyVisitorPushSubscribers(env, article) {
   let sent = 0, failed = 0, removed = 0;
   for (let offset = 0; offset < subscribers.length; offset += 20) {
     const batch = subscribers.slice(offset, offset + 20);
-    const results = await Promise.all(batch.map(async row => {
+    await Promise.all(batch.map(async row => {
       try {
         const result = await sendWebPush({
           endpoint: row.endpoint,
@@ -80,7 +80,6 @@ export async function notifyVisitorPushSubscribers(env, article) {
         console.error("WF Pundit visitor push failed:", error);
       }
     }));
-    await Promise.all(results);
   }
   return { sent, failed, removed };
 }
