@@ -818,18 +818,12 @@ body.light-mode .article-reading-meta .jump-comments-link:focus-visible{outline-
 .article-toc a{color:var(--muted);text-decoration:none}
 .article-toc a:hover,.article-toc a:focus-visible{color:var(--cyan);text-decoration:underline;text-underline-offset:3px}
 .article-content [id^="wf-article-section-"]{scroll-margin-top:88px}
-.article-back-top{position:fixed;right:max(16px,calc((100vw - 1100px)/2));bottom:22px;z-index:25;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:9px 14px;border:1px solid #6aa6df;border-radius:30px;background:#173354;color:#fff;font-size:11px;font-weight:900;box-shadow:0 8px 24px #0005;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .2s,transform .2s,visibility .2s}
-.article-back-top.is-visible{opacity:1;visibility:visible;transform:translateY(0)}
-.article-back-top:hover{background:#245887}
 body.light-mode .article-reading-meta .reading-time{background:#edf5ff;color:#174d83;border-color:#c4d8ee}
 body.light-mode .article-toc{background:linear-gradient(110deg,#edf5ff,#fff);border-color:#c4d8ee}
 body.light-mode .article-toc summary{color:#1c2939}
 body.light-mode .article-toc a{color:#52647b}
-body.light-mode .article-back-top{background:#2869b3;border-color:#2869b3;color:#fff}
-@media(max-width:640px){.article-reading-meta{margin:-5px 0 15px;font-size:10px}.article-toc{margin-top:15px}.article-toc summary{min-height:42px;padding:10px 12px}.article-back-top{right:12px;bottom:14px;min-height:39px;padding:8px 12px}}
-/* Keep the article control clear of the fixed MyHappr support button on every screen size. */
-#articleBackTop{bottom:calc(78px + env(safe-area-inset-bottom,0px))!important}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.article-back-top{transition:none}}
+@media(max-width:640px){.article-reading-meta{margin:-5px 0 15px;font-size:10px}.article-toc{margin-top:15px}.article-toc summary{min-height:42px;padding:10px 12px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 
 /* Article page header mirrors About page controls and responsive behaviour. */
@@ -1062,7 +1056,7 @@ body.light-mode .article-top-links.open{background:#f7f9fc;border-bottom-color:#
   </section>
 </main>
 
-<button class="article-back-top" id="articleBackTop" type="button" aria-label="Back to top">↑ <span>BACK TO TOP</span></button>
+
 
 <div class="modal-backdrop" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
   <div class="login-modal">
@@ -1357,7 +1351,8 @@ function prepareZoomablePhoto(img, label) {
 // Render author-supplied HTML cards through a strict element/attribute allowlist.
 // Scripts, embeds, event handlers and unsafe URLs are discarded.
 function appendSafeArticleHtml(target, html) {
-  const parsed = new DOMParser().parseFromString("<body>" + String(html || "") + "</body>", "text/html");
+  const parsed = new DOMParser().parseFromString("<body>" + String(html || "") + "<script src="/back-to-top.js?v=1" defer></script>
+</body>", "text/html");
   const allowedTags = new Set(["div","section","article","header","footer","h2","h3","h4","h5","p","span","blockquote","strong","b","em","i","u","small","br","hr","ul","ol","li","table","thead","tbody","tfoot","tr","th","td","figure","figcaption","img","a","time","dl","dt","dd"]);
   const allowedAttrs = new Set(["class","title","role","aria-label","aria-hidden","colspan","rowspan","scope","alt","src","href","target","rel","width","height"]);
   const allowedStyles = new Set(["display","position","top","right","bottom","left","inset","z-index","transform","flex-direction","flex-wrap","flex","align-items","align-content","justify-content","gap","row-gap","column-gap","grid-template-columns","grid-template-rows","grid-column","grid-row","width","max-width","min-width","height","max-height","min-height","margin","margin-top","margin-right","margin-bottom","margin-left","padding","padding-top","padding-right","padding-bottom","padding-left","border","border-top","border-right","border-bottom","border-left","border-radius","background","background-color","color","font-size","font-weight","font-style","line-height","text-align","text-transform","letter-spacing","box-shadow","overflow","overflow-x","overflow-y","white-space","vertical-align","object-fit","aspect-ratio"]);
@@ -2777,14 +2772,7 @@ function updateArticleReadingProgress(){
 window.addEventListener("scroll",updateArticleReadingProgress,{passive:true});
 window.addEventListener("resize",updateArticleReadingProgress);
 
-const articleBackTop=document.getElementById("articleBackTop");
-function updateBackToTopVisibility(){
-  if(articleBackTop)articleBackTop.classList.toggle("is-visible",window.scrollY>650);
-}
-window.addEventListener("scroll",updateBackToTopVisibility,{passive:true});
-if(articleBackTop)articleBackTop.addEventListener("click",()=>{
-  window.scrollTo({top:0,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
-});
+
 
 
 const photoLightbox=document.getElementById("photoLightbox");
