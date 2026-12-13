@@ -4,7 +4,7 @@
   const style = document.createElement("style");
   style.textContent = `
     #wfLiveBroadcastDock{position:fixed;left:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:9996;font-family:inherit}
-    #wfLiveBroadcastTopbar{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:9px 14px;background:linear-gradient(90deg,#102a45,#173e61,#102a45);border-bottom:1px solid rgba(126,223,255,.3);color:#f4f8ff;font:800 11px/1.35 inherit;text-align:center;cursor:pointer}
+    #wfLiveBroadcastTopbar{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:9px 14px;background:linear-gradient(90deg,#102a45,#173e61,#102a45);border-bottom:1px solid rgba(126,223,255,.3);color:#f4f8ff;font-family:inherit;font-size:11px;font-weight:800;line-height:1.35;text-align:center;cursor:pointer}
     #wfLiveBroadcastTopbar[hidden]{display:none!important}
     #wfLiveBroadcastTopbar strong{color:#ff8b9a;font-size:9px;letter-spacing:.15em}
     #wfLiveBroadcastTopbar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
