@@ -1,0 +1,71 @@
+import { json, readJson, validOrigin } from "../_auth.js";
+import {
+  ensureVisitorPushSubscriptions,
+  saveVisitorPushSubscription,
+  removeVisitorPushSubscription
+} from "../_visitor-push.js";
+
+export async function onRequestGet({ env }) {
+  if (!env.DB) return json({ success: false, error: "Push storage is unavailable." }, 503);
+  try {
+    await ensureVisitorPushSubscriptions(env);
+    return json({
+      success: true,
+      configured: Boolean(env.WEB_PUSH_PUBLIC_KEY && env.WEB_PUSH_PRIVATE_KEY),
+      publicKey: env.WEB_PUSH_PUBLIC_KEY || ""
+    });
+  } catch (error) {
+    console.error("WF Pundit visitor push settings failed:", error);
+    return json({ success: false, error: "Visitor notifications are temporarily unavailable." }, 503);
+  }
+}
+
+export async function onRequestPost({ request, env }) {
+  if (!env.DB || !validOrigin(request)) {
+    return json({ success: false, error: "Invalid notification request." }, 403);
+  }
+  let body;
+  try { body = await readJson(request); }
+  catch { return json({ success: false, error: "Invalid notification request." }, 400); }
+
+  try {
+    const action = String(body.action || "");
+    if (action === "unsubscribe") {
+      const endpoint = String(body.endpoint || "");
+      if (!endpoint || endpoint.length > 2048) {
+        return json({ success: false, error: "A valid browser subscription is required." }, 400);
+      }
+      await removeVisitorPushSubscription(env, endpoint);
+      return json({ success: true, message: "WF Pundit notifications have been disabled." });
+    }
+
+    if (action !== "subscribe") {
+      return json({ success: false, error: "Unknown notification action." }, 400);
+    }
+
+    const endpoint = String(body.endpoint || "");
+    const p256dh = String(body.keys?.p256dh || "");
+    const auth = String(body.keys?.auth || "");
+    let parsed;
+    try { parsed = new URL(endpoint); } catch {
+      return json({ success: false, error: "Invalid browser push endpoint." }, 400);
+    }
+    if (parsed.protocol !== "https:" || endpoint.length > 2048 ||
+        !/^[A-Za-z0-9_-]{80,200}$/.test(p256dh) ||
+        !/^[A-Za-z0-9_-]{16,100}$/.test(auth)) {
+      return json({ success: false, error: "Invalid browser push subscription." }, 400);
+    }
+    if (!env.WEB_PUSH_PUBLIC_KEY || !env.WEB_PUSH_PRIVATE_KEY) {
+      return json({ success: false, error: "Website notifications are not configured yet." }, 503);
+    }
+
+    await saveVisitorPushSubscription(env, {
+      endpoint,
+      keys: { p256dh, auth }
+    });
+    return json({ success: true, message: "You're now receiving WF Pundit browser alerts." });
+  } catch (error) {
+    console.error("WF Pundit visitor subscription failed:", error);
+    return json({ success: false, error: "Unable to save your notification preference." }, 503);
+  }
+}
