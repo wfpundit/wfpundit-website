@@ -1676,63 +1676,38 @@ body.light-mode .breaking span{color:#34445c}
 
 body.light-mode .foot .brand{color:#1c2939}/* DESKTOP-SITE HEADER ON TABLETS AND PHONE DESKTOP MODE */
 @media(min-width:721px) and (max-width:1000px){
-  /* Keep the desktop-site header in two clean rows so the theme control
-     remains visible even when Chrome requests a narrow desktop viewport. */
   .nav{
     position:relative;
-    display:grid;
-    grid-template-columns:auto minmax(0,1fr);
-    grid-template-rows:auto auto;
-    align-items:center;
-    column-gap:clamp(12px,2vw,22px);
-    row-gap:8px;
-    min-height:0;
-    padding:11px 0 12px;
+    min-height:70px;
+    justify-content:flex-start;
+    gap:9px
   }
 
   .menu{display:none}
 
-  .nav>.brand{
-    grid-column:1;
-    grid-row:1;
-    align-self:center;
-  }
-
   .nav nav{
-    grid-column:2;
-    grid-row:1;
     display:flex;
     position:static;
     flex-direction:row;
     align-items:center;
-    justify-content:flex-end;
-    gap:clamp(5px,.8vw,9px);
+    justify-content:flex-start;
+    gap:clamp(6px,1vw,11px);
     flex:0 1 auto;
-    min-width:0;
     white-space:nowrap;
     padding:0;
     background:transparent
   }
 
-  .nav nav a{font-size:9px}
+  .nav nav a{font-size:10px}
 
-  .nav>.navright{
-    grid-column:1 / -1;
-    grid-row:2;
+  .navright{
     display:flex;
     align-items:center;
     justify-content:flex-end;
-    flex-wrap:nowrap;
-    gap:8px;
-    width:100%;
+    gap:6px;
+    margin-left:auto;
     min-width:0;
-    margin:0;
-    box-sizing:border-box;
-  }
-
-  .navright{
-    min-width:0;
-    flex:0 1 auto
+    flex:0 0 auto
   }
 
   .navright>.search{display:none}
@@ -1765,20 +1740,11 @@ body.light-mode .foot .brand{color:#1c2939}/* DESKTOP-SITE HEADER ON TABLETS AND
   }
 
   .theme-toggle{
-    display:inline-flex;
-    align-items:center;
-    flex:0 0 auto;
-    flex-shrink:0;
-    min-width:112px;
-    min-height:38px;
-    padding:4px 9px;
+    min-height:36px;
+    padding:4px 8px;
     gap:7px;
-    border:1px solid #7ea9da;
-    border-radius:40px;
-    background:linear-gradient(135deg,#254267,#0d1b2e);
-    color:#fff;
-    box-shadow:0 2px 9px rgba(0,0,0,.18);
-    white-space:nowrap;
+    border-color:#7ea9da;
+    box-shadow:0 2px 9px rgba(0,0,0,.18)
   }
 
   .theme-track{
@@ -1806,8 +1772,6 @@ body.light-mode .foot .brand{color:#1c2939}/* DESKTOP-SITE HEADER ON TABLETS AND
 
   body.light-mode .theme-toggle{
     border-color:#8da9c8;
-    background:linear-gradient(135deg,#fff,#eaf1f9);
-    color:#20334a;
     box-shadow:0 2px 9px rgba(38,60,88,.12)
   }
 }
@@ -3367,7 +3331,6 @@ LIVE
 <a href="#latest">Latest news</a>
 
 <a href="#socials">Social media</a>
-<a href="#competitions">Competitions</a>
 <a href="#matchday">Matchday</a>
 <a href="/about.html">About</a>
 <a href="#contact">Contact</a>
