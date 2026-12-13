@@ -3,9 +3,9 @@ self.addEventListener("push", event => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch {}
 
-  const title = String(data.title || "WF Pundit · New visitor").slice(0, 90);
+  const title = String(data.title || "WF Pundit").slice(0, 90);
   const options = {
-    body: String(data.body || "A new reader has visited WF Pundit.").slice(0, 220),
+    body: String(data.body || "There is a new update from WF Pundit.").slice(0, 220),
     icon: "/assets/wf-pundit-notification.svg",
     badge: "/assets/wf-pundit-notification.svg",
     tag: String(data.tag || "wf-pundit-new-visitor"),
