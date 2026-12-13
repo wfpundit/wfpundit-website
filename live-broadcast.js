@@ -20,12 +20,22 @@
     </button>
     <section id="wfLiveBroadcastPanel" role="dialog" aria-modal="false" aria-labelledby="wfLiveBroadcastPanelTitle" hidden>
       <header class="wf-live-panel-head">
-        <div><div class="wf-live-panel-brand">WF PUNDIT · THE LIVE DESK</div><h2 id="wfLiveBroadcastPanelTitle"></h2></div>
+        <div class="wf-live-panel-head-copy">
+          <div class="wf-live-panel-brand"><span class="wf-live-brand-dot" aria-hidden="true"></span> WF PUNDIT · THE LIVE DESK</div>
+          <h2 id="wfLiveBroadcastPanelTitle"></h2>
+          <div class="wf-live-panel-meta">
+            <span class="wf-live-status-chip">LIVE COVERAGE</span>
+            <span id="wfLiveBroadcastUpdateCount">0 UPDATES</span>
+          </div>
+        </div>
         <button id="wfLiveBroadcastClose" type="button" aria-label="Close live broadcast">×</button>
       </header>
       <img class="wf-live-panel-photo" id="wfLiveBroadcastPhoto" alt="" hidden>
-      <p class="wf-live-panel-intro" id="wfLiveBroadcastIntro" hidden></p>
-      <div class="wf-live-panel-feed-heading">LATEST COMMENTARY <span>NEWEST FIRST · AUTO-REFRESH</span></div>
+      <section class="wf-live-context" id="wfLiveBroadcastContext" hidden>
+        <div class="wf-live-context-label">THE STORY SO FAR</div>
+        <p class="wf-live-panel-intro" id="wfLiveBroadcastIntro"></p>
+      </section>
+      <div class="wf-live-panel-feed-heading"><span>LIVE COMMENTARY</span><span>NEWEST FIRST · AUTO-REFRESH</span></div>
       <div class="wf-live-panel-feed" id="wfLiveBroadcastFeed" aria-live="polite"></div>
       <div class="wf-live-panel-share"><button id="wfLiveBroadcastShare" type="button">↗ SHARE THIS LIVE STORY</button><span id="wfLiveBroadcastShareStatus" role="status" aria-live="polite"></span></div>
       <footer class="wf-live-panel-foot">WF PUNDIT · THE WOMEN’S GAME, AS IT UNFOLDS</footer>
@@ -47,6 +57,8 @@
   const close = dock.querySelector("#wfLiveBroadcastClose");
   const title = dock.querySelector("#wfLiveBroadcastPanelTitle");
   const intro = dock.querySelector("#wfLiveBroadcastIntro");
+  const context = dock.querySelector("#wfLiveBroadcastContext");
+  const updateCount = dock.querySelector("#wfLiveBroadcastUpdateCount");
   const photo = dock.querySelector("#wfLiveBroadcastPhoto");
   const feed = dock.querySelector("#wfLiveBroadcastFeed");
   const triggerTitle = dock.querySelector("#wfLiveBroadcastTriggerTitle");
@@ -134,14 +146,15 @@
 
     const introText = String(broadcast.intro || "").trim();
     intro.textContent = introText;
-    intro.hidden = !introText;
+    context.hidden = !introText;
 
     const updates = Array.isArray(data.updates) ? data.updates : [];
+    updateCount.textContent = updates.length.toLocaleString() + (updates.length === 1 ? " UPDATE" : " UPDATES");
     feed.replaceChildren();
     if (!updates.length) {
       const empty = document.createElement("div");
       empty.className = "wf-live-feed-empty";
-      empty.textContent = "The broadcast is live. The first newsroom update will appear here shortly.";
+      empty.textContent = "Coverage is underway. The newsroom’s first update will appear here shortly.";
       feed.appendChild(empty);
     } else {
       updates.slice().reverse().forEach((item,index) => {
@@ -156,7 +169,7 @@
         if(index===0){
           const latest = document.createElement("span");
           latest.className = "wf-live-feed-latest";
-          latest.textContent = "LATEST";
+          latest.textContent = "LATEST UPDATE";
           meta.appendChild(latest);
         }
         const body = document.createElement("p");
