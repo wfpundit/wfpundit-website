@@ -191,7 +191,7 @@ export async function onRequestGet({ request, env }) {
 export async function onRequestPost({ request, env }) {
   if (request.method === "POST") {
     try {
-      const data = await request.json();
+      const data = await request.clone().json();
       if (data.action === "track_view") {
         if (!validOrigin(request)) return json({ success: false, error: "This request could not be verified." }, 403);
         await ensureTables(env);
