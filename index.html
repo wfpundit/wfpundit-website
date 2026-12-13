@@ -1812,16 +1812,18 @@ body.light-mode .foot .brand{color:#1c2939}/* DESKTOP-SITE HEADER ON TABLETS AND
     display:flex;
     align-items:center;
     justify-content:flex-end;
-    flex-wrap:wrap;
-    gap:10px;
+    flex-wrap:nowrap;
+    gap:clamp(8px,.8vw,12px);
     width:100%;
     min-width:0;
+    box-sizing:border-box;
     margin:0;
   }
 
   .navright>.search{
-    width:clamp(130px,14vw,175px);
-    flex:0 1 175px;
+    width:clamp(120px,14vw,175px);
+    min-width:110px;
+    flex:1 1 175px;
   }
 
   .navright>.account-actions,
@@ -1845,10 +1847,29 @@ body.light-mode .foot .brand{color:#1c2939}/* DESKTOP-SITE HEADER ON TABLETS AND
   }
 
   .navright>.theme-toggle{
+    display:inline-flex;
+    align-items:center;
+    justify-content:flex-start;
+    flex:0 0 auto;
     flex-shrink:0;
+    box-sizing:border-box;
+    min-width:112px;
     min-height:44px;
     padding:6px 14px 6px 7px;
     gap:10px;
+    border:1px solid #8db5e2;
+    border-radius:40px;
+    background:linear-gradient(135deg,#254267,#0d1b2e);
+    color:#fff;
+    box-shadow:0 2px 10px rgba(0,0,0,.22);
+    white-space:nowrap;
+  }
+
+  body.light-mode .navright>.theme-toggle{
+    border:1px solid #8da9c8;
+    background:linear-gradient(135deg,#fff,#eaf1f9);
+    color:#20334a;
+    box-shadow:0 2px 10px rgba(38,60,88,.14);
   }
 
   .navright>.theme-toggle .theme-track{
