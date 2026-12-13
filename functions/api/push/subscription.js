@@ -53,6 +53,7 @@ export async function onRequestPost({ request, env }) {
     const allowedPushHost =
       parsed.hostname === "fcm.googleapis.com" ||
       parsed.hostname === "web.push.apple.com" ||
+      parsed.hostname === "notify.windows.com" ||
       parsed.hostname === "updates.push.services.mozilla.com" ||
       parsed.hostname.endsWith(".push.services.mozilla.com") ||
       parsed.hostname.endsWith(".notify.windows.com");
