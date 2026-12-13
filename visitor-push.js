@@ -2,7 +2,7 @@
 (() => {
   "use strict";
   const DISMISSED_KEY = "wf_pundit_push_invitation_dismissed_at";
-  const DISMISS_DAYS = 30;
+  const DISMISS_DAYS = 7;
   const endpoint = "/api/push/subscription";
 
   function decodeApplicationKey(value) {
