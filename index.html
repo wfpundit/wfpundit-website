@@ -1923,6 +1923,39 @@ align-items:flex-start;
 gap:17px
 }
 .nav.open nav{display:flex}
+.nav nav .support-nav-link{
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  width:100%;
+  box-sizing:border-box;
+  padding:11px 13px;
+  border:1px solid rgba(224,189,124,.55);
+  border-radius:9px;
+  background:linear-gradient(110deg,rgba(224,189,124,.16),rgba(57,120,200,.12));
+  color:#f0d7a8;
+  font-weight:950;
+  letter-spacing:.045em;
+}
+.nav nav .support-nav-link span:first-child{
+  display:grid;
+  place-items:center;
+  width:23px;
+  height:23px;
+  border-radius:50%;
+  background:#e0bd7c;
+  color:#172235;
+  font-size:14px;
+  font-weight:1000;
+}
+.nav nav .support-nav-link span:last-child{margin-left:auto;color:#e0bd7c}
+body.light-mode .nav nav .support-nav-link{
+  background:linear-gradient(110deg,#fff8e9,#f0f5fc);
+  border-color:#d7b779;
+  color:#76531c;
+}
+body.light-mode .nav nav .support-nav-link span:first-child{background:#d9b36c;color:#172235}
+body.light-mode .nav nav .support-nav-link span:last-child{color:#9a6b20}
 
 /* ACCOUNT BUTTONS INSIDE THE MOBILE MENU */
 .nav nav .account-actions{
@@ -3290,6 +3323,7 @@ LIVE
 <a href="#competitions">Competitions</a>
 <a href="#matchday">Matchday</a>
 <a href="/about.html">About</a>
+<a class="support-nav-link" href="/support.html"><span aria-hidden="true">£</span> Support WF Pundit <span aria-hidden="true">↗</span></a>
 <a href="#contact">Contact</a>
 <button class="account-link homepage-mobile-logout" type="button" hidden>
   LOG OUT
