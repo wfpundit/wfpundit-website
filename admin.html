@@ -3861,6 +3861,7 @@ $("disableVisitorPushButton")?.addEventListener("click",disableVisitorPush);
  function clearSelectedPhoto(){
    if(photoObjectUrl){URL.revokeObjectURL(photoObjectUrl);photoObjectUrl="";}
    photoInput.value="";
+   retainedDraftImageUrl="";
    photoPreviewImage.removeAttribute("src");
    photoPreview.hidden=true;
    syncReaderPreview();
@@ -3882,7 +3883,7 @@ $("disableVisitorPushButton")?.addEventListener("click",disableVisitorPush);
    success:true,
    broadcast:activeLive
      ? {...activeLive}
-     : {id:null,title:headline,intro:introText,image_url:photoObjectUrl||"",status:"live"},
+     : {id:null,title:headline,intro:introText,image_url:photoObjectUrl||retainedDraftImageUrl||"",status:"live"},
    updates:activeLive&&Array.isArray(state.updates)?state.updates:[]
  };
  if(doc.defaultView&&typeof doc.defaultView.__WF_REFRESH_LIVE_PREVIEW__==="function"){
@@ -4157,6 +4158,7 @@ $("disableVisitorPushButton")?.addEventListener("click",disableVisitorPush);
    $id("liveBroadcastIntro").value=item.intro||"";
    $id("liveBroadcastSchedule").value=(()=>{const p=ukParts(new Date(item.scheduled_at));return p.year+"-"+p.month+"-"+p.day+"T"+p.hour+":"+p.minute;})();
    clearSelectedPhoto();retainedDraftImageUrl=item.image_url||"";
+   if(retainedDraftImageUrl){photoPreviewImage.src=retainedDraftImageUrl;photoPreview.hidden=false;}
    status.textContent="Editing private draft #"+item.id+". Save changes or schedule it when ready.";
    $id("liveBroadcastTitle").scrollIntoView({behavior:"smooth",block:"center"});
    syncReaderPreview();
