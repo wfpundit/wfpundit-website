@@ -1776,6 +1776,101 @@ body.light-mode .foot .brand{color:#1c2939}/* DESKTOP-SITE HEADER ON TABLETS AND
   }
 }
 
+
+/* DESKTOP LANGUAGE + THEME CONTROL GROUP */
+@media(min-width:721px){
+  .nav-utilities{
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    flex:0 0 auto;
+    gap:14px;
+    min-width:0;
+  }
+  .nav-utilities .language-box{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    min-height:72px;
+    padding:8px 18px;
+    border:2px solid #405875;
+    border-radius:30px;
+    background:#121e2e;
+    box-sizing:border-box;
+    white-space:nowrap;
+  }
+  .nav-utilities .language-box label{display:none}
+  .nav-utilities .language-select{
+    width:auto;
+    min-width:245px;
+    max-width:320px;
+    min-height:54px;
+    padding:10px 42px 10px 14px;
+    border:0;
+    outline:0;
+    background:#121e2e;
+    color:#f5f8fc;
+    font-size:clamp(16px,1.4vw,22px);
+    font-weight:850;
+    border-radius:18px;
+  }
+  .nav-utilities .theme-toggle{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex:0 0 178px;
+    width:178px;
+    min-width:178px;
+    height:72px;
+    min-height:72px;
+    padding:9px 14px;
+    border:3px solid #7198c4;
+    border-radius:999px;
+    background:linear-gradient(135deg,#203d60,#10243b);
+    box-sizing:border-box;
+    box-shadow:0 5px 16px rgba(0,0,0,.2);
+  }
+  .nav-utilities .theme-track{
+    display:flex;
+    align-items:center;
+    width:138px;
+    height:48px;
+    padding:3px;
+    border:2px solid #263f5e;
+    border-radius:999px;
+    background:#071321;
+    box-sizing:border-box;
+  }
+  .nav-utilities .theme-thumb{
+    left:3px;
+    width:42px;
+    height:42px;
+    font-size:25px;
+    color:#244a75;
+    background:#f8fbff;
+  }
+  .nav-utilities .theme-toggle[aria-pressed=true] .theme-thumb{
+    transform:translateX(86px);
+  }
+  .nav-utilities .theme-label{display:none}
+  body.light-mode .nav-utilities .language-box{
+    border-color:#9aafc7;
+    background:#edf3fa;
+  }
+  body.light-mode .nav-utilities .language-select{
+    background:#edf3fa;
+    color:#20334a;
+  }
+  body.light-mode .nav-utilities .theme-toggle{
+    border-color:#8da9c8;
+    background:linear-gradient(135deg,#f8fbff,#e5eef8);
+  }
+  body.light-mode .nav-utilities .theme-track{
+    border-color:#b4c7dc;
+    background:#d9e5f2;
+  }
+}
+
 /* WIDE DESKTOP HEADER: KEEP NAVIGATION ON ROW ONE AND CONTROLS FULLY VISIBLE ON ROW TWO */
 @media(min-width:1001px){
   .nav{
@@ -3373,10 +3468,36 @@ LIVE
 </select>
 </div>
 
-<button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" aria-pressed="false">
-<span class="theme-track"><span class="theme-thumb" id="themeIcon">☀</span></span>
-<span class="theme-label" id="themeLabel">Light Mode</span>
-</button>
+<div class="nav-utilities" role="group" aria-label="Language and display settings">
+  <div class="language-box">
+    <label for="languageSelect">LANGUAGE</label>
+    <select class="language-select" id="languageSelect" aria-label="Translate website">
+      <option value="en">🌐 English</option>
+      <option value="fr">🇫🇷 French</option>
+      <option value="es">🇪🇸 Spanish</option>
+      <option value="pt">🇵🇹 Portuguese</option>
+      <option value="de">🇩🇪 German</option>
+      <option value="it">🇮🇹 Italian</option>
+      <option value="nl">🇳🇱 Dutch</option>
+      <option value="ar">🇸🇦 Arabic</option>
+      <option value="ha">Hausa</option>
+      <option value="yo">Yoruba</option>
+      <option value="ig">Igbo</option>
+      <option value="sw">Swahili</option>
+      <option value="zh-CN">🇨🇳 Chinese</option>
+      <option value="ja">🇯🇵 Japanese</option>
+      <option value="ko">🇰🇷 Korean</option>
+      <option value="hi">Hindi</option>
+      <option value="tr">Turkish</option>
+      <option value="ru">Russian</option>
+    </select>
+  </div>
+
+  <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" aria-pressed="false">
+    <span class="theme-track"><span class="theme-thumb" id="themeIcon">☀</span></span>
+    <span class="theme-label" id="themeLabel">Light Mode</span>
+  </button>
+</div>
 </div>
 </div>
 </header>
