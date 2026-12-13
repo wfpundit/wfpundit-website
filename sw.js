@@ -13,9 +13,9 @@ self.addEventListener("push", event => {
     timestamp: Date.now(),
     dir: "auto",
     lang: "en-GB",
-    actions: [
-      { action: "view-analytics", title: "View analytics" }
-    ],
+    actions: String(data.url || "").startsWith("/admin.html")
+      ? [{ action: "view-analytics", title: "View analytics" }]
+      : [{ action: "open-story", title: "Read story" }],
     data: { url: String(data.url || "/admin.html#visitorAnalyticsPanel").slice(0, 300) }
   };
 
