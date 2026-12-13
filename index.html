@@ -3607,26 +3607,43 @@ Welcome to WF Pundit — your destination for women's football news, breaking st
       <p>Discover why WF Pundit exists, what we are building and how supporters can help bring the vision to life.</p>
     </div>
     <div class="homepage-about-actions">
-      <a class="welcome-button" href="/about.html">ABOUT WF PUNDIT <span aria-hidden="true">↗</span></a>
-      <a class="welcome-button support-home-button" href="/support.html">SUPPORT WF PUNDIT <span aria-hidden="true">↗</span></a>
+      <a class="welcome-button support-home-button" href="/support.html">
+        <span class="support-home-symbol" aria-hidden="true">£</span>
+        <span>SUPPORT WF PUNDIT</span>
+        <span class="support-home-arrow" aria-hidden="true">↗</span>
+      </a>
+      <a class="welcome-button about-home-button" href="/about.html">
+        <span>ABOUT WF PUNDIT</span>
+        <span aria-hidden="true">↗</span>
+      </a>
     </div>
   </div>
 </section>
 </div>
 <style>
-.homepage-about-feature{margin:12px 0 28px;padding:clamp(22px,4vw,36px);border:1px solid #42658b;border-radius:15px;background:radial-gradient(ellipse at 100% 0%,#3978c833,transparent 48%),linear-gradient(120deg,#142b47,#101d30);box-shadow:0 14px 34px #0003}
-.homepage-about-feature-inner{display:flex;align-items:center;justify-content:space-between;gap:25px;margin-top:13px}
-.homepage-about-feature h2{max-width:720px;margin:0 0 8px;color:#fff;font-size:clamp(23px,3.2vw,34px);line-height:1.12;letter-spacing:-.035em}
-.homepage-about-feature p{max-width:680px;margin:0;color:#d5e0ee;font-size:14px}
-.homepage-about-feature .welcome-button{flex:none}
-.homepage-about-actions{display:flex;flex:none;flex-wrap:wrap;align-items:center;gap:10px}
-.homepage-about-actions .support-home-button{background:linear-gradient(135deg,#e3bd79,#c79a50);border-color:#e3bd79;color:#17283d}
-.homepage-about-actions .support-home-button:hover{filter:brightness(1.05)}
-@media(max-width:650px){.homepage-about-actions{width:100%}.homepage-about-actions .welcome-button{width:100%;justify-content:center}}
-@media(max-width:650px){.homepage-about-feature-inner{align-items:flex-start;flex-direction:column;gap:17px}}
-body.light-mode .homepage-about-feature{background:linear-gradient(120deg,#e6f0fb,#f7f9fc);border-color:#a9bfd8}
+.homepage-about-feature{position:relative;isolation:isolate;overflow:hidden;margin:12px 0 28px;padding:clamp(24px,4.2vw,39px);border:1px solid rgba(126,169,214,.48);border-radius:18px;background:radial-gradient(ellipse at 100% 0%,rgba(77,139,207,.28),transparent 43%),radial-gradient(ellipse at 0% 100%,rgba(28,73,122,.28),transparent 48%),linear-gradient(120deg,#142b47 0%,#101d30 58%,#0c1727 100%);box-shadow:0 18px 42px #0004,inset 0 1px 0 rgba(255,255,255,.07)}
+.homepage-about-feature:after{content:"";position:absolute;z-index:-1;right:-82px;bottom:-126px;width:245px;height:245px;border:1px solid rgba(169,211,255,.17);border-radius:50%;box-shadow:0 0 0 22px rgba(169,211,255,.035),0 0 0 48px rgba(169,211,255,.025);pointer-events:none}
+.homepage-about-feature-inner{display:grid;grid-template-columns:minmax(0,1fr) minmax(205px,250px);align-items:center;gap:clamp(24px,4vw,56px);margin-top:15px}
+.homepage-about-feature h2{max-width:760px;margin:0 0 11px;color:#fff;font-size:clamp(25px,3.35vw,38px);font-weight:950;line-height:1.1;letter-spacing:-.04em}
+.homepage-about-feature p{max-width:690px;margin:0;color:#d5e0ee;font-size:14px;line-height:1.8}
+.homepage-about-actions{display:grid;grid-template-columns:minmax(0,1fr);align-content:center;gap:10px;width:100%}
+.homepage-about-actions .welcome-button{width:100%;min-height:51px;box-sizing:border-box;justify-content:center;flex:none;border-radius:10px}
+.homepage-about-actions .support-home-button{min-height:57px;gap:11px;background:linear-gradient(135deg,#f0d59d 0%,#dfb86f 48%,#c99647 100%);border:1px solid #f4dba8;color:#17283d;box-shadow:0 9px 24px rgba(192,145,67,.25),inset 0 1px 0 rgba(255,255,255,.55);font-size:11px;letter-spacing:.065em}
+.homepage-about-actions .support-home-button:hover{filter:brightness(1.06);box-shadow:0 12px 28px rgba(192,145,67,.34)}
+.support-home-symbol{display:inline-grid;place-items:center;width:25px;height:25px;flex:none;border:1px solid rgba(34,48,65,.28);border-radius:50%;background:rgba(255,255,255,.38);font-family:Georgia,serif;font-size:17px;font-weight:700;line-height:1}
+.support-home-arrow{font-size:15px;transition:transform .2s}
+.homepage-about-actions .support-home-button:hover .support-home-arrow{transform:translate(2px,-2px)}
+.homepage-about-actions .about-home-button{min-height:47px;gap:10px;background:rgba(255,255,255,.055);border:1px solid rgba(174,202,233,.56);color:#e4effd;box-shadow:none;font-size:10px;letter-spacing:.075em}
+.homepage-about-actions .about-home-button:hover{background:rgba(255,255,255,.12);border-color:#b6d2f2}
+.homepage-about-feature .section-kicker{color:#c4ddf7}
+.homepage-about-feature .section-kicker:before{background:#e0bd7c}
+@media(max-width:760px){.homepage-about-feature{padding:23px 19px}.homepage-about-feature-inner{grid-template-columns:1fr;gap:19px}.homepage-about-feature h2{font-size:clamp(25px,6.5vw,32px)}.homepage-about-feature p{font-size:13px}.homepage-about-actions{max-width:none}.homepage-about-actions .welcome-button{width:100%;justify-content:center}}
+body.light-mode .homepage-about-feature{background:radial-gradient(ellipse at 100% 0%,rgba(57,120,200,.14),transparent 43%),linear-gradient(120deg,#e6f0fb,#f7f9fc);border-color:#a9bfd8;box-shadow:0 12px 30px rgba(34,66,101,.1),inset 0 1px 0 #fff}
 body.light-mode .homepage-about-feature h2{color:#172538}
 body.light-mode .homepage-about-feature p{color:#43566c}
+body.light-mode .homepage-about-actions .about-home-button{background:#fff;border-color:#9bb6d3;color:#24415f}
+body.light-mode .homepage-about-actions .about-home-button:hover{background:#edf5fd}
+body.light-mode .homepage-about-actions .support-home-button{color:#17283d}
 </style>
 
 <!-- NEWSLETTER -->
