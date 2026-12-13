@@ -35,13 +35,29 @@ function cleanText(value, max, label, required = false) {
 }
 
 async function activateScheduled(env, now) {
+  // Only one broadcast is presented as live at a time. Additional scheduled
+  // broadcasts wait until the current broadcast is ended.
+  const active = await env.DB.prepare(
+    "SELECT id FROM wf_live_broadcasts WHERE status = 'live' LIMIT 1"
+  ).first();
+  if (active) return;
+
+  const due = await env.DB.prepare(`
+    SELECT id, scheduled_at
+    FROM wf_live_broadcasts
+    WHERE status = 'scheduled' AND scheduled_at <= ?
+    ORDER BY scheduled_at ASC, id ASC
+    LIMIT 1
+  `).bind(now).first();
+  if (!due) return;
+
   await env.DB.prepare(`
     UPDATE wf_live_broadcasts
     SET status = 'live',
         started_at = COALESCE(started_at, scheduled_at),
         updated_at = ?
-    WHERE status = 'scheduled' AND scheduled_at <= ?
-  `).bind(now, now).run();
+    WHERE id = ? AND status = 'scheduled'
+  `).bind(now, due.id).run();
 }
 
 export async function onRequestGet({ request, env }) {
