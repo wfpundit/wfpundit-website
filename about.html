@@ -1028,6 +1028,86 @@ body.light-mode .wfp-goal-section{
 }
 </style>
 
+
+<style id="wf-support-fundraising-refinement">
+/* Clear hierarchy: purpose first, then the two existing MyHappr contribution options. */
+.support.wfp-support{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  align-items:stretch!important;
+  gap:20px!important;
+}
+.support.wfp-support .wfp-support-heading,
+.support.wfp-support .wfp-funding-use{
+  grid-column:1/-1;
+}
+.support.wfp-support .wfp-support-heading{max-width:900px}
+.wfp-funding-use{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;
+  margin:0;
+}
+.wfp-funding-use>div{
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  padding:16px 15px;
+  border:1px solid rgba(180,205,230,.24);
+  border-radius:10px;
+  background:rgba(255,255,255,.055);
+}
+.wfp-funding-use span{
+  color:#e3bd79;
+  font-size:9px;
+  font-weight:950;
+  letter-spacing:.16em;
+}
+.wfp-funding-use strong{
+  margin-top:8px;
+  color:#f3f7fc;
+  font-size:12px;
+  line-height:1.35;
+}
+.wfp-funding-use small{
+  margin-top:5px;
+  color:#bdcbd9;
+  font-size:10px;
+  line-height:1.55;
+}
+.support.wfp-support .wfp-note-card,
+.support.wfp-support .wfp-goal-section{
+  width:100%;
+  min-width:0;
+  align-self:stretch;
+}
+.wfp-goal-fallback{
+  display:inline-flex;
+  justify-content:center;
+  gap:7px;
+  margin:13px auto 0;
+  color:#dcecff;
+  font-size:10px;
+  font-weight:800;
+  text-align:center;
+  text-decoration:underline;
+  text-decoration-color:#8daecc88;
+  text-underline-offset:3px;
+}
+.wfp-goal-fallback:hover{color:#fff}
+body.light-mode .wfp-funding-use>div{background:#ffffffb8;border-color:#d2ddea}
+body.light-mode .wfp-funding-use strong{color:#20354d}
+body.light-mode .wfp-funding-use small{color:#52677f}
+body.light-mode .wfp-goal-fallback{color:#dcecff}
+@media(max-width:760px){
+  .support.wfp-support{grid-template-columns:minmax(0,1fr)!important}
+  .wfp-funding-use{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:420px){
+  .wfp-funding-use{grid-template-columns:1fr}
+  .wfp-funding-use>div{padding:13px 14px}
+}
+</style>
+
 </head>
 <body>
 <header id="top"><div class="wrap nav">
@@ -1068,7 +1148,14 @@ body.light-mode .wfp-goal-section{
   <div class="wfp-support-heading">
     <div class="wfp-note-kicker">BACKING THE WOMEN'S GAME</div>
     <h2 id="supportTitle">Help keep the stories coming.</h2>
-    <p>Every contribution helps WF Pundit continue building thoughtful, independent coverage of the women's game.</p>
+    <p>Your contribution helps fund the practical work behind independent women's football coverage — from keeping the website running to developing better tools and producing more stories.</p>
+  </div>
+
+  <div class="wfp-funding-use" aria-label="What reader support helps fund">
+    <div><span>01</span><strong>Website &amp; hosting</strong><small>Keeping WF Pundit available and maintained.</small></div>
+    <div><span>02</span><strong>Reporting &amp; research</strong><small>Supporting the work behind accurate coverage.</small></div>
+    <div><span>03</span><strong>Content production</strong><small>Helping create features, interviews and match coverage.</small></div>
+    <div><span>04</span><strong>New reader features</strong><small>Developing useful tools and a better experience.</small></div>
   </div>
 
   <div class="wfp-note-card">
@@ -1121,6 +1208,7 @@ body.light-mode .wfp-goal-section{
         style="max-width: 440px; border-radius: 24px; overflow: hidden;"
       ></iframe>
     </div>
+    <a class="wfp-goal-fallback" href="/support.html">Prefer the full contribution form? Visit our Support page <span aria-hidden="true">↗</span></a>
   </div>
 </section>
 
