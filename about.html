@@ -536,96 +536,143 @@ body.light-mode .hero-actions .btn.ghost:hover{
 </style>
 
 <style id="wfp-blue-love-note-support">
-/* Blue Love Note support experience: warm, editorial and restrained. */
+/* WF Pundit support feature: paired editorial cards, responsive and accessible. */
 .support.wfp-support{
-  display:block!important;
-  grid-template-columns:none!important;
-  gap:0!important;
-  margin-top:78px!important;
-  padding:0!important;
-  border:0!important;
-  background:transparent!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1.08fr) minmax(320px,.92fr)!important;
+  align-items:stretch;
+  gap:22px!important;
+  margin:78px 0 0!important;
+  padding:clamp(22px,3.5vw,38px)!important;
+  border:1px solid #8b754f!important;
+  border-radius:26px;
+  background:
+    radial-gradient(ellipse at 8% 0%,rgba(64,133,202,.22),transparent 42%),
+    radial-gradient(ellipse at 100% 100%,rgba(227,189,121,.12),transparent 40%),
+    linear-gradient(135deg,#10243a 0%,#0b1727 72%,#101d2d 100%)!important;
+  box-shadow:0 28px 70px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.06);
+  position:relative;
+  isolation:isolate;
+}
+.support.wfp-support:before{
+  content:"";
+  position:absolute;
+  inset:9px;
+  border:1px solid rgba(227,189,121,.16);
+  border-radius:19px;
+  pointer-events:none;
+  z-index:-1;
+}
+.wfp-support-heading{
+  grid-column:1/-1;
+  max-width:760px;
+  margin:0 auto 4px;
+  text-align:center;
+}
+.wfp-support-heading .wfp-note-kicker{color:#e3bd79}
+.wfp-support-heading h2{
+  margin:10px 0 9px;
+  color:#f4f7fb;
+  font-family:Georgia,"Times New Roman",serif;
+  font-size:clamp(32px,4.6vw,49px);
+  font-weight:500;
+  line-height:1.06;
+  letter-spacing:-.04em;
+}
+.wfp-support-heading p{
+  max-width:620px;
+  margin:0 auto;
+  color:#bdcde0;
+  font-size:14px;
+  line-height:1.75;
 }
 .wfp-note-card{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
   width:100%;
-  max-width:900px;
-  margin:0 auto;
-  padding:clamp(28px,5vw,54px);
-  border:1px solid #d5e3f4;
-  border-radius:20px;
-  background:linear-gradient(155deg,#f7faff 0%,#edf4fd 58%,#e6f0fc 100%);
+  max-width:none;
+  min-width:0;
+  margin:0;
+  padding:clamp(25px,3vw,38px);
+  border:1px solid #c8d9ed;
+  border-radius:19px;
+  background:
+    radial-gradient(ellipse at 100% 0%,rgba(86,147,211,.12),transparent 42%),
+    linear-gradient(155deg,#f9fbff 0%,#edf4fd 58%,#e3eefb 100%);
   color:#17385f;
   text-align:center;
-  box-shadow:0 24px 60px rgba(3,18,38,.16),inset 0 1px 0 rgba(255,255,255,.9);
+  box-shadow:0 18px 42px rgba(0,0,0,.18),inset 0 1px 0 #fff;
 }
 .wfp-note-mark{
   display:grid;
   place-items:center;
-  width:48px;
-  height:48px;
-  margin:0 auto 17px;
-  border:1px solid #c8dbf2;
+  width:46px;
+  height:46px;
+  margin:0 auto 14px;
+  border:1px solid #c4d9f0;
   border-radius:50%;
-  background:#e6f0fc;
+  background:#e5f0fc;
   color:#3979c5;
-  font-size:21px;
-  box-shadow:0 0 0 6px rgba(70,127,194,.07);
+  font-size:20px;
+  box-shadow:0 0 0 6px rgba(70,127,194,.08);
 }
 .wfp-note-kicker{
   color:#4778b5;
-  font-size:10px;
-  font-weight:900;
-  letter-spacing:.2em;
+  font-size:9px;
+  font-weight:950;
+  letter-spacing:.19em;
   text-transform:uppercase;
 }
 .wfp-note-card h2{
-  max-width:700px;
-  margin:12px auto 14px;
+  max-width:520px;
+  margin:11px auto 12px;
   color:#17385f;
   font-family:Georgia,"Times New Roman",serif;
-  font-size:clamp(34px,5vw,54px);
+  font-size:clamp(31px,3.3vw,43px);
   font-weight:600;
-  line-height:1.06;
+  line-height:1.07;
   letter-spacing:-.045em;
   text-transform:none;
 }
 .wfp-note-intro{
-  max-width:640px;
-  margin:0 auto 25px!important;
+  max-width:540px;
+  margin:0 auto 20px!important;
   color:#536b88!important;
-  font-size:15px!important;
-  line-height:1.8!important;
+  font-size:14px!important;
+  line-height:1.75!important;
 }
 .wfp-note-letter{
-  max-width:700px;
-  margin:0 auto 25px;
-  padding:clamp(20px,3vw,30px);
-  border:1px solid #dce7f4;
+  width:100%;
+  max-width:560px;
+  margin:0 auto 21px;
+  padding:clamp(18px,2.5vw,25px);
+  border:1px solid #d7e4f2;
   border-radius:13px;
-  background:rgba(255,255,255,.9);
+  background:rgba(255,255,255,.92);
   color:#425b78;
   text-align:left;
-  box-shadow:0 10px 28px rgba(35,70,110,.06);
+  box-shadow:0 9px 24px rgba(35,70,110,.06);
 }
 .wfp-note-letter>strong{
   display:block;
-  margin-bottom:10px;
+  margin-bottom:9px;
   color:#254c7b;
   font-family:Georgia,"Times New Roman",serif;
-  font-size:19px;
+  font-size:18px;
   font-weight:600;
 }
 .wfp-note-letter p{
-  margin:0 0 12px!important;
+  margin:0 0 10px!important;
   color:#536b88!important;
-  font-size:13px!important;
-  line-height:1.8!important;
+  font-size:12px!important;
+  line-height:1.75!important;
 }
 .wfp-note-letter p.wfp-note-thanks{
-  margin:14px 0 0!important;
+  margin:13px 0 0!important;
   color:#285b98!important;
   font-family:Georgia,"Times New Roman",serif;
-  font-size:16px!important;
+  font-size:15px!important;
   font-weight:600;
   text-align:right;
 }
@@ -635,77 +682,81 @@ body.light-mode .hero-actions .btn.ghost:hover{
   align-items:center;
   justify-content:center;
   gap:11px;
-  min-width:250px;
+  width:min(100%,340px);
+  min-width:230px;
   min-height:54px;
-  padding:0 25px;
+  padding:0 22px;
   border:1px solid #2f70c5;
   border-radius:12px;
   background:linear-gradient(135deg,#4389df 0%,#2867b6 100%);
   color:#fff;
-  font:850 12px/1.2 Inter,ui-sans-serif,system-ui,sans-serif;
+  font:900 11px/1.2 Inter,ui-sans-serif,system-ui,sans-serif;
   letter-spacing:.09em;
   text-transform:uppercase;
   cursor:pointer;
-  box-shadow:0 10px 22px rgba(38,103,182,.23),inset 0 1px 0 rgba(255,255,255,.2);
+  box-shadow:0 10px 22px rgba(38,103,182,.24),inset 0 1px 0 rgba(255,255,255,.2);
   transition:transform .2s ease,box-shadow .2s ease,filter .2s ease;
 }
 .wfp-support-button:hover{
   transform:translateY(-2px);
-  filter:brightness(1.04);
-  box-shadow:0 15px 28px rgba(38,103,182,.3),inset 0 1px 0 rgba(255,255,255,.2);
+  filter:brightness(1.05);
+  box-shadow:0 15px 28px rgba(38,103,182,.32),inset 0 1px 0 rgba(255,255,255,.2);
 }
 .wfp-support-button:active{transform:translateY(0)}
 .wfp-support-button:focus-visible{outline:3px solid #75aef0;outline-offset:4px}
 .wfp-support-button-heart{font-size:16px;line-height:1}
 .wfp-support-button-arrow{font-size:17px;line-height:1}
 #wfpMyHapprNote{
-  margin:12px 0 0!important;
+  margin:11px 0 0!important;
   color:#7288a2!important;
-  font-size:11px!important;
+  font-size:10px!important;
   line-height:1.6!important;
 }
-.wfp-support-secondary{
-  display:flex;
-  flex-wrap:wrap;
-  justify-content:center;
-  gap:10px 26px;
-  max-width:900px;
-  margin:20px auto 0;
-}
-.wfp-support-secondary a{
-  color:#b9d7f5;
-  font-size:11px;
-  font-weight:750;
-  text-decoration:none;
-  text-underline-offset:4px;
-}
-.wfp-support-secondary a:hover{text-decoration:underline;color:#fff}
-body.light-mode .wfp-support-secondary a{color:#2d6095}
-body.light-mode .wfp-support-secondary a:hover{color:#17385f}
 .wfp-goal-section{
-  max-width:900px;
-  margin:34px auto 0;
-  padding:34px 22px 0;
-  border-top:1px solid #d5e3f4;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  width:100%;
+  max-width:none;
+  min-width:0;
+  margin:0;
+  padding:clamp(24px,3vw,36px);
+  border:1px solid rgba(130,164,201,.42);
+  border-radius:19px;
+  background:
+    radial-gradient(ellipse at 100% 0%,rgba(67,137,223,.22),transparent 48%),
+    linear-gradient(155deg,#1a3552 0%,#11263e 100%);
   text-align:center;
+  box-shadow:0 18px 42px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.06);
 }
-.wfp-goal-copy{max-width:620px;margin:0 auto 22px}
+.wfp-goal-copy{max-width:500px;margin:0 auto 19px}
+.wfp-goal-copy .wfp-note-kicker{color:#e3bd79}
 .wfp-goal-copy h3{
-  margin:9px 0 8px;
-  color:#17385f;
+  margin:10px 0 9px;
+  color:#f5f8fc;
   font-family:Georgia,"Times New Roman",serif;
-  font-size:clamp(27px,4vw,37px);
-  font-weight:600;
-  line-height:1.12;
+  font-size:clamp(28px,3.2vw,39px);
+  font-weight:500;
+  line-height:1.1;
   letter-spacing:-.035em;
 }
 .wfp-goal-copy p{
   margin:0!important;
-  color:#536b88!important;
-  font-size:13px!important;
+  color:#c3d2e3!important;
+  font-size:12px!important;
   line-height:1.75!important;
 }
-.wfp-goal-frame{width:100%;max-width:440px;margin:0 auto;line-height:0}
+.wfp-goal-frame{
+  width:100%;
+  max-width:440px;
+  margin:0 auto;
+  padding:5px;
+  border:1px solid rgba(227,189,121,.48);
+  border-radius:27px;
+  background:rgba(255,255,255,.08);
+  line-height:0;
+  box-shadow:0 13px 32px rgba(0,0,0,.2);
+}
 .wfp-goal-frame iframe{
   display:block;
   width:100%;
@@ -713,36 +764,57 @@ body.light-mode .wfp-support-secondary a:hover{color:#17385f}
   height:260px;
   margin:0 auto;
   border:0;
-  border-radius:24px;
+  border-radius:22px;
   overflow:hidden;
-  background:transparent;
+  background:#fff;
 }
 .wfp-goal-footnote{
   max-width:440px;
   margin:12px auto 0!important;
-  color:#7288a2!important;
+  color:#b8c9dc!important;
   font-size:10px!important;
   line-height:1.6!important;
 }
-.wfp-support-secondary a.wfp-support-page-link{
-  color:#e3bd79;
-  font-weight:900;
+body.light-mode .support.wfp-support{
+  border-color:#c5a36c!important;
+  background:
+    radial-gradient(ellipse at 8% 0%,rgba(79,143,207,.14),transparent 42%),
+    linear-gradient(135deg,#e8f0f8,#f7f9fc 72%,#f2eadb)!important;
+  box-shadow:0 22px 55px rgba(49,74,101,.12),inset 0 1px 0 #fff;
 }
-body.light-mode .wfp-support-secondary a.wfp-support-page-link{color:#245f9c}
-@media(max-width:700px){
-  .wfp-goal-section{margin-top:27px;padding:27px 0 0}
-  .wfp-goal-copy h3{font-size:29px}
-  .wfp-goal-frame iframe{height:260px}
+body.light-mode .support.wfp-support:before{border-color:rgba(145,106,45,.18)}
+body.light-mode .wfp-support-heading h2{color:#17283d}
+body.light-mode .wfp-support-heading p{color:#52677f}
+body.light-mode .wfp-goal-section{
+  border-color:#9db6d0;
+  background:linear-gradient(155deg,#203f60,#142d49);
+}
+@media(max-width:900px){
+  .support.wfp-support{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:16px!important;padding:24px!important}
+  .wfp-note-card,.wfp-goal-section{padding:24px 19px}
+  .wfp-note-letter{padding:18px}
 }
 @media(max-width:700px){
-  .support.wfp-support{margin-top:58px!important}
-  .wfp-note-card{padding:29px 19px;border-radius:16px}
-  .wfp-note-card h2{font-size:clamp(32px,9vw,43px)}
-  .wfp-note-intro{font-size:14px!important}
-  .wfp-note-letter{padding:20px 17px}
+  .support.wfp-support{
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:16px!important;
+    margin-top:58px!important;
+    padding:18px!important;
+    border-radius:20px;
+  }
+  .support.wfp-support:before{inset:6px;border-radius:14px}
+  .wfp-support-heading{padding:5px 5px 4px}
+  .wfp-support-heading h2{font-size:clamp(31px,9vw,40px)}
+  .wfp-support-heading p{font-size:13px}
+  .wfp-note-card,.wfp-goal-section{padding:25px 18px;border-radius:15px}
+  .wfp-note-card h2{font-size:clamp(31px,8.5vw,39px)}
+  .wfp-note-intro{font-size:13px!important}
+  .wfp-note-letter{padding:18px 16px}
   .wfp-note-letter p{font-size:12px!important}
-  .wfp-support-button{width:100%;min-width:0;min-height:52px}
-  .wfp-support-secondary{display:grid;grid-template-columns:1fr;gap:12px;text-align:center}
+  .wfp-support-button{width:100%;min-width:0;min-height:54px}
+  .wfp-goal-copy h3{font-size:30px}
+  .wfp-goal-frame{padding:4px}
+  .wfp-goal-frame iframe{height:260px}
 }
 @media(prefers-reduced-motion:reduce){
   .wfp-support-button{transition:none}
@@ -786,10 +858,16 @@ body.light-mode .wfp-support-secondary a.wfp-support-page-link{color:#245f9c}
 </section>
 
 <section class="support wfp-support" id="support" aria-labelledby="supportTitle">
+  <div class="wfp-support-heading">
+    <div class="wfp-note-kicker">BACKING THE WOMEN'S GAME</div>
+    <h2 id="supportTitle">Help keep the stories coming.</h2>
+    <p>Every contribution helps WF Pundit continue building thoughtful, independent coverage of the women's game.</p>
+  </div>
+
   <div class="wfp-note-card">
     <div class="wfp-note-mark" aria-hidden="true">♥</div>
     <div class="wfp-note-kicker">A NOTE TO OUR READERS</div>
-    <h2 id="supportTitle">A little love for the game.</h2>
+    <h2>A little love for the game.</h2>
     <p class="wfp-note-intro">Women's football gives us moments worth remembering. Help us keep telling the stories that make this game special.</p>
 
     <div class="wfp-note-letter">
@@ -817,7 +895,7 @@ body.light-mode .wfp-support-secondary a.wfp-support-page-link{color:#245f9c}
       <span>Support WF Pundit</span>
       <span class="wfp-support-button-arrow" aria-hidden="true">↗</span>
     </button>
-    <p class="wfp-myhapp r-note" id="wfpMyHapprNote">Choose your contribution in the MyHappr window that opens.</p>
+    <p id="wfpMyHapprNote">Choose your contribution in the MyHappr window that opens.</p>
   </div>
 
   <div class="wfp-goal-section" aria-labelledby="wfpGoalTitle">
@@ -840,8 +918,6 @@ body.light-mode .wfp-support-secondary a.wfp-support-page-link{color:#245f9c}
     </div>
     <p class="wfp-goal-footnote">Live funding progress provided securely by MyHappr. Supporters can contribute without creating an account.</p>
   </div>
-
-
 </section>
 
 <section class="section editorial-team" id="editorial-team" aria-labelledby="teamTitle">
