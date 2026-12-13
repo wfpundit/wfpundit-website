@@ -1,4 +1,4 @@
-import { adminAuthorised, json, validOrigin } from "./_auth.js";
+import { adminAuthorised, countryCodeFromRequest, json, validOrigin } from "./_auth.js";
 
 async function ensureTables(env) {
   await env.DB.prepare(`
@@ -206,8 +206,7 @@ export async function onRequestPost({ request, env }) {
         if (!live) return json({ success: false, error: "This broadcast is no longer live." }, 409);
         const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(visitorToken));
         const visitorHash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
-        const country = String(request.cf?.country || request.headers.get("CF-IPCountry") || "UN").toUpperCase();
-        const countryCode = /^[A-Z]{2}$/.test(country) ? country : "UN";
+        const countryCode = countryCodeFromRequest(request) || "UN";
         await env.DB.prepare(`
           INSERT OR IGNORE INTO wf_live_broadcast_views (broadcast_id, visitor_hash, country_code, created_at)
           VALUES (?, ?, ?, ?)
