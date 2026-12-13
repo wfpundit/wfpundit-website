@@ -50,7 +50,7 @@
       .wf-push-invite button:disabled{opacity:.6;cursor:wait}
       @keyframes wfPushInviteIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
       @media(prefers-reduced-motion:reduce){.wf-push-invite{animation:none}}
-      @media(max-width:480px){.wf-push-invite{right:12px;bottom:82px;width:calc(100vw - 24px)}}
+      @media(max-width:480px){.wf-push-invite{right:12px;bottom:max(112px,calc(env(safe-area-inset-bottom) + 100px));width:min(320px,calc(100vw - 24px));max-height:calc(100dvh - 132px);overflow-y:auto;padding:14px;border-radius:14px}.wf-push-invite .wf-push-kicker{font-size:8px;letter-spacing:.12em}.wf-push-invite h2{font-size:15px}.wf-push-invite p{font-size:11px;line-height:1.45}.wf-push-invite .wf-push-actions{gap:7px;margin-top:10px}.wf-push-invite button{min-height:36px;padding:7px 9px;font-size:10px}}
     `;
     document.head.appendChild(style);
     const card = document.createElement("aside");
