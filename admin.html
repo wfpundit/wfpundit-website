@@ -2385,12 +2385,20 @@ body.light .admin-topbar .admin-theme-icon{
       <button type="button" class="danger" id="liveBroadcastEnd">END BROADCAST</button>
     </div>
     <form id="liveBroadcastUpdateForm" class="live-broadcast-update-form">
-      <label for="liveBroadcastUpdateText">Post a live update</label>
-      <textarea id="liveBroadcastUpdateText" maxlength="1800" rows="3" required placeholder="Write your next newsroom update…"></textarea>
-      <div class="live-broadcast-update-actions"><small>Updates appear newest first in the reader feed.</small><button type="submit" id="liveBroadcastPublishUpdate">PUBLISH UPDATE ↗</button></div>
+      <div class="live-broadcast-update-heading">
+        <div>
+          <span>NEWSROOM ENTRY</span>
+          <strong>POST LIVE COMMENTARY</strong>
+          <p>Keep readers up to date as the story develops. Your newest post appears first.</p>
+        </div>
+        <span class="live-broadcast-update-live"><i></i> LIVE</span>
+      </div>
+      <label for="liveBroadcastUpdateText">UPDATE TEXT</label>
+      <textarea id="liveBroadcastUpdateText" maxlength="1800" rows="3" required placeholder="Write the latest development for your readers…"></textarea>
+      <div class="live-broadcast-update-actions"><small>NEWEST FIRST · UPDATES APPEAR AUTOMATICALLY</small><button type="submit" id="liveBroadcastPublishUpdate">PUBLISH UPDATE ↗</button></div>
     </form>
-    <div class="live-broadcast-admin-feed-heading">RECENT BROADCAST UPDATES</div>
-    <div id="liveBroadcastAdminFeed" class="live-broadcast-admin-feed"><p class="muted">No updates have been posted yet.</p></div>
+    <div class="live-broadcast-admin-feed-heading"><strong>LATEST COMMENTARY</strong><span>NEWEST FIRST</span></div>
+    <div id="liveBroadcastAdminFeed" class="live-broadcast-admin-feed" aria-live="polite" aria-relevant="additions text"><p class="muted">No updates have been posted yet.</p></div>
   </div>
 
   <div class="live-broadcast-lists">
@@ -3832,7 +3840,210 @@ $("disableVisitorPushButton")?.addEventListener("click",disableVisitorPush);
    photoPreview.hidden=true;
    syncReaderPreview();
  }
- function buildReaderPreviewDocument(){return "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<base href=\"/\">\n<link rel=\"stylesheet\" href=\"/live-broadcast.css\">\n<style>\nhtml,body{margin:0;min-height:100%;background:#f5f8fc;color:#172334;font-family:Arial,Helvetica,sans-serif}\n.preview-site-header{height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 20px;background:#fff;border-bottom:1px solid #e5eaf0;color:#152338}\n.preview-site-brand{font-size:21px;font-weight:950;letter-spacing:-1px}\n.preview-site-brand span{color:#287fc0}\n.preview-site-context{font-size:9px;font-weight:800;letter-spacing:.12em;color:#61758b}\nbody{padding-bottom:90px}\n@media(max-width:520px){.preview-site-header{height:56px;padding:0 13px}.preview-site-brand{font-size:18px}.preview-site-context{font-size:7px}}\n</style>\n</head>\n<body>\n<header class=\"preview-site-header site-header\"><div class=\"preview-site-brand\">WF<span>PUNDIT</span></div><div class=\"preview-site-context\">THE WOMEN’S GAME, AS IT UNFOLDS</div></header>\n<script>\nwindow.__WF_LIVE_PREVIEW__=true;\nwindow.__WF_LIVE_PREVIEW_DATA__={success:true,broadcast:{id:null,title:\"Your live headline\",intro:\"\",image_url:\"\",status:\"live\"},updates:[]};\nconst nativeFetch=window.fetch.bind(window);\nwindow.fetch=(input,init)=>{\n  if(String(input).includes(\"/api/live-broadcast\"))return Promise.resolve(new Response(JSON.stringify(window.__WF_LIVE_PREVIEW_DATA__),{status:200,headers:{\"Content-Type\":\"application/json\"}}));\n  return nativeFetch(input,init);\n};\n<\/script>\n<script src=\"/live-broadcast.js\"><\/script>\n</body>\n</html>";}
+ function buildReaderPreviewDocument(){return "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<base href=\"/\">\n<link rel=\"stylesheet\" href=\"/live-broadcast.css\">\n<style>\nhtml,body{margin:0;min-height:100%;background:#f5f8fc;color:#172334;font-family:Arial,Helvetica,sans-serif}\n.preview-site-header{height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 20px;background:#fff;border-bottom:1px solid #e5eaf0;color:#152338}\n.preview-site-brand{font-size:21px;font-weight:950;letter-spacing:-1px}\n.preview-site-brand span{color:#287fc0}\n.preview-site-context{font-size:9px;font-weight:800;letter-spacing:.12em;color:#61758b}\nbody{padding-bottom:90px}\n@media(max-width:520px){.preview-site-header{height:56px;padding:0 13px}.preview-site-brand{font-size:18px}.preview-site-context{font-size:7px}}\n
+/* LIVE COMMENTARY — REFINED NEWSROOM PRESENTATION */
+#liveBroadcastTitle{
+  min-height:54px;
+  padding:13px 15px;
+  border-color:rgba(76,169,224,.38);
+  background:linear-gradient(110deg,rgba(41,125,191,.09),transparent 72%),var(--input-bg);
+  color:var(--text);
+  font-size:clamp(14px,2vw,16px);
+  font-weight:950;
+  letter-spacing:.055em;
+  text-transform:uppercase;
+}
+#liveBroadcastTitle::placeholder{font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;opacity:.58}
+.live-broadcast-current-top h3,
+.live-broadcast-list-item strong{
+  text-transform:uppercase;
+  letter-spacing:.025em;
+}
+.live-broadcast-current-top h3{line-height:1.2;overflow-wrap:anywhere}
+.live-broadcast-update-form{
+  gap:11px;
+  margin-top:19px;
+  padding:16px;
+  border:1px solid rgba(83,166,217,.27);
+  border-radius:15px;
+  background:linear-gradient(145deg,rgba(29,111,173,.12),rgba(11,24,41,.15) 70%);
+}
+.live-broadcast-update-heading{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+  padding-bottom:12px;
+  border-bottom:1px solid var(--border);
+}
+.live-broadcast-update-heading>div{min-width:0}
+.live-broadcast-update-heading>div>span{
+  display:block;
+  margin-bottom:5px;
+  color:#62c5e8;
+  font-size:8px;
+  font-weight:950;
+  letter-spacing:.17em;
+}
+.live-broadcast-update-heading strong{
+  display:block;
+  color:var(--text);
+  font-size:13px;
+  font-weight:950;
+  letter-spacing:.035em;
+}
+.live-broadcast-update-heading p{
+  margin:5px 0 0;
+  color:var(--muted);
+  font-size:10px;
+  line-height:1.55;
+}
+.live-broadcast-update-live{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  flex:0 0 auto;
+  padding:7px 9px;
+  border:1px solid rgba(244,82,109,.34);
+  border-radius:999px;
+  background:rgba(220,48,75,.09);
+  color:#ff9aaa;
+  font-size:8px;
+  font-weight:950;
+  letter-spacing:.12em;
+}
+.live-broadcast-update-live i{
+  width:6px;height:6px;border-radius:50%;
+  background:#ff5267;
+  box-shadow:0 0 9px #ff5267;
+}
+.live-broadcast-update-form label{
+  margin:1px 0 0;
+  color:var(--muted);
+  font-size:9px;
+  font-weight:950;
+  letter-spacing:.13em;
+}
+.live-broadcast-update-form textarea{
+  min-height:112px;
+  padding:13px 14px;
+  border-color:rgba(112,151,191,.27);
+  border-radius:11px;
+  background:var(--input-bg);
+  font-size:13px;
+  line-height:1.7;
+}
+.live-broadcast-update-form textarea:focus{
+  border-color:#42a8dc;
+  box-shadow:0 0 0 3px rgba(66,156,214,.13),0 8px 22px rgba(0,0,0,.08);
+}
+.live-broadcast-update-actions{
+  align-items:center;
+  padding-top:2px;
+}
+.live-broadcast-update-actions small{
+  font-size:8px;
+  font-weight:850;
+  letter-spacing:.07em;
+  line-height:1.5;
+}
+.live-broadcast-update-actions button{
+  min-height:42px;
+  border:1px solid rgba(108,190,239,.35);
+  border-radius:10px;
+  background:linear-gradient(135deg,#159fc5,#1769e8);
+  box-shadow:0 8px 20px rgba(23,105,232,.2);
+  font-size:9px;
+  font-weight:950;
+  letter-spacing:.07em;
+}
+.live-broadcast-admin-feed-heading{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-top:19px;
+  padding-bottom:9px;
+  border-bottom:1px solid var(--border);
+}
+.live-broadcast-admin-feed-heading strong{
+  color:var(--text);
+  font-size:10px;
+  font-weight:950;
+  letter-spacing:.13em;
+}
+.live-broadcast-admin-feed-heading span{
+  padding:6px 8px;
+  border:1px solid rgba(74,164,213,.25);
+  border-radius:999px;
+  background:rgba(39,128,189,.08);
+  color:#62c5e8;
+  font-size:8px;
+  font-weight:950;
+  letter-spacing:.1em;
+}
+.live-broadcast-admin-feed{
+  gap:8px;
+  margin-top:10px;
+}
+.live-broadcast-admin-feed-item{
+  margin:0;
+  padding:13px 14px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:rgba(95,135,178,.055);
+}
+.live-broadcast-admin-feed-item.is-latest{
+  border-color:rgba(64,170,222,.4);
+  background:linear-gradient(110deg,rgba(35,135,196,.12),rgba(95,135,178,.045));
+  box-shadow:inset 3px 0 0 #38a9dc;
+}
+.live-broadcast-admin-feed-meta{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:8px;
+}
+.live-broadcast-admin-feed-item time{
+  margin:0;
+  color:#65c9eb;
+  font-size:9px;
+  font-weight:900;
+  letter-spacing:.045em;
+}
+.live-broadcast-admin-feed-latest{
+  display:inline-flex;
+  align-items:center;
+  padding:4px 7px;
+  border:1px solid rgba(48,176,132,.3);
+  border-radius:999px;
+  background:rgba(35,177,132,.09);
+  color:#48c99c;
+  font-size:7px;
+  font-weight:950;
+  letter-spacing:.12em;
+}
+.live-broadcast-admin-feed-item p{
+  font-size:12px;
+  line-height:1.75;
+}
+body.light .live-broadcast-update-form{
+  background:linear-gradient(145deg,rgba(40,120,232,.06),rgba(255,255,255,.6));
+}
+body.light .live-broadcast-admin-feed-item{background:rgba(40,120,232,.025)}
+body.light .live-broadcast-admin-feed-item.is-latest{background:rgba(40,120,232,.065)}
+@media(max-width:520px){
+  .live-broadcast-update-form{padding:13px}
+  .live-broadcast-update-heading{gap:8px}
+  .live-broadcast-update-heading strong{font-size:12px}
+  .live-broadcast-update-live{padding:6px 7px}
+  .live-broadcast-update-actions{align-items:stretch}
+  .live-broadcast-update-actions small{width:100%}
+  .live-broadcast-update-actions button{width:100%}
+}
+
+</style>\n</head>\n<body>\n<header class=\"preview-site-header site-header\"><div class=\"preview-site-brand\">WF<span>PUNDIT</span></div><div class=\"preview-site-context\">THE WOMEN’S GAME, AS IT UNFOLDS</div></header>\n<script>\nwindow.__WF_LIVE_PREVIEW__=true;\nwindow.__WF_LIVE_PREVIEW_DATA__={success:true,broadcast:{id:null,title:\"Your live headline\",intro:\"\",image_url:\"\",status:\"live\"},updates:[]};\nconst nativeFetch=window.fetch.bind(window);\nwindow.fetch=(input,init)=>{\n  if(String(input).includes(\"/api/live-broadcast\"))return Promise.resolve(new Response(JSON.stringify(window.__WF_LIVE_PREVIEW_DATA__),{status:200,headers:{\"Content-Type\":\"application/json\"}}));\n  return nativeFetch(input,init);\n};\n<\/script>\n<script src=\"/live-broadcast.js\"><\/script>\n</body>\n</html>";}
  function syncReaderPreview(){
    if(!readerPreviewReady)return;
    const doc=readerPreview.contentDocument;
@@ -3968,11 +4179,15 @@ $("disableVisitorPushButton")?.addEventListener("click",disableVisitorPush);
  function renderFeed(updates){
    adminFeed.replaceChildren();
    if(!updates.length){adminFeed.appendChild(makeEmpty("Your broadcast is live. Publish the first update when you're ready."));return;}
-   updates.slice().reverse().forEach(item=>{
-     const row=document.createElement("article");row.className="live-broadcast-admin-feed-item";
+   updates.slice().reverse().forEach((item,index)=>{
+     const row=document.createElement("article");
+     row.className="live-broadcast-admin-feed-item"+(index===0?" is-latest":"");
+     const meta=document.createElement("div");meta.className="live-broadcast-admin-feed-meta";
      const time=document.createElement("time");time.textContent=formatUk(item.created_at);
+     meta.appendChild(time);
+     if(index===0){const latest=document.createElement("span");latest.className="live-broadcast-admin-feed-latest";latest.textContent="LATEST";meta.appendChild(latest);}
      const body=document.createElement("p");body.textContent=item.body||"";
-     row.append(time,body);adminFeed.appendChild(row);
+     row.append(meta,body);adminFeed.appendChild(row);
    });
  }
  function render(data){
