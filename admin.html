@@ -4171,7 +4171,8 @@ $("disableVisitorPushButton")?.addEventListener("click",disableVisitorPush);
    try{const r=await api("POST",{action:"cancel",broadcast_id:item.id});status.textContent=r.message;await refresh(true);}
    catch(error){status.textContent=error.message||"Could not cancel the broadcast.";}
  }
- form.addEventListener("submit",event=>{event.preventDefault();createBroadcast(false);});\n saveDraftButton.addEventListener("click",saveDraft);
+ form.addEventListener("submit",event=>{event.preventDefault();createBroadcast(false);});
+ saveDraftButton.addEventListener("click",saveDraft);
  startNowButton.addEventListener("click",()=>createBroadcast(true));
  updateForm.addEventListener("submit",async event=>{
    event.preventDefault();
