@@ -3606,7 +3606,10 @@ Welcome to WF Pundit — your destination for women's football news, breaking st
     <div><h2 id="homepageAboutTitle">A bigger future for the women's game starts with every story.</h2>
       <p>Discover why WF Pundit exists, what we are building and how supporters can help bring the vision to life.</p>
     </div>
-    <a class="welcome-button" href="/about.html">ABOUT WF PUNDIT <span aria-hidden="true">↗</span></a>
+    <div class="homepage-about-actions">
+      <a class="welcome-button" href="/about.html">ABOUT WF PUNDIT <span aria-hidden="true">↗</span></a>
+      <a class="welcome-button support-home-button" href="/support.html">SUPPORT WF PUNDIT <span aria-hidden="true">↗</span></a>
+    </div>
   </div>
 </section>
 </div>
@@ -3616,6 +3619,10 @@ Welcome to WF Pundit — your destination for women's football news, breaking st
 .homepage-about-feature h2{max-width:720px;margin:0 0 8px;color:#fff;font-size:clamp(23px,3.2vw,34px);line-height:1.12;letter-spacing:-.035em}
 .homepage-about-feature p{max-width:680px;margin:0;color:#d5e0ee;font-size:14px}
 .homepage-about-feature .welcome-button{flex:none}
+.homepage-about-actions{display:flex;flex:none;flex-wrap:wrap;align-items:center;gap:10px}
+.homepage-about-actions .support-home-button{background:linear-gradient(135deg,#e3bd79,#c79a50);border-color:#e3bd79;color:#17283d}
+.homepage-about-actions .support-home-button:hover{filter:brightness(1.05)}
+@media(max-width:650px){.homepage-about-actions{width:100%}.homepage-about-actions .welcome-button{width:100%;justify-content:center}}
 @media(max-width:650px){.homepage-about-feature-inner{align-items:flex-start;flex-direction:column;gap:17px}}
 body.light-mode .homepage-about-feature{background:linear-gradient(120deg,#e6f0fb,#f7f9fc);border-color:#a9bfd8}
 body.light-mode .homepage-about-feature h2{color:#172538}
