@@ -124,13 +124,19 @@ export async function onRequestGet({ request, env }) {
       return json({ success: true, broadcasts: broadcasts.results || [], live, updates, server_time: now });
     }
 
-    const live = await env.DB.prepare(`
-      SELECT id, title, intro, image_url, status, scheduled_at, started_at, updated_at
-      FROM wf_live_broadcasts
-      WHERE status = 'live'
-      ORDER BY started_at DESC, id DESC
-      LIMIT 1
-    `).first();
+    const requestedId = Number(new URL(request.url).searchParams.get("id") || 0);
+    const live = requestedId > 0
+      ? await env.DB.prepare(`
+          SELECT id, title, intro, image_url, status, scheduled_at, started_at, updated_at
+          FROM wf_live_broadcasts WHERE id = ? AND status = 'live' LIMIT 1
+        `).bind(requestedId).first()
+      : await env.DB.prepare(`
+          SELECT id, title, intro, image_url, status, scheduled_at, started_at, updated_at
+          FROM wf_live_broadcasts
+          WHERE status = 'live'
+          ORDER BY started_at DESC, id DESC
+          LIMIT 1
+        `).first();
     if (!live) return json({ success: true, broadcast: null, updates: [], server_time: now });
 
     const result = await env.DB.prepare(`
@@ -177,13 +183,16 @@ export async function onRequestPost({ request, env }) {
       const scheduledAt = new Date(scheduledMs).toISOString();
       const startsNow = scheduledMs <= Date.now();
       const status = startsNow ? "live" : "scheduled";
-      await env.DB.prepare(`
+      const created = await env.DB.prepare(`
         INSERT INTO wf_live_broadcasts
           (title, intro, image_url, status, scheduled_at, started_at, created_at, updated_at)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
       `).bind(title, intro, imageUrl, status, scheduledAt, startsNow ? now : null, now, now).run();
+      const broadcastId = Number(created.meta?.last_row_id || 0);
       return json({
         success: true,
+        broadcast_id: broadcastId,
+        share_url: broadcastId && startsNow ? "https://www.wfpundit.uk/?live=" + broadcastId : "",
         message: startsNow ? "Your broadcast is now live." : "Your broadcast has been scheduled.",
         status
       }, 201);
