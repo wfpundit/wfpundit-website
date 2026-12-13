@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b1423">
+<title>WF Pundit | Live Newsroom Preview</title>
+<style>
+:root{color-scheme:dark;--bg:#091321;--panel:#111f32;--panel2:#152941;--line:#2b4058;--text:#f3f7fc;--muted:#a6b6ca;--blue:#2878e8;--cyan:#57c5e7;--green:#3bd29a;--red:#ff647b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#1a477433,transparent 36rem),var(--bg);color:var(--text);font:14px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit}button{border:1px solid #4389d7;border-radius:10px;background:linear-gradient(135deg,#2687dc,#1760c4);color:white;padding:11px 15px;font-size:11px;font-weight:900;letter-spacing:.04em;cursor:pointer}button.secondary{background:#24374d;border-color:#435a73}button.ghost{background:transparent;border-color:var(--line);color:var(--muted)}button:disabled{opacity:.45;cursor:not-allowed}
+input,textarea,select{width:100%;border:1px solid var(--line);border-radius:9px;background:#0b1727;color:var(--text);padding:12px;outline:none}input:focus,textarea:focus,select:focus{border-color:#4c9be9;box-shadow:0 0 0 3px #2878e822}textarea{min-height:100px;resize:vertical}
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:17px clamp(16px,4vw,48px);border-bottom:1px solid var(--line);background:#0d1a2b} .brand{font-size:18px;font-weight:1000;letter-spacing:-.04em}.brand span{color:#8bcaff}.tag{border:1px solid #547ca4;border-radius:30px;padding:6px 10px;color:#b9ddff;font-size:9px;font-weight:950;letter-spacing:.12em}
+.wrap{width:min(1120px,calc(100% - 30px));margin:28px auto 70px}.eyebrow{color:#75c9ed;font-size:9px;font-weight:950;letter-spacing:.18em}.hero{padding:25px clamp(18px,4vw,36px);border:1px solid #345879;border-radius:19px;background:radial-gradient(ellipse at 90% 0%,#2878e83a,transparent 50%),linear-gradient(125deg,#132e4d,#101c2d);margin-bottom:18px}.hero h1{font-size:clamp(25px,4vw,38px);line-height:1.08;letter-spacing:-.045em;margin:9px 0}.hero p{max-width:700px;color:#b7c9dc;margin:0}.notice{margin-top:17px;padding:11px 13px;border:1px solid #527294;border-radius:10px;background:#ffffff08;color:#c8d8e8;font-size:11px}
+.grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(260px,.7fr);gap:16px}.panel{padding:20px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#ffffff07,transparent 50%),var(--panel);box-shadow:0 12px 30px #0002;margin-bottom:16px}.panel h2{margin:0 0 6px;font-size:17px;letter-spacing:-.02em}.muted{color:var(--muted);font-size:11px;line-height:1.6}.field{margin-top:14px}.field label{display:block;margin-bottom:6px;color:#c2d1e2;font-size:10px;font-weight:900;letter-spacing:.06em}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:15px}.stat{padding:12px;border:1px solid var(--line);border-radius:11px;background:#ffffff05}.stat strong{display:block;font-size:22px}.stat span{color:var(--muted);font-size:9px;font-weight:800;letter-spacing:.08em}
+.item{padding:13px;border:1px solid var(--line);border-radius:11px;background:#ffffff05;margin-top:10px}.item strong{display:block;font-size:12px}.item small{color:var(--muted);font-size:10px}.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#2878e822;color:#86c4ff;font-size:8px;font-weight:950;letter-spacing:.1em;margin-bottom:7px}.pill.live{background:#f0445c1c;color:#ff8191}.pill.draft{background:#a4b2c41a;color:#c4d1df}.pill.scheduled{background:#2878e822;color:#87c5ff}
+.hidden{display:none!important}.status{min-height:20px;margin-top:12px;color:#83d6b8;font-size:11px}.login{max-width:470px;margin:55px auto}.login .panel{padding:25px}.login h1{font-size:25px;margin:8px 0}.login-actions{margin-top:17px}.demo-chip{display:inline-block;padding:5px 9px;border-radius:20px;background:#d99b2920;color:#efc878;font-size:9px;font-weight:950;letter-spacing:.1em}
+.preview-frame{width:100%;height:650px;border:1px solid var(--line);border-radius:12px;background:#0b1727}.preview-actions{margin:12px 0}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.wrap{margin-top:17px}.panel{padding:16px}.stats{gap:6px}.stat{padding:10px}.stat strong{font-size:19px}.top{padding:13px 15px}.preview-frame{height:600px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand">WF <span>PUNDIT</span> <span style="color:#8fa5bb;font-size:10px;letter-spacing:.12em">NEWSROOM</span></div><div class="tag">PRIVATE DEMO · NOT PRODUCTION</div></header>
+<section id="loginView" class="login">
+ <div class="panel">
+  <div class="eyebrow">EDITORIAL CONTROL ROOM</div><h1>Live Broadcast Studio</h1>
+  <p class="muted">Enter the isolated demonstration newsroom to try the broadcast workflow.</p>
+  <div class="notice"><span class="demo-chip">DEMO ACCESS</span><br>This preview does not connect to your real administrator account. No password is requested or stored. Changes stay in this browser tab and cannot reach WF Pundit's live database.</div>
+  <div class="login-actions"><button id="enterDemo" style="width:100%">ENTER DEMO NEWSROOM ↗</button></div>
+ </div>
+</section>
+<main id="app" class="wrap hidden">
+ <section class="hero"><div class="eyebrow">WF PUNDIT · LIVE DESK</div><h1>Your live coverage, under control.</h1><p>Create a broadcast, save it as a draft, schedule it for later, or preview how the reader-facing LIVE experience appears. This is a safe interactive demonstration.</p><div class="notice"><strong>Preview environment only.</strong> All actions below are simulated locally. Nothing is sent to your production site.</div></section>
+ <div class="stats">
+  <div class="stat"><strong id="draftCount">1</strong><span>DRAFTS</span></div><div class="stat"><strong id="scheduledCount">1</strong><span>SCHEDULED</span></div><div class="stat"><strong id="liveCount">1</strong><span>LIVE DEMO</span></div>
+ </div>
+ <div class="grid" style="margin-top:16px">
+  <section>
+   <div class="panel">
+    <div class="eyebrow">BROADCAST COMPOSER</div><h2 id="formTitle">Create a broadcast</h2><p class="muted">Give your coverage a clear headline and short introduction. Add an optional image URL and choose when it should appear.</p>
+    <div class="field"><label for="headline">BROADCAST HEADLINE</label><input id="headline" maxlength="180" placeholder="e.g. Arsenal v Chelsea — Matchday Live"></div>
+    <div class="field"><label for="intro">INTRODUCTION / STORY CONTEXT</label><textarea id="intro" maxlength="900" placeholder="Tell readers what this live coverage will follow..."></textarea></div>
+    <div class="field"><label for="imageUrl">COVER IMAGE URL (OPTIONAL)</label><input id="imageUrl" type="url" placeholder="https://..."></div>
+    <div class="field"><label for="scheduleAt">SCHEDULE DATE & TIME (OPTIONAL)</label><input id="scheduleAt" type="datetime-local"></div>
+    <div class="row" style="margin-top:17px"><button id="saveDraft" class="secondary">SAVE AS DRAFT</button><button id="scheduleBtn">SCHEDULE</button></div>
+    <div class="row" style="margin-top:9px"><button id="publishBtn">PUBLISH DEMO LIVE</button><button id="clearBtn" class="ghost">CLEAR FORM</button></div>
+    <div id="message" class="status" role="status">Demo ready. No production actions are possible here.</div>
+   </div>
+   <div class="panel"><div class="eyebrow">YOUR DEMO BROADCASTS</div><h2>Coverage workspace</h2><p class="muted">Select an item to edit it, or preview the public-facing experience.</p><div id="broadcastList"></div></div>
+  </section>
+  <aside>
+   <div class="panel"><div class="eyebrow">READER EXPERIENCE</div><h2>Public preview</h2><p class="muted">Open the sample reader view to see the floating LIVE indicator, commentary panel and upcoming coverage card.</p><div class="preview-actions"><button id="openReader" style="width:100%">OPEN READER PREVIEW ↗</button></div><iframe class="preview-frame" id="readerFrame" title="WF Pundit reader-facing live broadcast demo" src="about:blank" loading="lazy"></iframe></div>
+   <div class="panel"><div class="eyebrow">SAFE TESTING</div><h2>What works here?</h2><p class="muted">✓ Create a sample broadcast<br>✓ Save and edit drafts<br>✓ Set a scheduled date and time<br>✓ Simulate publishing a LIVE item<br>✓ Preview the reader-facing design<br><br>These actions are browser-only demonstrations. Real account login, uploads, analytics and production publishing are deliberately disabled.</p><button id="exitDemo" class="ghost" style="width:100%">EXIT DEMO</button></div>
+  </aside>
+ </div>
+</main>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id);
+ const initial=[
+  {id:1,title:"Champions League: The Road to the Final",intro:"Follow the latest developments as Europe's top women's clubs battle for a place in the final. Our newsroom brings you key moments, team news and reaction.",status:"live",scheduledAt:"",imageUrl:""},
+  {id:2,title:"WSL Matchday: Team News and Kick-off",intro:"Pre-match build-up, confirmed line-ups and all the key details ahead of kick-off.",status:"scheduled",scheduledAt:"2026-12-14T18:00",imageUrl:""},
+  {id:3,title:"Transfer Window Watch: Latest Developments",intro:"A developing story from across the women's game.",status:"draft",scheduledAt:"",imageUrl:""}
+ ];
+ let items=initial.map(x=>({...x})),editing=null;
+ const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const statusLabel=s=>s==="live"?"LIVE DEMO":s==="scheduled"?"SCHEDULED":"DRAFT";
+ function message(t){$("message").textContent=t}
+ function counts(){$("draftCount").textContent=items.filter(x=>x.status==="draft").length;$("scheduledCount").textContent=items.filter(x=>x.status==="scheduled").length;$("liveCount").textContent=items.filter(x=>x.status==="live").length}
+ function render(){
+  counts();$("broadcastList").innerHTML=items.map(x=>'<article class="item"><span class="pill '+esc(x.status)+'">'+statusLabel(x.status)+'</span><strong>'+esc(x.title)+'</strong><small>'+(x.scheduledAt?"Scheduled: "+esc(x.scheduledAt.replace("T"," ")):"Demo item · local only")+'</small><div class="row" style="margin-top:10px"><button class="secondary" data-edit="'+x.id+'">EDIT</button><button class="ghost" data-preview="'+x.id+'">PREVIEW</button></div></article>').join("");
+  $("broadcastList").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>edit(Number(b.dataset.edit)));
+  $("broadcastList").querySelectorAll("[data-preview]").forEach(b=>b.onclick=()=>{const x=items.find(y=>y.id===Number(b.dataset.preview));if(x){$("headline").value=x.title;$("intro").value=x.intro;$("imageUrl").value=x.imageUrl||"";$("scheduleAt").value=x.scheduledAt||"";message("Loaded into composer for preview. Nothing has been published.");$("readerFrame").src="/live-broadcast-preview.html";}});
+ }
+ function edit(id){const x=items.find(y=>y.id===id);if(!x)return;editing=id;$("formTitle").textContent="Edit demo broadcast";$("headline").value=x.title;$("intro").value=x.intro;$("imageUrl").value=x.imageUrl||"";$("scheduleAt").value=x.scheduledAt||"";message("Editing a local demo item.")}
+ function save(status){const title=$("headline").value.trim(),intro=$("intro").value.trim(),scheduledAt=$("scheduleAt").value,imageUrl=$("imageUrl").value.trim();if(!title||!intro){message("Add a headline and introduction first.");return}if(status==="scheduled"&&!scheduledAt){message("Choose a schedule date and time first.");return}const obj={id:editing||Date.now(),title,intro,scheduledAt,imageUrl,status};if(editing){items=items.map(x=>x.id===editing?obj:x)}else items.unshift(obj);editing=null;render();message(status==="live"?"Demo broadcast marked LIVE. It is not visible on your real website.":status==="scheduled"?"Demo broadcast scheduled locally. No automatic publishing will occur.":"Draft saved in this browser tab only.");}
+ $("enterDemo").onclick=()=>{$("loginView").classList.add("hidden");$("app").classList.remove("hidden");render();};
+ $("exitDemo").onclick=()=>{$("app").classList.add("hidden");$("loginView").classList.remove("hidden")};
+ $("saveDraft").onclick=()=>save("draft");$("scheduleBtn").onclick=()=>save("scheduled");$("publishBtn").onclick=()=>save("live");
+ $("clearBtn").onclick=()=>{editing=null;$("formTitle").textContent="Create a broadcast";["headline","intro","imageUrl","scheduleAt"].forEach(id=>$(id).value="");message("Composer cleared.")};
+ $("openReader").onclick=()=>{$("readerFrame").src="/live-broadcast-preview.html";message("Reader-facing sample loaded in the preview panel.")};
+})();
+</script>
+</body>
+</html>
