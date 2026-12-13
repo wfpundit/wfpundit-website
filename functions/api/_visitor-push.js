@@ -47,7 +47,7 @@ export async function notifyVisitorPushSubscribers(env, article) {
   const articleUrl = slug
     ? "https://www.wfpundit.uk/article?slug=" + encodeURIComponent(slug)
     : "https://www.wfpundit.uk/article?id=" + encodeURIComponent(article.id);
-  const summary = String(article.summary || "").replace(/\\s+/g, " ").trim();
+  const summary = String(article.summary || "").replace(/\s+/g, " ").trim();
   const payload = {
     title: String(article.title || "New story on WF Pundit").slice(0, 90),
     body: (summary || "A new women's football story is now available on WF Pundit.").slice(0, 220),
