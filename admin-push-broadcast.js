@@ -1,0 +1,70 @@
+/* WF PUNDIT — ADMIN COMPOSER FOR ANONYMOUS VISITOR WEB PUSH */
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const status = $("readerPushStatus");
+  const count = $("readerPushSubscriberCount");
+  const refresh = $("refreshReaderPushCount");
+  const send = $("sendReaderPushButton");
+  const title = $("readerPushTitle");
+  const message = $("readerPushMessage");
+  const url = $("readerPushUrl");
+  if (!status || !send) return;
+
+  async function request(path, options = {}) {
+    const response = await fetch(path, {
+      credentials: "same-origin",
+      cache: "no-store",
+      ...options,
+      headers: {
+        "Accept": "application/json",
+        ...(options.headers || {})
+      }
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.success) throw new Error(result.error || "The request could not be completed.");
+    return result;
+  }
+
+  async function refreshCount() {
+    refresh.disabled = true;
+    status.textContent = "Checking subscribed visitor browsers…";
+    try {
+      const result = await request("/api/admin/push-broadcast");
+      count.textContent = Number(result.subscriberCount || 0).toLocaleString("en-GB");
+      status.textContent = result.configured
+        ? "Ready · these are anonymous browser subscriptions, not newsletter or registered accounts."
+        : "Add the secure Web Push keys in Cloudflare Pages settings before sending.";
+      send.disabled = !result.configured || !result.subscriberCount;
+    } catch (error) {
+      status.textContent = error.message || "Could not load visitor notification settings.";
+      send.disabled = true;
+    } finally {
+      refresh.disabled = false;
+    }
+  }
+
+  refresh.addEventListener("click", refreshCount);
+  send.addEventListener("click", async () => {
+    send.disabled = true;
+    status.textContent = "Sending your notification to subscribed browsers…";
+    try {
+      const result = await request("/api/admin/push-broadcast", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: title.value.trim(),
+          message: message.value.trim(),
+          url: url.value.trim() || "/"
+        })
+      });
+      status.textContent = result.message +
+        (result.failed ? " " + result.failed + " delivery attempts failed." : "");
+      await refreshCount();
+    } catch (error) {
+      status.textContent = error.message || "The notification could not be sent.";
+      send.disabled = false;
+    }
+  });
+  refreshCount();
+})();
