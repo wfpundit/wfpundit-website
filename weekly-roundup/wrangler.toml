@@ -3,9 +3,9 @@ main = "worker.js"
 compatibility_date = "2026-11-28"
 
 [triggers]
-# Private approval preview: Sunday 20:00 Nigeria time (19:00 UTC).
+# Sunday midnight London preview: both UTC candidates cover GMT/BST; local-time check selects one.
 # Subscriber send: Monday 07:00 Europe/London (DST-aware UTC triggers).
-crons = ["0 19 * * SUN", "0 6 * * 1", "0 7 * * 1"]
+crons = ["0 23 * * SAT", "0 0 * * SUN", "0 6 * * 1", "0 7 * * 1"]
 
 [observability]
 enabled = true
