@@ -26,7 +26,7 @@ export async function onRequestGet({request,env}) {
   const token=url.searchParams.get("token")||"";
   if(!/^\d{4}-\d{2}-\d{2}$/.test(weekKey)||!await verify(token,weekKey,env)) return page("Link invalid or expired","This review link is invalid or has expired. Please use the latest preview email.");
   const form=`<form method="POST" action="/api/weekly-roundup-approve"><input type="hidden" name="week" value="${weekKey}"><input type="hidden" name="token" value="${token}"><button type="submit">CONFIRM APPROVAL</button></form>`;
-  return page("Approve weekly roundup","Please confirm that you have reviewed the preview and want the subscriber email to be sent at 9:00 a.m. UK time.",form);
+  return page("Approve weekly roundup","Please confirm that you have reviewed the preview and want the subscriber email to be sent at 7:00 a.m. UK time.",form);
 }
 export async function onRequestPost({request,env}) {
   if(!validOrigin(request)) return page("Request not verified","Please open the approval link directly from your WF Pundit preview email.");
@@ -41,7 +41,7 @@ export async function onRequestPost({request,env}) {
     if(row.sent_at) return page("Already sent","This weekly roundup has already been sent to subscribers.");
     const now=new Date().toISOString();
     await env.DB.prepare("UPDATE weekly_roundup_control SET approved_at=?,updated_at=? WHERE week_key=? AND sent_at IS NULL").bind(now,now,weekKey).run();
-    return page("Approval recorded","Thank you. The subscriber roundup is approved and will be sent at the scheduled 9:00 a.m. UK time. If approval happens after the scheduled time, it will wait until the next scheduled run.");
+    return page("Approval recorded","Thank you. The subscriber roundup is approved and will be sent at the scheduled 7:00 a.m. UK time. If approval happens after the scheduled time, it will wait until the next scheduled run.");
   } catch(error) {
     console.error("Weekly roundup approval failed:",error);
     return page("Approval unavailable","We could not record your approval. Please try again.");
