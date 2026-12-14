@@ -248,7 +248,13 @@ ${image ? `<meta property="og:image" content="${safeImage}">
               ? `https://www.wfpundit.uk/article?slug=${encodeURIComponent(canonicalSlug)}`
               : `https://www.wfpundit.uk/article?id=${encodeURIComponent(article.id)}`;
             const title = String(article.title || "Women's Football News").trim();
-            const description = cleanArticleDescription(article.summary || article.content || article.title || "Read the latest women's football news, reports and analysis from WF Pundit.");
+            let description = cleanArticleDescription(article.summary || article.content || article.title || "Read the latest women's football news, reports and analysis from WF Pundit.");
+            if (description.length > 0 && description.length < 70) {
+              description = cleanArticleDescription(
+                description + ". Read the match report and latest women's football coverage from WF Pundit.",
+                155
+              );
+            }
             let image = "";
             const imageValue = String(article.image_url || "").trim();
             if (imageValue) {
