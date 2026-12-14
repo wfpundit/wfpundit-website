@@ -195,139 +195,106 @@ body.light-mode .article-content h3{color:#245fc0}
 }
 .article-content a:hover{opacity:.8}
 
-/* READER SUPPORT CALLOUTS — signature WF Pundit treatment */
+/* READER SUPPORT CALLOUTS */
+.article-support-callout{
+  margin:28px 0;
+  padding:15px 17px;
+  border:1px solid var(--line,var(--border,#dce3ec));
+  border-left:3px solid var(--blue,var(--accent,#2878e8));
+  border-radius:12px;
+  background:linear-gradient(110deg,rgba(57,120,200,.12),var(--panel-soft,var(--input-bg,#f7f9fc)));
+}
 .article-support-callout{
   position:relative;
   isolation:isolate;
   overflow:hidden;
-  margin:30px 0;
-  padding:19px 20px 18px;
-  border:1px solid rgba(196,128,174,.34);
-  border-left:4px solid #b45b91;
-  border-radius:17px;
+  padding:17px 18px;
+  border:1px solid rgba(216,112,166,.28);
+  border-radius:16px;
   background:
-    radial-gradient(circle at 100% 0%,rgba(244,190,220,.34),transparent 35%),
-    radial-gradient(circle at 0% 100%,rgba(190,177,255,.22),transparent 40%),
-    linear-gradient(135deg,#fffafd 0%,#f8f6ff 100%);
-  box-shadow:0 10px 28px rgba(64,38,74,.10),0 1px 0 rgba(255,255,255,.85) inset;
+    radial-gradient(circle at 100% 0%,rgba(244,190,220,.30),transparent 38%),
+    radial-gradient(circle at 0% 100%,rgba(190,177,255,.20),transparent 42%),
+    linear-gradient(135deg,rgba(255,249,253,.98),rgba(248,247,255,.98));
+  box-shadow:0 8px 24px rgba(91,53,91,.08);
 }
 .article-support-callout:after{
   content:"✿";
   position:absolute;
   z-index:-1;
-  right:16px;
-  top:-22px;
-  color:rgba(178,91,145,.13);
-  font-size:104px;
+  right:15px;
+  top:-17px;
+  color:rgba(199,112,164,.16);
+  font-size:86px;
   line-height:1;
-  transform:rotate(15deg);
+  transform:rotate(16deg);
   pointer-events:none;
 }
+.article-support-callout-title{
+  margin:0 0 6px;
+  color:#33243a;
+  font-size:15px;
+  font-weight:900;
+  line-height:1.4;
+}
 .article-support-callout-kicker{
-  display:inline-flex;
-  align-items:center;
-  gap:7px;
-  margin:0 0 7px;
-  color:#99517e;
+  margin:0 0 5px;
+  color:#a34c83;
   font-size:9px;
-  font-weight:950;
-  letter-spacing:.15em;
+  font-weight:900;
+  letter-spacing:.13em;
   text-transform:uppercase;
 }
-.article-support-callout-kicker:before{
-  content:"";
-  display:inline-block;
-  width:17px;
-  height:2px;
-  border-radius:2px;
-  background:linear-gradient(90deg,#d78ab4,#8e78c9);
-}
-.article-support-callout-title{
-  position:relative;
-  margin:0 0 7px;
-  color:#302238;
-  font-size:clamp(16px,2vw,18px);
-  font-weight:950;
-  line-height:1.35;
-  letter-spacing:-.025em;
-}
 .article-support-callout-copy{
-  position:relative;
   max-width:650px;
-  margin:0 0 14px;
-  color:#615368;
+  margin:0 0 13px;
+  color:#65566a;
   font-size:13px;
-  line-height:1.65;
-}
-.article-support-callout-note{
-  display:block;
-  margin:10px 0 0;
-  color:#806f84;
-  font-size:10px;
-  font-weight:750;
-  letter-spacing:.015em;
+  line-height:1.6;
 }
 .article-support-callout-link{
-  position:relative;
   display:inline-flex;
   align-items:center;
   justify-content:center;
-  gap:9px;
-  min-height:42px;
-  padding:8px 16px 8px 10px;
-  border:1px solid #995184;
-  border-radius:999px;
-  background:linear-gradient(110deg,#a94f89 0%,#7656b5 100%);
-  color:#fff!important;
+  gap:8px;
+  min-height:38px;
+  padding:8px 14px;
+  border:1px solid #a94f89;
   cursor:pointer;
   font-family:inherit;
-  font-size:11px;
-  font-weight:950;
-  line-height:1.2;
-  text-decoration:none!important;
   appearance:none;
   -webkit-appearance:none;
-  box-shadow:0 5px 14px rgba(128,73,139,.24),0 1px 0 rgba(255,255,255,.22) inset;
-  transition:transform .18s ease,filter .18s ease,box-shadow .18s ease;
+  border-radius:999px;
+  background:linear-gradient(110deg,#a94f89,#7656b5);
+  color:#fff!important;
+  font-size:11px;
+  font-weight:900;
+  line-height:1.2;
+  text-decoration:none!important;
+  box-shadow:0 4px 12px rgba(128,73,139,.2);
 }
 .article-support-money{
   display:inline-grid;
   place-items:center;
   flex:none;
-  width:25px;
-  height:25px;
-  border:1px solid rgba(255,255,255,.65);
+  width:23px;
+  height:23px;
+  border:1px solid rgba(255,255,255,.58);
   border-radius:50%;
   background:linear-gradient(145deg,#fff1ce,#e9c989);
   color:#493516;
-  font-size:15px;
+  font-size:14px;
   font-weight:950;
   line-height:1;
 }
-.article-support-callout-link:hover{
-  transform:translateY(-2px);
-  filter:brightness(1.06);
-  box-shadow:0 8px 18px rgba(128,73,139,.30);
-}
-.article-support-callout-link:focus-visible{
-  outline:3px solid #7656b5;
-  outline-offset:3px;
-}
-.article-content .article-support-callout{margin:32px 0}
+.article-support-callout-link:hover{filter:brightness(1.08);opacity:1}
+.article-content .article-support-callout{margin:30px 0}
 .article-content .article-support-callout p{margin:0}
-.article-content .article-support-callout .article-support-callout-copy{margin:0 0 13px}
+.article-content .article-support-callout .article-support-callout-copy{margin:0 0 12px}
 .article-content .article-support-callout .article-support-callout-link{color:#fff;text-decoration:none}
-.article-support-callout--bottom{max-width:760px;margin:24px auto 0}
+.article-support-callout--bottom{max-width:760px;margin:22px auto 0}
 @media(max-width:600px){
-  .article-support-callout{margin:25px 0;padding:16px 15px 15px;border-radius:15px}
-  .article-support-callout:after{right:7px;top:-13px;font-size:82px}
-  .article-support-callout-title{max-width:88%}
-  .article-support-callout-copy{font-size:12px;line-height:1.6}
+  .article-support-callout{margin:24px 0;padding:15px}
   .article-support-callout--bottom{margin-top:20px}
-  .article-support-callout-link{min-height:42px}
-}
-body.light-mode .article-support-callout{
-  box-shadow:0 10px 28px rgba(64,38,74,.08),0 1px 0 #fff inset;
 }
 
 
@@ -1092,8 +1059,7 @@ body.light-mode .article-top-links.open{background:#f7f9fc;border-bottom-color:#
         <aside class="article-support-callout article-support-callout--bottom" id="articleBottomSupport" aria-label="Support WF Pundit">
           <p class="article-support-callout-kicker">Back the beautiful game</p>
           <p class="article-support-callout-title"><strong>Enjoying our coverage?</strong></p>
-          <p class="article-support-callout-copy">A $5 tip or more helps keep our independent women’s-football reporting, match coverage and live updates free for every reader — and helps us bring more stories to the game.</p>
-          <p class="article-support-callout-note">Independent journalism. Reader-supported. Free to read.</p>
+          <p class="article-support-callout-copy">Your $5 tip or more helps us keep women’s-football news, match reports and live updates free, grow our coverage, and give players and clubs greater visibility worldwide.</p>
           <button class="article-support-callout-link" type="button" data-wfp-open-support>
             <span class="article-support-money" aria-hidden="true">$</span>
             <span>Support WF Pundit</span>
@@ -1687,11 +1653,7 @@ function createArticleSupportCallout() {
 
   const copy = document.createElement("p");
   copy.className = "article-support-callout-copy";
-  copy.textContent = "A $5 tip or more helps keep our independent women’s-football reporting, match coverage and live updates free for every reader — and helps us bring more stories to the game.";
-
-  const note = document.createElement("p");
-  note.className = "article-support-callout-note";
-  note.textContent = "Independent journalism. Reader-supported. Free to read.";
+  copy.textContent = "Your $5 tip or more helps us keep women’s-football news, match reports and live updates free, grow our coverage, and give players and clubs greater visibility worldwide.";
 
   const link = document.createElement("button");
   link.type = "button";
@@ -1707,7 +1669,7 @@ function createArticleSupportCallout() {
   label.textContent = "Support WF Pundit";
   link.append(money, label);
 
-  aside.append(kicker, title, copy, note, link);
+  aside.append(kicker, title, copy, link);
   return aside;
 }
 
