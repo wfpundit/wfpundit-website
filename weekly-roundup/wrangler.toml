@@ -4,7 +4,7 @@ compatibility_date = "2026-11-28"
 
 [triggers]
 # Private approval preview: Sunday 20:00 Nigeria time (19:00 UTC).
-# Subscriber-send triggers are retained unchanged pending separate schedule verification.
+# Subscriber send: Monday 07:00 Europe/London (DST-aware UTC triggers).
 crons = ["0 19 * * SUN", "0 6 * * 1", "0 7 * * 1"]
 
 [observability]
