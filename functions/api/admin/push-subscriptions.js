@@ -56,6 +56,7 @@ export async function onRequestPost({ request, env }) {
       if (!env.WEB_PUSH_PUBLIC_KEY || !env.WEB_PUSH_PRIVATE_KEY) {
         return json({ success: false, error: "Push notifications are not configured on the website yet." }, 503);
       }
+      await env.DB.prepare("DELETE FROM visitor_push_subscriptions WHERE endpoint = ?").bind(endpoint).run();
       await env.DB.prepare(`
         INSERT INTO admin_push_subscriptions (endpoint, p256dh, auth, last_seen_at)
         VALUES (?, ?, ?, CURRENT_TIMESTAMP)
