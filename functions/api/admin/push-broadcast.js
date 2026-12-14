@@ -19,24 +19,24 @@ export async function onRequestGet({ request, env }) {
   }
   try {
     await ensureVisitorPushSubscriptions(env);
-    const count = await env.DB.prepare(
-      "SELECT COUNT(*) AS total FROM visitor_push_subscriptions"
-    ).first();
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS admin_push_subscriptions (id INTEGER PRIMARY KEY AUTOINCREMENT, endpoint TEXT NOT NULL UNIQUE, p256dh TEXT NOT NULL, auth TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, last_seen_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)`).run();
+    const eligible = " FROM visitor_push_subscriptions v WHERE NOT EXISTS (SELECT 1 FROM admin_push_subscriptions a WHERE a.endpoint = v.endpoint)";
+    const count = await env.DB.prepare("SELECT COUNT(*) AS total" + eligible).first();
     const countries = await env.DB.prepare(`
-      SELECT COALESCE(NULLIF(country_name, ''), 'Country unavailable') AS country,
+      SELECT COALESCE(NULLIF(v.country_name, ''), 'Country unavailable') AS country,
+             COALESCE(NULLIF(v.region_name, ''), 'Region unavailable') AS region,
+             COALESCE(NULLIF(v.city_name, ''), 'Location unavailable') AS city,
              COUNT(*) AS subscribers
-      FROM visitor_push_subscriptions
-      GROUP BY COALESCE(NULLIF(country_name, ''), 'Country unavailable')
-      ORDER BY subscribers DESC, country COLLATE NOCASE ASC
+      FROM visitor_push_subscriptions v
+      WHERE NOT EXISTS (SELECT 1 FROM admin_push_subscriptions a WHERE a.endpoint = v.endpoint)
+      GROUP BY country, region, city
+      ORDER BY subscribers DESC, country COLLATE NOCASE ASC, region COLLATE NOCASE ASC, city COLLATE NOCASE ASC LIMIT 200
     `).all();
     return json({
       success: true,
       configured: Boolean(env.WEB_PUSH_PUBLIC_KEY && env.WEB_PUSH_PRIVATE_KEY),
       subscriberCount: Number(count?.total || 0),
-      countryCounts: (countries.results || []).map(row => ({
-        country: String(row.country || "Country unavailable"),
-        subscribers: Number(row.subscribers || 0)
-      }))
+      locationCounts: (countries.results || []).map(row => ({ country: String(row.country || "Country unavailable"), region: String(row.region || "Region unavailable"), city: String(row.city || "Location unavailable"), subscribers: Number(row.subscribers || 0) }))
     });
   } catch (error) {
     console.error("WF Pundit visitor push count failed:", error);
