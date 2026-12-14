@@ -9,11 +9,13 @@ export async function ensureVisitorPushSubscriptions(env) {
       auth TEXT NOT NULL,
       country_code TEXT,
       country_name TEXT,
+      region_name TEXT,
+      city_name TEXT,
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
       last_seen_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     )
   `).run();
-  for (const column of ["country_code TEXT", "country_name TEXT"]) {
+  for (const column of ["country_code TEXT", "country_name TEXT", "region_name TEXT", "city_name TEXT"]) {
     try {
       await env.DB.prepare("ALTER TABLE visitor_push_subscriptions ADD COLUMN " + column).run();
     } catch (error) {
@@ -24,23 +26,31 @@ export async function ensureVisitorPushSubscriptions(env) {
 
 export async function saveVisitorPushSubscription(env, subscription) {
   await ensureVisitorPushSubscriptions(env);
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS admin_push_subscriptions (id INTEGER PRIMARY KEY AUTOINCREMENT, endpoint TEXT NOT NULL UNIQUE, p256dh TEXT NOT NULL, auth TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, last_seen_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)`).run();
+  const adminDevice = await env.DB.prepare("SELECT 1 AS found FROM admin_push_subscriptions WHERE endpoint = ? LIMIT 1").bind(subscription.endpoint).first();
+  if (adminDevice) return false;
   await env.DB.prepare(`
     INSERT INTO visitor_push_subscriptions
-      (endpoint, p256dh, auth, country_code, country_name, last_seen_at)
-    VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+      (endpoint, p256dh, auth, country_code, country_name, region_name, city_name, last_seen_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
     ON CONFLICT(endpoint) DO UPDATE SET
       p256dh = excluded.p256dh,
       auth = excluded.auth,
       country_code = excluded.country_code,
       country_name = excluded.country_name,
+      region_name = excluded.region_name,
+      city_name = excluded.city_name,
       last_seen_at = CURRENT_TIMESTAMP
   `).bind(
     subscription.endpoint,
     subscription.keys.p256dh,
     subscription.keys.auth,
     subscription.countryCode || null,
-    subscription.countryName || null
+    subscription.countryName || null,
+    subscription.regionName || null,
+    subscription.cityName || null
   ).run();
+  return true;
 }
 
 export async function removeVisitorPushSubscription(env, endpoint) {
@@ -56,7 +66,7 @@ export async function notifyVisitorPushSubscribers(env, article) {
 
   await ensureVisitorPushSubscriptions(env);
   const rows = await env.DB.prepare(
-    "SELECT id, endpoint, p256dh, auth FROM visitor_push_subscriptions ORDER BY id ASC"
+    `SELECT v.id, v.endpoint, v.p256dh, v.auth FROM visitor_push_subscriptions v WHERE NOT EXISTS (SELECT 1 FROM admin_push_subscriptions a WHERE a.endpoint = v.endpoint) ORDER BY v.id ASC`
   ).all();
   const subscribers = rows.results || [];
   if (!subscribers.length) return { sent: 0, failed: 0, removed: 0 };
