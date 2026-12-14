@@ -2278,9 +2278,10 @@ body.light .admin-topbar .admin-theme-icon{
       <button type="button" class="secondary small" id="refreshReaderPushCount">REFRESH COUNT</button>
     </div>
     <div class="visitor-data-block" style="margin:14px 0">
-      <h3>Subscribed browsers by country</h3>
-      <p class="muted">Country is estimated by Cloudflare when a browser subscribes or refreshes its subscription. No precise location is collected.</p>
+      <h3>Subscribed browsers by location</h3>
+      <p class="muted">Approximate country, state/region and city from Cloudflare. No exact address is collected. Administrator alert devices are excluded.</p>
       <div class="visitor-table-wrap"><table class="visitor-table"><thead><tr><th>Country</th><th>Browsers</th></tr></thead><tbody id="readerPushCountryRows"><tr><td colspan="2">Loading country totals…</td></tr></tbody></table></div>
+      <div class="visitor-table-wrap" style="margin-top:12px"><table class="visitor-table"><thead><tr><th>Country</th><th>State / region</th><th>City / location</th><th>Browsers</th></tr></thead><tbody id="readerPushLocationRows"><tr><td colspan="4">Loading location details…</td></tr></tbody></table></div>
     </div>
     <label for="readerPushTitle">Notification headline</label>
     <input id="readerPushTitle" maxlength="90" placeholder="e.g. BREAKING: Major women's football news">
