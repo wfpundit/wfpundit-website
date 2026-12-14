@@ -68,7 +68,8 @@ export async function onRequestPost({ request, env }) {
       return json({ success: false, error: "Website notifications are not configured yet." }, 503);
     }
 
-    const rawCountry = String(request.cf?.country || request.headers.get("CF-IPCountry") || "").toUpperCase();
+    const cf = request.cf || {};
+    const rawCountry = String(cf.country || request.headers.get("CF-IPCountry") || "").toUpperCase();
     const countryCode = /^[A-Z]{2}$/.test(rawCountry) && rawCountry !== "XX" ? rawCountry : "";
     let countryName = "";
     if (countryCode) {
@@ -79,12 +80,10 @@ export async function onRequestPost({ request, env }) {
       }
     }
 
-    await saveVisitorPushSubscription(env, {
-      endpoint,
-      keys: { p256dh, auth },
-      countryCode,
-      countryName
-    });
+    const regionName = String(cf.region || "").trim().slice(0, 120);
+    const cityName = String(cf.city || "").trim().slice(0, 120);
+    const saved = await saveVisitorPushSubscription(env, { endpoint, keys: { p256dh, auth }, countryCode, countryName, regionName, cityName });
+    if (!saved) return json({ success: true, message: "This device is registered for administrator alerts, not reader alerts." });
     return json({ success: true, message: "You're now receiving WF Pundit browser alerts." });
   } catch (error) {
     console.error("WF Pundit visitor subscription failed:", error);
