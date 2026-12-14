@@ -3,6 +3,9 @@
   "use strict";
   const DISMISSED_KEY = "wf_pundit_push_invitation_dismissed_at";
   const DISMISS_DAYS = 7;
+  const TIMER_STARTED_KEY = "wf_pundit_push_invitation_timer_started_at";
+  const SHOWN_THIS_TAB_KEY = "wf_pundit_push_invitation_shown_this_tab";
+  const INVITATION_DELAY = 14000;
   const endpoint = "/api/push/subscription";
 
   function decodeApplicationKey(value) {
@@ -101,8 +104,23 @@
     }
 
     if (dismissedRecently()) return;
+
+    // Keep one 14-second countdown for this browser tab across page navigation.
+    // sessionStorage survives same-tab navigation but resets when the tab session ends.
+    let remaining = INVITATION_DELAY;
+    try {
+      if (sessionStorage.getItem(SHOWN_THIS_TAB_KEY) === "1") return;
+      let startedAt = Number(sessionStorage.getItem(TIMER_STARTED_KEY) || 0);
+      if (!startedAt) {
+        startedAt = Date.now();
+        sessionStorage.setItem(TIMER_STARTED_KEY, String(startedAt));
+      }
+      remaining = Math.max(0, INVITATION_DELAY - (Date.now() - startedAt));
+    } catch {}
+
     window.setTimeout(() => {
       if (!document.body || Notification.permission !== "default" || dismissedRecently()) return;
+      try { sessionStorage.setItem(SHOWN_THIS_TAB_KEY, "1"); } catch {}
       const card = buildInvitation();
       const enable = card.querySelector(".wf-push-enable");
       const later = card.querySelector(".wf-push-later");
@@ -125,7 +143,7 @@
           enable.textContent = "TRY AGAIN";
         }
       });
-    }, 14000);
+    }, remaining);
   }
 
   if (document.readyState === "loading") {
