@@ -71,8 +71,8 @@ export async function onRequestGet({ request, env }) {
       eligibleSubscribers: Number(subscribers?.total || 0),
       publishedStories: Number(stories?.total || 0),
       previewRecipient: "support@wfpundit.uk",
-      previewTime: "Sunday 18:00 Europe/London (automatic private preview)",
-      sendTime: "Monday 09:00 Europe/London",
+      previewTime: "Sunday 20:00 Africa/Lagos (automatic private preview)",
+      sendTime: "Monday 07:00 Europe/London",
       approvalRequired: true
     });
   } catch (error) {
