@@ -221,9 +221,14 @@ body.light-mode .article-content h3{color:#245fc0}
   display:inline-flex;
   align-items:center;
   justify-content:center;
+  gap:8px;
   min-height:36px;
   padding:8px 13px;
   border:1px solid var(--blue,var(--accent,#2878e8));
+  cursor:pointer;
+  font-family:inherit;
+  appearance:none;
+  -webkit-appearance:none;
   border-radius:8px;
   background:var(--blue,var(--accent,#2878e8));
   color:#fff!important;
@@ -231,6 +236,20 @@ body.light-mode .article-content h3{color:#245fc0}
   font-weight:900;
   line-height:1.2;
   text-decoration:none!important;
+}
+.article-support-money{
+  display:inline-grid;
+  place-items:center;
+  flex:none;
+  width:23px;
+  height:23px;
+  border:1px solid rgba(255,255,255,.58);
+  border-radius:50%;
+  background:linear-gradient(145deg,#fff1ce,#e9c989);
+  color:#493516;
+  font-size:14px;
+  font-weight:950;
+  line-height:1;
 }
 .article-support-callout-link:hover{filter:brightness(1.08);opacity:1}
 .article-content .article-support-callout{margin:30px 0}
@@ -1005,7 +1024,10 @@ body.light-mode .article-top-links.open{background:#f7f9fc;border-bottom-color:#
         <aside class="article-support-callout article-support-callout--bottom" id="articleBottomSupport" aria-label="Support WF Pundit">
           <p class="article-support-callout-title"><strong>Help us keep women's football covered.</strong></p>
           <p class="article-support-callout-copy">Your support helps fund independent reporting, breaking news and match coverage.</p>
-          <a class="article-support-callout-link" href="/support">Support WF Pundit</a>
+          <button class="article-support-callout-link" type="button" data-wfp-open-support>
+            <span class="article-support-money" aria-hidden="true">$</span>
+            <span>Support WF Pundit</span>
+          </button>
         </aside>
 
         <div class="article-ai-controls article-questions-controls">
@@ -1563,6 +1585,21 @@ function countArticleBodyWords(root) {
   return text ? text.split(/\s+/).filter(Boolean).length : 0;
 }
 
+document.addEventListener("click", (event) => {
+  const trigger = event.target instanceof Element
+    ? event.target.closest("[data-wfp-open-support]")
+    : null;
+  if (!trigger) return;
+
+  event.preventDefault();
+  const floatingSupportButton = document.getElementById("wfpMyHapprFloatingButton");
+  if (floatingSupportButton) {
+    floatingSupportButton.click();
+  } else {
+    window.location.href = "/support#support-checkout";
+  }
+});
+
 function createArticleSupportCallout() {
   const aside = document.createElement("aside");
   aside.className = "article-support-callout article-support-callout--mid";
@@ -1578,10 +1615,19 @@ function createArticleSupportCallout() {
   copy.className = "article-support-callout-copy";
   copy.textContent = "Your support helps us bring you independent women's football journalism, breaking news and match updates.";
 
-  const link = document.createElement("a");
+  const link = document.createElement("button");
+  link.type = "button";
   link.className = "article-support-callout-link";
-  link.href = "/support";
-  link.textContent = "Support WF Pundit";
+  link.setAttribute("data-wfp-open-support", "");
+
+  const money = document.createElement("span");
+  money.className = "article-support-money";
+  money.setAttribute("aria-hidden", "true");
+  money.textContent = "$";
+
+  const label = document.createElement("span");
+  label.textContent = "Support WF Pundit";
+  link.append(money, label);
 
   aside.append(title, copy, link);
   return aside;
