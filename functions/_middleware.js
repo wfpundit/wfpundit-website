@@ -24,11 +24,11 @@ function buildArticleSeoTitle(value, maxLength = 60) {
   const available = maxLength - suffix.length;
   const clean = String(value || "")
     .normalize("NFKC")
-    .replace(/\\p{Extended_Pictographic}/gu, "")
-    .replace(/[\\uFE0E\\uFE0F\\u200D]/g, "")
-    .replace(/\\s*\\|\\s*WF Pundit$/i, "")
-    .replace(/^[\\s|:;—–-]+/, "")
-    .replace(/\\s+/g, " ")
+    .replace(/\p{Extended_Pictographic}/gu, "")
+    .replace(/[\uFE0E\uFE0F\u200D]/g, "")
+    .replace(/\s*\|\s*WF Pundit$/i, "")
+    .replace(/^[\s|:;—–-]+/, "")
+    .replace(/\s+/g, " ")
     .trim();
 
   if (!clean) return "Women's Football News" + suffix;
