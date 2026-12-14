@@ -195,6 +195,55 @@ body.light-mode .article-content h3{color:#245fc0}
 }
 .article-content a:hover{opacity:.8}
 
+/* READER SUPPORT CALLOUTS */
+.article-support-callout{
+  margin:28px 0;
+  padding:15px 17px;
+  border:1px solid var(--line,var(--border,#dce3ec));
+  border-left:3px solid var(--blue,var(--accent,#2878e8));
+  border-radius:12px;
+  background:linear-gradient(110deg,rgba(57,120,200,.12),var(--panel-soft,var(--input-bg,#f7f9fc)));
+}
+.article-support-callout-title{
+  margin:0 0 5px;
+  color:var(--text,#1c2939);
+  font-size:14px;
+  font-weight:900;
+  line-height:1.4;
+}
+.article-support-callout-copy{
+  margin:0 0 12px;
+  color:var(--muted,#63738b);
+  font-size:13px;
+  line-height:1.6;
+}
+.article-support-callout-link{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:36px;
+  padding:8px 13px;
+  border:1px solid var(--blue,var(--accent,#2878e8));
+  border-radius:8px;
+  background:var(--blue,var(--accent,#2878e8));
+  color:#fff!important;
+  font-size:11px;
+  font-weight:900;
+  line-height:1.2;
+  text-decoration:none!important;
+}
+.article-support-callout-link:hover{filter:brightness(1.08);opacity:1}
+.article-content .article-support-callout{margin:30px 0}
+.article-content .article-support-callout p{margin:0}
+.article-content .article-support-callout .article-support-callout-copy{margin:0 0 12px}
+.article-content .article-support-callout .article-support-callout-link{color:#fff;text-decoration:none}
+.article-support-callout--bottom{max-width:760px;margin:22px auto 0}
+@media(max-width:600px){
+  .article-support-callout{margin:24px 0;padding:13px 14px}
+  .article-support-callout--bottom{margin-top:20px}
+}
+
+
 .article-actions{
   display:flex;
   flex-wrap:wrap;
@@ -953,6 +1002,11 @@ body.light-mode .article-top-links.open{background:#f7f9fc;border-bottom-color:#
           <ol id="articleTocList"></ol>
         </details>
         <div class="article-content" id="articleBody"></div>
+        <aside class="article-support-callout article-support-callout--bottom" id="articleBottomSupport" aria-label="Support WF Pundit">
+          <p class="article-support-callout-title"><strong>Help us keep women's football covered.</strong></p>
+          <p class="article-support-callout-copy">Your support helps fund independent reporting, breaking news and match coverage.</p>
+          <a class="article-support-callout-link" href="/support">Support WF Pundit</a>
+        </aside>
 
         <div class="article-ai-controls article-questions-controls">
           <span class="article-ai-control-label">READER QUESTIONS</span>
@@ -1491,6 +1545,84 @@ function renderArticleText(target, value, article) {
   flushParagraph(); flushList();
   galleryItems.filter(item=>item.placement==="end" || (item.placement==="inline" && Number(item.afterParagraph||1)>paragraphCount)).forEach(item=>target.appendChild(makeInlinePhoto(item)));
 }
+function countArticleBodyWords(root) {
+  if (!root) return 0;
+  const blockTags = new Set([
+    "ADDRESS","ARTICLE","BLOCKQUOTE","DD","DIV","DL","DT","FIGCAPTION","FIGURE",
+    "H1","H2","H3","H4","H5","LI","OL","P","SECTION","TABLE","TBODY","TD",
+    "TFOOT","TH","THEAD","TR","UL"
+  ]);
+  function collectText(node) {
+    if (node.nodeType === Node.TEXT_NODE) return node.nodeValue || "";
+    if (node.nodeType !== Node.ELEMENT_NODE) return "";
+    if (node.tagName === "BR" || node.tagName === "HR") return " ";
+    const children = Array.from(node.childNodes).map(collectText).join("");
+    return blockTags.has(node.tagName) ? " " + children + " " : children;
+  }
+  const text = collectText(root).trim();
+  return text ? text.split(/\s+/).filter(Boolean).length : 0;
+}
+
+function createArticleSupportCallout() {
+  const aside = document.createElement("aside");
+  aside.className = "article-support-callout article-support-callout--mid";
+  aside.setAttribute("aria-label", "Support WF Pundit");
+
+  const title = document.createElement("p");
+  title.className = "article-support-callout-title";
+  const strong = document.createElement("strong");
+  strong.textContent = "Enjoying WF Pundit's coverage?";
+  title.appendChild(strong);
+
+  const copy = document.createElement("p");
+  copy.className = "article-support-callout-copy";
+  copy.textContent = "Your support helps us bring you independent women's football journalism, breaking news and match updates.";
+
+  const link = document.createElement("a");
+  link.className = "article-support-callout-link";
+  link.href = "/support";
+  link.textContent = "Support WF Pundit";
+
+  aside.append(title, copy, link);
+  return aside;
+}
+
+function addMidArticleSupportCallout(body) {
+  if (!body || body.querySelector(".article-support-callout--mid")) return;
+
+  const wordCount = countArticleBodyWords(body);
+  if (wordCount < 600) return;
+
+  const paragraphs = Array.from(body.querySelectorAll("p")).filter(paragraph => paragraph.textContent.trim());
+  const firstH2 = body.querySelector("h2");
+  const paragraphsBeforeHeading = firstH2
+    ? paragraphs.filter(paragraph =>
+        Boolean(paragraph.compareDocumentPosition(firstH2) & Node.DOCUMENT_POSITION_FOLLOWING)
+      )
+    : paragraphs;
+
+  let anchor = null;
+  if (paragraphsBeforeHeading.length >= 4) {
+    anchor = paragraphsBeforeHeading[3];
+  } else if (firstH2 && paragraphsBeforeHeading.length > 0) {
+    firstH2.before(createArticleSupportCallout());
+    return;
+  } else if (paragraphs.length >= 3) {
+    anchor = paragraphs[Math.min(4, paragraphs.length) - 1];
+  } else {
+    return;
+  }
+
+  let insertAfter = anchor;
+  while (
+    insertAfter.nextElementSibling &&
+    insertAfter.nextElementSibling.matches(".article-inline-photo")
+  ) {
+    insertAfter = insertAfter.nextElementSibling;
+  }
+  insertAfter.after(createArticleSupportCallout());
+}
+
 // Parse the single source field into a maximum of four source entries.
 // Expected format per line: Source name — HTTPS URL
 // Older articles using source + source_url remain supported.
@@ -2565,6 +2697,7 @@ async function loadArticle() {
     renderArticleSource(article);
     setArticleShareLinks(article);
     renderArticleText(articleBody, article.content || "", article);
+    addMidArticleSupportCallout(articleBody);
     updateArticleReadingTools();
     renderArticleMedia(article);
     loadArticleInsights(article);
