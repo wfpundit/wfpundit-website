@@ -1010,9 +1010,9 @@ body.light-mode .article-top-links.open{background:#f7f9fc;border-bottom-color:#
 
         <div class="article-ai-controls article-questions-controls">
           <span class="article-ai-control-label">READER QUESTIONS</span>
-          <button class="article-ai-visibility" id="articleQuestionsVisibilityToggle" type="button" aria-expanded="true" aria-controls="articleSuggestedQuestions">Hide questions <span aria-hidden="true">⌄</span></button>
+          <button class="article-ai-visibility" id="articleQuestionsVisibilityToggle" type="button" aria-expanded="false" aria-controls="articleSuggestedQuestions">Show questions <span aria-hidden="true">⌃</span></button>
         </div>
-        <section class="article-suggested-questions" id="articleSuggestedQuestions" aria-labelledby="articleSuggestedQuestionsTitle">
+        <section class="article-suggested-questions" id="articleSuggestedQuestions" hidden aria-labelledby="articleSuggestedQuestionsTitle">
           <p class="article-ai-eyebrow">ASK WF PUNDIT AI</p>
           <h2 class="article-ai-heading" id="articleSuggestedQuestionsTitle">Questions to explore</h2>
           <p class="article-question-intro">Choose a suggested question or ask your own. AI answers using this article.</p>
@@ -2469,7 +2469,7 @@ function renderArticleMedia(article){
 
 
 let articleSummaryHidden=false;
-let articleQuestionsHidden=false;
+let articleQuestionsHidden=true;
 function applyArticleInsightsVisibility(){
   const summaryPanel=document.getElementById("articleAiSummary");
   const questionsPanel=document.getElementById("articleSuggestedQuestions");
