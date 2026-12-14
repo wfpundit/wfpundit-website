@@ -10,6 +10,9 @@ self.addEventListener("push", event => {
     badge: "/assets/wf-pundit-notification.svg",
     tag: String(data.tag || "wf-pundit-new-visitor"),
     renotify: true,
+    // Request the device/browser's normal notification sound; OS and browser settings still control playback.
+    silent: false,
+    vibrate: [120, 70, 120],
     timestamp: Date.now(),
     dir: "auto",
     lang: "en-GB",
