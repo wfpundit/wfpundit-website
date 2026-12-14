@@ -5,6 +5,8 @@
   const DISMISS_DAYS = 7;
   const TIMER_STARTED_KEY = "wf_pundit_push_invitation_timer_started_at";
   const SHOWN_THIS_TAB_KEY = "wf_pundit_push_invitation_shown_this_tab";
+  const LAST_SHOWN_KEY = "wf_pundit_push_invitation_last_shown_at";
+  const REPEAT_DELAY = 60000;
   const INVITATION_DELAY = 14000;
   const endpoint = "/api/push/subscription";
 
@@ -43,7 +45,8 @@
     style.textContent = `
       .wf-push-invite{position:fixed;z-index:80;right:16px;bottom:88px;width:min(310px,calc(100vw - 32px));padding:16px 15px 14px;border:1px solid rgba(117,183,244,.48);border-radius:17px;background:radial-gradient(ellipse at 8% 0%,rgba(71,143,218,.24),transparent 48%),linear-gradient(145deg,#142b47,#091626 82%);color:#f5f8fc;box-shadow:0 16px 42px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.08);font-family:Inter,system-ui,sans-serif;animation:wfPushInviteIn .35s ease both}
       .wf-push-invite[hidden]{display:none}
-      .wf-push-invite .wf-push-close{position:absolute;top:9px;right:9px;width:27px;min-height:27px;padding:0;border:1px solid rgba(210,230,250,.2);border-radius:50%;background:rgba(255,255,255,.08);color:#eaf4ff;font-size:17px;line-height:1;font-weight:500;display:grid;place-items:center;cursor:pointer;transition:background .2s ease,transform .2s ease}.wf-push-invite .wf-push-close:hover{background:rgba(255,255,255,.18);transform:rotate(90deg)}\n      .wf-push-invite .wf-push-kicker{margin:0 30px 6px 0;color:#8dc9ff;font-size:8px;font-weight:900;letter-spacing:.14em;text-transform:uppercase}
+      .wf-push-invite .wf-push-close{position:absolute;top:9px;right:9px;width:27px;min-height:27px;padding:0;border:1px solid rgba(210,230,250,.2);border-radius:50%;background:rgba(255,255,255,.08);color:#eaf4ff;font-size:17px;line-height:1;font-weight:500;display:grid;place-items:center;cursor:pointer;transition:background .2s ease,transform .2s ease}.wf-push-invite .wf-push-close:hover{background:rgba(255,255,255,.18);transform:rotate(90deg)}
+      .wf-push-invite .wf-push-kicker{margin:0 30px 6px 0;color:#8dc9ff;font-size:8px;font-weight:900;letter-spacing:.14em;text-transform:uppercase}
       .wf-push-invite h2{margin:0 0 6px;font-size:15px;line-height:1.3;font-weight:900;color:#fff}
       .wf-push-invite p{margin:0;color:#c4d3e5;font-size:11px;line-height:1.5}
       .wf-push-invite .wf-push-actions{display:flex;gap:7px;margin-top:11px}
@@ -60,7 +63,8 @@
     card.className = "wf-push-invite";
     card.setAttribute("aria-label", "WF Pundit browser notification invitation");
     card.innerHTML = `
-      <button type="button" class="wf-push-close" aria-label="Close notification invitation" title="Close">×</button>\n      <div class="wf-push-kicker">WF PUNDIT · MATCHDAY TO EVERY DAY</div>
+      <button type="button" class="wf-push-close" aria-label="Close notification invitation" title="Close">×</button>
+      <div class="wf-push-kicker">WF PUNDIT · MATCHDAY TO EVERY DAY</div>
       <h2>Stay ahead of the game.</h2>
       <p>Get important women’s football stories and breaking updates on this device. No account or email needed.</p>
       <div class="wf-push-actions">
@@ -106,13 +110,33 @@
     if (dismissedRecently()) return;
 
     let invitationTimer = null;
+    let repeatTimer = null;
+    let cardVisible = false;
+
     function showInvitation() {
-      if (!document.body || document.visibilityState === "hidden" || Notification.permission !== "default" || dismissedRecently()) return;
-      try { sessionStorage.setItem(SHOWN_THIS_TAB_KEY, "1"); } catch {}
+      if (!document.body || document.visibilityState === "hidden" || Notification.permission !== "default" || dismissedRecently() || cardVisible) return;
       const card = buildInvitation();
+      cardVisible = true;
+      try {
+        sessionStorage.setItem(SHOWN_THIS_TAB_KEY, "1");
+        sessionStorage.setItem(LAST_SHOWN_KEY, String(Date.now()));
+      } catch {}
       const enable = card.querySelector(".wf-push-enable");
-      const later = card.querySelector(".wf-push-later");\n      const close = card.querySelector(".wf-push-close");\n      close.addEventListener("click", () => card.remove());
-      later.addEventListener("click", () => { rememberDismissal(); card.remove(); });
+      const later = card.querySelector(".wf-push-later");
+      const close = card.querySelector(".wf-push-close");
+
+      function closeTemporarily() {
+        card.remove();
+        cardVisible = false;
+        scheduleRepeat(REPEAT_DELAY);
+      }
+      close.addEventListener("click", closeTemporarily);
+      later.addEventListener("click", () => {
+        rememberDismissal();
+        window.clearTimeout(repeatTimer);
+        card.remove();
+        cardVisible = false;
+      });
       enable.addEventListener("click", async () => {
         enable.disabled = true;
         enable.textContent = "PLEASE WAIT…";
@@ -120,8 +144,9 @@
           const permission = await Notification.requestPermission();
           if (permission !== "granted") throw new Error("Notifications were not enabled. You can change this later in your browser settings.");
           await registerAndSubscribe(settings.publicKey);
+          window.clearTimeout(repeatTimer);
           card.innerHTML = '<div class="wf-push-kicker">YOU’RE ALL SET</div><h2>WF Pundit alerts are on.</h2><p>You’ll receive important new stories and breaking updates on this device.</p>';
-          window.setTimeout(() => card.remove(), 4200);
+          window.setTimeout(() => { card.remove(); cardVisible = false; }, 4200);
         } catch (error) {
           const message = document.createElement("p");
           message.textContent = error.message || "Could not enable notifications.";
@@ -131,35 +156,52 @@
           enable.textContent = "TRY AGAIN";
         }
       });
+      // If left untouched, refresh the invitation after one minute.
+      window.clearTimeout(repeatTimer);
+      repeatTimer = window.setTimeout(() => {
+        if (Notification.permission !== "default" || dismissedRecently() || document.visibilityState === "hidden") return;
+        card.remove();
+        cardVisible = false;
+        showInvitation();
+      }, REPEAT_DELAY);
     }
-    function scheduleInvitation(delay) {
-      window.clearTimeout(invitationTimer);
-      invitationTimer = window.setTimeout(showInvitation, delay);
+
+    function scheduleRepeat(delay) {
+      window.clearTimeout(repeatTimer);
+      repeatTimer = window.setTimeout(() => {
+        if (document.visibilityState === "visible") showInvitation();
+      }, delay);
     }
-    // Count down across page navigation. If the visitor backgrounds and returns
-    // after seeing the card, offer it again after a fresh 14 seconds.
+
+    // Initial invitation appears after 14 seconds. Subsequent invitations recur
+    // every minute, including after same-tab navigation.
+    let initialDelay = INVITATION_DELAY;
     try {
-      if (sessionStorage.getItem(SHOWN_THIS_TAB_KEY) !== "1") {
-        let startedAt = Number(sessionStorage.getItem(TIMER_STARTED_KEY) || 0);
-        if (!startedAt) {
-          startedAt = Date.now();
-          sessionStorage.setItem(TIMER_STARTED_KEY, String(startedAt));
-        }
-        scheduleInvitation(Math.max(0, INVITATION_DELAY - (Date.now() - startedAt)));
+      const lastShown = Number(sessionStorage.getItem(LAST_SHOWN_KEY) || 0);
+      if (lastShown) initialDelay = Math.max(0, REPEAT_DELAY - (Date.now() - lastShown));
+      else {
+        const startedAt = Number(sessionStorage.getItem(TIMER_STARTED_KEY) || 0);
+        if (startedAt) initialDelay = Math.max(0, INVITATION_DELAY - (Date.now() - startedAt));
+        else sessionStorage.setItem(TIMER_STARTED_KEY, String(Date.now()));
       }
-    } catch { scheduleInvitation(INVITATION_DELAY); }
+    } catch {}
+    invitationTimer = window.setTimeout(showInvitation, initialDelay);
+
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "hidden") {
         window.clearTimeout(invitationTimer);
+        window.clearTimeout(repeatTimer);
         document.querySelector(".wf-push-invite")?.remove();
+        cardVisible = false;
         return;
       }
       if (Notification.permission !== "default" || dismissedRecently()) return;
+      // On returning to the browser, give the visitor a fresh 14-second pause.
       try {
-        sessionStorage.removeItem(SHOWN_THIS_TAB_KEY);
         sessionStorage.setItem(TIMER_STARTED_KEY, String(Date.now()));
+        sessionStorage.removeItem(LAST_SHOWN_KEY);
       } catch {}
-      scheduleInvitation(INVITATION_DELAY);
+      invitationTimer = window.setTimeout(showInvitation, INVITATION_DELAY);
     });
   }
 
