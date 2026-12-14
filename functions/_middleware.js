@@ -19,6 +19,29 @@ function cleanArticleDescription(value, maxLength = 155) {
   return clipped.trimEnd() + "…";
 }
 
+function buildArticleSeoTitle(value, maxLength = 60) {
+  const suffix = " | WF Pundit";
+  const available = maxLength - suffix.length;
+  const clean = String(value || "")
+    .normalize("NFKC")
+    .replace(/\\p{Extended_Pictographic}/gu, "")
+    .replace(/[\\uFE0E\\uFE0F\\u200D]/g, "")
+    .replace(/\\s*\\|\\s*WF Pundit$/i, "")
+    .replace(/^[\\s|:;—–-]+/, "")
+    .replace(/\\s+/g, " ")
+    .trim();
+
+  if (!clean) return "Women's Football News" + suffix;
+  if (clean.length <= available) return clean + suffix;
+
+  let shortened = clean.slice(0, available - 1);
+  const lastSpace = shortened.lastIndexOf(" ");
+  if (lastSpace >= Math.floor((available - 1) * 0.55)) {
+    shortened = shortened.slice(0, lastSpace);
+  }
+  return shortened.trimEnd() + "…" + suffix;
+}
+
 async function addVisitorAnalyticsScript(response) {
   const contentType = response.headers.get("content-type") || "";
   if (response.status !== 200 || !contentType.includes("text/html")) return response;
@@ -251,7 +274,7 @@ ${image ? `<meta property="og:image" content="${safeImage}">
             const datePublished = published && !Number.isNaN(published.getTime()) ? published.toISOString() : undefined;
 
             const escapeHtml = value => String(value).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-            const safeTitle = escapeHtml(title + " | WF Pundit");
+            const safeTitle = escapeHtml(buildArticleSeoTitle(title));
             const safeDescription = escapeHtml(description);
             const safeImage = escapeHtml(image);
             const safeCanonical = escapeHtml(canonical);
