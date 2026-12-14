@@ -151,6 +151,7 @@
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "hidden") {
         window.clearTimeout(invitationTimer);
+        document.querySelector(".wf-push-invite")?.remove();
         return;
       }
       if (Notification.permission !== "default" || dismissedRecently()) return;
