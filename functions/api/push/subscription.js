@@ -68,9 +68,22 @@ export async function onRequestPost({ request, env }) {
       return json({ success: false, error: "Website notifications are not configured yet." }, 503);
     }
 
+    const rawCountry = String(request.cf?.country || request.headers.get("CF-IPCountry") || "").toUpperCase();
+    const countryCode = /^[A-Z]{2}$/.test(rawCountry) && rawCountry !== "XX" ? rawCountry : "";
+    let countryName = "";
+    if (countryCode) {
+      try {
+        countryName = new Intl.DisplayNames(["en"], { type: "region" }).of(countryCode) || countryCode;
+      } catch {
+        countryName = countryCode;
+      }
+    }
+
     await saveVisitorPushSubscription(env, {
       endpoint,
-      keys: { p256dh, auth }
+      keys: { p256dh, auth },
+      countryCode,
+      countryName
     });
     return json({ success: true, message: "You're now receiving WF Pundit browser alerts." });
   } catch (error) {
