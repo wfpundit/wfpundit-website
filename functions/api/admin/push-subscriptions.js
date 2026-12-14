@@ -1,5 +1,6 @@
 import { adminAuthorised, json, readJson, validOrigin } from "../_auth.js";
 import { sendWebPush } from "../_webpush.js";
+import { ensureVisitorPushSubscriptions } from "../_visitor-push.js";
 
 async function ensureSubscriptionsTable(env) {
   await env.DB.prepare(`
@@ -56,6 +57,7 @@ export async function onRequestPost({ request, env }) {
       if (!env.WEB_PUSH_PUBLIC_KEY || !env.WEB_PUSH_PRIVATE_KEY) {
         return json({ success: false, error: "Push notifications are not configured on the website yet." }, 503);
       }
+      await ensureVisitorPushSubscriptions(env);
       await env.DB.prepare("DELETE FROM visitor_push_subscriptions WHERE endpoint = ?").bind(endpoint).run();
       await env.DB.prepare(`
         INSERT INTO admin_push_subscriptions (endpoint, p256dh, auth, last_seen_at)
