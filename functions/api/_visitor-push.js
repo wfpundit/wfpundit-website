@@ -74,7 +74,10 @@ export async function notifyVisitorPushSubscribers(env, article) {
 
   await ensureVisitorPushSubscriptions(env);
   const rows = await env.DB.prepare(
-    `SELECT v.id, v.endpoint, v.p256dh, v.auth FROM visitor_push_subscriptions v WHERE NOT EXISTS (SELECT 1 FROM admin_push_subscriptions a WHERE a.endpoint = v.endpoint) ORDER BY v.id ASC`
+    `SELECT id, endpoint, p256dh, auth FROM visitor_push_subscriptions
+     UNION ALL
+     SELECT id, endpoint, p256dh, auth FROM admin_push_subscriptions
+     ORDER BY id ASC`
   ).all();
   const subscribers = rows.results || [];
   if (!subscribers.length) return { sent: 0, failed: 0, removed: 0 };
@@ -127,7 +130,10 @@ export async function sendVisitorPushBroadcast(env, payload) {
   }
   await ensureVisitorPushSubscriptions(env);
   const rows = await env.DB.prepare(
-    "SELECT id, endpoint, p256dh, auth FROM visitor_push_subscriptions ORDER BY id ASC"
+    `SELECT id, endpoint, p256dh, auth FROM visitor_push_subscriptions
+     UNION ALL
+     SELECT id, endpoint, p256dh, auth FROM admin_push_subscriptions
+     ORDER BY id ASC`
   ).all();
   const subscribers = rows.results || [];
   let sent = 0, failed = 0, removed = 0;
