@@ -66,7 +66,7 @@ export async function onRequestPost({ request, env }) {
     request.headers.get("Sec-Purpose"),
     request.headers.get("Purpose")
   ].filter(Boolean).join(" ").toLowerCase();
-  if (/\\bprefetch\\b|\\bprerender\\b/.test(purpose)) {
+  if (/\bprefetch\b|\bprerender\b/.test(purpose)) {
     return json({ success: true, ignored: true });
   }
 
