@@ -266,6 +266,19 @@ ${image ? `<meta property="og:image" content="${safeImage}">
             document = document.replace(/<meta\s+name=["']description["'][^>]*>/i, `<meta name="description" content="${safeDescription}">`);
             document = document.replace(/<link\s+rel=["']canonical["'][^>]*>/ig, "");
 
+            // Render the article headline and summary in the initial HTML.
+            // This gives crawlers a visible H1 without waiting for client JS.
+            // The browser script still hydrates these same elements.
+            const safeArticleTitle = escapeHtml(title);
+            const safeArticleSummary = escapeHtml(description);
+            document = document.replace(
+              /<div id="articleStatus" class="status-message">Loading article\.\.\.<\/div>/i,
+              '<div id="articleStatus" class="status-message" hidden>Loading article...</div>'
+            );
+            document = document.replace(/<div id="articleContent" hidden>/i, '<div id="articleContent">');
+            document = document.replace(/<h1 id="articleTitle"><\/h1>/i, '<h1 id="articleTitle">' + safeArticleTitle + '</h1>');
+            document = document.replace(/<p class="summary" id="articleSummary"><\/p>/i, '<p class="summary" id="articleSummary">' + safeArticleSummary + '</p>');
+
             const structuredData = {
               "@context": "https://schema.org",
               "@type": "NewsArticle",
