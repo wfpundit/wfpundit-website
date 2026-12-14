@@ -2277,6 +2277,11 @@ body.light .admin-topbar .admin-theme-icon{
       <div><span>SUBSCRIBED BROWSERS</span><strong id="readerPushSubscriberCount">—</strong></div>
       <button type="button" class="secondary small" id="refreshReaderPushCount">REFRESH COUNT</button>
     </div>
+    <div class="visitor-data-block" style="margin:14px 0">
+      <h3>Subscribed browsers by country</h3>
+      <p class="muted">Country is estimated by Cloudflare when a browser subscribes or refreshes its subscription. No precise location is collected.</p>
+      <div class="visitor-table-wrap"><table class="visitor-table"><thead><tr><th>Country</th><th>Browsers</th></tr></thead><tbody id="readerPushCountryRows"><tr><td colspan="2">Loading country totals…</td></tr></tbody></table></div>
+    </div>
     <label for="readerPushTitle">Notification headline</label>
     <input id="readerPushTitle" maxlength="90" placeholder="e.g. BREAKING: Major women's football news">
     <label for="readerPushMessage">Short message</label>
