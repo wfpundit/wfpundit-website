@@ -7,22 +7,40 @@ export async function ensureVisitorPushSubscriptions(env) {
       endpoint TEXT NOT NULL UNIQUE,
       p256dh TEXT NOT NULL,
       auth TEXT NOT NULL,
+      country_code TEXT,
+      country_name TEXT,
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
       last_seen_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     )
   `).run();
+  for (const column of ["country_code TEXT", "country_name TEXT"]) {
+    try {
+      await env.DB.prepare("ALTER TABLE visitor_push_subscriptions ADD COLUMN " + column).run();
+    } catch (error) {
+      if (!/duplicate column name/i.test(String(error?.message || error))) throw error;
+    }
+  }
 }
 
 export async function saveVisitorPushSubscription(env, subscription) {
   await ensureVisitorPushSubscriptions(env);
   await env.DB.prepare(`
-    INSERT INTO visitor_push_subscriptions (endpoint, p256dh, auth, last_seen_at)
-    VALUES (?, ?, ?, CURRENT_TIMESTAMP)
+    INSERT INTO visitor_push_subscriptions
+      (endpoint, p256dh, auth, country_code, country_name, last_seen_at)
+    VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
     ON CONFLICT(endpoint) DO UPDATE SET
       p256dh = excluded.p256dh,
       auth = excluded.auth,
+      country_code = excluded.country_code,
+      country_name = excluded.country_name,
       last_seen_at = CURRENT_TIMESTAMP
-  `).bind(subscription.endpoint, subscription.keys.p256dh, subscription.keys.auth).run();
+  `).bind(
+    subscription.endpoint,
+    subscription.keys.p256dh,
+    subscription.keys.auth,
+    subscription.countryCode || null,
+    subscription.countryName || null
+  ).run();
 }
 
 export async function removeVisitorPushSubscription(env, endpoint) {
