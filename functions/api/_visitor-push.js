@@ -65,6 +65,8 @@ export async function removeVisitorPushSubscription(env, endpoint) {
   await ensureVisitorPushSubscriptions(env);
   await env.DB.prepare("DELETE FROM visitor_push_subscriptions WHERE endpoint = ?")
     .bind(endpoint).run();
+  await env.DB.prepare("DELETE FROM admin_push_subscriptions WHERE endpoint = ?")
+    .bind(endpoint).run();
 }
 
 export async function notifyVisitorPushSubscribers(env, article) {
