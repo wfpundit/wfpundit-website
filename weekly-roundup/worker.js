@@ -15,7 +15,7 @@ export default {
       return Response.json({
         success: true,
         worker: "WF Pundit Weekly Roundup",
-        privateRoundupEmail: "Sunday 00:00 Europe/London",
+        privateRoundupEmail: "Sunday 20:00 Africa/Lagos (19:00 UTC)",
         subscriberSend: "Monday 07:00 Europe/London",
         approvalRequired: true
       });
@@ -29,8 +29,9 @@ export default {
         console.error("Weekly roundup cron secret is not configured.");
         return;
       }
+      const scheduledDate = new Date(controller.scheduledTime);
       const local = londonParts(controller.scheduledTime);
-      const isSundayPreview = local.weekday === "Sunday" && local.hour === "00";
+      const isSundayPreview = scheduledDate.getUTCDay() === 0 && scheduledDate.getUTCHours() === 19;
       const isMondayFallbackPreview = false;
       const endpoint = isSundayPreview || isMondayFallbackPreview ? PREVIEW_ENDPOINT
         : local.weekday === "Monday" && local.hour === "07" ? SEND_ENDPOINT : null;
@@ -46,7 +47,7 @@ export default {
             trigger: "scheduled",
             scheduledTime: controller.scheduledTime,
             londonLocalTime: local.weekday + " " + local.hour + ":00",
-          previewReason: isSundayPreview ? "sunday-midnight-weekly-roundup" : undefined
+            previewReason: isSundayPreview ? "sunday-2000-nigeria-weekly-roundup" : undefined
           })
         });
         const result = await response.text();
