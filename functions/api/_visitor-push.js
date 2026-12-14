@@ -15,6 +15,14 @@ export async function ensureVisitorPushSubscriptions(env) {
       last_seen_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     )
   `).run();
+  await env.DB.prepare(`
+    CREATE TABLE IF NOT EXISTS admin_push_subscriptions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, endpoint TEXT NOT NULL UNIQUE,
+      p256dh TEXT NOT NULL, auth TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      last_seen_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )
+  `).run();
   for (const column of ["country_code TEXT", "country_name TEXT", "region_name TEXT", "city_name TEXT"]) {
     try {
       await env.DB.prepare("ALTER TABLE visitor_push_subscriptions ADD COLUMN " + column).run();
