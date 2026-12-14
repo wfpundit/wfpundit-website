@@ -4,6 +4,7 @@
   const $ = id => document.getElementById(id);
   const status = $("readerPushStatus");
   const count = $("readerPushSubscriberCount");
+  const countryRows = $("readerPushCountryRows");
   const refresh = $("refreshReaderPushCount");
   const send = $("sendReaderPushButton");
   const title = $("readerPushTitle");
@@ -42,6 +43,28 @@
     try {
       const result = await request("/api/admin/push-broadcast");
       count.textContent = Number(result.subscriberCount || 0).toLocaleString("en-GB");
+      if (countryRows) {
+        countryRows.replaceChildren();
+        const countries = Array.isArray(result.countryCounts) ? result.countryCounts : [];
+        if (!countries.length) {
+          const row = document.createElement("tr");
+          const cell = document.createElement("td");
+          cell.colSpan = 2;
+          cell.textContent = "No subscribed browsers yet.";
+          row.appendChild(cell);
+          countryRows.appendChild(row);
+        } else {
+          countries.forEach(item => {
+            const row = document.createElement("tr");
+            const countryCell = document.createElement("td");
+            const countCell = document.createElement("td");
+            countryCell.textContent = item.country || "Country unavailable";
+            countCell.textContent = Number(item.subscribers || 0).toLocaleString("en-GB");
+            row.append(countryCell, countCell);
+            countryRows.appendChild(row);
+          });
+        }
+      }
       status.textContent = result.configured
         ? "Ready · these are anonymous browser subscriptions, not newsletter or registered accounts."
         : "Add the secure Web Push keys in Cloudflare Pages settings before sending.";
