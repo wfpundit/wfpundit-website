@@ -5,6 +5,7 @@
   const status = $("readerPushStatus");
   const count = $("readerPushSubscriberCount");
   const countryRows = $("readerPushCountryRows");
+  const locationRows = $("readerPushLocationRows");
   const refresh = $("refreshReaderPushCount");
   const send = $("sendReaderPushButton");
   const title = $("readerPushTitle");
@@ -64,6 +65,12 @@
             countryRows.appendChild(row);
           });
         }
+      }
+      if (locationRows) {
+        locationRows.replaceChildren();
+        const locations = Array.isArray(result.locationCounts) ? result.locationCounts : [];
+        if (!locations.length) { const row=document.createElement("tr"), cell=document.createElement("td"); cell.colSpan=4; cell.textContent="No subscribed reader browsers yet."; row.appendChild(cell); locationRows.appendChild(row); }
+        else locations.forEach(item => { const row=document.createElement("tr"); [item.country||"Country unavailable",item.region||"Region unavailable",item.city||"Location unavailable",Number(item.subscribers||0).toLocaleString("en-GB")].forEach(value=>{const cell=document.createElement("td");cell.textContent=String(value);row.appendChild(cell);});locationRows.appendChild(row); });
       }
       status.textContent = result.configured
         ? "Ready · these are anonymous browser subscriptions, not newsletter or registered accounts."
