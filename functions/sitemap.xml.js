@@ -26,7 +26,7 @@ export async function onRequestGet({ env }) {
     const urls = [
       `<url><loc>${SITE}/</loc>${formatLastmod(latestPublished && latestPublished.created_at)}</url>`,
       `<url><loc>${SITE}/privacy-policy</loc></url>`,
-      `<url><loc>${SITE}/terms-of-service.html</loc></url>`,
+      `<url><loc>${SITE}/terms-of-service</loc></url>`,
       ...results
         .filter(article => Number.isSafeInteger(Number(article.id)) && Number(article.id) > 0)
         .map(article => {
