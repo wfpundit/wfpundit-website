@@ -9,8 +9,17 @@
   const title = $("readerPushTitle");
   const message = $("readerPushMessage");
   const url = $("readerPushUrl");
+  const supportDestination = $("setSupportPushDestination");
   if (!status || !send) return;
   let authRetries = 0;
+
+  supportDestination?.addEventListener("click", () => {
+    if (url) {
+      url.value = "/support.html#support-checkout";
+      status.textContent = "Support destination selected · notification taps will open the contribution card.";
+      url.focus();
+    }
+  });
 
   async function request(path, options = {}) {
     const response = await fetch(path, {
