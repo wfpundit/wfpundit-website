@@ -54,7 +54,21 @@ export async function onRequestPost({ request, env }) {
   if (fetchSite && fetchSite !== "same-origin" && fetchSite !== "same-site") return json({ success: false, error: "Analytics requests must be same-site." }, 403);
 
   const userAgent = request.headers.get("User-Agent") || "";
-  if (isLikelyBot(userAgent)) return json({ success: true, ignored: true });
+  // Use Cloudflare's verified-bot signal when Bot Management supplies it.
+  // Keep the user-agent fallback for deployments without that feature.
+  const botManagement = request.cf?.botManagement;
+  if (botManagement?.verifiedBot === true || isLikelyBot(userAgent)) {
+    return json({ success: true, ignored: true });
+  }
+
+  // Do not treat browser/link-preview prefetches as reader visits.
+  const purpose = [
+    request.headers.get("Sec-Purpose"),
+    request.headers.get("Purpose")
+  ].filter(Boolean).join(" ").toLowerCase();
+  if (/\\bprefetch\\b|\\bprerender\\b/.test(purpose)) {
+    return json({ success: true, ignored: true });
+  }
 
   let reader = null;
   try {
