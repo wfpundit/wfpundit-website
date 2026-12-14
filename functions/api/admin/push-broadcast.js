@@ -22,10 +22,21 @@ export async function onRequestGet({ request, env }) {
     const count = await env.DB.prepare(
       "SELECT COUNT(*) AS total FROM visitor_push_subscriptions"
     ).first();
+    const countries = await env.DB.prepare(`
+      SELECT COALESCE(NULLIF(country_name, ''), 'Country unavailable') AS country,
+             COUNT(*) AS subscribers
+      FROM visitor_push_subscriptions
+      GROUP BY COALESCE(NULLIF(country_name, ''), 'Country unavailable')
+      ORDER BY subscribers DESC, country COLLATE NOCASE ASC
+    `).all();
     return json({
       success: true,
       configured: Boolean(env.WEB_PUSH_PUBLIC_KEY && env.WEB_PUSH_PRIVATE_KEY),
-      subscriberCount: Number(count?.total || 0)
+      subscriberCount: Number(count?.total || 0),
+      countryCounts: (countries.results || []).map(row => ({
+        country: String(row.country || "Country unavailable"),
+        subscribers: Number(row.subscribers || 0)
+      }))
     });
   } catch (error) {
     console.error("WF Pundit visitor push count failed:", error);
