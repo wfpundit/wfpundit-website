@@ -1059,10 +1059,10 @@ body.light-mode .article-top-links.open{background:#f7f9fc;border-bottom-color:#
         <aside class="article-support-callout article-support-callout--bottom" id="articleBottomSupport" aria-label="Support WF Pundit">
           <p class="article-support-callout-kicker">Back the beautiful game</p>
           <p class="article-support-callout-title"><strong>Enjoying our coverage?</strong></p>
-          <p class="article-support-callout-copy">WF Pundit brings you women's-football news, match reports and live updates without a paywall. Your support helps us grow our coverage, deliver quality journalism, give greater visibility to players and clubs, and support the growth of women's football globally.</p>
+          <p class="article-support-callout-copy">Your $5 tip or more helps us keep women’s-football news, match reports and live updates free, grow our coverage, and give players and clubs greater visibility worldwide.</p>
           <button class="article-support-callout-link" type="button" data-wfp-open-support>
             <span class="article-support-money" aria-hidden="true">$</span>
-            <span>Make a $5 tip or more</span>
+            <span>Support WF Pundit</span>
           </button>
         </aside>
 
@@ -1653,7 +1653,7 @@ function createArticleSupportCallout() {
 
   const copy = document.createElement("p");
   copy.className = "article-support-callout-copy";
-  copy.textContent = "WF Pundit brings you women's-football news, match reports and live updates without a paywall. Your support helps us grow our coverage, deliver quality journalism, give greater visibility to players and clubs, and support the growth of women's football globally.";
+  copy.textContent = "Your $5 tip or more helps us keep women’s-football news, match reports and live updates free, grow our coverage, and give players and clubs greater visibility worldwide.";
 
   const link = document.createElement("button");
   link.type = "button";
@@ -1666,7 +1666,7 @@ function createArticleSupportCallout() {
   money.textContent = "$";
 
   const label = document.createElement("span");
-  label.textContent = "Make a $5 tip or more";
+  label.textContent = "Support WF Pundit";
   link.append(money, label);
 
   aside.append(kicker, title, copy, link);
