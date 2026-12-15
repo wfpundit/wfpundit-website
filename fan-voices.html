@@ -326,7 +326,14 @@ footer{border-top:1px solid #263b54;padding:23px 0 30px;color:#8fa0b5;font-size:
       rejectSelectedFile("The selected file is larger than 100 MB.");
       return;
     }
-    if (!file.type || !allowedTypes.includes(file.type.toLowerCase())) {
+    const fileType = String(file.type || "").toLowerCase();
+    const fileName = String(file.name || "").toLowerCase();
+    const isImage = fileType.startsWith("image/") || /\.(?:jpe?g|png|gif|webp|heic|avif|bmp|tiff?)$/.test(fileName);
+    if (isImage) {
+      rejectSelectedFile("This is an image, not a video. Photos such as JPEG and PNG cannot be submitted here. Choose an MP4, MOV or WebM video.");
+      return;
+    }
+    if (!allowedTypes.includes(fileType)) {
       rejectSelectedFile("This file type is not supported. Choose an MP4, MOV or WebM video.");
       return;
     }
@@ -374,7 +381,13 @@ footer{border-top:1px solid #263b54;padding:23px 0 30px;color:#8fa0b5;font-size:
     if (!file) return showMessage("Upload failed — please choose your video first.", "error");
     if (file.size < 1) return rejectSelectedFile("The selected file is empty.");
     if (file.size > maxBytes) return rejectSelectedFile("The selected file is larger than 100 MB.");
-    if (!file.type || !allowedTypes.includes(file.type.toLowerCase())) {
+    const fileType = String(file.type || "").toLowerCase();
+    const fileName = String(file.name || "").toLowerCase();
+    const isImage = fileType.startsWith("image/") || /\.(?:jpe?g|png|gif|webp|heic|avif|bmp|tiff?)$/.test(fileName);
+    if (isImage) {
+      return rejectSelectedFile("This is an image, not a video. Photos such as JPEG and PNG cannot be submitted here. Choose an MP4, MOV or WebM video.");
+    }
+    if (!allowedTypes.includes(fileType)) {
       return rejectSelectedFile("This file type is not supported. Choose an MP4, MOV or WebM video.");
     }
     if (!form.reportValidity()) return;
