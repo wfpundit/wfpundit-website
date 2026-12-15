@@ -183,7 +183,7 @@
       const ratio=Number(source.videoWidth&&source.videoHeight?source.videoWidth/source.videoHeight:16/9);
       if(format.value==="portrait"){width=720;height=1280;}
       else if(format.value==="square"){width=1080;height=1080;}
-      else if(format.value==="original"){width=1280;height=Math.max(480,Math.min(1280,Math.round(1280/Math.max(.1,ratio))));}
+      else if(format.value==="original"){if(ratio<1){height=1280;width=Math.max(480,Math.round(1280*ratio));}else{width=1280;height=Math.max(480,Math.round(1280/ratio));}}
       else{width=1280;height=720;}
       canvas.width=width;canvas.height=height;canvas.style.aspectRatio=width+" / "+height;drawFrame();
     }
