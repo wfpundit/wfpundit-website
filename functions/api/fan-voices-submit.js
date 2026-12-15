@@ -128,6 +128,7 @@ async function sendNotification(env, details) {
             <tr><td style="padding:9px 0;color:#718198">Contributor</td><td style="padding:9px 0;font-weight:700;color:#1b2d45">${escapeHtml(details.displayName || "Not provided")}</td></tr>
             <tr><td style="padding:9px 0;color:#718198">Country</td><td style="padding:9px 0;font-weight:700;color:#1b2d45">${escapeHtml(details.country || "Not provided")}</td></tr>
             <tr><td style="padding:9px 0;color:#718198">Reply email</td><td style="padding:9px 0;font-weight:700;color:#1b2d45">${escapeHtml(details.contactEmail || "Not provided")}</td></tr>
+            <tr><td style="padding:9px 0;color:#718198">WhatsApp</td><td style="padding:9px 0;font-weight:700;color:#1b2d45">${escapeHtml(details.contactWhatsapp || "Not provided")}</td></tr>
             <tr><td style="padding:9px 0;color:#718198">Reference</td><td style="padding:9px 0;font-weight:700;color:#1b2d45">${escapeHtml(details.referenceCode || "Not available")}</td></tr>
             <tr><td style="padding:9px 0;color:#718198">Video</td><td style="padding:9px 0;font-weight:700;color:#1b2d45">${escapeHtml(details.fileName)}</td></tr>
             <tr><td style="padding:9px 0;color:#718198">Question</td><td style="padding:9px 0;color:#1b2d45">${escapeHtml(details.question)}</td></tr>
@@ -154,6 +155,7 @@ async function sendNotification(env, details) {
         "Contributor: " + (details.displayName || "Not provided"),
         "Country: " + (details.country || "Not provided"),
         "Reply email: " + (details.contactEmail || "Not provided"),
+        "WhatsApp: " + (details.contactWhatsapp || "Not provided"),
         "Video: " + details.fileName,
         "Reference: " + (details.referenceCode || "Not available"),
         "Question: " + details.question,
