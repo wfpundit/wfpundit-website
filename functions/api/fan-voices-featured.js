@@ -59,6 +59,7 @@ export async function onRequestGet({ request, env }) {
       return new Response(object.body, { status: 200, headers });
     }
 
+    const requestedAll = url.searchParams.get("all") === "1";
     const result = await env.DB.prepare(`
       SELECT id, display_name, question, created_at
       FROM fan_voice_submissions
@@ -69,7 +70,7 @@ export async function onRequestGet({ request, env }) {
         AND publication_consent_at IS NOT NULL
         AND publication_consent_text != ''
       ORDER BY COALESCE(reviewed_at, updated_at) DESC
-      LIMIT 3
+      LIMIT ${requestedAll ? 100 : 3}
     `).all();
     const videos = (result.results || []).map(item => ({
       id: item.id,
