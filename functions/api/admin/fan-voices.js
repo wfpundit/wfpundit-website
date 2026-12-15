@@ -34,6 +34,16 @@ async function ensureTable(env) {
   `).run();
   await env.DB.prepare("CREATE INDEX IF NOT EXISTS fan_voice_submissions_created_idx ON fan_voice_submissions(created_at DESC)").run();
   await env.DB.prepare("CREATE INDEX IF NOT EXISTS fan_voice_submissions_status_idx ON fan_voice_submissions(status)").run();
+  for (const statement of [
+    "ALTER TABLE fan_voice_submissions ADD COLUMN publication_consent_confirmed INTEGER NOT NULL DEFAULT 0",
+    "ALTER TABLE fan_voice_submissions ADD COLUMN publication_consent_text TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE fan_voice_submissions ADD COLUMN publication_consent_at TEXT"
+  ]) {
+    try { await env.DB.prepare(statement).run(); }
+    catch (error) {
+      if (!String(error?.message || error).toLowerCase().includes("duplicate column name")) throw error;
+    }
+  }
 }
 
 async function loadSubmission(env, id) {
@@ -68,7 +78,9 @@ export async function onRequestGet({ request, env }) {
 
     const result = await env.DB.prepare(`
       SELECT id, display_name, country, contact_email, question, file_name,
-             mime_type, file_size, status, notification_status, created_at, reviewed_at
+             mime_type, file_size, status, notification_status, created_at, reviewed_at,
+             permission_confirmed, adult_submitter_confirmed,
+             publication_consent_confirmed, publication_consent_text, publication_consent_at
       FROM fan_voice_submissions
       ORDER BY created_at DESC
       LIMIT 100
