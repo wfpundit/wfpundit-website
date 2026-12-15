@@ -58,10 +58,15 @@
         '<div><small>File</small><strong>'+esc(s.file_name)+' · '+size(s.file_size)+'</strong></div>'+
         '<div><small>Submitted</small><strong>'+esc(date(s.created_at))+'</strong></div>'+
         '<div><small>Email alert</small><strong>'+esc(s.notification_status||"unknown")+'</strong></div>'+
+        '<div><small>Publication consent</small><strong>'+(Number(s.publication_consent_confirmed)===1?'Confirmed':'Not recorded')+'</strong></div>'+
+        '<div><small>Consent recorded</small><strong>'+esc(s.publication_consent_at?date(s.publication_consent_at):"Not recorded")+'</strong></div>'+
+        '<div><small>Other people agreed</small><strong>'+(Number(s.permission_confirmed)===1?'Confirmed':'Not recorded')+'</strong></div>'+
+        '<div><small>Adult / guardian confirmation</small><strong>'+(Number(s.adult_submitter_confirmed)===1?'Confirmed':'Not recorded')+'</strong></div>'+
         '<div><small>Review date</small><strong>'+esc(s.reviewed_at?date(s.reviewed_at):"Not reviewed")+'</strong></div>'+
       '</div>'+
       '<div class="question">'+esc(s.question||"No question supplied")+'</div>'+
-      '<div class="muted" style="margin-top:13px">A submission is not permission to publish. Obtain separate, explicit publication permission from the contributor or their parent/guardian before using the video publicly.</div>'+
+      '<div class="question" style="margin-top:12px">'+esc(s.publication_consent_text||"No publication-consent wording was stored for this submission.")+'</div>'+
+      '<div class="muted" style="margin-top:13px">Check the recorded consent and confirm that the contributor and everyone identifiable in the video are covered before any public use. For contributors under 18, verify the parent or legal guardian gave permission.</div>'+
       '<div class="actions">'+
         '<button class="btn" data-action="reviewed">Mark reviewed</button>'+
         '<button class="btn primary" data-action="approved">Approve for follow-up</button>'+
