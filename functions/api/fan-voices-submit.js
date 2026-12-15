@@ -112,7 +112,7 @@ async function getWeeklyQuestion(env) {
 async function sendNotification(env, details) {
   if (!env.RESEND_API_KEY) return false;
 
-  const from = String(env.RESEND_FROM_EMAIL || "WF Pundit <support@wfpundit.uk>").trim();
+  const from = String(env.RESEND_NO_REPLY_FROM_EMAIL || "WF Pundit Notifications <no-reply@wfpundit.uk>").trim();
   const reviewUrl = "https://www.wfpundit.uk/fan-voices-review?submission=" + encodeURIComponent(details.id);
   const html = `
     <div style="margin:0;background:#f2f5f9;padding:28px 12px;font-family:Arial,sans-serif;color:#16263b">
@@ -189,6 +189,7 @@ async function sendContributorAcknowledgement(env, details) {
     headers: { "Authorization": "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" },
     body: JSON.stringify({
       from,
+      replyTo: SUPPORT_EMAIL,
       to: [details.contactEmail],
       subject: "Your Fan Voices video has been received | " + details.referenceCode,
       html,
