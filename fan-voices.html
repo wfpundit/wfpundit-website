@@ -165,7 +165,6 @@ footer{border-top:1px solid #263b54;padding:23px 0 30px;color:#8fa0b5;font-size:
     button.textContent = "Uploading securely…";
     try {
       const data = new FormData(form);
-      data.delete("displayConsent");
       const response = await fetch("/api/fan-voices-submit", {
         method: "POST",
         body: data,
