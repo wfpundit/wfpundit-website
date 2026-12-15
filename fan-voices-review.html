@@ -194,7 +194,7 @@
     function wrap(text,maxWidth,font){
       ctx.font=font;const words=String(text||"").split(/\s+/);const lines=[];let line="";
       words.forEach(word=>{const trial=line?line+" "+word:word;if(ctx.measureText(trial).width>maxWidth&&line){lines.push(line);line=word;}else line=trial;});
-      if(line)lines.push(line);return lines.slice(0,3);
+      if(line)lines.push(line);return lines.slice(0,2);
     }
     function drawFrame(){
       if(!ctx)return;
