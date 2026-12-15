@@ -1,6 +1,7 @@
 import { validOrigin } from "./_auth.js";
 
 const SUPPORT_EMAIL = "support@wfpundit.uk";
+const PUBLICATION_CONSENT_TEXT = "I (or, if the contributor is under 18, I as their parent or legal guardian) give WF Pundit permission to publish this video on its website and official social media channels if selected. I understand it may be edited for length, captions or presentation without changing its meaning, and that submission does not guarantee publication.";
 const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
 const ALLOWED_TYPES = new Map([
   ["video/mp4", "mp4"],
@@ -56,6 +57,16 @@ async function ensureTable(env) {
   `).run();
   await env.DB.prepare("CREATE INDEX IF NOT EXISTS fan_voice_submissions_created_idx ON fan_voice_submissions(created_at DESC)").run();
   await env.DB.prepare("CREATE INDEX IF NOT EXISTS fan_voice_submissions_status_idx ON fan_voice_submissions(status)").run();
+  for (const statement of [
+    "ALTER TABLE fan_voice_submissions ADD COLUMN publication_consent_confirmed INTEGER NOT NULL DEFAULT 0",
+    "ALTER TABLE fan_voice_submissions ADD COLUMN publication_consent_text TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE fan_voice_submissions ADD COLUMN publication_consent_at TEXT"
+  ]) {
+    try { await env.DB.prepare(statement).run(); }
+    catch (error) {
+      if (!String(error?.message || error).toLowerCase().includes("duplicate column name")) throw error;
+    }
+  }
 }
 
 async function sendNotification(env, details) {
@@ -148,14 +159,15 @@ export async function onRequestPost({ request, env }) {
     const contactEmail = cleanText(form.get("email"), 254).toLowerCase();
     const question = cleanText(form.get("question"), 240) ||
       "If you could change one thing about women's football, what would it be and why?";
+    const publicationConsentConfirmed = form.get("publicationConsentConfirmed") === "yes";
     const permissionConfirmed = form.get("permissionConfirmed") === "yes";
     const adultSubmitterConfirmed = form.get("adultSubmitterConfirmed") === "yes";
     const file = form.get("video");
 
-    if (!permissionConfirmed || !adultSubmitterConfirmed) {
+    if (!publicationConsentConfirmed || !permissionConfirmed || !adultSubmitterConfirmed) {
       return json({
         success: false,
-        error: "Please confirm the permissions and adult-submission statement before sending a video."
+        error: "Please agree to publication permission, confirm everyone identifiable in the video has agreed, and complete the age/guardian confirmation before sending."
       }, 400);
     }
 
@@ -213,11 +225,13 @@ export async function onRequestPost({ request, env }) {
         INSERT INTO fan_voice_submissions (
           id, display_name, country, contact_email, question, object_key,
           file_name, mime_type, file_size, status, permission_confirmed,
-          adult_submitter_confirmed, notification_status, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', 1, 1, 'pending', ?, ?)
+          adult_submitter_confirmed, publication_consent_confirmed,
+          publication_consent_text, publication_consent_at,
+          notification_status, created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', 1, 1, 1, ?, ?, 'pending', ?, ?)
       `).bind(
         id, displayName, country, contactEmail, question, objectKey,
-        originalName, file.type, file.size, now, now
+        originalName, file.type, file.size, PUBLICATION_CONSENT_TEXT, now, now, now
       ).run();
     } catch (error) {
       await env.FAN_VOICES_BUCKET.delete(objectKey).catch(() => {});
@@ -227,7 +241,8 @@ export async function onRequestPost({ request, env }) {
     let notificationSent = false;
     try {
       notificationSent = await sendNotification(env, {
-        id, displayName, country, contactEmail, question, fileName: originalName
+        id, displayName, country, contactEmail, question, fileName: originalName,
+        publicationConsentConfirmed: true, publicationConsentAt: now
       });
     } catch (error) {
       console.error("WF Pundit Fan Voices email exception:", error);
