@@ -202,7 +202,7 @@ footer{border-top:1px solid #263b54;padding:23px 0 30px;color:#8fa0b5;font-size:
         <input class="field-control" id="whatsapp" type="tel" maxlength="24" autocomplete="tel" inputmode="tel" placeholder="Choose country, then enter your number" aria-describedby="whatsappValidation">
         <input type="hidden" id="whatsappE164" name="whatsapp">
         <p class="contact-validation neutral" id="whatsappValidation" aria-live="polite"></p>
-        <p class="hint" id="whatsappHint">Choose your country from the flag/code list, then enter your mobile number without the country code. The correct international code is added automatically. If the country selector cannot load, enter the complete international number including + and country code (for example +2348012345678). Only share a number you control.</p>
+        <p class="hint" id="whatsappHint">Choose a country using the flag and dialling code, then enter your mobile number without the country code. For example, select 🇬🇧 United Kingdom (+44). If the selector is unavailable, enter the full number with + and country code, such as +447700900123. Only share a number you control.</p>
       </div>
       <div class="contact-preview" id="contactPreview" aria-live="polite">
         <div class="contact-preview-title">Your contact details · private to our editors</div>
@@ -248,6 +248,7 @@ footer{border-top:1px solid #263b54;padding:23px 0 30px;color:#8fa0b5;font-size:
 </div></main>
 
 <footer><div class="wrap foot"><div><strong style="color:#fff;letter-spacing:1px">WF PUNDIT</strong><div>Women's football. Every story matters.</div></div><div><a href="/">Home</a> · <a href="/about">About</a> · <a href="/privacy-policy">Privacy</a> · <a href="/terms-of-service">Terms</a> · <a href="mailto:support@wfpundit.uk">Support</a></div><div>© <span id="year"></span> WF Pundit</div></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/intlTelInput.min.js"></script>
 <script>
 (() => {
   const form = document.getElementById("fanVoiceForm");
@@ -331,13 +332,13 @@ footer{border-top:1px solid #263b54;padding:23px 0 30px;color:#8fa0b5;font-size:
     }
     if(!whatsappIti){
       // Keep this optional contact field usable when the phone-number library/CDN is unavailable.
-      // In fallback mode contributors enter the complete international number, e.g. +2348012345678.
+      // In fallback mode contributors enter the complete international number, e.g. +447700900123.
       const compact=value.replace(/[\s().-]/g,"");
       const international=compact.startsWith("00")?"+"+compact.slice(2):compact;
       const valid=/^\+[1-9]\d{7,14}$/.test(international);
       whatsappE164.value=valid?international:"";
       setContactValidation(whatsappInput, "whatsappValidation", valid ? "valid" : "invalid",
-        valid ? "International number format looks good. The country code is included; WhatsApp account ownership is not verified." : "Enter the full international number including + and country code, for example +2348012345678. A country code by itself is not a complete number.");
+        valid ? "International number format looks good. The country code is included; WhatsApp account ownership is not verified." : "Enter the full international number including + and country code, for example +447700900123. A country code by itself is not a complete number.");
       return valid;
     }
     const valid=whatsappIti.isValidNumber();
