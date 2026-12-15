@@ -1,4 +1,4 @@
-import { adminAuthorised } from "../_auth.js";
+import { adminAuthorised, validOrigin } from "../_auth.js";
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -139,6 +139,7 @@ export async function onRequestGet({ request, env }) {
 
 export async function onRequestPost({ request, env }) {
   if (!(await adminAuthorised(request, env))) return json({ success: false, error: "Unauthorised" }, 401);
+  if (!validOrigin(request)) return json({ success: false, error: "This request must come from the WF Pundit review page." }, 403);
   if (!env.DB || !env.FAN_VOICES_BUCKET) return json({ success: false, error: "Fan Voices storage is not configured." }, 503);
   try {
     await ensureTable(env);
