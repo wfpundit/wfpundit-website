@@ -83,7 +83,7 @@ body.fv-authorised #fvAuthGate{display:none}
 (() => {
   const list=document.getElementById("submissionList"), detail=document.getElementById("detail"), count=document.getElementById("count"), errorBox=document.getElementById("errorBox"), storageUsed=document.getElementById("storageUsed"), storageFiles=document.getElementById("storageFiles"), storageNote=document.getElementById("storageNote");
   const searchInput=document.getElementById("searchSubmissions"), statusSelect=document.getElementById("statusFilter");
-  let submissions=[], selectedId="";
+  let submissions=[], selectedId="", storageErrorMessage="";
   const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   const date=value=>{try{return new Intl.DateTimeFormat(undefined,{dateStyle:"medium",timeStyle:"short"}).format(new Date(value));}catch{return value||"";}};
   const size=value=>{const n=Number(value||0);if(n>=1024*1024*1024)return (n/1024/1024/1024).toFixed(2)+" GB";if(n>=1024*1024)return (n/1024/1024).toFixed(1)+" MB";return (n/1024).toFixed(0)+" KB";};
@@ -110,6 +110,7 @@ body.fv-authorised #fvAuthGate{display:none}
         throw new Error(data.error||"Could not load the private submissions inbox.");
       }
       submissions=Array.isArray(data.submissions)?data.submissions:[];
+      storageErrorMessage=String(data.storageError||"");
       document.body.classList.add('fv-authorised');
       if(data.storage){storageUsed.textContent=size(data.storage.total_bytes);storageFiles.textContent=Number(data.storage.object_count||0).toLocaleString();storageNote.textContent="Live total for the private Fan Voices bucket · refreshed "+new Intl.DateTimeFormat(undefined,{timeStyle:"short"}).format(new Date())+". The 100 MB limit applies to each video, not the whole bucket.";}else{storageUsed.textContent="Unavailable";storageFiles.textContent="—";storageNote.textContent=data.storageError||"Storage totals are unavailable.";if(data.storageError){errorBox.textContent=data.storageError;errorBox.classList.remove("hidden");}}
       count.textContent=submissions.length+" shown";
@@ -147,7 +148,7 @@ body.fv-authorised #fvAuthGate{display:none}
       '<div class="eyebrow">SUBMISSION · '+esc(s.status||"new")+'</div>'+
       '<h2 style="margin:6px 0 0;font-size:24px">'+esc(s.display_name||"Fan submission")+'</h2>'+
       '<div class="reference">REFERENCE · '+esc(reference(s))+'</div>'+
-      '<video id="studioSource" controls playsinline preload="metadata" src="/api/admin/fan-voices?id='+encodeURIComponent(s.id)+'"></video>'+
+      (storageErrorMessage&&/R2 binding.*missing/i.test(storageErrorMessage)?'<div class="error">This submission is listed securely, but its video cannot be opened until the private FAN_VOICES_BUCKET R2 binding is restored.</div>':'<video id="studioSource" controls playsinline preload="metadata" src="/api/admin/fan-voices?id='+encodeURIComponent(s.id)+'"></video>')+
       '<div class="meta">'+
         '<div><small>Country</small><strong>'+esc(s.country||"Not provided")+'</strong></div>'+
         '<div><small>Contact email</small><strong>'+(s.contact_email?'<a href="mailto:'+esc(s.contact_email)+'">'+esc(s.contact_email)+'</a>':"Not provided")+'</strong></div>'+
