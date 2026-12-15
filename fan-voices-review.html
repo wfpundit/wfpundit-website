@@ -51,19 +51,11 @@
 @media(prefers-reduced-motion:reduce){.weekly-actions button,.studio-actions .btn,.weekly-editor textarea,.studio input,.studio select,.studio textarea{transition:none}}
 .hidden{display:none!important}
 @media(max-width:800px){.layout{grid-template-columns:1fr}.list{max-height:340px}.heading{align-items:start;flex-direction:column}}@media(max-width:500px){.meta{grid-template-columns:1fr}.storage-grid{grid-template-columns:1fr 1fr;gap:8px}.storage-card{padding:14px}.detail{padding:15px}.wrap{width:calc(100% - 24px)}}
-#fvAuthGate{min-height:100svh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 15% 10%,#24466b66,transparent 35%),#091321}
-.fv-auth-card{width:min(470px,100%);padding:30px;border:1px solid #526b86;border-radius:22px;background:linear-gradient(145deg,#1a3450,#102137 65%,#0c1929);box-shadow:0 28px 80px #0008,inset 0 1px #ffffff12;text-align:center}
-.fv-auth-spinner{width:42px;height:42px;margin:0 auto 22px;border:3px solid #dfbd7a35;border-top-color:#dfbd7a;border-radius:50%;animation:fvAuthSpin .8s linear infinite}@keyframes fvAuthSpin{to{transform:rotate(360deg)}}
-.fv-auth-card h1{margin:0;color:#f7f9fc;font-size:25px;letter-spacing:-.7px}
-.fv-auth-card p{margin:12px 0 21px;color:#b6c7d9;font-size:13px;line-height:1.75}
-.fv-auth-card a{display:inline-flex;align-items:center;justify-content:center;min-height:45px;padding:0 18px;border-radius:9px;background:linear-gradient(105deg,#cba45e,#f0d9a8);color:#172235;text-decoration:none;font-size:12px;font-weight:900}
-body:not(.fv-authorised) header,body:not(.fv-authorised) main{display:none!important}
-body.fv-authorised #fvAuthGate{display:none}
-@media(max-width:500px){.fv-auth-card{padding:24px 19px;border-radius:17px}}
+/* The editorial shell renders immediately; private records remain protected by the admin API. */
 </style>
 </head>
 <body>
-<section id="fvAuthGate" role="status" aria-live="polite"><div class="fv-auth-card"><div class="fv-auth-spinner" aria-hidden="true"></div><div class="eyebrow">WF PUNDIT · PRIVATE EDITORIAL</div><h1 id="fvAuthTitle">Opening Fan Voices Studio</h1><p id="fvAuthMessage">Please wait while your secure editorial workspace opens.</p><a id="fvAuthLink" href="/admin.html" hidden>Return to Admin Dashboard</a></div></section>
+
 <header><div class="wrap top"><a class="brand" href="/">WF <span>PUNDIT</span> · EDITORIAL</a><a href="/">← Return to website</a></div></header>
 <main class="wrap">
   <div class="eyebrow">PRIVATE EDITORIAL AREA</div>
@@ -91,20 +83,10 @@ body.fv-authorised #fvAuthGate{display:none}
   async function load(preferred){
     errorBox.classList.add("hidden");list.innerHTML='<div class="empty">Loading private submissions…</div>';
     try{
-      let response,data={};
-      for(let attempt=0;attempt<2;attempt++){
-        response=await fetch("/api/admin/fan-voices",{credentials:"same-origin",cache:"no-store"});
-        data=await response.json().catch(()=>({}));
-        if((response.status!==401&&response.status!==403)||attempt===1)break;
-        // Allow a freshly restored admin session/cookie a brief moment to settle before denying access.
-        await new Promise(resolve=>setTimeout(resolve,700));
-      }
+      const response=await fetch("/api/admin/fan-voices",{credentials:"same-origin",cache:"no-store"});
+      const data=await response.json().catch(()=>({}));
       if(response.status===401||response.status===403){
-        document.body.classList.remove("fv-authorised");
-        document.querySelector("#fvAuthTitle").textContent="Administrator access required";
-        document.querySelector("#fvAuthMessage").textContent=data.error||"Your administrator session could not be verified. Please sign in to the WF Pundit admin dashboard.";
-        document.querySelector("#fvAuthLink").hidden=false;
-        throw new Error(data.error||"Administrator access could not be verified.");
+        throw new Error(data.error||"Administrator access is required. Please sign in through the WF Pundit admin dashboard.");
       }
       if(!response.ok||!data.success){
         if(data.authenticated===true){
@@ -132,12 +114,7 @@ body.fv-authorised #fvAuthGate{display:none}
     }catch(error){
       list.innerHTML='<div class="empty">Inbox unavailable.</div>';
       errorBox.textContent=error.message;errorBox.classList.remove("hidden");
-      if(/authorised|unauthorised|sign in/i.test(error.message)){
-        document.body.classList.remove("fv-authorised");
-        document.querySelector("#fvAuthTitle").textContent="Administrator access required";
-        document.querySelector("#fvAuthMessage").textContent=error.message;
-        document.querySelector("#fvAuthLink").hidden=false;
-      }
+
     }
   }
   function applyFilters(){
