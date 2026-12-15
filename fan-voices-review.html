@@ -53,24 +53,11 @@
 @media(max-width:800px){.layout{grid-template-columns:1fr}.list{max-height:340px}.heading{align-items:start;flex-direction:column}}@media(max-width:500px){.meta{grid-template-columns:1fr}.storage-grid{grid-template-columns:1fr 1fr;gap:8px}.storage-card{padding:14px}.detail{padding:15px}.wrap{width:calc(100% - 24px)}}
 /* The editorial shell renders immediately; private records remain protected by the admin API. */
 
-/* Masthead copied from the About page; only its navigation links are omitted. */
-header{position:sticky;top:0;z-index:30;padding:0;background:rgba(8,18,32,.94);backdrop-filter:blur(18px);border-bottom:1px solid #ffffff18}
-.nav.wrap{width:min(1240px,calc(100% - 48px));min-height:72px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:22px}
-.brand{display:flex;align-items:center;gap:9px;font-size:24px;font-weight:950;letter-spacing:-1.2px;white-space:nowrap;color:var(--text)}
-.brand span:first-child{color:inherit}
-.verified{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#1689ff;color:#fff;font-size:11px;font-weight:900}
-.nav-tools{display:flex;align-items:center;gap:10px}
-.home-return,.theme-toggle{border:1px solid #54708e;background:#14263c;color:#eef6ff;border-radius:999px;min-height:39px;padding:0 13px;font-size:10px;font-weight:900;letter-spacing:.04em}
-.theme-toggle{display:flex;align-items:center;gap:8px;cursor:pointer}
-.home-return{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:39px;padding:0 13px;border-radius:999px;background:linear-gradient(135deg,#e3bd79,#c79a50);border-color:#e3bd79;color:#15243a;font-size:10px;font-weight:950;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;transition:transform .2s,box-shadow .2s}
-.home-return:hover{transform:translateY(-2px);box-shadow:0 8px 18px #0004}
-.theme-icon{font-size:15px}
-body.light-mode header{background:rgba(247,249,252,.94);border-bottom-color:#d5dfeb}
-body.light-mode .brand{color:#17283d}
-body.light-mode .home-return{background:#c99b52;color:#18283c;border-color:#b68843}
-body.light-mode .theme-toggle{background:#fff;color:#263e58;border-color:#bdcddd}
-@media(max-width:700px){.nav.wrap{min-height:63px}.brand{font-size:21px}.nav-tools{margin-left:auto}.theme-toggle{min-height:36px;padding:0 10px}.theme-toggle .theme-text{display:none}}
-@media(max-width:390px){.home-return{padding:0 11px}.brand{font-size:20px}.nav-tools{gap:7px}}
+/* Header styles below are copied from About page; navigation and menu are intentionally omitted. */
+header{position:sticky;top:0;z-index:30;background:rgba(8,18,32,.94);backdrop-filter:blur(18px);border-bottom:1px solid #ffffff18}.nav.wrap{width:min(1240px,calc(100% - 48px));margin:auto;min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:22px}.brand{display:flex;align-items:center;gap:9px;font-size:24px;font-weight:950;letter-spacing:-1.2px;white-space:nowrap}.verified{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#1689ff;color:#fff;font-size:11px;font-weight:900}.nav-tools{display:flex;align-items:center;gap:10px}.home-return,.theme-toggle,.theme-toggle{display:flex;align-items:center;gap:8px}.home-return{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:39px;padding:0 13px;border-radius:999px;background:linear-gradient(135deg,#e3bd79,#c79a50);border-color:#e3bd79;color:#15243a;font-size:10px;font-weight:950;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;transition:transform .2s,box-shadow .2s}.home-return:hover{transform:translateY(-2px);box-shadow:0 8px 18px #0004}.theme-icon{font-size:15px}.menu{display:none;border-radius:8px;font-size:20px;padding:0 12px}
+
+@media(max-width:700px){.nav.wrap{width:min(1240px,calc(100% - 34px));min-height:63px}.brand{font-size:21px}.nav-tools{margin-left:auto}.theme-toggle{min-height:36px;padding:0 10px}.theme-toggle .theme-text{display:none}}
+@media(max-width:390px){.nav-tools{gap:7px}.home-return{padding:0 11px}.brand{font-size:20px}}
 </style>
 </head>
 <body>
@@ -456,29 +443,11 @@ body.light-mode .theme-toggle{background:#fff;color:#263e58;border-color:#bdcddd
 })();
 </script>
 <script>
-(()=> {
-  const toggle=document.getElementById('themeToggle');
-  const icon=document.getElementById('themeIcon');
-  const label=document.getElementById('themeLabel');
-  if(!toggle||!icon||!label)return;
-  function applyTheme(theme){
-    const light=theme==='light';
-    document.body.classList.toggle('light-mode',light);
-    icon.textContent=light?'☾':'☀';
-    label.textContent=light?'Dark mode':'Light mode';
-    toggle.setAttribute('aria-pressed',String(light));
-    toggle.setAttribute('aria-label',light?'Switch to dark mode':'Switch to light mode');
-    const meta=document.querySelector('meta[name="theme-color"]');
-    if(meta)meta.content=light?'#f1f4f8':'#0b1220';
-  }
-  let savedTheme='dark';
-  try{savedTheme=localStorage.getItem('wf-theme')||'dark';}catch(e){}
-  applyTheme(savedTheme);
-  toggle.addEventListener('click',()=>{
-    const next=document.body.classList.contains('light-mode')?'dark':'light';
-    try{localStorage.setItem('wf-theme',next);}catch(e){}
-    applyTheme(next);
-  });
+(()=>{
+  const themeToggle=document.getElementById('themeToggle'),themeIcon=document.getElementById('themeIcon'),themeLabel=document.getElementById('themeLabel');
+function applyTheme(theme){const light=theme==='light';document.body.classList.toggle('light-mode',light);themeIcon.textContent=light?'☾':'☀';themeLabel.textContent=light?'Dark mode':'Light mode';themeToggle.setAttribute('aria-pressed',String(light));themeToggle.setAttribute('aria-label',light?'Switch to dark mode':'Switch to light mode');document.querySelector('meta[name="theme-color"]').content=light?'#f1f4f8':'#0b1220';}
+let savedTheme='dark';try{savedTheme=localStorage.getItem('wf-theme')||'dark';}catch(e){}applyTheme(savedTheme);
+themeToggle.addEventListener('click',()=>{const next=document.body.classList.contains('light-mode')?'dark':'light';try{localStorage.setItem('wf-theme',next);}catch(e){}applyTheme(next);});
 })();
 </script>
 </body></html>
