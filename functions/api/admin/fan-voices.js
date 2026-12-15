@@ -25,7 +25,6 @@ async function ensureTable(env) {
       file_size INTEGER NOT NULL DEFAULT 0,
       status TEXT NOT NULL DEFAULT 'new',
       permission_confirmed INTEGER NOT NULL DEFAULT 0,
-      display_consent_confirmed INTEGER NOT NULL DEFAULT 0,
       adult_submitter_confirmed INTEGER NOT NULL DEFAULT 0,
       notification_status TEXT NOT NULL DEFAULT 'pending',
       created_at TEXT NOT NULL,
