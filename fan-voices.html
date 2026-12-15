@@ -93,6 +93,15 @@ footer{border-top:1px solid #263b54;padding:23px 0 30px;color:#8fa0b5;font-size:
 .file-meta{margin-top:15px}
 @media(max-width:600px){.upload-box{min-height:205px;padding:24px 14px}.contact-preview{grid-template-columns:1fr}.contact-preview-title,.contact-preview-note{grid-column:auto}}
 
+
+.contact-validation{display:block;min-height:17px;margin:5px 1px 0;font-size:10px;line-height:1.5}
+.contact-validation:empty{display:none}
+.contact-validation.valid{color:#80e2b3}
+.contact-validation.invalid{color:#ffaaaa}
+.contact-validation.neutral{color:#9aacc1}
+.field-control[aria-invalid="true"]{border-color:#d77b82;box-shadow:0 0 0 3px #d77b8218}
+.contact-preview-item strong.valid{color:#80e2b3}
+.contact-preview-item strong.invalid{color:#ffaaaa}
 </style>
 </head>
 <body>
@@ -174,12 +183,14 @@ footer{border-top:1px solid #263b54;padding:23px 0 30px;color:#8fa0b5;font-size:
       </div>
       <div class="field-wrap">
         <label class="field" for="email">Email address <span style="color:#93a5ba;font-weight:500">(optional)</span></label>
-        <input class="field-control" id="email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="name@example.com">
+        <input class="field-control" id="email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="name@example.com" aria-describedby="emailValidation">
+        <p class="contact-validation neutral" id="emailValidation" aria-live="polite"></p>
         <p class="hint">Optional. Used only for editorial contact and your submission receipt. It is never shown with a published video.</p>
       </div>
       <div class="field-wrap">
         <label class="field" for="whatsapp">WhatsApp number <span style="color:#93a5ba;font-weight:500">(optional)</span></label>
-        <input class="field-control" id="whatsapp" name="whatsapp" type="tel" maxlength="24" autocomplete="tel" inputmode="tel" placeholder="e.g. +44 7700 900123">
+        <input class="field-control" id="whatsapp" name="whatsapp" type="tel" maxlength="24" autocomplete="tel" inputmode="tel" placeholder="e.g. +44 7700 900123" aria-describedby="whatsappValidation">
+        <p class="contact-validation neutral" id="whatsappValidation" aria-live="polite"></p>
         <p class="hint">Include your country code if you would like the editorial team to contact you on WhatsApp. Do not enter someone else's number without permission.</p>
       </div>
       <div class="contact-preview" id="contactPreview" aria-live="polite">
@@ -268,21 +279,51 @@ footer{border-top:1px solid #263b54;padding:23px 0 30px;color:#8fa0b5;font-size:
 
   const emailInput = document.getElementById("email");
   const whatsappInput = document.getElementById("whatsapp");
+  function setContactValidation(input, messageId, state, text) {
+    const node = document.getElementById(messageId);
+    node.textContent = text;
+    node.className = "contact-validation " + state;
+    input.setAttribute("aria-invalid", state === "invalid" ? "true" : "false");
+  }
+  function validateEmail() {
+    const value = emailInput.value.trim();
+    if (!value) {
+      setContactValidation(emailInput, "emailValidation", "neutral", "Optional — leave blank if you prefer WhatsApp contact.");
+      return true;
+    }
+    const valid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value) && value.length <= 254;
+    setContactValidation(emailInput, "emailValidation", valid ? "valid" : "invalid",
+      valid ? "Email format looks valid. We cannot confirm the mailbox exists until an email is delivered." : "This email address doesn't look valid. Check the spelling, or leave it blank.");
+    return valid;
+  }
+  function validateWhatsapp() {
+    const value = whatsappInput.value.trim();
+    if (!value) {
+      setContactValidation(whatsappInput, "whatsappValidation", "neutral", "Optional — leave blank if you prefer email contact.");
+      return true;
+    }
+    const digits = value.replace(/\D/g, "");
+    const valid = /^[+\d\s().-]+$/.test(value) && digits.length >= 7 && digits.length <= 15 && !/^0+$/.test(digits);
+    setContactValidation(whatsappInput, "whatsappValidation", valid ? "valid" : "invalid",
+      valid ? "Number format looks valid. We cannot confirm this number has WhatsApp until a message is delivered." : "Enter a valid phone number with country code (7–15 digits), or leave it blank.");
+    return valid;
+  }
   function updateContactPreview() {
-    const email = emailInput.value.trim();
-    const whatsapp = whatsappInput.value.trim();
-    const emailPreview = document.getElementById("emailPreview");
-    const whatsappPreview = document.getElementById("whatsappPreview");
+    const email = emailInput.value.trim(), whatsapp = whatsappInput.value.trim();
+    const emailPreview = document.getElementById("emailPreview"), whatsappPreview = document.getElementById("whatsappPreview");
     emailPreview.textContent = email || "Not provided";
     whatsappPreview.textContent = whatsapp || "Not provided";
-    emailPreview.classList.toggle("empty", !email);
-    whatsappPreview.classList.toggle("empty", !whatsapp);
+    emailPreview.classList.toggle("empty", !email); whatsappPreview.classList.toggle("empty", !whatsapp);
+    emailPreview.classList.toggle("valid", !!email && validateEmail());
+    emailPreview.classList.toggle("invalid", !!email && !validateEmail());
+    whatsappPreview.classList.toggle("valid", !!whatsapp && validateWhatsapp());
+    whatsappPreview.classList.toggle("invalid", !!whatsapp && !validateWhatsapp());
   }
-  emailInput.addEventListener("input", updateContactPreview);
-  whatsappInput.addEventListener("input", updateContactPreview);
-  emailInput.addEventListener("blur", updateContactPreview);
-  whatsappInput.addEventListener("blur", updateContactPreview);
-  updateContactPreview();
+  emailInput.addEventListener("input", () => { validateEmail(); updateContactPreview(); });
+  whatsappInput.addEventListener("input", () => { validateWhatsapp(); updateContactPreview(); });
+  emailInput.addEventListener("blur", () => { validateEmail(); updateContactPreview(); });
+  whatsappInput.addEventListener("blur", () => { validateWhatsapp(); updateContactPreview(); });
+  validateEmail(); validateWhatsapp(); updateContactPreview();
 
   function showMessage(text, kind) {
     message.textContent = text;
@@ -451,6 +492,10 @@ footer{border-top:1px solid #263b54;padding:23px 0 30px;color:#8fa0b5;font-size:
     }
     if (!allowedTypes.includes(fileType)) {
       return rejectSelectedFile("This file type is not supported. Choose an MP4, MOV or WebM video.");
+    }
+    if (!validateEmail() || !validateWhatsapp()) {
+      showMessage("Please correct the contact detail marked above, or leave that optional field blank.", "error");
+      return;
     }
     if (!form.reportValidity()) return;
 
