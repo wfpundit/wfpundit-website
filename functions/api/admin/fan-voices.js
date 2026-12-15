@@ -40,7 +40,11 @@ async function ensureTable(env) {
     ["publication_consent_confirmed", "ALTER TABLE fan_voice_submissions ADD COLUMN publication_consent_confirmed INTEGER NOT NULL DEFAULT 0"],
     ["publication_consent_text", "ALTER TABLE fan_voice_submissions ADD COLUMN publication_consent_text TEXT NOT NULL DEFAULT ''"],
     ["publication_consent_at", "ALTER TABLE fan_voice_submissions ADD COLUMN publication_consent_at TEXT"],
-    ["contributor_ack_status", "ALTER TABLE fan_voice_submissions ADD COLUMN contributor_ack_status TEXT NOT NULL DEFAULT 'not_requested'"]
+    ["contributor_ack_status", "ALTER TABLE fan_voice_submissions ADD COLUMN contributor_ack_status TEXT NOT NULL DEFAULT 'not_requested'"],
+    ["edited_object_key", "ALTER TABLE fan_voice_submissions ADD COLUMN edited_object_key TEXT"],
+    ["edited_file_name", "ALTER TABLE fan_voice_submissions ADD COLUMN edited_file_name TEXT"],
+    ["edited_mime_type", "ALTER TABLE fan_voice_submissions ADD COLUMN edited_mime_type TEXT"],
+    ["edited_file_size", "ALTER TABLE fan_voice_submissions ADD COLUMN edited_file_size INTEGER NOT NULL DEFAULT 0"]
   ]) {
     if (!existingColumns.has(name)) {
       try { await env.DB.prepare(statement).run(); }
@@ -49,6 +53,17 @@ async function ensureTable(env) {
       }
     }
   }
+  await env.DB.prepare(`
+    CREATE TABLE IF NOT EXISTS fan_voice_settings (
+      setting_key TEXT PRIMARY KEY,
+      setting_value TEXT NOT NULL DEFAULT '',
+      updated_at TEXT NOT NULL
+    )
+  `).run();
+  await env.DB.prepare(`
+    INSERT OR IGNORE INTO fan_voice_settings (setting_key, setting_value, updated_at)
+    VALUES ('weekly_question', ?, ?)
+  `).bind("If you could change one thing about women's football, what would it be and why?", new Date().toISOString()).run();
 }
 
 async function loadSubmission(env, id) {
@@ -100,6 +115,7 @@ export async function onRequestGet({ request, env }) {
     const result = await env.DB.prepare(`
       SELECT id, display_name, country, contact_email, question, file_name,
              mime_type, file_size, status, notification_status, created_at, reviewed_at,
+             edited_object_key, edited_file_name, edited_mime_type, edited_file_size,
              permission_confirmed, adult_submitter_confirmed, contributor_ack_status,
              publication_consent_confirmed, publication_consent_text, publication_consent_at
       FROM fan_voice_submissions
@@ -118,6 +134,59 @@ export async function onRequestGet({ request, env }) {
   } catch (error) {
     console.error("WF Pundit Fan Voices admin loading failed:", error);
     return json({ success: false, error: "Unable to load Fan Voices submissions." }, 500);
+  }
+}
+
+export async function onRequestPost({ request, env }) {
+  if (!(await adminAuthorised(request, env))) return json({ success: false, error: "Unauthorised" }, 401);
+  if (!env.DB || !env.FAN_VOICES_BUCKET) return json({ success: false, error: "Fan Voices storage is not configured." }, 503);
+  try {
+    await ensureTable(env);
+    const form = await request.formData();
+    const id = String(form.get("id") || "").trim();
+    const file = form.get("video");
+    if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ success: false, error: "Choose a valid submission." }, 400);
+    if (!file || typeof file.arrayBuffer !== "function") return json({ success: false, error: "Render the edited video before saving it." }, 400);
+    const mimeType = String(file.type || "").toLowerCase();
+    const extension = mimeType === "video/mp4" ? "mp4" : mimeType === "video/webm" ? "webm" : "";
+    if (!extension) return json({ success: false, error: "The editor must export an MP4 or WebM video." }, 400);
+    if (!Number.isSafeInteger(file.size) || file.size < 1 || file.size > 100_000_000) {
+      return json({ success: false, error: "The edited video must be under 100 MB. Reduce the export quality and try again." }, 413);
+    }
+    const submission = await loadSubmission(env, id);
+    if (!submission) return json({ success: false, error: "Submission not found." }, 404);
+
+    const objectKey = "fan-voices-edited/" + new Date().getUTCFullYear() + "/" + id + "-" + crypto.randomUUID() + "." + extension;
+    const fileName = "wfpundit-fan-voice-" + id.slice(0, 8) + "." + extension;
+    await env.FAN_VOICES_BUCKET.put(objectKey, await file.arrayBuffer(), {
+      httpMetadata: {
+        contentType: mimeType,
+        contentDisposition: "inline",
+        cacheControl: "private, no-store"
+      },
+      customMetadata: {
+        purpose: "WF Pundit Fan Voices edited publication copy",
+        submissionId: id,
+        source: "editorial-studio"
+      }
+    });
+    const previousEditedKey = submission.edited_object_key;
+    await env.DB.prepare(`
+      UPDATE fan_voice_submissions
+      SET edited_object_key = ?, edited_file_name = ?, edited_mime_type = ?,
+          edited_file_size = ?, status = CASE WHEN status = 'published' THEN 'approved' ELSE status END,
+          updated_at = ?
+      WHERE id = ?
+    `).bind(objectKey, fileName, mimeType, file.size, new Date().toISOString(), id).run();
+    if (previousEditedKey && previousEditedKey !== objectKey) {
+      await env.FAN_VOICES_BUCKET.delete(previousEditedKey).catch(error => {
+        console.error("Previous edited Fan Voices copy could not be removed:", error);
+      });
+    }
+    return json({ success: true, message: "The edited video has been saved privately. The original submission remains unchanged.", fileName });
+  } catch (error) {
+    console.error("WF Pundit Fan Voices edited video save failed:", error);
+    return json({ success: false, error: "Could not save the edited video. Please try again." }, 500);
   }
 }
 
@@ -145,6 +214,9 @@ export async function onRequestPatch({ request, env }) {
           !String(candidate.publication_consent_text || "").trim()) {
         return json({ success: false, error: "This video does not have all required recorded permissions. It cannot be published." }, 409);
       }
+      if (!candidate.edited_object_key) {
+        return json({ success: false, error: "Save a branded edited copy in Fan Voices Studio before publishing this video." }, 409);
+      }
     }
     const now = new Date().toISOString();
     const result = await env.DB.prepare(`
@@ -170,6 +242,7 @@ export async function onRequestDelete({ request, env }) {
     const submission = await loadSubmission(env, id);
     if (!submission) return json({ success: false, error: "Submission not found." }, 404);
     await env.FAN_VOICES_BUCKET.delete(submission.object_key);
+    if (submission.edited_object_key) await env.FAN_VOICES_BUCKET.delete(submission.edited_object_key);
     await env.DB.prepare("DELETE FROM fan_voice_submissions WHERE id = ?").bind(id).run();
     return json({ success: true, message: "Submission and stored video deleted." });
   } catch (error) {
