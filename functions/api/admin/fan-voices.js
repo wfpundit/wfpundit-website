@@ -39,7 +39,8 @@ async function ensureTable(env) {
   for (const [name, statement] of [
     ["publication_consent_confirmed", "ALTER TABLE fan_voice_submissions ADD COLUMN publication_consent_confirmed INTEGER NOT NULL DEFAULT 0"],
     ["publication_consent_text", "ALTER TABLE fan_voice_submissions ADD COLUMN publication_consent_text TEXT NOT NULL DEFAULT ''"],
-    ["publication_consent_at", "ALTER TABLE fan_voice_submissions ADD COLUMN publication_consent_at TEXT"]
+    ["publication_consent_at", "ALTER TABLE fan_voice_submissions ADD COLUMN publication_consent_at TEXT"],
+    ["contributor_ack_status", "ALTER TABLE fan_voice_submissions ADD COLUMN contributor_ack_status TEXT NOT NULL DEFAULT 'not_requested'"]
   ]) {
     if (!existingColumns.has(name)) {
       try { await env.DB.prepare(statement).run(); }
@@ -99,7 +100,7 @@ export async function onRequestGet({ request, env }) {
     const result = await env.DB.prepare(`
       SELECT id, display_name, country, contact_email, question, file_name,
              mime_type, file_size, status, notification_status, created_at, reviewed_at,
-             permission_confirmed, adult_submitter_confirmed,
+             permission_confirmed, adult_submitter_confirmed, contributor_ack_status,
              publication_consent_confirmed, publication_consent_text, publication_consent_at
       FROM fan_voice_submissions
       ORDER BY created_at DESC
@@ -127,8 +128,23 @@ export async function onRequestPatch({ request, env }) {
     const data = await request.json();
     const id = String(data.id || "").trim();
     const status = String(data.status || "").trim();
-    if (!/^[0-9a-f-]{36}$/i.test(id) || !["reviewed", "approved", "declined"].includes(status)) {
+    if (!/^[0-9a-f-]{36}$/i.test(id) || !["reviewed", "approved", "declined", "published"].includes(status)) {
       return json({ success: false, error: "Choose a valid submission and review status." }, 400);
+    }
+    if (status === "published") {
+      const confirmPermission = data.confirmPublicationPermission === true;
+      if (!confirmPermission) {
+        return json({ success: false, error: "Confirm that publication permission has been independently checked before publishing." }, 400);
+      }
+      const candidate = await loadSubmission(env, id);
+      if (!candidate) return json({ success: false, error: "Submission not found." }, 404);
+      if (Number(candidate.publication_consent_confirmed) !== 1 ||
+          Number(candidate.permission_confirmed) !== 1 ||
+          Number(candidate.adult_submitter_confirmed) !== 1 ||
+          !candidate.publication_consent_at ||
+          !String(candidate.publication_consent_text || "").trim()) {
+        return json({ success: false, error: "This video does not have all required recorded permissions. It cannot be published." }, 409);
+      }
     }
     const now = new Date().toISOString();
     const result = await env.DB.prepare(`
