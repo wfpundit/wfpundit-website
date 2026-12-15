@@ -125,7 +125,7 @@ async function sendNotification(env, details) {
     body: JSON.stringify({
       from,
       to: [SUPPORT_EMAIL],
-      subject: "New Fan Voices video submission | WF Pundit",
+      subject: "New Fan Voices video submission | " + (details.referenceCode || "WF Pundit"),
       html,
       text: [
         "A new Fan Voices video has arrived. It has not been published.",
