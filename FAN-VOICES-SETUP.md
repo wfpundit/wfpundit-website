@@ -13,7 +13,7 @@ Before enabling public submissions, an authorised adult managing WF Pundit shoul
 5. Confirm the existing `DB` D1 binding is available to Pages Functions.
 6. Confirm `RESEND_API_KEY` is set as a Pages secret and that the configured sender `support@wfpundit.uk` is verified in Resend. Optionally set `RESEND_FROM_EMAIL` to `WF Pundit <support@wfpundit.uk>`. The endpoint sends a notification to `support@wfpundit.uk`; it does not attach the large video file.
 
-The API creates required D1 tables and compatibility columns on first use as a fallback. Migrations `0009_fan_voice_submissions.sql`, `0010_fan_voice_ack_status.sql` and `0011_fan_voice_studio.sql` are included for environments that apply D1 migrations through the normal deployment workflow. The API also checks for required columns as a compatibility fallback.
+The API creates required D1 tables and compatibility columns on first use as a fallback. Migrations `0009_fan_voice_submissions.sql`, `0010_fan_voice_ack_status.sql` and `0011_fan_voice_studio.sql` and `0012_fan_voice_whatsapp_contact.sql` are included for environments that apply D1 migrations through the normal deployment workflow. The API also checks for required columns as a compatibility fallback.
 
 ## Routes
 
