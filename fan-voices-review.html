@@ -84,10 +84,12 @@
       '</div>'+
       '<div class="question">'+esc(s.question||"No question supplied")+'</div>'+
       '<div class="question" style="margin-top:12px">'+esc(s.publication_consent_text||"No publication-consent wording was stored for this submission.")+'</div>'+
-      '<div class="muted" style="margin-top:13px">Check the recorded consent and confirm that the contributor and everyone identifiable in the video are covered before any public use. For contributors under 18, verify the parent or legal guardian gave permission.</div>'+
+      '<div class="muted" style="margin-top:13px">Before public use, independently verify publication permission and agreement from everyone identifiable. For contributors under 18, verify parent or legal guardian permission. Only videos marked Published appear on the homepage.</div>'+
+      '<div class="retention-note">Privacy reminder: remove declined or unused videos when they are no longer needed. Contributors can request deletion at support@wfpundit.uk. Use Delete permanently to remove this video and its submission record.</div>'+
       '<div class="actions">'+
         '<button class="btn" data-action="reviewed">Mark reviewed</button>'+
         '<button class="btn primary" data-action="approved">Approve for follow-up</button>'+
+        (s.status==="published"?'<button class="btn" data-action="unpublish">Remove from homepage</button>':(Number(s.publication_consent_confirmed)===1&&Number(s.permission_confirmed)===1&&Number(s.adult_submitter_confirmed)===1&&s.publication_consent_at&&s.publication_consent_text?'<button class="btn primary" data-action="published">Publish on homepage</button>':''))+
         '<button class="btn danger" data-action="declined">Decline</button>'+
         '<button class="btn danger" data-action="delete">Delete permanently</button>'+
       '</div><div class="status" id="actionStatus"></div>';
@@ -97,10 +99,11 @@
     const s=submissions.find(item=>item.id===selectedId);if(!s)return;
     const status=document.getElementById("actionStatus");
     if(action==="delete"&&!confirm("Permanently delete this submission and its stored video? This cannot be undone."))return;
+    if(action==="published"&&!confirm("Publish this video on the public WF Pundit homepage? Confirm you have independently checked publication permission and permission from everyone identifiable. It will be publicly viewable."))return;
     const buttons=detail.querySelectorAll("button[data-action]");buttons.forEach(b=>b.disabled=true);
     try{
       const method=action==="delete"?"DELETE":"PATCH";
-      const response=await fetch("/api/admin/fan-voices",{method,credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(action==="delete"?{id:s.id}:{id:s.id,status:action})});
+      const response=await fetch("/api/admin/fan-voices",{method,credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(action==="delete"?{id:s.id}:{id:s.id,status:action==="unpublish"?"approved":action,confirmPublicationPermission:action==="published"})});
       const data=await response.json().catch(()=>({}));
       if(!response.ok||!data.success)throw new Error(data.error||"The action could not be completed.");
       if(action==="delete"){selectedId="";detail.innerHTML='<div class="empty">Submission deleted.</div>';await load();}
