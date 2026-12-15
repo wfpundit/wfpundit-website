@@ -91,8 +91,8 @@ footer{border-top:1px solid #263b54;padding:23px 0 30px;color:#8fa0b5;font-size:
       <p class="hero-copy">Women's football is shaped by the people who love it. Share your perspective in a short video and become part of the conversation with fans around the world.</p>
     </div>
     <aside class="hero-note">
-      <div class="number">FAN VOICES · WEEK 01</div>
-      <h2>If you could change one thing about women's football, what would it be and why?</h2>
+      <div class="number" id="weeklyQuestionLabel">FAN VOICES · THIS WEEK'S QUESTION</div>
+      <h2 id="weeklyQuestionText">If you could change one thing about women's football, what would it be and why?</h2>
       <p>Tell us what matters to you. Keep it genuine, respectful and no longer than two minutes.</p>
     </aside>
   </div>
@@ -160,7 +160,7 @@ footer{border-top:1px solid #263b54;padding:23px 0 30px;color:#8fa0b5;font-size:
         <p class="hint">Optional. We will use it for editorial contact and to send your submission reference receipt. It will not appear with a published video. You will still receive a reference number on screen if you leave this blank.</p>
       </div>
 
-      <input type="hidden" name="question" value="If you could change one thing about women's football, what would it be and why?">
+      <input type="hidden" id="weeklyQuestionInput" name="question" value="If you could change one thing about women's football, what would it be and why?">
       <div class="hp" aria-hidden="true"><label for="website">Leave this field empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
 
       <label class="consent"><input type="checkbox" name="publicationConsentConfirmed" value="yes" required><span><strong>Publication permission (required):</strong> I (or, if the contributor is under 18, I as their parent or legal guardian) give WF Pundit permission to publish this video on its website and official social media channels if selected. I understand it may be edited for length, captions or presentation without changing its meaning, and that submission does not guarantee publication.</span></label>
@@ -222,6 +222,20 @@ footer{border-top:1px solid #263b54;padding:23px 0 30px;color:#8fa0b5;font-size:
   let selectionVersion = 0;
   let uploading = false;
   document.getElementById("year").textContent = new Date().getFullYear();
+
+  async function loadWeeklyQuestion() {
+    try {
+      const response = await fetch("/api/fan-voices-question", { cache: "no-store", credentials: "same-origin" });
+      const data = await response.json();
+      if (!response.ok || !data.success || !data.question) return;
+      const question = String(data.question).slice(0, 240);
+      document.getElementById("weeklyQuestionText").textContent = question;
+      document.getElementById("weeklyQuestionInput").value = question;
+    } catch (error) {
+      console.warn("The default Fan Voices question will be used:", error);
+    }
+  }
+  loadWeeklyQuestion();
 
   function showMessage(text, kind) {
     message.textContent = text;
