@@ -55,7 +55,7 @@ export async function onRequestPut({ request, env }) {
   try {
     await ensureSettings(env);
     const data = await request.json();
-    const question = String(data.question || "").replace(/[\\u0000-\\u001f\\u007f]/g, " ").replace(/\\s+/g, " ").trim();
+    const question = String(data.question || "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim();
     if (question.length < 8 || question.length > 240) {
       return json({ success: false, error: "Your weekly question must be between 8 and 240 characters." }, 400);
     }
