@@ -54,9 +54,10 @@
 /* The editorial shell renders immediately; private records remain protected by the admin API. */
 
 /* Exact About page masthead treatment, retaining Home and theme controls only. */
-header{position:sticky;top:0;z-index:30;background:rgba(8,18,32,.94);backdrop-filter:blur(18px);border-bottom:1px solid #ffffff18}
-.nav{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:22px}
+header{position:sticky;top:0;z-index:30;padding:0;background:rgba(8,18,32,.94);backdrop-filter:blur(18px);border-bottom:1px solid #ffffff18}
+.nav.wrap{width:min(1240px,calc(100% - 48px));min-height:72px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:22px}
 .brand{display:flex;align-items:center;gap:9px;font-size:24px;font-weight:950;letter-spacing:-1.2px;white-space:nowrap;color:#f4f7fb}
+.brand span:first-child{color:inherit}
 .verified{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#1689ff;color:#fff;font-size:11px;font-weight:900}
 .nav-tools{display:flex;align-items:center;gap:10px}
 .home-return,.theme-toggle{border:1px solid #54708e;background:#14263c;color:#eef6ff;border-radius:999px;min-height:39px;padding:0 13px;font-size:10px;font-weight:900;letter-spacing:.04em}
