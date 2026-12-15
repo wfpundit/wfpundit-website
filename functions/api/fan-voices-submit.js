@@ -10,6 +10,17 @@ const ALLOWED_TYPES = new Map([
   ["video/webm", "webm"]
 ]);
 
+function isImageUpload(mimeType, fileName) {
+  return String(mimeType || "").toLowerCase().startsWith("image/") ||
+    /\\.(?:jpe?g|png|gif|webp|heic|avif|bmp|tiff?)$/i.test(String(fileName || ""));
+}
+
+function unsupportedFileMessage(mimeType, fileName) {
+  return isImageUpload(mimeType, fileName)
+    ? "This is an image, not a video. Photos such as JPEG and PNG cannot be submitted here. Please choose an MP4, MOV or WebM video."
+    : "Please upload an MP4, MOV or WebM video.";
+}
+
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -196,7 +207,7 @@ async function createChunkedUpload(request, env) {
   if (!Number.isSafeInteger(fileSize) || fileSize < 1 || fileSize > MAX_VIDEO_BYTES) {
     return json({ success: false, error: "Your video must be no larger than 100 MB." }, 413);
   }
-  if (!extension) return json({ success: false, error: "Please upload an MP4, MOV or WebM video." }, 400);
+  if (!extension) return json({ success: false, error: unsupportedFileMessage(mimeType, input.fileName) }, 400);
   if (!Number.isFinite(durationSeconds) || durationSeconds <= 0 || durationSeconds > 120) {
     return json({ success: false, error: "Please choose a video that is no longer than two minutes." }, 400);
   }
@@ -451,7 +462,7 @@ export async function onRequestPost({ request, env }) {
 
     const extension = ALLOWED_TYPES.get(String(file.type || "").toLowerCase());
     if (!extension) {
-      return json({ success: false, error: "Please upload an MP4, MOV or WebM video." }, 400);
+      return json({ success: false, error: unsupportedFileMessage(file.type, file.name) }, 400);
     }
     if (file.size < 1 || file.size > MAX_VIDEO_BYTES) {
       return json({ success: false, error: "Your video must be no larger than 100 MB." }, 413);
