@@ -46,17 +46,21 @@ h1{max-width:800px;margin:18px 0 16px;font-size:clamp(43px,7vw,76px);font-weight
 .inline-support-money{display:inline-grid;place-items:center;flex:none;width:30px;height:30px;border:1px solid #c99b4d;border-radius:50%;background:linear-gradient(145deg,#fff4d8,#f0d39a);color:#76501d;font-family:Inter,ui-sans-serif,system-ui,sans-serif;font-size:17px;font-weight:900;line-height:1;box-shadow:0 3px 9px #17385f20}
 .inline-panel>p{margin:0 0 18px;color:#536b88;font-size:12px;line-height:1.7}
 .inline-frame{width:100%;min-width:0;line-height:0}
-.inline-frame{width:100%;min-width:0}
-.support-compact-card{padding:24px;border:1px solid #d6e2ef;border-radius:16px;background:linear-gradient(145deg,#fff,#f2f7fc);box-shadow:0 14px 34px #17385f12;color:#17385f}
-.support-compact-card .support-note-mark{display:grid;place-items:center;width:32px;height:32px;margin-bottom:12px;border:1px solid #c99b4d;border-radius:50%;background:linear-gradient(145deg,#fff4d8,#f0d39a);color:#76501d;font-size:16px;font-weight:900}
-.support-compact-card h3{margin:0 0 8px;font-family:Georgia,"Times New Roman",serif;font-size:clamp(25px,3vw,31px);font-weight:600;line-height:1.12}
-.support-compact-card p{margin:0 0 16px;color:#536b88;font-size:12px;line-height:1.7}
-.support-checkout-button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 20px;border:1px solid #6fa9e7;border-radius:9px;background:linear-gradient(135deg,#438bd9,#2864a8);color:#fff;font-size:12px;font-weight:900;cursor:pointer;box-shadow:0 10px 22px #2667b63d;transition:transform .2s,box-shadow .2s}
-.support-checkout-button:hover{transform:translateY(-2px);box-shadow:0 14px 26px #2667b64d}
-.support-checkout-button:focus-visible{outline:3px solid #75aef0;outline-offset:4px}
-.support-checkout-button .money{display:inline-grid;place-items:center;width:25px;height:25px;border:1px solid #ffffff66;border-radius:50%;background:#ffffff24;font-family:Georgia,serif;font-size:16px}
-.support-checkout-hint{margin:10px 0 0!important;color:#7288a2!important;font-size:10px!important}
-@media(max-width:760px){.support-compact-card{padding:20px 17px;border-radius:14px}.support-checkout-button{width:100%}}
+/* Compact reader-support note, styled to match the About page card. */
+.support-note-wrap{width:100%;max-width:440px;min-width:0;justify-self:end}
+.support-note-card{display:flex;flex-direction:column;align-items:center;width:100%;margin:0;padding:22px 24px;border:1px solid #c8d9ed;border-radius:13px;background:radial-gradient(ellipse at 100% 0%,rgba(86,147,211,.12),transparent 42%),linear-gradient(155deg,#f9fbff 0%,#edf4fd 58%,#e3eefb 100%);color:#17385f;text-align:center;box-shadow:0 18px 42px rgba(0,0,0,.16),inset 0 1px 0 #fff}
+.support-note-mark{display:grid;place-items:center;width:31px;height:31px;margin:0 auto 10px;border:1px solid #c4d9f0;border-radius:50%;background:#e5f0fc;color:#3979c5;font-size:14px;box-shadow:0 0 0 5px rgba(70,127,194,.08)}
+.support-note-kicker{color:#4778b5;font-size:8px;font-weight:950;letter-spacing:.19em;text-transform:uppercase}
+.support-note-card h2{margin:7px 0 8px;color:#17385f;font-family:Georgia,"Times New Roman",serif;font-size:29px;font-weight:600;line-height:1.08;letter-spacing:-.04em}
+.support-note-copy{max-width:340px;margin:0 0 14px!important;color:#536b88!important;font-size:11px!important;line-height:1.65!important}
+.support-note-letter{width:100%;margin:0 0 13px;padding:13px 15px;border:1px solid #d7e4f2;border-radius:11px;background:rgba(255,255,255,.92);color:#536b88;text-align:left}
+.support-note-letter strong{display:block;margin-bottom:5px;color:#254c7b;font-family:Georgia,"Times New Roman",serif;font-size:15px}
+.support-note-letter p{margin:0!important;color:#536b88!important;font-size:11px!important;line-height:1.6!important}
+.support-note-card .wfp-support-button{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:min(100%,300px);min-height:47px;padding:0 18px;border:1px solid #2f70c5;border-radius:12px;background:linear-gradient(135deg,#4389df,#2867b6);color:#fff;font:900 10px/1.2 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;cursor:pointer;box-shadow:0 9px 20px rgba(38,103,182,.22)}
+.support-note-card .wfp-support-button-money{display:inline-grid;place-items:center;width:23px;height:23px;flex:none;border:1px solid rgba(255,255,255,.38);border-radius:50%;background:rgba(255,255,255,.16);font-family:Georgia,"Times New Roman",serif;font-size:15px;font-weight:700}
+.support-note-card .wfp-support-button-arrow{font-size:16px}
+.support-note-hint{margin:9px 0 0!important;color:#7288a2!important;font-size:9px!important;line-height:1.5!important}
+@media(max-width:760px){.support-note-wrap{max-width:440px;justify-self:center}.support-note-card{padding:20px 16px}.support-note-card h2{font-size:27px}}
 .security-note{margin:14px 0 0!important;color:#7288a2!important;font-size:10px!important}
 .back-link{display:inline-flex;align-items:center;gap:8px;margin-top:35px;color:var(--ice);font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
 footer{border-top:1px solid var(--line);background:#060e19}
@@ -130,31 +134,34 @@ body.light-mode .support-thanks p{color:#52677f}
 <p class="funding-transparency">Contributions support WF Pundit's overall development. They are not assigned to a specific item unless we state otherwise.</p>
 <a class="back-link" href="/about#support">← Back to our reader note and live goal</a>
 </section>
-<section class="inline-panel" id="support-checkout" aria-labelledby="inlineSupportTitle">
-<h2 id="inlineSupportTitle"><span class="inline-support-money" aria-hidden="true">$</span><span>Make a contribution</span></h2>
-<p>Choose an amount that feels right for you. Every contribution helps keep independent women's-football coverage growing.</p>
-<div class="support-compact-card">
-  <span class="support-note-mark" aria-hidden="true">♥</span>
-  <h3>A little love for the game.</h3>
-  <p>Your support helps WF Pundit keep reporting, sharing match stories and giving the women's game greater visibility worldwide.</p>
-  <button type="button" class="support-checkout-button"
-    data-myhappr-username="wfpundit"
-    data-color="#3B82F6"
-    data-button-color="#3B82F6"
-    data-text-color="#FFFFFF"
-    data-radius="12px"
-    data-text="Support WF Pundit"
-    data-title="Support WF Pundit"
-    data-theme="light"
-    data-card-bg="#FFFFFF"
-    data-card-text="#09090b">
-    <span class="money" aria-hidden="true">$</span>
-    <span>Support WF Pundit</span>
-    <span aria-hidden="true">↗</span>
-  </button>
-  <p class="support-checkout-hint">Choose your contribution in the secure MyHappr checkout that opens.</p>
-</div>
-<p class="security-note">Checkout is provided securely by MyHappr. WF Pundit does not collect or store payment details on this page.</p>
+<section class="support-note-wrap" id="support-checkout" aria-label="Support WF Pundit">
+  <div class="support-note-card">
+    <span class="support-note-mark" aria-hidden="true">♥</span>
+    <span class="support-note-kicker">A NOTE TO OUR READERS</span>
+    <h2>A little love for the game.</h2>
+    <p class="support-note-copy">Your support helps keep women's-football reporting free and give the game greater visibility worldwide.</p>
+    <div class="support-note-letter">
+      <strong>Dear women's football fans,</strong>
+      <p>Thank you for helping WF Pundit keep telling the stories that matter.</p>
+    </div>
+    <button type="button" class="wfp-support-button"
+      data-myhappr-username="wfpundit"
+      data-color="#3B82F6"
+      data-button-color="#3B82F6"
+      data-text-color="#FFFFFF"
+      data-radius="12px"
+      data-text="Support WF Pundit"
+      data-title="Support WF Pundit"
+      data-theme="light"
+      data-card-bg="#FFFFFF"
+      data-card-text="#09090b"
+      aria-describedby="supportMyHapprNote">
+      <span class="wfp-support-button-money" aria-hidden="true">$</span>
+      <span>Support WF Pundit</span>
+      <span class="wfp-support-button-arrow" aria-hidden="true">↗</span>
+    </button>
+    <p class="support-note-hint" id="supportMyHapprNote">Choose your contribution in the MyHappr checkout that opens.</p>
+  </div>
 </section>
 </div>
 <section class="support-thanks" aria-label="A note of thanks">
