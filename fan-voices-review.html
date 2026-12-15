@@ -195,11 +195,11 @@
       '<div class="studio-header"><div><h3>Fan Voices Studio</h3><p>Make a branded publication copy. Your original submission remains untouched and private.</p></div><span class="studio-tag">WF PUNDIT · EDIT SUITE</span></div>'+
       '<canvas id="studioCanvas" width="1280" height="720" aria-label="Branded video preview"></canvas>'+
       '<div class="studio-controls">'+
-        '<div class="studio-field wide"><label for="studioQuestion">Question displayed on the video</label><textarea id="studioQuestion" maxlength="180" rows="2">'+esc(prompt)+'</textarea><small>You can shorten or rewrite this overlay for the edited video. It will not change the fan\'s saved answer or weekly prompt.</small></div>'+
+        '<div class="studio-field wide"><label for="studioQuestion">The exact question this fan answered</label><textarea id="studioQuestion" maxlength="180" rows="2">'+esc(prompt)+'</textarea><small>Loaded from this submission\'s saved question. It stays tied to this video and is never replaced by a newer weekly prompt. You can shorten it for the on-screen layout.</small></div>'+
         '<div class="studio-field"><label>Trim clip · seconds</label><div class="studio-trim"><input id="studioStart" type="number" min="0" step="0.1" value="0" aria-label="Start time in seconds"><input id="studioEnd" type="number" min="0.1" step="0.1" value="120" aria-label="End time in seconds"></div><small>Keep the final edit at or below 2 minutes.</small></div>'+
         '<div class="studio-field"><label for="studioFormat">Video framing</label><select id="studioFormat"><option value="landscape">Landscape · 16:9</option><option value="portrait">Portrait · 9:16</option><option value="square">Square · 1:1</option><option value="original">Original aspect ratio</option></select></div>'+
         '<div class="studio-field"><label for="studioStyle">Question design</label><select id="studioStyle"><option value="lower">Premium lower-third</option><option value="cinematic">Cinematic title panel</option><option value="minimal">Clean editorial</option></select></div>'+
-        '<div class="studio-field"><label for="studioLogo">Add your logo image (optional)</label><input id="studioLogo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><small>Without an uploaded image, the WF Pundit wordmark is applied automatically.</small></div>'+
+        '<div class="studio-field"><label for="studioLogo">WF Pundit branding · automatic</label><input id="studioLogo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><small>The WF Pundit wordmark and blue verification mark are applied automatically. Upload a transparent logo only to override the default for this edit.</small></div>'+
         '<div class="studio-field"><label>Audio</label><label class="studio-check"><input id="studioAudio" type="checkbox" checked> Keep the original audio</label><small>Uncheck to create a silent branded video.</small></div>'+
       '</div>'+
       '<div class="studio-actions"><button class="btn" id="studioPlay" type="button">▶ Preview branded layout</button><button class="btn primary" id="studioRender" type="button">Render edited video</button><button class="btn primary" id="studioSave" type="button" disabled>Save edited copy privately</button></div>'+
@@ -256,12 +256,32 @@
         ctx.fillStyle="rgba(5,14,25,.72)";roundRect(pad-12,pad-10,w+24,h+20,14*scale);ctx.fill();
         ctx.drawImage(logoImage,pad,pad,w,h);
       } else {
-        ctx.fillStyle="rgba(5,14,25,.82)";roundRect(pad-11,pad-9,Math.min(width*.34,310*scale),58*scale,13*scale);ctx.fill();
-        ctx.fillStyle="#e5c17e";ctx.font="900 "+(27*scale)+"px Arial";ctx.fillText("WF",pad,pad+29*scale);
-        const wfWidth=ctx.measureText("WF").width;
-        ctx.fillStyle="#f7f9fc";ctx.font="900 "+(24*scale)+"px Arial";ctx.fillText("PUNDIT",pad+wfWidth+9*scale,pad+29*scale);
-        ctx.fillStyle="#1689ff";ctx.beginPath();ctx.arc(pad+wfWidth+113*scale,pad+21*scale,6*scale,0,Math.PI*2);ctx.fill();
-        ctx.fillStyle="#fff";ctx.font="900 "+(8*scale)+"px Arial";ctx.textAlign="center";ctx.fillText("✓",pad+wfWidth+113*scale,pad+24*scale);ctx.textAlign="left";
+        // WF Pundit's familiar wordmark and blue verification mark are built in,
+        // so every selected submission opens with branded editorial framing.
+        const brandText="wf_pundit";
+        ctx.font="900 "+(29*scale)+"px Arial";
+        const brandWidth=ctx.measureText(brandText).width;
+        const badgeRadius=9*scale;
+        const badgeX=pad+brandWidth+18*scale;
+        ctx.fillStyle="rgba(5,14,25,.86)";
+        roundRect(pad-12,pad-10,brandWidth+badgeRadius*2+43*scale,56*scale,13*scale);
+        ctx.fill();
+        ctx.fillStyle="#f7f9fc";
+        ctx.font="900 "+(29*scale)+"px Arial";
+        ctx.fillText(brandText,pad,pad+29*scale);
+        ctx.fillStyle="#1689ff";
+        ctx.beginPath();
+        ctx.arc(badgeX,pad+20*scale,badgeRadius,0,Math.PI*2);
+        ctx.fill();
+        ctx.strokeStyle="#fff";
+        ctx.lineWidth=2.5*scale;
+        ctx.lineCap="round";
+        ctx.lineJoin="round";
+        ctx.beginPath();
+        ctx.moveTo(badgeX-4*scale,pad+20*scale);
+        ctx.lineTo(badgeX-1*scale,pad+23*scale);
+        ctx.lineTo(badgeX+5*scale,pad+16*scale);
+        ctx.stroke();
       }
       const content=String(question.value||s.question||"A fan perspective on women's football").trim();
       const lines=wrap(content,width*.78,(style.value==="cinematic"?"700 ":"800 ")+(style.value==="minimal"?34:42)*scale+"px Arial");
