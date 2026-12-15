@@ -30,6 +30,7 @@
   const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   const date=value=>{try{return new Intl.DateTimeFormat(undefined,{dateStyle:"medium",timeStyle:"short"}).format(new Date(value));}catch{return value||"";}};
   const size=value=>{const n=Number(value||0);if(n>=1024*1024*1024)return (n/1024/1024/1024).toFixed(2)+" GB";if(n>=1024*1024)return (n/1024/1024).toFixed(1)+" MB";return (n/1024).toFixed(0)+" KB";};
+  const reference=s=>"WFV-"+new Date(s.created_at).getUTCFullYear()+"-"+String(s.id||"").replace(/-/g,"").slice(0,8).toUpperCase();
   async function load(preferred){
     errorBox.classList.add("hidden");list.innerHTML='<div class="empty">Loading private submissions…</div>';
     try{
@@ -66,13 +67,15 @@
     detail.innerHTML=
       '<div class="eyebrow">SUBMISSION · '+esc(s.status||"new")+'</div>'+
       '<h2 style="margin:6px 0 0;font-size:24px">'+esc(s.display_name||"Fan submission")+'</h2>'+
+      '<div class="reference">REFERENCE · '+esc(reference(s))+'</div>'+
       '<video controls playsinline preload="metadata" src="/api/admin/fan-voices?id='+encodeURIComponent(s.id)+'"></video>'+
       '<div class="meta">'+
         '<div><small>Country</small><strong>'+esc(s.country||"Not provided")+'</strong></div>'+
         '<div><small>Contact email</small><strong>'+(s.contact_email?'<a href="mailto:'+esc(s.contact_email)+'">'+esc(s.contact_email)+'</a>':"Not provided")+'</strong></div>'+
         '<div><small>File</small><strong>'+esc(s.file_name)+' · '+size(s.file_size)+'</strong></div>'+
         '<div><small>Submitted</small><strong>'+esc(date(s.created_at))+'</strong></div>'+
-        '<div><small>Email alert</small><strong>'+esc(s.notification_status||"unknown")+'</strong></div>'+
+        '<div><small>Editorial email alert</small><strong>'+esc(s.notification_status||"unknown")+'</strong></div>'+
+        '<div><small>Contributor receipt email</small><strong>'+esc(s.contributor_ack_status||"not recorded")+'</strong></div>'+
         '<div><small>Publication consent</small><strong>'+(Number(s.publication_consent_confirmed)===1?'Confirmed':'Not recorded')+'</strong></div>'+
         '<div><small>Consent recorded</small><strong>'+esc(s.publication_consent_at?date(s.publication_consent_at):"Not recorded")+'</strong></div>'+
         '<div><small>Other people agreed</small><strong>'+(Number(s.permission_confirmed)===1?'Confirmed':'Not recorded')+'</strong></div>'+
