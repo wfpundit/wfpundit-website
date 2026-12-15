@@ -3439,42 +3439,53 @@ const leagueSubcategories = [
   "Liga MX Femenil",
   "WE League",
   "Damallsvenskan",
-  "Toppserien"
+  "Toppserien",
+  "Scottish Women's Premier League",
+  "Eredivisie Vrouwen",
+  "Nigeria Women's Football League (NWFL)",
+  "Other women's league"
 ];
 
 const internationalSubcategories = [
   "FIFA Women's World Cup",
+  "FIFA U-20 Women's World Cup",
+  "FIFA U-17 Women's World Cup",
   "UEFA Women's Euros",
   "Women's Africa Cup of Nations (WAFCON)",
   "Olympic Women's Football",
   "AFC Women's Asian Cup",
   "Copa América Femenina",
-  "UEFA Women's Nations League"
+  "UEFA Women's Nations League",
+  "CONCACAF W Championship",
+  "Other international competition"
+];
+
+const clubCompetitionSubcategories = [
+  "UEFA Women's Champions League",
+  "CAF Women's Champions League",
+  "Other women's club competition"
+];
+
+const allCompetitionSubcategories = [
+  ...new Set([
+    ...leagueSubcategories,
+    ...clubCompetitionSubcategories,
+    ...internationalSubcategories,
+    "Multiple leagues / competitions"
+  ])
 ];
 
 const subcategories = {
-  "Latest News": [
-    ...new Set([
-      ...leagueSubcategories,
-      "UEFA Women's Champions League",
-      ...internationalSubcategories,
-      "Multiple leagues / unspecified"
-    ])
-  ],
+  "Latest News": allCompetitionSubcategories,
   "Women's Leagues": leagueSubcategories,
-  "International Football": internationalSubcategories,
-  "Women's Champions League (UWCL)": ["UEFA Women's Champions League"],
-  "Transfers": [...leagueSubcategories, "Multiple leagues / unspecified"],
-  "Match Reports & Analysis": [
+  "Transfers": [
     ...leagueSubcategories,
-    "UEFA Women's Champions League",
-    ...internationalSubcategories
+    "Multiple leagues / unspecified"
   ],
-  "Interviews & Features": [
-    ...leagueSubcategories,
-    "UEFA Women's Champions League",
-    ...internationalSubcategories
-  ]
+  "Women's Champions League (UWCL)": ["UEFA Women's Champions League"],
+  "International Football": internationalSubcategories,
+  "Interviews & Features": allCompetitionSubcategories,
+  "Match Reports & Analysis": allCompetitionSubcategories
 };
 
 function updateSubcategories(selected = "") {
