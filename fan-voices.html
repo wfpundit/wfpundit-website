@@ -29,6 +29,29 @@ footer{border-top:1px solid #263b54;padding:23px 0 30px;color:#8fa0b5;font-size:
 @media(max-width:850px){.hero-grid{grid-template-columns:1fr}.hero-note{max-width:none}.layout{grid-template-columns:1fr}.side{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.wrap{width:min(var(--max),calc(100% - 26px))}.nav{height:62px}.navlinks{gap:12px;font-size:9px}.navlinks a:nth-child(2){display:none}.brand{font-size:20px}.hero{padding:38px 0 24px}.hero h1{font-size:clamp(41px,13vw,60px)}.hero-copy{font-size:14px}.side{grid-template-columns:1fr}.form-card{padding:19px}.upload-box{padding:18px}.foot{display:grid}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+.submission-methods{margin:0 0 27px;padding:18px;border:1px solid #344d69;border-radius:14px;background:linear-gradient(140deg,#172e48,#0c1929 78%);box-shadow:0 12px 30px #0002}
+.methods-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+.methods-heading span{color:var(--gold2);font-size:9px;font-weight:950;letter-spacing:.16em}
+.methods-heading small{color:#9fb0c4;font-size:10px}
+.method-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.method-card{display:flex;align-items:center;gap:12px;min-width:0;padding:14px;border:1px solid #405875;border-radius:11px;background:#0b192a;transition:transform .18s,border-color .18s,background .18s}
+.method-card:hover,.method-card:focus-visible{transform:translateY(-2px);border-color:var(--gold);background:#14263c;outline:none}
+.method-icon{display:grid;place-items:center;flex:none;width:39px;height:39px;border-radius:11px;background:#dfbd7a1a;color:var(--gold2);font-size:19px}
+.method-whatsapp .method-icon{background:#1e9d6930;color:#70e5ac}
+.method-copy{display:grid;min-width:0;gap:3px}
+.method-copy strong{font-size:12px;color:#fff}
+.method-copy small{font-size:10px;line-height:1.5;color:#aebdd0;overflow-wrap:anywhere}
+.method-arrow{margin-left:auto;color:var(--gold2);font-size:17px}
+.method-note{margin:12px 0 0;color:#aebdd0;font-size:10px;line-height:1.65}
+.upload-box{position:relative}
+.upload-progress{display:none;margin-top:15px;padding:12px;border:1px solid #37516c;border-radius:10px;background:#0b1929}
+.upload-progress.visible{display:block}
+.progress-top{display:flex;justify-content:space-between;gap:12px;color:#dce8f6;font-size:11px;font-weight:800}
+.progress-track{height:7px;margin-top:9px;border-radius:99px;background:#263d57;overflow:hidden}
+.progress-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#8bb8e5,#e1bd7b);transition:width .2s}
+@media(max-width:600px){.submission-methods{padding:14px}.method-grid{grid-template-columns:1fr}.methods-heading{align-items:flex-start;flex-direction:column;gap:3px}.method-card{padding:12px}}
+
 </style>
 </head>
 <body>
@@ -47,7 +70,7 @@ footer{border-top:1px solid #263b54;padding:23px 0 30px;color:#8fa0b5;font-size:
     <aside class="hero-note">
       <div class="number">FAN VOICES · WEEK 01</div>
       <h2>If you could change one thing about women's football, what would it be and why?</h2>
-      <p>Tell us what matters to you. Keep it genuine, respectful and under 60 seconds.</p>
+      <p>Tell us what matters to you. Keep it genuine, respectful and no longer than two minutes.</p>
     </aside>
   </div>
 </div></section>
@@ -56,18 +79,35 @@ footer{border-top:1px solid #263b54;padding:23px 0 30px;color:#8fa0b5;font-size:
   <section class="card form-card" aria-labelledby="formTitle">
     <div class="section-kicker">Submit your video</div>
     <h2 id="formTitle">Have your say.</h2>
-    <p class="intro">Choose your video, add a little context and send it to our editorial team. It takes just a few steps.</p>
+    <p class="intro">Choose your video, add a little context and send it securely to our editorial team. It takes just a few steps.</p>
+
+    <div class="submission-methods" aria-label="Ways to send your Fan Voices video">
+      <div class="methods-heading"><span>ALTERNATIVE SUBMISSION ROUTES</span><small>Prefer to message us?</small></div>
+      <div class="method-grid">
+        <a class="method-card method-email" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=support%40wfpundit.uk&amp;su=Fan%20Voices%20permission%20-%20WF%20Pundit&amp;body=Hello%20WF%20Pundit%2C%0A%0AI%20(or%2C%20if%20the%20contributor%20is%20under%2018%2C%20I%20as%20their%20parent%20or%20legal%20guardian)%20give%20WF%20Pundit%20permission%20to%20publish%20this%20video%20on%20its%20website%20and%20official%20social%20media%20channels%20if%20selected.%20I%20understand%20it%20may%20be%20edited%20for%20length%2C%20captions%20or%20presentation%20without%20changing%20its%20meaning%2C%20and%20that%20submission%20does%20not%20guarantee%20publication.%0A%0APlease%20acknowledge%20this%20permission%20before%20I%20send%20the%20video." target="_blank" rel="noopener">
+          <span class="method-icon" aria-hidden="true">✉</span>
+          <span class="method-copy"><strong>Send by Gmail</strong><small>Open a ready-to-send permission email to support@wfpundit.uk</small></span>
+          <span class="method-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="method-card method-whatsapp" href="/about">
+          <span class="method-icon" aria-hidden="true">◉</span>
+          <span class="method-copy"><strong>Send by WhatsApp</strong><small>Open WF Pundit's About page for contact details</small></span>
+          <span class="method-arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="method-note">For Gmail or WhatsApp, send the written permission statement first. Wait for our team to acknowledge it, then send your video as a separate message. The online upload form below records your permission as part of the submission.</p>
+    </div>
     <form id="fanVoiceForm" enctype="multipart/form-data" novalidate>
       <div class="field-wrap">
         <label class="field" for="video">Your video</label>
         <label class="upload-box" for="video">
           <span class="upload-icon" aria-hidden="true">↑</span>
           <strong>Tap to choose your video</strong>
-          <span>MP4, MOV or WebM · Maximum 50 MB · Aim for 30–60 seconds</span>
+          <span>MP4, MOV or WebM · Up to 100 MB · Maximum 2 minutes</span>
           <input id="video" name="video" type="file" accept="video/mp4,video/quicktime,video/webm" required>
           <div class="file-meta" id="fileMeta" aria-live="polite"></div>
         </label>
-        <p class="hint">For the clearest result, record in a quiet place with good lighting. Please avoid background music you don't have permission to use.</p>
+        <p class="hint">Maximum length: 2 minutes. Maximum file size: 100 MB. Record in a quiet place with good lighting, and only include music or footage you have permission to use.</p>
       </div>
 
       <div class="field-wrap">
@@ -92,6 +132,10 @@ footer{border-top:1px solid #263b54;padding:23px 0 30px;color:#8fa0b5;font-size:
       <label class="consent"><input type="checkbox" name="adultSubmitterConfirmed" value="yes" required><span><strong>Age and guardian confirmation:</strong> I am 18 or older, or I am the parent/legal guardian submitting and giving permission on behalf of a contributor under 18.</span></label>
 
       <button class="submit" id="submitButton" type="submit">Send to WF Pundit <span aria-hidden="true">→</span></button>
+      <div class="upload-progress" id="uploadProgress" aria-live="polite">
+        <div class="progress-top"><span id="progressLabel">Preparing secure upload…</span><span id="progressPercent">0%</span></div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
       <div class="message" id="formMessage" role="status" aria-live="polite"></div>
     </form>
   </section>
@@ -101,7 +145,7 @@ footer{border-top:1px solid #263b54;padding:23px 0 30px;color:#8fa0b5;font-size:
       <div class="section-kicker">How it works</div>
       <h3>Three simple steps.</h3>
       <div class="steps">
-        <div class="step"><span class="step-num">1</span><div><strong>Record your take</strong><small>Share one clear opinion in a short 30–60-second video.</small></div></div>
+        <div class="step"><span class="step-num">1</span><div><strong>Record your take</strong><small>Share one clear opinion in a video of up to two minutes.</small></div></div>
         <div class="step"><span class="step-num">2</span><div><strong>Send it securely</strong><small>Upload your video through this form. We'll keep it in a private editorial inbox.</small></div></div>
         <div class="step"><span class="step-num">3</span><div><strong>Our team reviews it</strong><small>We may contact you about publication. Nothing goes live automatically.</small></div></div>
       </div>
@@ -110,13 +154,13 @@ footer{border-top:1px solid #263b54;padding:23px 0 30px;color:#8fa0b5;font-size:
       <div class="section-kicker">A few ground rules</div>
       <h3>Keep it respectful.</h3>
       <p>Share your own view, avoid abusive language and don't include private information, contact details or footage you do not have permission to share.</p>
-      <div class="whatsapp"><strong>Sending by email or WhatsApp?</strong>Before sending the video, first message WF Pundit with your name and the publication-permission statement above. Wait for our team to acknowledge your written consent, then send the video. For email, contact <a class="privacy-link" href="mailto:support@wfpundit.uk">support@wfpundit.uk</a>. You can find our WhatsApp contact on the <a class="privacy-link" href="/about">About page</a>.</div>
-      <p style="margin-top:14px">Read our <a class="privacy-link" href="/privacy-policy">Privacy Policy</a> for how submissions are handled. Questions? <a class="privacy-link" href="mailto:support@wfpundit.uk">Contact support</a>.</p>
+      <div class="whatsapp"><strong>Sending by email or WhatsApp?</strong>Send your publication-permission statement first and wait for our team to acknowledge it. Only then send the video in a separate message. The Gmail and WhatsApp contact routes are shown above.</div>
+      <p style="margin-top:14px">Read our <a class="privacy-link" href="/privacy-policy">Privacy Policy</a> and <a class="privacy-link" href="/terms-of-service">Terms of Service</a> before submitting. Questions? <a class="privacy-link" href="mailto:support@wfpundit.uk">Contact support</a>.</p>
     </section>
   </aside>
 </div></main>
 
-<footer><div class="wrap foot"><div><strong style="color:#fff;letter-spacing:1px">WF PUNDIT</strong><div>Women's football. Every story matters.</div></div><div><a href="/">Home</a> · <a href="/about">About</a> · <a href="/privacy-policy">Privacy</a> · <a href="mailto:support@wfpundit.uk">Support</a></div><div>© <span id="year"></span> WF Pundit</div></div></footer>
+<footer><div class="wrap foot"><div><strong style="color:#fff;letter-spacing:1px">WF PUNDIT</strong><div>Women's football. Every story matters.</div></div><div><a href="/">Home</a> · <a href="/about">About</a> · <a href="/privacy-policy">Privacy</a> · <a href="/terms-of-service">Terms</a> · <a href="mailto:support@wfpundit.uk">Support</a></div><div>© <span id="year"></span> WF Pundit</div></div></footer>
 <script>
 (() => {
   const form = document.getElementById("fanVoiceForm");
@@ -124,7 +168,13 @@ footer{border-top:1px solid #263b54;padding:23px 0 30px;color:#8fa0b5;font-size:
   const fileMeta = document.getElementById("fileMeta");
   const button = document.getElementById("submitButton");
   const message = document.getElementById("formMessage");
-  const maxBytes = 50 * 1024 * 1024;
+  const progress = document.getElementById("uploadProgress");
+  const progressLabel = document.getElementById("progressLabel");
+  const progressPercent = document.getElementById("progressPercent");
+  const progressFill = document.getElementById("progressFill");
+  const maxBytes = 100_000_000;
+  const maxDurationSeconds = 120;
+  const partSize = 8 * 1024 * 1024;
   document.getElementById("year").textContent = new Date().getFullYear();
 
   function showMessage(text, kind) {
@@ -132,53 +182,175 @@ footer{border-top:1px solid #263b54;padding:23px 0 30px;color:#8fa0b5;font-size:
     message.className = "message visible " + kind;
   }
 
-  fileInput.addEventListener("change", () => {
+  function setProgress(percent, label) {
+    const value = Math.max(0, Math.min(100, Math.round(percent)));
+    progress.classList.add("visible");
+    progressLabel.textContent = label;
+    progressPercent.textContent = value + "%";
+    progressFill.style.width = value + "%";
+  }
+
+  function readVideoDuration(file) {
+    return new Promise((resolve, reject) => {
+      const video = document.createElement("video");
+      const objectUrl = URL.createObjectURL(file);
+      let finished = false;
+      const timeout = window.setTimeout(() => finish(new Error("We couldn't read this video's length. Please try an MP4 video.")), 15000);
+      function finish(error, duration) {
+        if (finished) return;
+        finished = true;
+        window.clearTimeout(timeout);
+        video.removeAttribute("src");
+        URL.revokeObjectURL(objectUrl);
+        error ? reject(error) : resolve(duration);
+      }
+      video.preload = "metadata";
+      video.muted = true;
+      video.playsInline = true;
+      video.onloadedmetadata = () => {
+        const duration = Number(video.duration);
+        if (!Number.isFinite(duration) || duration <= 0) {
+          finish(new Error("We couldn't read this video's length. Please try an MP4 video."));
+        } else if (duration > maxDurationSeconds + 0.05) {
+          finish(new Error("Your video is longer than two minutes. Please trim it and try again."));
+        } else {
+          finish(null, duration);
+        }
+      };
+      video.onerror = () => finish(new Error("We couldn't read this video's length. Please try an MP4 video."));
+      video.src = objectUrl;
+    });
+  }
+
+  async function readJsonResponse(response) {
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.success) {
+      throw new Error(result.error || "The upload could not be completed. Please try again.");
+    }
+    return result;
+  }
+
+  fileInput.addEventListener("change", async () => {
     const file = fileInput.files && fileInput.files[0];
+    message.className = "message";
     if (!file) {
       fileMeta.textContent = "";
       fileMeta.classList.remove("visible");
       return;
     }
     const size = (file.size / (1024 * 1024)).toFixed(1);
-    fileMeta.textContent = file.name + " · " + size + " MB";
+    fileMeta.textContent = file.name + " · " + size + " MB · checking length…";
     fileMeta.classList.add("visible");
     if (file.size > maxBytes) {
-      showMessage("That video is larger than 50 MB. Please choose a smaller file.", "error");
-    } else {
-      message.className = "message";
+      showMessage("That video is larger than 100 MB. Please choose a smaller file.", "error");
+      return;
+    }
+    if (!file.type || !["video/mp4", "video/quicktime", "video/webm"].includes(file.type)) {
+      showMessage("Please upload an MP4, MOV or WebM video.", "error");
+      return;
+    }
+    try {
+      const duration = await readVideoDuration(file);
+      const mins = Math.floor(duration / 60);
+      const secs = Math.round(duration % 60).toString().padStart(2, "0");
+      fileMeta.textContent = file.name + " · " + size + " MB · " + mins + ":" + secs;
+    } catch (error) {
+      showMessage(error.message, "error");
     }
   });
 
   form.addEventListener("submit", async event => {
     event.preventDefault();
     message.className = "message";
+    progress.classList.remove("visible");
     const file = fileInput.files && fileInput.files[0];
-
     if (!file) return showMessage("Please choose your video first.", "error");
-    if (file.size > maxBytes) return showMessage("Your video must be smaller than 50 MB.", "error");
-    if (!file.type || !["video/mp4","video/quicktime","video/webm"].includes(file.type)) {
+    if (file.size > maxBytes) return showMessage("Your video must be no larger than 100 MB.", "error");
+    if (!file.type || !["video/mp4", "video/quicktime", "video/webm"].includes(file.type)) {
       return showMessage("Please upload an MP4, MOV or WebM video.", "error");
     }
     if (!form.reportValidity()) return;
 
+    let uploadSession = null;
     button.disabled = true;
-    button.textContent = "Uploading securely…";
+    button.textContent = "Checking video…";
     try {
-      const data = new FormData(form);
-      const response = await fetch("/api/fan-voices-submit", {
+      const durationSeconds = await readVideoDuration(file);
+      const initPayload = {
+        displayName: form.elements.displayName.value,
+        country: form.elements.country.value,
+        email: form.elements.email.value,
+        question: form.elements.question.value,
+        website: form.elements.website.value,
+        fileName: file.name,
+        fileType: file.type,
+        fileSize: file.size,
+        durationSeconds,
+        publicationConsentConfirmed: form.elements.publicationConsentConfirmed.checked,
+        permissionConfirmed: form.elements.permissionConfirmed.checked,
+        adultSubmitterConfirmed: form.elements.adultSubmitterConfirmed.checked
+      };
+
+      button.textContent = "Preparing secure upload…";
+      setProgress(0, "Preparing private upload");
+      const initResponse = await fetch("/api/fan-voices-submit?action=init", {
         method: "POST",
-        body: data,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(initPayload),
         credentials: "same-origin"
       });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok || !result.success) {
-        throw new Error(result.error || "Your video could not be uploaded. Please try again.");
+      uploadSession = await readJsonResponse(initResponse);
+
+      for (let partNumber = 1; partNumber <= uploadSession.partCount; partNumber++) {
+        const start = (partNumber - 1) * partSize;
+        const end = Math.min(file.size, start + partSize);
+        const chunk = await file.slice(start, end).arrayBuffer();
+        const partResponse = await fetch(
+          "/api/fan-voices-submit?action=part&id=" + encodeURIComponent(uploadSession.submissionId),
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/octet-stream",
+              "X-Upload-Token": uploadSession.uploadToken,
+              "X-Part-Number": String(partNumber)
+            },
+            body: chunk,
+            credentials: "same-origin"
+          }
+        );
+        await readJsonResponse(partResponse);
+        setProgress((partNumber / uploadSession.partCount) * 94, "Uploading video · part " + partNumber + " of " + uploadSession.partCount);
       }
+
+      button.textContent = "Securing your submission…";
+      const completeResponse = await fetch(
+        "/api/fan-voices-submit?action=complete&id=" + encodeURIComponent(uploadSession.submissionId),
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Upload-Token": uploadSession.uploadToken
+          },
+          body: "{}",
+          credentials: "same-origin"
+        }
+      );
+      const result = await readJsonResponse(completeResponse);
+      uploadSession = null;
+      setProgress(100, "Upload complete");
       showMessage(result.message || "Your video has been securely received. Thank you!", result.notificationSent === false ? "warning" : "success");
       form.reset();
       fileMeta.textContent = "";
       fileMeta.classList.remove("visible");
     } catch (error) {
+      if (uploadSession && uploadSession.submissionId && uploadSession.uploadToken) {
+        fetch("/api/fan-voices-submit?action=abort&id=" + encodeURIComponent(uploadSession.submissionId), {
+          method: "POST",
+          headers: { "X-Upload-Token": uploadSession.uploadToken },
+          credentials: "same-origin"
+        }).catch(() => {});
+      }
+      progress.classList.remove("visible");
       showMessage(error.message || "Upload failed. Please try again.", "error");
     } finally {
       button.disabled = false;
