@@ -102,6 +102,29 @@ footer{border-top:1px solid #263b54;padding:23px 0 30px;color:#8fa0b5;font-size:
 .field-control[aria-invalid="true"]{border-color:#d77b82;box-shadow:0 0 0 3px #d77b8218}
 .contact-preview-item strong.valid{color:#80e2b3}
 .contact-preview-item strong.invalid{color:#ffaaaa}
+
+.whatsapp-field-wrap{margin-top:5px}
+.whatsapp-field-card{position:relative;isolation:isolate;overflow:hidden;padding:19px;border:1px solid #49627e;border-radius:16px;background:radial-gradient(ellipse at 100% 0%,#2dbb7920,transparent 42%),linear-gradient(145deg,#142b43 0%,#102237 58%,#0b1929 100%);box-shadow:inset 0 1px #ffffff0b,0 13px 30px #0003}
+.whatsapp-field-card:before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#39c987,#a6edc8 48%,#dfbd7a)}
+.whatsapp-card-top{display:flex;align-items:center;gap:12px;margin:0 0 19px}
+.whatsapp-card-mark{display:grid;place-items:center;flex:none;width:43px;height:43px;border:1px solid #39c98766;border-radius:13px;background:linear-gradient(145deg,#27b87935,#27b8790d);color:#83e8b5}
+.whatsapp-card-mark svg{width:22px;height:22px}
+.whatsapp-card-heading{display:grid;gap:3px;min-width:0}
+.whatsapp-card-heading strong{color:#f7fbff;font-size:14px;line-height:1.25;letter-spacing:-.01em}
+.whatsapp-card-heading small{color:#aebfd1;font-size:10px;line-height:1.5}
+.whatsapp-optional{flex:none;margin-left:auto;padding:6px 9px;border:1px solid #5d7891;border-radius:99px;background:#ffffff08;color:#c4d2e1;font-size:8px;font-weight:950;letter-spacing:.13em}
+.whatsapp-field-card>label.field{margin-bottom:9px;color:#e9f2fa;font-size:12px}
+.whatsapp-field-card .iti{margin:0}
+.whatsapp-field-card .iti input.field-control{min-height:56px;padding-top:14px;padding-bottom:14px;border-color:#4d6783;border-radius:11px;background:#091827;font-size:15px;transition:border-color .2s,box-shadow .2s}
+.whatsapp-field-card .iti input.field-control:focus{border-color:#79dba9;box-shadow:0 0 0 4px #39c98720}
+.whatsapp-field-card .iti__selected-country{border-radius:10px 0 0 10px}
+.whatsapp-field-card .iti__selected-country-primary{padding-left:11px;padding-right:10px}
+.whatsapp-field-card .contact-validation{margin-top:9px;font-size:11px}
+.whatsapp-field-card .hint{margin-top:11px;padding:11px 12px;border:1px solid #344d66;border-radius:10px;background:#09182799;color:#aebfd1;font-size:10px;line-height:1.7}
+.whatsapp-field-card .contact-validation.valid{color:#83e8b5}
+.whatsapp-field-card .contact-validation.invalid{color:#ffaaaa}
+.whatsapp-field-card .field-control[aria-invalid="true"]{border-color:#d77b82}
+@media(max-width:600px){.whatsapp-field-card{padding:15px;border-radius:14px}.whatsapp-card-top{gap:10px;margin-bottom:16px}.whatsapp-card-mark{width:39px;height:39px}.whatsapp-card-heading small{max-width:210px}.whatsapp-optional{padding:5px 7px;font-size:7px}.whatsapp-field-card .iti input.field-control{min-height:53px;font-size:14px}}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/css/intlTelInput.css">
 <style>
@@ -197,12 +220,19 @@ footer{border-top:1px solid #263b54;padding:23px 0 30px;color:#8fa0b5;font-size:
         <input class="field-control" id="email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="name@example.com" aria-describedby="emailValidation">
         <p class="contact-validation neutral" id="emailValidation" aria-live="polite"></p>
       </div>
-      <div class="field-wrap">
-        <label class="field" for="whatsapp">WhatsApp number <span style="color:#93a5ba;font-weight:500">(optional)</span></label>
-        <input class="field-control" id="whatsapp" type="tel" maxlength="24" autocomplete="tel" inputmode="tel" placeholder="Choose country, then enter your number" aria-describedby="whatsappValidation">
-        <input type="hidden" id="whatsappE164" name="whatsapp">
-        <p class="contact-validation neutral" id="whatsappValidation" aria-live="polite"></p>
-        <p class="hint" id="whatsappHint">Choose a country using the flag and dialling code, then enter your mobile number without the country code. For example, select 🇬🇧 United Kingdom (+44). If the selector is unavailable, enter the full number with + and country code, such as +447700900123. Only share a number you control.</p>
+      <div class="field-wrap whatsapp-field-wrap">
+        <div class="whatsapp-field-card">
+          <div class="whatsapp-card-top">
+            <span class="whatsapp-card-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 11.7a8.2 8.2 0 0 1-12.1 7.2L3 20l1.2-4.8a8.2 8.2 0 1 1 16-3.5Z"/><path d="M8.4 8.2c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.7 1.7c.1.2.1.4-.1.6l-.5.6c-.2.2-.2.4 0 .7.5.8 1.2 1.5 2 1.9.3.2.5.2.7 0l.7-.8c.2-.2.4-.2.7-.1l1.6.8c.3.1.4.3.4.5 0 .3-.2 1.1-.7 1.5-.5.5-1.2.7-1.9.5-1.1-.3-2.5-1-3.8-2.2-1.1-1.1-1.9-2.5-2-3.5-.1-.8.1-1.5.4-2.1Z"/></svg></span>
+            <span class="whatsapp-card-heading"><strong>WhatsApp contact</strong><small>Let our editorial team reach you directly if needed.</small></span>
+            <span class="whatsapp-optional">OPTIONAL</span>
+          </div>
+          <label class="field" for="whatsapp">WhatsApp number</label>
+          <input class="field-control" id="whatsapp" type="tel" maxlength="24" autocomplete="tel" inputmode="tel" placeholder="Choose country, then enter your number" aria-describedby="whatsappValidation whatsappHint">
+          <input type="hidden" id="whatsappE164" name="whatsapp">
+          <p class="contact-validation neutral" id="whatsappValidation" aria-live="polite"></p>
+          <p class="hint" id="whatsappHint">Choose a country using the flag and dialling code, then enter your mobile number without the country code. For example, select 🇬🇧 United Kingdom (+44). If the selector is unavailable, enter the full number with + and country code, such as +447700900123. Only share a number you control.</p>
+        </div>
       </div>
       <div class="contact-preview" id="contactPreview" aria-live="polite">
         <div class="contact-preview-title">Your contact details · private to our editors</div>
