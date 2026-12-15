@@ -46,7 +46,17 @@ h1{max-width:800px;margin:18px 0 16px;font-size:clamp(43px,7vw,76px);font-weight
 .inline-support-money{display:inline-grid;place-items:center;flex:none;width:30px;height:30px;border:1px solid #c99b4d;border-radius:50%;background:linear-gradient(145deg,#fff4d8,#f0d39a);color:#76501d;font-family:Inter,ui-sans-serif,system-ui,sans-serif;font-size:17px;font-weight:900;line-height:1;box-shadow:0 3px 9px #17385f20}
 .inline-panel>p{margin:0 0 18px;color:#536b88;font-size:12px;line-height:1.7}
 .inline-frame{width:100%;min-width:0;line-height:0}
-.inline-frame iframe{display:block;width:100%;height:600px;border:0;border-radius:12px;background:#fff}
+.inline-frame{width:100%;min-width:0}
+.support-compact-card{padding:24px;border:1px solid #d6e2ef;border-radius:16px;background:linear-gradient(145deg,#fff,#f2f7fc);box-shadow:0 14px 34px #17385f12;color:#17385f}
+.support-compact-card .support-note-mark{display:grid;place-items:center;width:32px;height:32px;margin-bottom:12px;border:1px solid #c99b4d;border-radius:50%;background:linear-gradient(145deg,#fff4d8,#f0d39a);color:#76501d;font-size:16px;font-weight:900}
+.support-compact-card h3{margin:0 0 8px;font-family:Georgia,"Times New Roman",serif;font-size:clamp(25px,3vw,31px);font-weight:600;line-height:1.12}
+.support-compact-card p{margin:0 0 16px;color:#536b88;font-size:12px;line-height:1.7}
+.support-checkout-button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 20px;border:1px solid #6fa9e7;border-radius:9px;background:linear-gradient(135deg,#438bd9,#2864a8);color:#fff;font-size:12px;font-weight:900;cursor:pointer;box-shadow:0 10px 22px #2667b63d;transition:transform .2s,box-shadow .2s}
+.support-checkout-button:hover{transform:translateY(-2px);box-shadow:0 14px 26px #2667b64d}
+.support-checkout-button:focus-visible{outline:3px solid #75aef0;outline-offset:4px}
+.support-checkout-button .money{display:inline-grid;place-items:center;width:25px;height:25px;border:1px solid #ffffff66;border-radius:50%;background:#ffffff24;font-family:Georgia,serif;font-size:16px}
+.support-checkout-hint{margin:10px 0 0!important;color:#7288a2!important;font-size:10px!important}
+@media(max-width:760px){.support-compact-card{padding:20px 17px;border-radius:14px}.support-checkout-button{width:100%}}
 .security-note{margin:14px 0 0!important;color:#7288a2!important;font-size:10px!important}
 .back-link{display:inline-flex;align-items:center;gap:8px;margin-top:35px;color:var(--ice);font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
 footer{border-top:1px solid var(--line);background:#060e19}
@@ -122,20 +132,29 @@ body.light-mode .support-thanks p{color:#52677f}
 </section>
 <section class="inline-panel" id="support-checkout" aria-labelledby="inlineSupportTitle">
 <h2 id="inlineSupportTitle"><span class="inline-support-money" aria-hidden="true">$</span><span>Make a contribution</span></h2>
-<p>Choose your support amount using the MyHappr checkout below.</p>
-<div class="inline-frame">
-<iframe
-  src="https://myhappr.com/embed/wfpundit?text=Support+WF+Pundit&color=%233B82F6&textColor=%23FFFFFF&radius=24px&title=Support+WF+Pundit&theme=light&cardBg=%23FFFFFF&cardText=%2309090b"
-  title="MyHappr Support WF Pundit contribution card"
-  width="100%"
-  height="600"
-  frameborder="0"
-  scrolling="auto"
-  loading="lazy"
-  style="border-radius: 12px;"
-></iframe>
+<p>Choose an amount that feels right for you. Every contribution helps keep independent women's-football coverage growing.</p>
+<div class="support-compact-card">
+  <span class="support-note-mark" aria-hidden="true">♥</span>
+  <h3>A little love for the game.</h3>
+  <p>Your support helps WF Pundit keep reporting, sharing match stories and giving the women's game greater visibility worldwide.</p>
+  <button type="button" class="support-checkout-button"
+    data-myhappr-username="wfpundit"
+    data-color="#3B82F6"
+    data-button-color="#3B82F6"
+    data-text-color="#FFFFFF"
+    data-radius="12px"
+    data-text="Support WF Pundit"
+    data-title="Support WF Pundit"
+    data-theme="light"
+    data-card-bg="#FFFFFF"
+    data-card-text="#09090b">
+    <span class="money" aria-hidden="true">$</span>
+    <span>Support WF Pundit</span>
+    <span aria-hidden="true">↗</span>
+  </button>
+  <p class="support-checkout-hint">Choose your contribution in the secure MyHappr checkout that opens.</p>
 </div>
-<p class="security-note">Contribution checkout is provided by MyHappr. WF Pundit does not collect or store payment details on this page.</p>
+<p class="security-note">Checkout is provided securely by MyHappr. WF Pundit does not collect or store payment details on this page.</p>
 </section>
 </div>
 <section class="support-thanks" aria-label="A note of thanks">
