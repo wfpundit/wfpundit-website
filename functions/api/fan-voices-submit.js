@@ -185,7 +185,7 @@ async function sendContributorAcknowledgement(env, details) {
 }
 
 async function ensureUploadSessionsTable(env) {
-  await env.DB.prepare(\`
+  await env.DB.prepare(`
     CREATE TABLE IF NOT EXISTS fan_voice_upload_sessions (
       id TEXT PRIMARY KEY,
       upload_token TEXT NOT NULL,
@@ -208,18 +208,18 @@ async function ensureUploadSessionsTable(env) {
       expires_at TEXT NOT NULL,
       status TEXT NOT NULL DEFAULT 'uploading'
     )
-  \`).run();
+  `).run();
 }
 
 async function findActiveUpload(env, id, token) {
   if (!id || !token) return null;
   await ensureUploadSessionsTable(env);
-  return env.DB.prepare(\`
+  return env.DB.prepare(`
     SELECT *
     FROM fan_voice_upload_sessions
     WHERE id = ? AND upload_token = ? AND status = 'uploading' AND expires_at > ?
     LIMIT 1
-  \`).bind(id, token, new Date().toISOString()).first();
+  `).bind(id, token, new Date().toISOString()).first();
 }
 
 async function createChunkedUpload(request, env) {
@@ -258,10 +258,10 @@ async function createChunkedUpload(request, env) {
   await ensureTable(env);
   await ensureUploadSessionsTable(env);
   if (contactEmail) {
-    const recent = await env.DB.prepare(\`
+    const recent = await env.DB.prepare(`
       SELECT COUNT(*) AS total FROM fan_voice_submissions
       WHERE lower(contact_email) = lower(?) AND created_at >= ?
-    \`).bind(contactEmail, new Date(Date.now() - 60 * 60 * 1000).toISOString()).first();
+    `).bind(contactEmail, new Date(Date.now() - 60 * 60 * 1000).toISOString()).first();
     if (Number(recent?.total || 0) >= 3) {
       return json({ success: false, error: "We've received several videos from this email recently. Please try again later." }, 429);
     }
@@ -288,7 +288,7 @@ async function createChunkedUpload(request, env) {
   });
 
   try {
-    await env.DB.prepare(\`
+    await env.DB.prepare(`
       INSERT INTO fan_voice_upload_sessions (
         id, upload_token, upload_id, object_key, display_name, country,
         contact_email, question, file_name, mime_type, file_size,
@@ -296,7 +296,7 @@ async function createChunkedUpload(request, env) {
         publication_consent_text, publication_consent_at,
         created_at, expires_at, status
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '[]', ?, ?, ?, ?, 'uploading')
-    \`).bind(
+    `).bind(
       id, uploadToken, multipart.uploadId, objectKey, displayName, country,
       contactEmail, question, originalName, mimeType, fileSize, durationSeconds,
       UPLOAD_PART_SIZE, partCount, PUBLICATION_CONSENT_TEXT, now, now, expiresAt
@@ -338,10 +338,10 @@ async function uploadChunk(request, env, url) {
   parts.push({ partNumber, etag: uploadedPart.etag, size: bytes.byteLength });
   parts.sort((a, b) => a.partNumber - b.partNumber);
 
-  await env.DB.prepare(\`
+  await env.DB.prepare(`
     UPDATE fan_voice_upload_sessions SET parts_json = ?
     WHERE id = ? AND upload_token = ? AND status = 'uploading'
-  \`).bind(JSON.stringify(parts), id, token).run();
+  `).bind(JSON.stringify(parts), id, token).run();
 
   return json({ success: true, partNumber });
 }
@@ -373,7 +373,7 @@ async function completeChunkedUpload(request, env, url) {
   const now = new Date().toISOString();
 
   try {
-    await env.DB.prepare(\`
+    await env.DB.prepare(`
       INSERT INTO fan_voice_submissions (
         id, display_name, country, contact_email, question, object_key,
         file_name, mime_type, file_size, status, permission_confirmed,
@@ -381,7 +381,7 @@ async function completeChunkedUpload(request, env, url) {
         publication_consent_text, publication_consent_at,
         notification_status, created_at, updated_at
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', 1, 1, 1, ?, ?, 'pending', ?, ?)
-    \`).bind(
+    `).bind(
       session.id, session.display_name, session.country, session.contact_email,
       session.question, session.object_key, session.file_name, session.mime_type,
       session.file_size, session.publication_consent_text, session.publication_consent_at,
@@ -418,9 +418,9 @@ async function completeChunkedUpload(request, env, url) {
 
   const contributorAckStatus = !session.contact_email ? "not_requested" :
     contributorAcknowledgementSent ? "sent" : "not_sent";
-  await env.DB.prepare(\`
+  await env.DB.prepare(`
     UPDATE fan_voice_submissions SET notification_status = ?, contributor_ack_status = ?, updated_at = ? WHERE id = ?
-  \`).bind(notificationSent ? "sent" : "not_sent", contributorAckStatus, new Date().toISOString(), id).run();
+  `).bind(notificationSent ? "sent" : "not_sent", contributorAckStatus, new Date().toISOString(), id).run();
   await env.DB.prepare("DELETE FROM fan_voice_upload_sessions WHERE id = ?").bind(id).run();
 
   return json({
