@@ -47,7 +47,6 @@ async function ensureTable(env) {
       file_size INTEGER NOT NULL DEFAULT 0,
       status TEXT NOT NULL DEFAULT 'new',
       permission_confirmed INTEGER NOT NULL DEFAULT 0,
-      display_consent_confirmed INTEGER NOT NULL DEFAULT 0,
       adult_submitter_confirmed INTEGER NOT NULL DEFAULT 0,
       notification_status TEXT NOT NULL DEFAULT 'pending',
       created_at TEXT NOT NULL,
@@ -151,10 +150,9 @@ export async function onRequestPost({ request, env }) {
       "If you could change one thing about women's football, what would it be and why?";
     const permissionConfirmed = form.get("permissionConfirmed") === "yes";
     const adultSubmitterConfirmed = form.get("adultSubmitterConfirmed") === "yes";
-    const displayConsentConfirmed = form.get("displayConsent") === "yes";
     const file = form.get("video");
 
-    if (!permissionConfirmed || !adultSubmitterConfirmed || !displayConsentConfirmed) {
+    if (!permissionConfirmed || !adultSubmitterConfirmed) {
       return json({
         success: false,
         error: "Please confirm the permissions and adult-submission statement before sending a video."
@@ -215,8 +213,8 @@ export async function onRequestPost({ request, env }) {
         INSERT INTO fan_voice_submissions (
           id, display_name, country, contact_email, question, object_key,
           file_name, mime_type, file_size, status, permission_confirmed,
-          adult_submitter_confirmed, display_consent_confirmed, notification_status, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', 1, 1, 1, 'pending', ?, ?)
+          adult_submitter_confirmed, notification_status, created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', 1, 1, 'pending', ?, ?)
       `).bind(
         id, displayName, country, contactEmail, question, objectKey,
         originalName, file.type, file.size, now, now
