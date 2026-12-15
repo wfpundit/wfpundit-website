@@ -11,8 +11,9 @@ const ALLOWED_TYPES = new Map([
 ]);
 
 function isImageUpload(mimeType, fileName) {
+  const extension = String(fileName || "").toLowerCase().split(".").pop();
   return String(mimeType || "").toLowerCase().startsWith("image/") ||
-    /\\.(?:jpe?g|png|gif|webp|heic|avif|bmp|tiff?)$/i.test(String(fileName || ""));
+    ["jpg", "jpeg", "png", "gif", "webp", "heic", "avif", "bmp", "tif", "tiff"].includes(extension);
 }
 
 function unsupportedFileMessage(mimeType, fileName) {
