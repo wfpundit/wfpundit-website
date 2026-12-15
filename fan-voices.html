@@ -203,7 +203,7 @@ footer{border-top:1px solid #263b54;padding:23px 0 30px;color:#8fa0b5;font-size:
         <input class="field-control" id="whatsapp" type="tel" maxlength="24" autocomplete="tel" inputmode="tel" placeholder="Choose country, then enter your number" aria-describedby="whatsappValidation">
         <input type="hidden" id="whatsappE164" name="whatsapp">
         <p class="contact-validation neutral" id="whatsappValidation" aria-live="polite"></p>
-        <p class="hint">Choose your country from the flag/code list, then enter your mobile number without the country code. The correct international code is added automatically. Only share a number you control.</p>
+        <p class="hint" id="whatsappHint">Choose your country from the flag/code list, then enter your mobile number without the country code. The correct international code is added automatically. If the country selector cannot load, enter the complete international number including + and country code (for example +2348012345678). Only share a number you control.</p>
       </div>
       <div class="contact-preview" id="contactPreview" aria-live="polite">
         <div class="contact-preview-title">Your contact details · private to our editors</div>
@@ -331,8 +331,15 @@ footer{border-top:1px solid #263b54;padding:23px 0 30px;color:#8fa0b5;font-size:
       return true;
     }
     if(!whatsappIti){
-      setContactValidation(whatsappInput, "whatsappValidation", "invalid", "Country-code validation is temporarily unavailable. Please try again later or leave this optional field blank.");
-      return false;
+      // Keep this optional contact field usable when the phone-number library/CDN is unavailable.
+      // In fallback mode contributors enter the complete international number, e.g. +2348012345678.
+      const compact=value.replace(/[\\s().-]/g,"");
+      const international=compact.startsWith("00")?"+"+compact.slice(2):compact;
+      const valid=/^\\+[1-9]\\d{7,14}$/.test(international);
+      whatsappE164.value=valid?international:"";
+      setContactValidation(whatsappInput, "whatsappValidation", valid ? "valid" : "invalid",
+        valid ? "International number format looks good. The country code is included; WhatsApp account ownership is not verified." : "Enter the full international number including + and country code, for example +2348012345678. A country code by itself is not a complete number.");
+      return valid;
     }
     const valid=whatsappIti.isValidNumber();
     whatsappE164.value=valid?whatsappIti.getNumber():"";
