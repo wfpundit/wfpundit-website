@@ -51,8 +51,19 @@
 @media(prefers-reduced-motion:reduce){.weekly-actions button,.studio-actions .btn,.weekly-editor textarea,.studio input,.studio select,.studio textarea{transition:none}}
 .hidden{display:none!important}
 @media(max-width:800px){.layout{grid-template-columns:1fr}.list{max-height:340px}.heading{align-items:start;flex-direction:column}}@media(max-width:500px){.meta{grid-template-columns:1fr}.storage-grid{grid-template-columns:1fr 1fr;gap:8px}.storage-card{padding:14px}.detail{padding:15px}.wrap{width:calc(100% - 24px)}}
-</style></head>
+</style>
+#fvAuthGate{min-height:100svh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 15% 10%,#24466b66,transparent 35%),#091321}
+.fv-auth-card{width:min(470px,100%);padding:30px;border:1px solid #526b86;border-radius:22px;background:linear-gradient(145deg,#1a3450,#102137 65%,#0c1929);box-shadow:0 28px 80px #0008,inset 0 1px #ffffff12;text-align:center}
+.fv-auth-mark{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 18px;border:1px solid #dfbd7a88;border-radius:18px;background:#dfbd7a15;color:#dfbd7a;font-size:25px}
+.fv-auth-card h1{margin:0;color:#f7f9fc;font-size:25px;letter-spacing:-.7px}
+.fv-auth-card p{margin:12px 0 21px;color:#b6c7d9;font-size:13px;line-height:1.75}
+.fv-auth-card a{display:inline-flex;align-items:center;justify-content:center;min-height:45px;padding:0 18px;border-radius:9px;background:linear-gradient(105deg,#cba45e,#f0d9a8);color:#172235;text-decoration:none;font-size:12px;font-weight:900}
+body:not(.fv-authorised) header,body:not(.fv-authorised) main{display:none!important}
+body.fv-authorised #fvAuthGate{display:none}
+@media(max-width:500px){.fv-auth-card{padding:24px 19px;border-radius:17px}}
+</head>
 <body>
+<section id="fvAuthGate" role="status" aria-live="polite"><div class="fv-auth-card"><div class="fv-auth-mark" aria-hidden="true">🔒</div><div class="eyebrow">WF PUNDIT · PRIVATE EDITORIAL</div><h1>Administrator access required</h1><p>This review studio is restricted to authorised WF Pundit administrators. Sign in with the administrator account to continue.</p><a href="/account.html?returnTo=%2Ffan-voices-review">Sign in to continue</a></div></section>
 <header><div class="wrap top"><a class="brand" href="/">WF <span>PUNDIT</span> · EDITORIAL</a><a href="/">← Return to website</a></div></header>
 <main class="wrap">
   <div class="eyebrow">PRIVATE EDITORIAL AREA</div>
@@ -85,6 +96,7 @@
       if(response.status===401||response.status===403)throw new Error("Please sign in with an authorised WF Pundit administrator account.");
       if(!response.ok||!data.success)throw new Error(data.error||"Could not load the private submissions inbox.");
       submissions=Array.isArray(data.submissions)?data.submissions:[];
+      document.body.classList.add('fv-authorised');
       if(data.storage){storageUsed.textContent=size(data.storage.total_bytes);storageFiles.textContent=Number(data.storage.object_count||0).toLocaleString();storageNote.textContent="Live total for the private Fan Voices bucket · refreshed "+new Intl.DateTimeFormat(undefined,{timeStyle:"short"}).format(new Date())+". The 100 MB limit applies to each video, not the whole bucket.";}else{storageUsed.textContent="Unavailable";storageFiles.textContent="—";storageNote.textContent="Storage totals could not be read. The inbox may still be available; check the FAN_VOICES_BUCKET binding."}
       count.textContent=submissions.length+" shown";
       if(!submissions.length){list.innerHTML='<div class="empty">No fan videos have been submitted yet.</div>';detail.innerHTML='<div class="empty">New submissions will appear here.</div>';return;}
@@ -94,7 +106,14 @@
       const target=preferred||selectedId;
       if(target&&submissions.some(s=>s.id===target))select(target);
       else select(submissions[0].id);
-    }catch(error){list.innerHTML='<div class="empty">Inbox unavailable.</div>';errorBox.textContent=error.message;errorBox.classList.remove("hidden");}
+    }catch(error){
+      list.innerHTML='<div class="empty">Inbox unavailable.</div>';
+      errorBox.textContent=error.message;errorBox.classList.remove("hidden");
+      if(/authorised|unauthorised|sign in/i.test(error.message)){
+        document.body.classList.remove("fv-authorised");
+        document.querySelector("#fvAuthGate p").textContent="Your account is not authorised to open this private editorial area. Sign in with the WF Pundit administrator account.";
+      }
+    }
   }
   function applyFilters(){
     const term=searchInput.value.trim().toLowerCase(), filter=statusSelect.value;
