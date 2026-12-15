@@ -2637,10 +2637,11 @@ Official Club Website — https://example.com"></textarea>
       <option value="Match Reports & Analysis">Match Reports & Analysis</option>
     </select>
 
-    <label for="subcategory">League / Competition Subcategory</label>
+    <label for="subcategory">League / Competition Subcategory (Optional)</label>
     <select id="subcategory">
       <option value="">No subcategory</option>
     </select>
+    <p class="editor-help">Choose the relevant league or competition when it applies. Leave “No subcategory” selected for general stories that do not need one.</p>
 
     <label for="author">Author</label>
     <input id="author" value="WF Pundit">
@@ -3452,6 +3453,14 @@ const internationalSubcategories = [
 ];
 
 const subcategories = {
+  "Latest News": [
+    ...new Set([
+      ...leagueSubcategories,
+      "UEFA Women's Champions League",
+      ...internationalSubcategories,
+      "Multiple leagues / unspecified"
+    ])
+  ],
   "Women's Leagues": leagueSubcategories,
   "International Football": internationalSubcategories,
   "Women's Champions League (UWCL)": ["UEFA Women's Champions League"],
