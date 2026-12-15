@@ -118,7 +118,8 @@ async function sendNotification(env, details) {
 }
 
 export async function onRequestPost({ request, env }) {
-  if (!validOrigin(request)) {
+  const requestOrigin = request.headers.get("Origin");
+  if (!requestOrigin || !validOrigin(request)) {
     return json({ success: false, error: "Please submit the form from the WF Pundit website." }, 403);
   }
 
