@@ -27,7 +27,7 @@ The review page and API require the same verified site-administrator session use
 ## Submission and moderation
 
 - Video formats: MP4, MOV and WebM; maximum file size: 50 MB.
-- The form asks for permission to submit footage, an adult/parent/guardian confirmation, and permission to display optional credit details if a video is later approved.
+- The form asks for permission to submit footage and an adult/parent/guardian confirmation. Optional display details are not published automatically.
 - A submission is not published automatically. Editorial staff must review it and obtain separate, explicit publication permission before public use.
 - The review inbox supports marking a submission reviewed, approving it for follow-up, declining it, and permanently deleting both its D1 record and R2 object.
 - Email alerts contain submission details and a private review-page link, not the video attachment.
