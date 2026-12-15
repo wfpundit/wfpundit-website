@@ -18,6 +18,7 @@ async function ensureTable(env) {
       display_name TEXT NOT NULL DEFAULT '',
       country TEXT NOT NULL DEFAULT '',
       contact_email TEXT NOT NULL DEFAULT '',
+      contact_whatsapp TEXT NOT NULL DEFAULT '',
       question TEXT NOT NULL DEFAULT '',
       object_key TEXT NOT NULL,
       file_name TEXT NOT NULL,
@@ -44,7 +45,8 @@ async function ensureTable(env) {
     ["edited_object_key", "ALTER TABLE fan_voice_submissions ADD COLUMN edited_object_key TEXT"],
     ["edited_file_name", "ALTER TABLE fan_voice_submissions ADD COLUMN edited_file_name TEXT"],
     ["edited_mime_type", "ALTER TABLE fan_voice_submissions ADD COLUMN edited_mime_type TEXT"],
-    ["edited_file_size", "ALTER TABLE fan_voice_submissions ADD COLUMN edited_file_size INTEGER NOT NULL DEFAULT 0"]
+    ["edited_file_size", "ALTER TABLE fan_voice_submissions ADD COLUMN edited_file_size INTEGER NOT NULL DEFAULT 0"],
+    ["contact_whatsapp", "ALTER TABLE fan_voice_submissions ADD COLUMN contact_whatsapp TEXT NOT NULL DEFAULT ''"]
   ]) {
     if (!existingColumns.has(name)) {
       try { await env.DB.prepare(statement).run(); }
@@ -113,7 +115,7 @@ export async function onRequestGet({ request, env }) {
     }
 
     const result = await env.DB.prepare(`
-      SELECT id, display_name, country, contact_email, question, file_name,
+      SELECT id, display_name, country, contact_email, contact_whatsapp, question, file_name,
              mime_type, file_size, status, notification_status, created_at, reviewed_at,
              edited_object_key, edited_file_name, edited_mime_type, edited_file_size,
              permission_confirmed, adult_submitter_confirmed, contributor_ack_status,
