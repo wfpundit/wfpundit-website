@@ -113,6 +113,38 @@ export async function onRequest({ request, env, next }) {
     });
   }
 
+  // Keep the private Fan Voices moderation page behind the same verified
+  // administrator session used by the editorial control room.
+  if (/^\/fan-voices-review(?:\.html)?\/?$/i.test(url.pathname)) {
+    let authorised = false;
+    try {
+      authorised = await isSiteAdmin(request, env);
+    } catch (error) {
+      console.error("WF Pundit Fan Voices page access check failed:", error);
+    }
+
+    if (!authorised) {
+      return new Response("Not Found", {
+        status: 404,
+        headers: {
+          "Content-Type": "text/plain; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Robots-Tag": "noindex, nofollow"
+        }
+      });
+    }
+
+    const reviewResponse = await next();
+    const reviewHeaders = new Headers(reviewResponse.headers);
+    reviewHeaders.set("X-Robots-Tag", "noindex, nofollow");
+    reviewHeaders.set("Cache-Control", "private, no-store");
+    return new Response(reviewResponse.body, {
+      status: reviewResponse.status,
+      statusText: reviewResponse.statusText,
+      headers: reviewHeaders
+    });
+  }
+
   // Keep reader account utilities out of search results. These routes are
   // still reachable by readers, but must not be indexed or cached publicly.
   if (/^\/(?:account|dashboard|settings|reset-password)(?:\.html)?\/?$/i.test(url.pathname)) {

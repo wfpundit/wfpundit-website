@@ -3333,6 +3333,7 @@ LIVE
 <a href="#socials">Social media</a>
 <a href="#matchday">Matchday</a>
 <a href="/about">About</a>
+<a href="/fan-voices">Fan Voices</a>
 <a href="#contact">Contact</a>
 <a class="support-nav-link" href="/support"><span aria-hidden="true">£</span> Support WF Pundit <span aria-hidden="true">↗</span></a>
 <button class="account-link homepage-mobile-logout" type="button" hidden>
@@ -3690,6 +3691,83 @@ body.light-mode .homepage-about-actions .about-home-button:hover{background:#edf
 body.light-mode .homepage-about-actions .support-home-button{color:#17283d}
 </style>
 
+
+<style>
+.wf-fan-voices-home{margin-top:28px;margin-bottom:38px}
+.wf-fv-shell{position:relative;overflow:hidden;padding:clamp(22px,4vw,38px);border:1px solid #425a77;border-radius:20px;background:radial-gradient(ellipse at 100% 0%,#d9b66b20,transparent 38%),linear-gradient(140deg,#162e48,#0c1a2b 70%);box-shadow:0 18px 48px #0003}
+.wf-fv-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:22px;margin-bottom:20px}
+.wf-fv-heading .section-kicker{color:#e3c78f;font-size:10px;font-weight:900;letter-spacing:.17em}
+.wf-fv-heading h2{margin:7px 0 6px;color:#fff;font-size:clamp(23px,4vw,34px);letter-spacing:-.04em}
+.wf-fv-heading p{max-width:620px;margin:0;color:#b8c7d8;font-size:13px;line-height:1.7}
+.wf-fv-cta{display:inline-flex;align-items:center;justify-content:center;gap:9px;flex:none;padding:13px 17px;border:1px solid #e0bd7b;border-radius:9px;background:linear-gradient(110deg,#d8b46e,#f0d9a8);color:#172235;font-size:10px;font-weight:950;letter-spacing:.08em;text-transform:uppercase}
+.wf-fv-cta:hover{filter:brightness(1.05);transform:translateY(-1px)}
+.wf-fv-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.wf-fv-card{overflow:hidden;min-width:0;border:1px solid #3a526f;border-radius:13px;background:#0a1828}
+.wf-fv-card video{display:block;width:100%;aspect-ratio:16/9;max-height:260px;object-fit:contain;background:#030912}
+.wf-fv-card-copy{padding:14px 15px 16px}
+.wf-fv-card-copy span{color:#e4c88e;font-size:9px;font-weight:900;letter-spacing:.15em;text-transform:uppercase}
+.wf-fv-card-copy h3{margin:6px 0;color:#fff;font-size:16px}
+.wf-fv-card-copy p{margin:0;color:#aebdd0;font-size:12px;line-height:1.6}
+.wf-fv-empty{padding:17px;border:1px dashed #657b95;border-radius:12px;background:#0b1a2a;color:#c4d1df;font-size:12px;line-height:1.7}
+@media(max-width:760px){.wf-fv-heading{align-items:flex-start;flex-direction:column}.wf-fv-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.wf-fan-voices-home{margin-top:18px;margin-bottom:28px}.wf-fv-shell{padding:18px}.wf-fv-grid{grid-template-columns:1fr}.wf-fv-cta{width:100%}}
+body.light-mode .wf-fv-shell{border-color:#b3c4d7;background:radial-gradient(ellipse at 100% 0%,#d9b66b2a,transparent 38%),linear-gradient(140deg,#f4f7fb,#e8eff7);box-shadow:0 14px 38px #26426512}
+body.light-mode .wf-fv-heading h2,body.light-mode .wf-fv-card-copy h3{color:#17283d}
+body.light-mode .wf-fv-heading p,body.light-mode .wf-fv-card-copy p{color:#52657b}
+body.light-mode .wf-fv-card{border-color:#c3d0df;background:#fff}
+body.light-mode .wf-fv-empty{border-color:#b8c6d6;background:#f6f9fc;color:#53667d}
+</style>
+<section class="wrap section wf-fan-voices-home" id="fan-voices-home" aria-labelledby="wfFanVoicesTitle">
+  <div class="wf-fv-shell">
+    <div class="wf-fv-heading">
+      <div>
+        <div class="section-kicker">THE FANS' VOICE MATTERS</div>
+        <h2 id="wfFanVoicesTitle">The conversation belongs to everyone.</h2>
+        <p>Hear the perspectives of women's-football fans. Selected videos are featured here only after editorial review and permission checks.</p>
+      </div>
+      <a class="wf-fv-cta" href="/fan-voices">Have your say <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="wf-fv-grid" id="wfFanVoicesFeaturedGrid">
+      <div class="wf-fv-empty">Your voice could be featured here. Share a short video about women's football with WF Pundit.</div>
+    </div>
+  </div>
+</section>
+<script>
+(() => {
+  const grid = document.getElementById("wfFanVoicesFeaturedGrid");
+  if (!grid) return;
+  const addFeaturedVideo = item => {
+    const card = document.createElement("article");
+    card.className = "wf-fv-card";
+    const video = document.createElement("video");
+    video.controls = true;
+    video.playsInline = true;
+    video.preload = "metadata";
+    video.src = "/api/fan-voices-featured?id=" + encodeURIComponent(item.id);
+    video.setAttribute("aria-label", "Fan Voices video from " + (item.displayName || "a WF Pundit fan"));
+    const copy = document.createElement("div");
+    copy.className = "wf-fv-card-copy";
+    const tag = document.createElement("span");
+    tag.textContent = "FEATURED FAN VOICE";
+    const name = document.createElement("h3");
+    name.textContent = item.displayName || "WF Pundit fan";
+    const question = document.createElement("p");
+    question.textContent = item.question || "A fan perspective on women's football.";
+    copy.append(tag, name, question);
+    card.append(video, copy);
+    grid.append(card);
+  };
+  fetch("/api/fan-voices-featured", { credentials: "same-origin", cache: "no-store" })
+    .then(response => response.ok ? response.json() : null)
+    .then(data => {
+      if (!data || !data.success || !Array.isArray(data.videos) || !data.videos.length) return;
+      grid.replaceChildren();
+      data.videos.forEach(addFeaturedVideo);
+    })
+    .catch(error => console.warn("WF Pundit featured Fan Voices are unavailable:", error));
+})();
+</script>
+
 <!-- NEWSLETTER -->
 <div class="wrap">
 <section class="newsletter" id="newsletter">
@@ -3889,6 +3967,7 @@ body.light-mode .homepage-about-actions .support-home-button{color:#17283d}
 <a href="#competitions">Competitions</a>
 <a href="#matchday">Matchday</a>
 <a href="/about">About</a>
+<a href="/fan-voices">Fan Voices</a>
 <a href="/privacy-policy">Privacy Policy</a>
 <a href="/terms-of-service">Terms of Service</a>
 </div>
