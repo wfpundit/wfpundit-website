@@ -115,7 +115,7 @@ export async function onRequest({ request, env, next }) {
 
   // Keep the private Fan Voices moderation page behind the same verified
   // administrator session used by the editorial control room.
-  if (/^\\/fan-voices-review(?:\\.html)?\\/?$/i.test(url.pathname)) {
+  if (/^\/fan-voices-review(?:\.html)?\/?$/i.test(url.pathname)) {
     let authorised = false;
     try {
       authorised = await isSiteAdmin(request, env);
