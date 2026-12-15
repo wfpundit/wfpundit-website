@@ -1,4 +1,4 @@
-import { adminAuthorised } from "../_auth.js";
+import { adminAuthorised, validOrigin } from "../_auth.js";
 
 const DEFAULT_QUESTION = "If you could change one thing about women's football, what would it be and why?";
 
@@ -51,6 +51,7 @@ export async function onRequestGet({ request, env }) {
 
 export async function onRequestPut({ request, env }) {
   if (!(await adminAuthorised(request, env))) return json({ success: false, error: "Unauthorised" }, 401);
+  if (!validOrigin(request)) return json({ success: false, error: "This request must come from the WF Pundit review page." }, 403);
   if (!env.DB) return json({ success: false, error: "The editorial database is unavailable." }, 503);
   try {
     await ensureSettings(env);
