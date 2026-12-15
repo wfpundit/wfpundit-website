@@ -78,25 +78,6 @@ body.light-mode footer{background:#e8eef5}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
-/* Match the tighter content proportions used on the About page. */
-.inline-panel{
-  width:100%;
-  max-width:680px;
-  justify-self:center;
-  padding:22px;
-}
-.inline-panel h2{font-size:clamp(24px,2.5vw,27px)}
-.inline-frame iframe{height:560px}
-@media(max-width:760px){
-  .wrap{width:min(var(--max),calc(100% - 48px))}
-  .inline-panel{padding:18px 14px;border-radius:14px}
-  .inline-frame iframe{height:560px}
-}
-@media(max-width:430px){
-  .inline-frame iframe{height:560px}
-}
-
-
 .funding-title{margin:25px 0 10px;color:var(--gold);font-size:10px;font-weight:950;letter-spacing:.14em;text-transform:uppercase}
 .points .point{align-items:flex-start}
 .points .point>span:last-child{display:flex;flex-direction:column;gap:3px}
