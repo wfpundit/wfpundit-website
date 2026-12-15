@@ -28,7 +28,8 @@ The review page and API require the same verified site-administrator session use
 
 - Video formats: MP4, MOV and WebM; maximum file size: 50 MB.
 - The form requires an unticked-by-default publication-permission checkbox before upload, plus confirmation that everyone identifiable in the video has agreed and an adult/parent/guardian confirmation. The exact consent wording and timestamp are stored with the submission.
-- Email and WhatsApp contributors must send the publication-permission statement in writing first and wait for the editorial team to acknowledge it before sending the video.\n- A submission is not published automatically. Editorial staff must review it and verify the recorded permission before any public use.
+- Email and WhatsApp contributors must send the publication-permission statement in writing first and wait for the editorial team to acknowledge it before sending the video.
+- A submission is not published automatically. Editorial staff must review it and verify the recorded permission before any public use.
 - The review inbox supports marking a submission reviewed, approving it for follow-up, declining it, and permanently deleting both its D1 record and R2 object.
 - Email alerts contain submission details and a private review-page link, not the video attachment.
 - Email submissions go to support@wfpundit.uk. For WhatsApp, contributors should use the WF Pundit contact shown on the About page and send the written permission statement before the video.
