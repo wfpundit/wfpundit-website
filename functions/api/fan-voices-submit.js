@@ -285,7 +285,7 @@ async function createChunkedUpload(request, env) {
   if (contactEmail && !validEmail(contactEmail)) {
     return json({ success: false, error: "Please enter a valid email address, or leave it blank." }, 400);
   }
-  if (contactWhatsapp && !/^\\+?[0-9 ()-]{7,22}$/.test(contactWhatsapp)) {
+  if (contactWhatsapp && !/^\+?[0-9 ()-]{7,22}$/.test(contactWhatsapp)) {
     return json({ success: false, error: "Please enter a valid WhatsApp number with its country code, or leave it blank." }, 400);
   }
 
@@ -545,7 +545,7 @@ export async function onRequestPost({ request, env }) {
     if (contactEmail && !validEmail(contactEmail)) {
       return json({ success: false, error: "Please enter a valid email address, or leave it blank." }, 400);
     }
-    if (contactWhatsapp && !/^\\+?[0-9 ()-]{7,22}$/.test(contactWhatsapp)) {
+    if (contactWhatsapp && !/^\+?[0-9 ()-]{7,22}$/.test(contactWhatsapp)) {
       return json({ success: false, error: "Please enter a valid WhatsApp number with its country code, or leave it blank." }, 400);
     }
 
