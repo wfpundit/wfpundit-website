@@ -34,14 +34,18 @@ async function ensureTable(env) {
   `).run();
   await env.DB.prepare("CREATE INDEX IF NOT EXISTS fan_voice_submissions_created_idx ON fan_voice_submissions(created_at DESC)").run();
   await env.DB.prepare("CREATE INDEX IF NOT EXISTS fan_voice_submissions_status_idx ON fan_voice_submissions(status)").run();
-  for (const statement of [
-    "ALTER TABLE fan_voice_submissions ADD COLUMN publication_consent_confirmed INTEGER NOT NULL DEFAULT 0",
-    "ALTER TABLE fan_voice_submissions ADD COLUMN publication_consent_text TEXT NOT NULL DEFAULT ''",
-    "ALTER TABLE fan_voice_submissions ADD COLUMN publication_consent_at TEXT"
+  const schema = await env.DB.prepare("PRAGMA table_info(fan_voice_submissions)").all();
+  const existingColumns = new Set((schema.results || []).map(column => column.name));
+  for (const [name, statement] of [
+    ["publication_consent_confirmed", "ALTER TABLE fan_voice_submissions ADD COLUMN publication_consent_confirmed INTEGER NOT NULL DEFAULT 0"],
+    ["publication_consent_text", "ALTER TABLE fan_voice_submissions ADD COLUMN publication_consent_text TEXT NOT NULL DEFAULT ''"],
+    ["publication_consent_at", "ALTER TABLE fan_voice_submissions ADD COLUMN publication_consent_at TEXT"]
   ]) {
-    try { await env.DB.prepare(statement).run(); }
-    catch (error) {
-      if (!String(error?.message || error).toLowerCase().includes("duplicate column name")) throw error;
+    if (!existingColumns.has(name)) {
+      try { await env.DB.prepare(statement).run(); }
+      catch (error) {
+        if (!String(error?.message || error).toLowerCase().includes("duplicate column name")) throw error;
+      }
     }
   }
 }
