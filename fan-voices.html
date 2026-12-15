@@ -465,7 +465,13 @@ footer{border-top:1px solid #263b54;padding:23px 0 30px;color:#8fa0b5;font-size:
       setProgress(100, "Upload complete");
       clearSelectedVideo(false);
       form.reset();
-      showMessage(result.message || "Your video has been securely received. Thank you!", result.notificationSent === false ? "warning" : "success");
+      const referenceNote = result.referenceCode ? " Your submission reference is " + result.referenceCode + "." : "";
+      const receiptNote = result.contributorAcknowledgementSent === true
+        ? " A confirmation email has also been sent to your email address."
+        : result.contributorAcknowledgementSent === false
+          ? " We could not send the email receipt, so please keep your reference number."
+          : " Keep your reference number in case you contact us.";
+      showMessage((result.message || "Your video has been securely received. Thank you!") + referenceNote + receiptNote, result.notificationSent === false || result.contributorAcknowledgementSent === false ? "warning" : "success");
     } catch (error) {
       if (uploadSession && uploadSession.submissionId && uploadSession.uploadToken) {
         fetch("/api/fan-voices-submit?action=abort&id=" + encodeURIComponent(uploadSession.submissionId), {
