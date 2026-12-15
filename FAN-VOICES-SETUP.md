@@ -26,7 +26,7 @@ The review page and API require the same verified site-administrator session use
 
 ## Submission and moderation
 
-- Video formats: MP4, MOV and WebM; maximum file size: 50 MB.
+- Video formats: MP4, MOV and WebM; maximum duration: 2 minutes; maximum file size: 100 MB. The browser sends the file in 8 MiB chunks and the Pages Function assembles a private R2 multipart upload.
 - The form requires an unticked-by-default publication-permission checkbox before upload, plus confirmation that everyone identifiable in the video has agreed and an adult/parent/guardian confirmation. The exact consent wording and timestamp are stored with the submission.
 - Email and WhatsApp contributors must send the publication-permission statement in writing first and wait for the editorial team to acknowledge it before sending the video.
 - A submission is not published automatically. Editorial staff must review it and verify the recorded permission before any public use.
@@ -36,4 +36,4 @@ The review page and API require the same verified site-administrator session use
 
 ## Before announcing the feature
 
-Test one short sample upload with an authorised adult, verify that the support email arrives, confirm that the video can only be played while signed in as an administrator, and test deletion. Do not announce the public upload form until the private R2 binding and email delivery are confirmed.
+Test a short sample upload and a longer test clip (within the two-minute / 100 MB limits) with an authorised adult, verify that the support email arrives, confirm that the video can only be played while signed in as an administrator, and test deletion. Do not announce the public upload form until the private R2 binding and email delivery are confirmed.
