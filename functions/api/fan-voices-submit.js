@@ -76,7 +76,11 @@ async function ensureTable(env) {
     ["publication_consent_confirmed", "ALTER TABLE fan_voice_submissions ADD COLUMN publication_consent_confirmed INTEGER NOT NULL DEFAULT 0"],
     ["publication_consent_text", "ALTER TABLE fan_voice_submissions ADD COLUMN publication_consent_text TEXT NOT NULL DEFAULT ''"],
     ["publication_consent_at", "ALTER TABLE fan_voice_submissions ADD COLUMN publication_consent_at TEXT"],
-    ["contributor_ack_status", "ALTER TABLE fan_voice_submissions ADD COLUMN contributor_ack_status TEXT NOT NULL DEFAULT 'not_requested'"]
+    ["contributor_ack_status", "ALTER TABLE fan_voice_submissions ADD COLUMN contributor_ack_status TEXT NOT NULL DEFAULT 'not_requested'"],
+    ["edited_object_key", "ALTER TABLE fan_voice_submissions ADD COLUMN edited_object_key TEXT"],
+    ["edited_file_name", "ALTER TABLE fan_voice_submissions ADD COLUMN edited_file_name TEXT"],
+    ["edited_mime_type", "ALTER TABLE fan_voice_submissions ADD COLUMN edited_mime_type TEXT"],
+    ["edited_file_size", "ALTER TABLE fan_voice_submissions ADD COLUMN edited_file_size INTEGER NOT NULL DEFAULT 0"]
   ]) {
     if (!existingColumns.has(name)) {
       try { await env.DB.prepare(statement).run(); }
@@ -85,6 +89,22 @@ async function ensureTable(env) {
       }
     }
   }
+  await env.DB.prepare(`
+    CREATE TABLE IF NOT EXISTS fan_voice_settings (
+      setting_key TEXT PRIMARY KEY,
+      setting_value TEXT NOT NULL DEFAULT '',
+      updated_at TEXT NOT NULL
+    )
+  `).run();
+  await env.DB.prepare(`
+    INSERT OR IGNORE INTO fan_voice_settings (setting_key, setting_value, updated_at)
+    VALUES ('weekly_question', ?, ?)
+  `).bind("If you could change one thing about women's football, what would it be and why?", new Date().toISOString()).run();
+}
+
+async function getWeeklyQuestion(env) {
+  const row = await env.DB.prepare("SELECT setting_value FROM fan_voice_settings WHERE setting_key = 'weekly_question' LIMIT 1").first();
+  return cleanText(row?.setting_value, 240) || "If you could change one thing about women's football, what would it be and why?";
 }
 
 async function sendNotification(env, details) {
@@ -231,8 +251,7 @@ async function createChunkedUpload(request, env) {
   const displayName = cleanText(input.displayName, 60);
   const country = cleanText(input.country, 80);
   const contactEmail = cleanText(input.email, 254).toLowerCase();
-  const question = cleanText(input.question, 240) ||
-    "If you could change one thing about women's football, what would it be and why?";
+  const question = await getWeeklyQuestion(env);
   const fileSize = Number(input.fileSize);
   const mimeType = String(input.fileType || "").toLowerCase();
   const extension = ALLOWED_TYPES.get(mimeType);
@@ -493,7 +512,7 @@ export async function onRequestPost({ request, env }) {
     const displayName = cleanText(form.get("displayName"), 60);
     const country = cleanText(form.get("country"), 80);
     const contactEmail = cleanText(form.get("email"), 254).toLowerCase();
-    const question = cleanText(form.get("question"), 240) ||
+    let question = cleanText(form.get("question"), 240) ||
       "If you could change one thing about women's football, what would it be and why?";
     const publicationConsentConfirmed = form.get("publicationConsentConfirmed") === "yes";
     const permissionConfirmed = form.get("permissionConfirmed") === "yes";
@@ -524,6 +543,7 @@ export async function onRequestPost({ request, env }) {
     }
 
     await ensureTable(env);
+    question = await getWeeklyQuestion(env);
 
     if (contactEmail) {
       const recent = await env.DB.prepare(`
