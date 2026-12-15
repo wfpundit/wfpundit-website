@@ -30,27 +30,41 @@ footer{border-top:1px solid #263b54;padding:23px 0 30px;color:#8fa0b5;font-size:
 @media(max-width:600px){.wrap{width:min(var(--max),calc(100% - 26px))}.nav{height:62px}.navlinks{gap:12px;font-size:9px}.navlinks a:nth-child(2){display:none}.brand{font-size:20px}.hero{padding:38px 0 24px}.hero h1{font-size:clamp(41px,13vw,60px)}.hero-copy{font-size:14px}.side{grid-template-columns:1fr}.form-card{padding:19px}.upload-box{padding:18px}.foot{display:grid}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 
-.submission-methods{margin:0 0 27px;padding:18px;border:1px solid #344d69;border-radius:14px;background:linear-gradient(140deg,#172e48,#0c1929 78%);box-shadow:0 12px 30px #0002}
-.methods-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
-.methods-heading span{color:var(--gold2);font-size:9px;font-weight:950;letter-spacing:.16em}
-.methods-heading small{color:#9fb0c4;font-size:10px}
-.method-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.method-card{display:flex;align-items:center;gap:12px;min-width:0;padding:14px;border:1px solid #405875;border-radius:11px;background:#0b192a;transition:transform .18s,border-color .18s,background .18s}
-.method-card:hover,.method-card:focus-visible{transform:translateY(-2px);border-color:var(--gold);background:#14263c;outline:none}
-.method-icon{display:grid;place-items:center;flex:none;width:39px;height:39px;border-radius:11px;background:#dfbd7a1a;color:var(--gold2);font-size:19px}
-.method-whatsapp .method-icon{background:#1e9d6930;color:#70e5ac}
-.method-copy{display:grid;min-width:0;gap:3px}
-.method-copy strong{font-size:12px;color:#fff}
-.method-copy small{font-size:10px;line-height:1.5;color:#aebdd0;overflow-wrap:anywhere}
-.method-arrow{margin-left:auto;color:var(--gold2);font-size:17px}
-.method-note{margin:12px 0 0;color:#aebdd0;font-size:10px;line-height:1.65}
+.submission-methods{position:relative;isolation:isolate;overflow:hidden;margin:0 0 27px;padding:22px;border:1px solid #526b88;border-radius:17px;background:radial-gradient(ellipse at 100% 0%,#c49a4a24,transparent 42%),linear-gradient(140deg,#1a3552 0%,#102237 54%,#0b1929 100%);box-shadow:0 18px 42px #0004}
+.submission-methods:before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#dfbd7a,#f8e8c5 42%,#5b9bd5)}
+.submission-methods:after{content:"";position:absolute;z-index:-1;width:180px;height:180px;right:-90px;bottom:-115px;border:1px solid #dfbd7a24;border-radius:50%;box-shadow:0 0 0 18px #dfbd7a08,0 0 0 38px #dfbd7a05}
+.methods-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:17px}
+.methods-heading-copy{display:grid;gap:5px}
+.methods-heading-copy>span{color:var(--gold2);font-size:9px;font-weight:950;letter-spacing:.17em}
+.methods-heading-copy h3{margin:0;color:#fff;font-size:clamp(19px,2.4vw,25px);line-height:1.2;letter-spacing:-.035em}
+.methods-heading-copy p{margin:0;color:#b6c5d7;font-size:11px;line-height:1.55}
+.methods-badge{flex:none;padding:7px 10px;border:1px solid #947d55;border-radius:99px;background:#dfbd7a14;color:#f0d9a8;font-size:9px;font-weight:900;letter-spacing:.1em}
+.method-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.method-card{position:relative;display:flex;align-items:flex-start;gap:13px;min-width:0;min-height:142px;padding:17px 15px;border:1px solid #49627e;border-radius:13px;background:linear-gradient(145deg,#142b43,#0c1a2b);box-shadow:0 8px 20px #0002;transition:transform .2s,border-color .2s,background .2s,box-shadow .2s}
+.method-card:hover,.method-card:focus-visible{transform:translateY(-3px);border-color:var(--gold);background:linear-gradient(145deg,#1b3856,#102238);box-shadow:0 14px 28px #0004;outline:none}
+.method-card:focus-visible{outline:3px solid #dfbd7a66;outline-offset:3px}
+.method-icon{display:grid;place-items:center;flex:none;width:45px;height:45px;border:1px solid #9c824c55;border-radius:13px;background:linear-gradient(145deg,#dfbd7a2b,#dfbd7a0c);color:#f5dfb4}
+.method-icon svg{width:22px;height:22px;display:block}
+.method-whatsapp .method-icon{border-color:#44cb8a55;background:linear-gradient(145deg,#1eaa7038,#1e9d6910);color:#79edb0}
+.method-copy{display:grid;min-width:0;gap:5px}
+.method-overline{color:var(--gold2);font-size:8px;font-weight:950;letter-spacing:.16em}
+.method-whatsapp .method-overline{color:#79edb0}
+.method-copy strong{font-size:14px;color:#fff;line-height:1.25}
+.method-copy small{font-size:10px;line-height:1.55;color:#b3c2d4;overflow-wrap:anywhere}
+.method-action{display:inline-flex;align-items:center;gap:7px;margin-top:5px;color:#f0d9a8;font-size:10px;font-style:normal;font-weight:900;letter-spacing:.04em}
+.method-whatsapp .method-action{color:#79edb0}
+.method-action b{font-size:14px;font-weight:700;transition:transform .2s}
+.method-card:hover .method-action b{transform:translate(2px,-2px)}
+.method-note{display:flex;align-items:flex-start;gap:9px;margin:14px 0 0;padding:11px 12px;border:1px solid #806b454d;border-radius:10px;background:#dfbd7a0c;color:#c5d0de;font-size:10px;line-height:1.65}
+.method-note:before{content:"i";display:grid;place-items:center;flex:none;width:17px;height:17px;border:1px solid #dfbd7a88;border-radius:50%;color:var(--gold2);font-size:10px;font-weight:900}
+
 .upload-box{position:relative}
 .upload-progress{display:none;margin-top:15px;padding:12px;border:1px solid #37516c;border-radius:10px;background:#0b1929}
 .upload-progress.visible{display:block}
 .progress-top{display:flex;justify-content:space-between;gap:12px;color:#dce8f6;font-size:11px;font-weight:800}
 .progress-track{height:7px;margin-top:9px;border-radius:99px;background:#263d57;overflow:hidden}
 .progress-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#8bb8e5,#e1bd7b);transition:width .2s}
-@media(max-width:600px){.submission-methods{padding:14px}.method-grid{grid-template-columns:1fr}.methods-heading{align-items:flex-start;flex-direction:column;gap:3px}.method-card{padding:12px}}
+@media(max-width:600px){.submission-methods{padding:16px}.method-grid{grid-template-columns:1fr}.methods-heading{align-items:flex-start}.methods-badge{margin-top:2px}.method-card{min-height:0;padding:14px}}
 
 </style>
 </head>
@@ -82,20 +96,25 @@ footer{border-top:1px solid #263b54;padding:23px 0 30px;color:#8fa0b5;font-size:
     <p class="intro">Choose your video, add a little context and send it securely to our editorial team. It takes just a few steps.</p>
 
     <div class="submission-methods" aria-label="Ways to send your Fan Voices video">
-      <div class="methods-heading"><span>ALTERNATIVE SUBMISSION ROUTES</span><small>Prefer to message us?</small></div>
+      <div class="methods-heading">
+        <div class="methods-heading-copy">
+          <span>CHOOSE HOW TO REACH US</span>
+          <h3>Send your video your way.</h3>
+          <p>Two direct ways to contact the WF Pundit team.</p>
+        </div>
+        <span class="methods-badge">2 EASY OPTIONS</span>
+      </div>
       <div class="method-grid">
-        <a class="method-card method-email" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=support%40wfpundit.uk&amp;su=Fan%20Voices%20permission%20-%20WF%20Pundit&amp;body=Hello%20WF%20Pundit%2C%0A%0AI%20(or%2C%20if%20the%20contributor%20is%20under%2018%2C%20I%20as%20their%20parent%20or%20legal%20guardian)%20give%20WF%20Pundit%20permission%20to%20publish%20this%20video%20on%20its%20website%20and%20official%20social%20media%20channels%20if%20selected.%20I%20understand%20it%20may%20be%20edited%20for%20length%2C%20captions%20or%20presentation%20without%20changing%20its%20meaning%2C%20and%20that%20submission%20does%20not%20guarantee%20publication.%0A%0APlease%20acknowledge%20this%20permission%20before%20I%20send%20the%20video." target="_blank" rel="noopener">
-          <span class="method-icon" aria-hidden="true">✉</span>
-          <span class="method-copy"><strong>Send by Gmail</strong><small>Send your written permission to support@wfpundit.uk. After acknowledgement, reply with your video attached.</small></span>
-          <span class="method-arrow" aria-hidden="true">↗</span>
+        <a class="method-card method-email" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=support%40wfpundit.uk&amp;su=Fan%20Voices%20permission%20-%20WF%20Pundit&amp;body=Hello%20WF%20Pundit%2C%0A%0AI%20(or%2C%20if%20the%20contributor%20is%20under%2018%2C%20I%20as%20their%20parent%20or%20legal%20guardian)%20give%20WF%20Pundit%20permission%20to%20publish%20this%20video%20on%20its%20website%20and%20official%20social%20media%20channels%20if%20selected.%20I%20understand%20it%20may%20be%20edited%20for%20length%2C%20captions%20or%20presentation%20without%20changing%20its%20meaning%2C%20and%20that%20submission%20does%20not%20guarantee%20publication.%0A%0APlease%20acknowledge%20this%20permission%20before%20I%20send%20the%20video." target="_blank" rel="noopener" aria-label="Open Gmail to send publication permission to WF Pundit">
+          <span class="method-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span>
+          <span class="method-copy"><span class="method-overline">EMAIL</span><strong>Send by Gmail</strong><small>Send your written permission to support@wfpundit.uk. Once we acknowledge it, reply with your video attached.</small><em class="method-action">Open Gmail <b aria-hidden="true">↗</b></em></span>
         </a>
-        <a class="method-card method-whatsapp" href="https://wa.me/447770781121?text=Hello%20WF%20Pundit.%20I%20would%20like%20to%20submit%20a%20Fan%20Voices%20video.%20I%20(or%2C%20if%20the%20contributor%20is%20under%2018%2C%20I%20as%20their%20parent%20or%20legal%20guardian)%20give%20WF%20Pundit%20permission%20to%20publish%20this%20video%20on%20its%20website%20and%20official%20social%20media%20channels%20if%20selected.%20I%20understand%20it%20may%20be%20edited%20for%20length%2C%20captions%20or%20presentation%20without%20changing%20its%20meaning%2C%20and%20that%20submission%20does%20not%20guarantee%20publication.%20Please%20acknowledge%20this%20permission%20before%20I%20send%20the%20video." target="_blank" rel="noopener">
-          <span class="method-icon" aria-hidden="true">◉</span>
-          <span class="method-copy"><strong>Send by WhatsApp</strong><small>Open a direct WhatsApp chat with WF Pundit and send your publication permission first</small></span>
-          <span class="method-arrow" aria-hidden="true">↗</span>
+        <a class="method-card method-whatsapp" href="https://wa.me/447770781121?text=Hello%20WF%20Pundit.%20I%20would%20like%20to%20submit%20a%20Fan%20Voices%20video.%20I%20(or%2C%20if%20the%20contributor%20is%20under%2018%2C%20I%20as%20their%20parent%20or%20legal%20guardian)%20give%20WF%20Pundit%20permission%20to%20publish%20this%20video%20on%20its%20website%20and%20official%20social%20media%20channels%20if%20selected.%20I%20understand%20it%20may%20be%20edited%20for%20length%2C%20captions%20or%20presentation%20without%20changing%20its%20meaning%2C%20and%20that%20submission%20does%20not%20guarantee%20publication.%20Please%20acknowledge%20this%20permission%20before%20I%20send%20the%20video." target="_blank" rel="noopener" aria-label="Open a direct WhatsApp chat with WF Pundit">
+          <span class="method-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 11.7a8.2 8.2 0 0 1-12.1 7.2L3 20l1.2-4.8a8.2 8.2 0 1 1 16-3.5Z"/><path d="M8.4 8.2c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.7 1.7c.1.2.1.4-.1.6l-.5.6c-.2.2-.2.4 0 .7.5.8 1.2 1.5 2 1.9.3.2.5.2.7 0l.7-.8c.2-.2.4-.2.7-.1l1.6.8c.3.1.4.3.4.5 0 .3-.2 1.1-.7 1.5-.5.5-1.2.7-1.9.5-1.1-.3-2.5-1-3.8-2.2-1.1-1.1-1.9-2.5-2-3.5-.1-.8.1-1.5.4-2.1Z"/></svg></span>
+          <span class="method-copy"><span class="method-overline">WHATSAPP</span><strong>Send by WhatsApp</strong><small>Open a direct chat with WF Pundit. Your publication-permission message is ready to send.</small><em class="method-action">Open WhatsApp <b aria-hidden="true">↗</b></em></span>
         </a>
       </div>
-      <p class="method-note">For Gmail or WhatsApp, send the written permission statement first. Wait for our team to acknowledge it, then send your video as a separate message. Large email attachments may be limited by your email provider; use the secure upload form for videos up to 100 MB.</p>
+      <p class="method-note">Please send your written permission first and wait for our team to acknowledge it. Then send your video as a separate message. Email attachments may have size limits, so use the secure upload form for videos up to 100 MB.</p>
     </div>
     <form id="fanVoiceForm" enctype="multipart/form-data" novalidate>
       <div class="field-wrap">
