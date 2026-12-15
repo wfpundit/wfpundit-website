@@ -231,19 +231,19 @@
         ctx.fillStyle="#dfbd7a";ctx.fillRect(x,y,7*scale,boxHeight);
         ctx.fillStyle="#dfbd7a";ctx.font="900 "+(13*scale)+"px Arial";ctx.fillText("THIS WEEK IN WOMEN'S FOOTBALL",x+27*scale,y+34*scale);
         ctx.fillStyle="#fff";ctx.font="800 "+(42*scale)+"px Arial";
-        lines.forEach((line,i)=>ctx.fillText(line,x+27*scale,y+(88+i*lineHeight)*scale/1.0));
+        lines.forEach((line,i)=>ctx.fillText(line,x+27*scale,y+88*scale+i*lineHeight));
       } else if(style.value==="cinematic"){
         ctx.fillStyle="rgba(4,12,23,.78)";roundRect(x,y,w,boxHeight,18*scale);ctx.fill();
         ctx.strokeStyle="#dfbd7a";ctx.lineWidth=2*scale;ctx.stroke();
         ctx.fillStyle="#dfbd7a";ctx.font="900 "+(14*scale)+"px Arial";ctx.textAlign="center";ctx.fillText("FAN VOICES",width/2,y+39*scale);
         ctx.fillStyle="#fff";ctx.font="800 "+(42*scale)+"px Arial";
-        lines.forEach((line,i)=>ctx.fillText(line,width/2,y+(91+i*lineHeight)*scale));ctx.textAlign="left";
+        lines.forEach((line,i)=>ctx.fillText(line,width/2,y+91*scale+i*lineHeight));ctx.textAlign="left";
       } else {
         const grad=ctx.createLinearGradient(0,y,0,height);grad.addColorStop(0,"rgba(4,12,23,0)");grad.addColorStop(.28,"rgba(4,12,23,.78)");grad.addColorStop(1,"rgba(4,12,23,.94)");ctx.fillStyle=grad;ctx.fillRect(0,y-25*scale,width,height-y+25*scale);
         ctx.fillStyle="#dfbd7a";ctx.fillRect(x,y+30*scale,5*scale,84*scale);
         ctx.fillStyle="#dfbd7a";ctx.font="900 "+(13*scale)+"px Arial";ctx.fillText("WF PUNDIT · FAN VOICES",x+22*scale,y+49*scale);
         ctx.fillStyle="#fff";ctx.font="800 "+(37*scale)+"px Arial";
-        lines.forEach((line,i)=>ctx.fillText(line,x+22*scale,y+(98+i*lineHeight*.83)));
+        lines.forEach((line,i)=>ctx.fillText(line,x+22*scale,y+98*scale+i*lineHeight*.83));
       }
       ctx.fillStyle="rgba(255,255,255,.82)";ctx.font="800 "+(10*scale)+"px Arial";ctx.textAlign="right";ctx.fillText("WF PUNDIT  ·  FAN VOICES",width-pad,height-pad*.35);ctx.textAlign="left";
     }
@@ -271,7 +271,7 @@
       try{await source.play();setStatus("Playing the branded preview. Pause the source video when you are ready.");}catch(error){setStatus("Tap the original video player to start playback, then preview the branded canvas.",true);}
     });
     renderButton.addEventListener("click",async()=>{
-      if(typeof MediaRecorder==="undefined"||!canvas.captureStream){setStatus("This browser cannot render video in the studio. Please use a recent version of Chrome or Safari on a supported device.",true);return;}
+      if(typeof MediaRecorder==="undefined"||typeof MediaStream==="undefined"||!canvas.captureStream){setStatus("This browser cannot render video in the studio. Please use a recent version of Chrome or Safari on a supported device.",true);return;}
       const duration=Number(source.duration),start=Math.max(0,Number(startInput.value)||0),end=Math.min(duration||120,Number(endInput.value)||duration||120);
       if(!Number.isFinite(duration)||end<=start){setStatus("Choose a valid start and end time.",true);return;}
       if(end-start>120.05){setStatus("The edited video must be no longer than two minutes.",true);return;}
@@ -286,7 +286,11 @@
       if(audioToggle.checked){
         const capture=source.captureStream||source.mozCaptureStream;
         if(!capture){canvasStream.getTracks().forEach(t=>t.stop());renderButton.disabled=false;setStatus("This browser cannot capture the original audio. Uncheck 'Keep the original audio' and render a silent version, or use a supported desktop/mobile browser.",true);return;}
-        audioCapture=capture.call(source);
+        try { audioCapture=capture.call(source); }
+        catch(error) {
+          canvasStream.getTracks().forEach(t=>t.stop());renderButton.disabled=false;
+          setStatus("The browser could not access the video's audio track. Uncheck 'Keep the original audio' and render a silent version, or use another supported browser.",true);return;
+        }
         tracks.push(...audioCapture.getAudioTracks());
       }
       currentStream=new MediaStream(tracks);
