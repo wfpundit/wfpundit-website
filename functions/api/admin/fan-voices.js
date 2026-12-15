@@ -147,7 +147,7 @@ export async function onRequestPost({ request, env }) {
     const file = form.get("video");
     if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ success: false, error: "Choose a valid submission." }, 400);
     if (!file || typeof file.arrayBuffer !== "function") return json({ success: false, error: "Render the edited video before saving it." }, 400);
-    const mimeType = String(file.type || "").toLowerCase();
+    const mimeType = String(file.type || "").toLowerCase().split(";")[0].trim();
     const extension = mimeType === "video/mp4" ? "mp4" : mimeType === "video/webm" ? "webm" : "";
     if (!extension) return json({ success: false, error: "The editor must export an MP4 or WebM video." }, 400);
     if (!Number.isSafeInteger(file.size) || file.size < 1 || file.size > 100_000_000) {
