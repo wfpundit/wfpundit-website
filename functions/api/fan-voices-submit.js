@@ -74,7 +74,8 @@ async function ensureTable(env) {
   for (const [name, statement] of [
     ["publication_consent_confirmed", "ALTER TABLE fan_voice_submissions ADD COLUMN publication_consent_confirmed INTEGER NOT NULL DEFAULT 0"],
     ["publication_consent_text", "ALTER TABLE fan_voice_submissions ADD COLUMN publication_consent_text TEXT NOT NULL DEFAULT ''"],
-    ["publication_consent_at", "ALTER TABLE fan_voice_submissions ADD COLUMN publication_consent_at TEXT"]
+    ["publication_consent_at", "ALTER TABLE fan_voice_submissions ADD COLUMN publication_consent_at TEXT"],
+    ["contributor_ack_status", "ALTER TABLE fan_voice_submissions ADD COLUMN contributor_ack_status TEXT NOT NULL DEFAULT 'not_requested'"]
   ]) {
     if (!existingColumns.has(name)) {
       try { await env.DB.prepare(statement).run(); }
@@ -143,6 +144,42 @@ async function sendNotification(env, details) {
   return true;
 }
 
+
+async function sendContributorAcknowledgement(env, details) {
+  if (!env.RESEND_API_KEY || !details.contactEmail) return false;
+  const from = String(env.RESEND_FROM_EMAIL || "WF Pundit <support@wfpundit.uk>").trim();
+  const safeName = details.displayName ? ", " + escapeHtml(details.displayName) : "";
+  const html = '<div style="margin:0;background:#f2f5f9;padding:28px 12px;font-family:Arial,sans-serif;color:#16263b">' +
+    '<div style="max-width:620px;margin:0 auto;background:#fff;border:1px solid #dfe7f0;border-radius:14px;overflow:hidden">' +
+    '<div style="padding:24px 28px;background:#0b1b2d;color:#fff;border-bottom:4px solid #d9ad62"><div style="font-size:23px;font-weight:900;letter-spacing:1px">WF PUNDIT</div><div style="margin-top:7px;color:#c2d2e5;font-size:10px;letter-spacing:1.6px">FAN VOICES · SUBMISSION RECEIPT</div></div>' +
+    '<div style="padding:28px"><h1 style="margin:0 0 14px;font-size:23px;color:#14253d">We\'ve received your video.</h1>' +
+    '<p style="color:#5b6b7f;line-height:1.7">Thank you' + safeName + ' for sharing your perspective on women\'s football. Your video is safely in our private editorial inbox and has not been published.</p>' +
+    '<div style="padding:16px;border:1px solid #dfe7f0;border-radius:10px;background:#f7f9fc"><div style="font-size:10px;color:#718198;font-weight:800;letter-spacing:1px">YOUR SUBMISSION REFERENCE</div><div style="margin-top:6px;font-size:22px;font-weight:900;letter-spacing:1px;color:#173451">' + escapeHtml(details.referenceCode) + '</div></div>' +
+    '<p style="color:#5b6b7f;line-height:1.7">Our editorial team will review your submission. This receipt confirms delivery only; it does not guarantee publication. Please quote your reference if you contact us about this video.</p>' +
+    '<p style="margin:20px 0 0"><a href="mailto:support@wfpundit.uk" style="color:#1e65a5">Contact WF Pundit Support</a></p></div></div></div>';
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { "Authorization": "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      from,
+      to: [details.contactEmail],
+      subject: "Your Fan Voices video has been received | " + details.referenceCode,
+      html,
+      text: [
+        "We have received your Fan Voices video. Thank you for sharing your perspective on women's football.",
+        "Reference: " + details.referenceCode,
+        "Your video is in our private editorial inbox and has not been published.",
+        "Our editorial team will review it. This receipt confirms delivery only and does not guarantee publication.",
+        "Please quote your reference if you contact support@wfpundit.uk."
+      ].join("\\n")
+    })
+  });
+  if (!response.ok) {
+    console.error("WF Pundit Fan Voices contributor receipt failed:", response.status, (await response.text()).slice(0, 400));
+    return false;
+  }
+  return true;
+}
 
 async function ensureUploadSessionsTable(env) {
   await env.DB.prepare(\`
@@ -353,27 +390,42 @@ async function completeChunkedUpload(request, env, url) {
     throw error;
   }
 
+  const referenceCode = "WFV-" + new Date(now).getUTCFullYear() + "-" + session.id.replace(/-/g, "").slice(0, 8).toUpperCase();
   let notificationSent = false;
   try {
     notificationSent = await sendNotification(env, {
-      id: session.id, displayName: session.display_name, country: session.country,
+      id: session.id, referenceCode, displayName: session.display_name, country: session.country,
       contactEmail: session.contact_email, question: session.question, fileName: session.file_name
     });
   } catch (error) {
     console.error("WF Pundit Fan Voices email exception:", error);
   }
 
+  let contributorAcknowledgementSent = null;
+  if (session.contact_email) {
+    contributorAcknowledgementSent = false;
+    try {
+      contributorAcknowledgementSent = await sendContributorAcknowledgement(env, {
+        referenceCode, displayName: session.display_name, contactEmail: session.contact_email
+      });
+    } catch (error) {
+      console.error("WF Pundit Fan Voices contributor receipt exception:", error);
+    }
+  }
+
+  const contributorAckStatus = !session.contact_email ? "not_requested" :
+    contributorAcknowledgementSent ? "sent" : "not_sent";
   await env.DB.prepare(\`
-    UPDATE fan_voice_submissions SET notification_status = ?, updated_at = ? WHERE id = ?
-  \`).bind(notificationSent ? "sent" : "not_sent", new Date().toISOString(), id).run();
+    UPDATE fan_voice_submissions SET notification_status = ?, contributor_ack_status = ?, updated_at = ? WHERE id = ?
+  \`).bind(notificationSent ? "sent" : "not_sent", contributorAckStatus, new Date().toISOString(), id).run();
   await env.DB.prepare("DELETE FROM fan_voice_upload_sessions WHERE id = ?").bind(id).run();
 
   return json({
     success: true,
+    referenceCode,
     notificationSent,
-    message: notificationSent
-      ? "Your video has been securely received. Thank you for adding your voice to women's football."
-      : "Your video has been securely saved, but the email alert could not be sent. The editorial team can still find it in the private review inbox."
+    contributorAcknowledgementSent,
+    message: "Your video has been securely received. Thank you for adding your voice to women's football. It is awaiting editorial review and has not been published."
   }, 201);
 }
 
