@@ -93,11 +93,25 @@ body.fv-authorised #fvAuthGate{display:none}
     try{
       const response=await fetch("/api/admin/fan-voices",{credentials:"same-origin",cache:"no-store"});
       const data=await response.json().catch(()=>({}));
-      if(response.status===401||response.status===403)throw new Error("Please sign in with an authorised WF Pundit administrator account.");
-      if(!response.ok||!data.success)throw new Error(data.error||"Could not load the private submissions inbox.");
+      if(response.status===401||response.status===403){
+        document.body.classList.remove("fv-authorised");
+        document.querySelector("#fvAuthGate p").textContent=data.error||"Your administrator session could not be verified. Please sign in to the WF Pundit admin dashboard.";
+        throw new Error(data.error||"Administrator access could not be verified.");
+      }
+      if(!response.ok||!data.success){
+        if(data.authenticated===true){
+          document.body.classList.add("fv-authorised");
+          errorBox.textContent=data.error||"Your administrator session is verified, but the Fan Voices service is not fully configured.";
+          errorBox.classList.remove("hidden");
+          list.innerHTML='<div class="empty">Your administrator access is confirmed. The inbox is waiting for its required service configuration.</div>';
+          count.textContent="Unavailable";
+          return;
+        }
+        throw new Error(data.error||"Could not load the private submissions inbox.");
+      }
       submissions=Array.isArray(data.submissions)?data.submissions:[];
       document.body.classList.add('fv-authorised');
-      if(data.storage){storageUsed.textContent=size(data.storage.total_bytes);storageFiles.textContent=Number(data.storage.object_count||0).toLocaleString();storageNote.textContent="Live total for the private Fan Voices bucket · refreshed "+new Intl.DateTimeFormat(undefined,{timeStyle:"short"}).format(new Date())+". The 100 MB limit applies to each video, not the whole bucket.";}else{storageUsed.textContent="Unavailable";storageFiles.textContent="—";storageNote.textContent="Storage totals could not be read. The inbox may still be available; check the FAN_VOICES_BUCKET binding."}
+      if(data.storage){storageUsed.textContent=size(data.storage.total_bytes);storageFiles.textContent=Number(data.storage.object_count||0).toLocaleString();storageNote.textContent="Live total for the private Fan Voices bucket · refreshed "+new Intl.DateTimeFormat(undefined,{timeStyle:"short"}).format(new Date())+". The 100 MB limit applies to each video, not the whole bucket.";}else{storageUsed.textContent="Unavailable";storageFiles.textContent="—";storageNote.textContent=data.storageError||"Storage totals are unavailable.";if(data.storageError){errorBox.textContent=data.storageError;errorBox.classList.remove("hidden");}}
       count.textContent=submissions.length+" shown";
       if(!submissions.length){list.innerHTML='<div class="empty">No fan videos have been submitted yet.</div>';detail.innerHTML='<div class="empty">New submissions will appear here.</div>';return;}
       list.innerHTML=submissions.map(s=>'<button class="item '+(s.id===(preferred||selectedId)?"active":"")+'" type="button" data-id="'+esc(s.id)+'" data-status="'+esc(s.status||"new")+'" data-search="'+esc([s.display_name,s.country,s.contact_email,s.contact_whatsapp,s.file_name,"WFV-"+new Date(s.created_at).getUTCFullYear()+"-"+String(s.id).replace(/-/g,"").slice(0,8).toUpperCase()].join(" ").toLowerCase())+'"><strong>'+esc(s.display_name||"Fan submission")+'</strong><small>'+esc(s.country||"Country not provided")+' · '+esc(date(s.created_at))+'</small><span class="pill">'+esc(s.status||"new")+'</span></button>').join("");
@@ -111,7 +125,7 @@ body.fv-authorised #fvAuthGate{display:none}
       errorBox.textContent=error.message;errorBox.classList.remove("hidden");
       if(/authorised|unauthorised|sign in/i.test(error.message)){
         document.body.classList.remove("fv-authorised");
-        document.querySelector("#fvAuthGate p").textContent="Your current account is not authorised for the private editorial studio. Sign in through the main Admin Dashboard using the verified WF Pundit administrator account, then reopen Fan Voices Studio.";
+        document.querySelector("#fvAuthGate p").textContent=error.message;
       }
     }
   }
