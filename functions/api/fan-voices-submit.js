@@ -329,7 +329,7 @@ async function createChunkedUpload(request, env) {
         duration_seconds, part_size, part_count, parts_json,
         publication_consent_text, publication_consent_at,
         created_at, expires_at, status
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '[]', ?, ?, ?, ?, 'uploading')
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '[]', ?, ?, ?, ?, 'uploading')
     `).bind(
       id, uploadToken, multipart.uploadId, objectKey, displayName, country,
       contactEmail, contactWhatsapp, question, originalName, mimeType, fileSize, durationSeconds,
@@ -414,7 +414,7 @@ async function completeChunkedUpload(request, env, url) {
         adult_submitter_confirmed, publication_consent_confirmed,
         publication_consent_text, publication_consent_at,
         notification_status, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', 1, 1, 1, ?, ?, 'pending', ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', 1, 1, 1, ?, ?, 'pending', ?, ?)
     `).bind(
       session.id, session.display_name, session.country, session.contact_email, session.contact_whatsapp,
       session.question, session.object_key, session.file_name, session.mime_type,
@@ -605,7 +605,7 @@ export async function onRequestPost({ request, env }) {
           notification_status, created_at, updated_at
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', 1, 1, 1, ?, ?, 'pending', ?, ?)
       `).bind(
-        id, displayName, country, contactEmail, question, objectKey,
+        id, displayName, country, contactEmail, contactWhatsapp, question, objectKey,
         originalName, file.type, file.size, PUBLICATION_CONSENT_TEXT, now, now, now
       ).run();
     } catch (error) {
