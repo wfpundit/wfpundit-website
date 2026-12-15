@@ -2157,6 +2157,27 @@ body.light .admin-topbar .admin-theme-icon{
 .admin-shortcuts a.fan-voices-shortcut{border-color:rgba(91,211,159,.55);background:linear-gradient(115deg,rgba(35,166,111,.23),rgba(30,91,137,.2));box-shadow:inset 0 1px rgba(255,255,255,.08),0 5px 18px rgba(13,117,79,.12)}
 .admin-shortcuts a.fan-voices-shortcut .shortcut-icon{color:#8ce8b8}
 .admin-shortcuts a.fan-voices-shortcut:hover{border-color:#72dfaa;background:linear-gradient(115deg,rgba(35,166,111,.34),rgba(30,91,137,.3))}
+
+/* Fan Voices editorial desk — dedicated admin dashboard feature */
+.fan-voices-desk{position:relative;overflow:hidden;margin:0 0 20px;padding:clamp(21px,3.4vw,32px);border:1px solid #55718d;border-radius:19px;background:radial-gradient(ellipse at 100% 0%,#d8b66b22,transparent 38%),radial-gradient(ellipse at 0% 100%,#32b77b18,transparent 38%),linear-gradient(135deg,#172f49,#102238 60%,#0b1929);box-shadow:0 18px 44px #0003,inset 0 1px #ffffff12}
+.fan-voices-desk:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#dfbd7a,#f3e3bd 36%,#4c9bdc 70%,#72dfaa)}
+.fv-desk-top{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
+.fv-desk-eyebrow{display:flex;align-items:center;gap:8px;color:#dfbd7a;font-size:9px;font-weight:950;letter-spacing:.15em}
+.fv-desk-eyebrow span,.fv-desk-bottom i{width:7px;height:7px;flex:none;border-radius:50%;background:#72dfaa;box-shadow:0 0 12px #72dfaa99}
+.fv-desk-top h2{margin:12px 0 8px;color:#f7f9fc;font-size:clamp(24px,3.7vw,35px);letter-spacing:-.05em}
+.fv-desk-top h2 em{color:#dfbd7a;font-style:normal}
+.fv-desk-top p{max-width:690px;margin:0;color:#bdcbd9;font-size:12px;line-height:1.8}
+.fv-desk-mark{display:grid;place-items:center;flex:none;width:55px;height:55px;border:1px solid #dfbd7a77;border-radius:17px;background:#dfbd7a13;color:#f0d9a8;font-size:20px;box-shadow:0 8px 22px #0002}
+.fv-desk-features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:24px 0}
+.fv-desk-features>div{display:flex;flex-direction:column;gap:6px;min-width:0;padding:14px;border:1px solid #ffffff16;border-radius:12px;background:#07182755}
+.fv-desk-features span{color:#dfbd7a;font-size:9px;font-weight:950;letter-spacing:.12em}
+.fv-desk-features strong{color:#f4f7fb;font-size:11px}
+.fv-desk-features small{color:#aebfd0;font-size:10px;line-height:1.65}
+.fv-desk-bottom{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:17px;border-top:1px solid #ffffff1b}
+.fv-desk-bottom>span{display:flex;align-items:center;gap:8px;color:#aebfd0;font-size:10px;line-height:1.5}
+.fv-desk-bottom a{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:42px;padding:0 15px;border:1px solid #e5c98f;border-radius:9px;background:linear-gradient(105deg,#cba45e,#f0d9a8);color:#172235;text-decoration:none;font-size:10px;font-weight:950;white-space:nowrap;box-shadow:0 7px 18px #d9ad6222}
+.fv-desk-bottom a:hover{filter:brightness(1.06);transform:translateY(-1px)}
+@media(max-width:650px){.fv-desk-features{grid-template-columns:1fr;gap:8px;margin:19px 0}.fv-desk-features>div{padding:12px}.fv-desk-bottom{align-items:stretch;flex-direction:column}.fv-desk-bottom a{width:100%}.fv-desk-mark{width:45px;height:45px;border-radius:14px}.fv-desk-top p{font-size:11px}}
 </style>
 
 <style>
@@ -2227,6 +2248,26 @@ body.light .admin-topbar .admin-theme-icon{
     <a class="fan-voices-shortcut" href="/fan-voices-review"><span class="shortcut-icon" aria-hidden="true">▶</span><span class="shortcut-copy"><strong>Fan Voices</strong><small>Review fan videos and edit submissions</small></span></a>
     <a class="article-page-shortcut" href="/#latest" target="_blank" rel="noopener noreferrer" aria-label="Open the latest articles section on WF Pundit"><span class="shortcut-icon" aria-hidden="true">↗</span><span class="shortcut-copy"><strong>Article Page</strong><small>Jump to the latest articles</small></span></a>
   </nav>
+</section>
+
+<section class="fan-voices-desk" aria-labelledby="fanVoicesDeskTitle">
+  <div class="fv-desk-top">
+    <div>
+      <div class="fv-desk-eyebrow"><span></span> COMMUNITY EDITORIAL · PRIVATE WORKSPACE</div>
+      <h2 id="fanVoicesDeskTitle">Fan Voices <em>Editorial Desk</em></h2>
+      <p>Bring supporters into the women's football conversation. Review incoming videos, prepare polished edits and decide what deserves to be published.</p>
+    </div>
+    <div class="fv-desk-mark" aria-hidden="true">▶</div>
+  </div>
+  <div class="fv-desk-features">
+    <div><span>01</span><strong>Review submissions</strong><small>Check contributor details, permissions and original videos.</small></div>
+    <div><span>02</span><strong>Shape the story</strong><small>Trim clips, add the weekly question and WF Pundit branding.</small></div>
+    <div><span>03</span><strong>Editorial control</strong><small>Save edited copies privately and approve publication only after review.</small></div>
+  </div>
+  <div class="fv-desk-bottom">
+    <span><i></i> Admin access only · Submissions are not published automatically</span>
+    <a href="/fan-voices-review">Open Fan Voices Studio <b aria-hidden="true">↗</b></a>
+  </div>
 </section>
 
 <section class="panel" id="adminAccessPanel">
