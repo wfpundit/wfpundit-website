@@ -63,7 +63,7 @@ body.fv-authorised #fvAuthGate{display:none}
 </style>
 </head>
 <body>
-<section id="fvAuthGate" role="status" aria-live="polite"><div class="fv-auth-card"><div class="fv-auth-mark" aria-hidden="true">🔒</div><div class="eyebrow">WF PUNDIT · PRIVATE EDITORIAL</div><h1>Administrator access required</h1><p>This review studio is restricted to authorised WF Pundit administrators. Sign in with the administrator account to continue.</p><a href="/account.html?returnTo=%2Ffan-voices-review">Sign in to continue</a></div></section>
+<section id="fvAuthGate" role="status" aria-live="polite"><div class="fv-auth-card"><div class="fv-auth-mark" aria-hidden="true">🔒</div><div class="eyebrow">WF PUNDIT · PRIVATE EDITORIAL</div><h1>Administrator access required</h1><p>This review studio is restricted to authorised WF Pundit administrators. First sign in through the main Admin Dashboard. Once administrator access is verified, open Fan Voices Studio from the dashboard.</p><a href="/admin.html">Open Admin Dashboard to sign in</a></div></section>
 <header><div class="wrap top"><a class="brand" href="/">WF <span>PUNDIT</span> · EDITORIAL</a><a href="/">← Return to website</a></div></header>
 <main class="wrap">
   <div class="eyebrow">PRIVATE EDITORIAL AREA</div>
@@ -111,7 +111,7 @@ body.fv-authorised #fvAuthGate{display:none}
       errorBox.textContent=error.message;errorBox.classList.remove("hidden");
       if(/authorised|unauthorised|sign in/i.test(error.message)){
         document.body.classList.remove("fv-authorised");
-        document.querySelector("#fvAuthGate p").textContent="Your account is not authorised to open this private editorial area. Sign in with the WF Pundit administrator account.";
+        document.querySelector("#fvAuthGate p").textContent="Your current account is not authorised for the private editorial studio. Sign in through the main Admin Dashboard using the verified WF Pundit administrator account, then reopen Fan Voices Studio.";
       }
     }
   }
