@@ -54,6 +54,7 @@ async function ensureTable(env) {
       display_name TEXT NOT NULL DEFAULT '',
       country TEXT NOT NULL DEFAULT '',
       contact_email TEXT NOT NULL DEFAULT '',
+      contact_whatsapp TEXT NOT NULL DEFAULT '',
       question TEXT NOT NULL DEFAULT '',
       object_key TEXT NOT NULL,
       file_name TEXT NOT NULL,
@@ -80,7 +81,8 @@ async function ensureTable(env) {
     ["edited_object_key", "ALTER TABLE fan_voice_submissions ADD COLUMN edited_object_key TEXT"],
     ["edited_file_name", "ALTER TABLE fan_voice_submissions ADD COLUMN edited_file_name TEXT"],
     ["edited_mime_type", "ALTER TABLE fan_voice_submissions ADD COLUMN edited_mime_type TEXT"],
-    ["edited_file_size", "ALTER TABLE fan_voice_submissions ADD COLUMN edited_file_size INTEGER NOT NULL DEFAULT 0"]
+    ["edited_file_size", "ALTER TABLE fan_voice_submissions ADD COLUMN edited_file_size INTEGER NOT NULL DEFAULT 0"],
+    ["contact_whatsapp", "ALTER TABLE fan_voice_submissions ADD COLUMN contact_whatsapp TEXT NOT NULL DEFAULT ''"]
   ]) {
     if (!existingColumns.has(name)) {
       try { await env.DB.prepare(statement).run(); }
@@ -214,6 +216,7 @@ async function ensureUploadSessionsTable(env) {
       display_name TEXT NOT NULL DEFAULT '',
       country TEXT NOT NULL DEFAULT '',
       contact_email TEXT NOT NULL DEFAULT '',
+      contact_whatsapp TEXT NOT NULL DEFAULT '',
       question TEXT NOT NULL DEFAULT '',
       file_name TEXT NOT NULL,
       mime_type TEXT NOT NULL,
@@ -229,6 +232,11 @@ async function ensureUploadSessionsTable(env) {
       status TEXT NOT NULL DEFAULT 'uploading'
     )
   `).run();
+  const schema = await env.DB.prepare("PRAGMA table_info(fan_voice_upload_sessions)").all();
+  const columns = new Set((schema.results || []).map(column => column.name));
+  if (!columns.has("contact_whatsapp")) {
+    await env.DB.prepare("ALTER TABLE fan_voice_upload_sessions ADD COLUMN contact_whatsapp TEXT NOT NULL DEFAULT ''").run();
+  }
 }
 
 async function findActiveUpload(env, id, token) {
@@ -252,6 +260,7 @@ async function createChunkedUpload(request, env) {
   const displayName = cleanText(input.displayName, 60);
   const country = cleanText(input.country, 80);
   const contactEmail = cleanText(input.email, 254).toLowerCase();
+  const contactWhatsapp = cleanText(input.whatsapp, 24);
   const question = await getWeeklyQuestion(env);
   const fileSize = Number(input.fileSize);
   const mimeType = String(input.fileType || "").toLowerCase();
@@ -273,6 +282,9 @@ async function createChunkedUpload(request, env) {
   }
   if (contactEmail && !validEmail(contactEmail)) {
     return json({ success: false, error: "Please enter a valid email address, or leave it blank." }, 400);
+  }
+  if (contactWhatsapp && !/^\\+?[0-9 ()-]{7,22}$/.test(contactWhatsapp)) {
+    return json({ success: false, error: "Please enter a valid WhatsApp number with its country code, or leave it blank." }, 400);
   }
 
   await ensureTable(env);
@@ -311,14 +323,14 @@ async function createChunkedUpload(request, env) {
     await env.DB.prepare(`
       INSERT INTO fan_voice_upload_sessions (
         id, upload_token, upload_id, object_key, display_name, country,
-        contact_email, question, file_name, mime_type, file_size,
+        contact_email, contact_whatsapp, question, file_name, mime_type, file_size,
         duration_seconds, part_size, part_count, parts_json,
         publication_consent_text, publication_consent_at,
         created_at, expires_at, status
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '[]', ?, ?, ?, ?, 'uploading')
     `).bind(
       id, uploadToken, multipart.uploadId, objectKey, displayName, country,
-      contactEmail, question, originalName, mimeType, fileSize, durationSeconds,
+      contactEmail, contactWhatsapp, question, originalName, mimeType, fileSize, durationSeconds,
       UPLOAD_PART_SIZE, partCount, PUBLICATION_CONSENT_TEXT, now, now, expiresAt
     ).run();
   } catch (error) {
@@ -395,14 +407,14 @@ async function completeChunkedUpload(request, env, url) {
   try {
     await env.DB.prepare(`
       INSERT INTO fan_voice_submissions (
-        id, display_name, country, contact_email, question, object_key,
+        id, display_name, country, contact_email, contact_whatsapp, question, object_key,
         file_name, mime_type, file_size, status, permission_confirmed,
         adult_submitter_confirmed, publication_consent_confirmed,
         publication_consent_text, publication_consent_at,
         notification_status, created_at, updated_at
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', 1, 1, 1, ?, ?, 'pending', ?, ?)
     `).bind(
-      session.id, session.display_name, session.country, session.contact_email,
+      session.id, session.display_name, session.country, session.contact_email, session.contact_whatsapp,
       session.question, session.object_key, session.file_name, session.mime_type,
       session.file_size, session.publication_consent_text, session.publication_consent_at,
       now, now
@@ -418,7 +430,7 @@ async function completeChunkedUpload(request, env, url) {
   try {
     notificationSent = await sendNotification(env, {
       id: session.id, referenceCode, displayName: session.display_name, country: session.country,
-      contactEmail: session.contact_email, question: session.question, fileName: session.file_name
+      contactEmail: session.contact_email, contactWhatsapp: session.contact_whatsapp, question: session.question, fileName: session.file_name
     });
   } catch (error) {
     console.error("WF Pundit Fan Voices email exception:", error);
@@ -513,6 +525,7 @@ export async function onRequestPost({ request, env }) {
     const displayName = cleanText(form.get("displayName"), 60);
     const country = cleanText(form.get("country"), 80);
     const contactEmail = cleanText(form.get("email"), 254).toLowerCase();
+    const contactWhatsapp = cleanText(form.get("whatsapp"), 24);
     let question = cleanText(form.get("question"), 240) ||
       "If you could change one thing about women's football, what would it be and why?";
     const publicationConsentConfirmed = form.get("publicationConsentConfirmed") === "yes";
@@ -529,6 +542,9 @@ export async function onRequestPost({ request, env }) {
 
     if (contactEmail && !validEmail(contactEmail)) {
       return json({ success: false, error: "Please enter a valid email address, or leave it blank." }, 400);
+    }
+    if (contactWhatsapp && !/^\\+?[0-9 ()-]{7,22}$/.test(contactWhatsapp)) {
+      return json({ success: false, error: "Please enter a valid WhatsApp number with its country code, or leave it blank." }, 400);
     }
 
     if (!file || typeof file.arrayBuffer !== "function") {
@@ -580,7 +596,7 @@ export async function onRequestPost({ request, env }) {
     try {
       await env.DB.prepare(`
         INSERT INTO fan_voice_submissions (
-          id, display_name, country, contact_email, question, object_key,
+          id, display_name, country, contact_email, contact_whatsapp, question, object_key,
           file_name, mime_type, file_size, status, permission_confirmed,
           adult_submitter_confirmed, publication_consent_confirmed,
           publication_consent_text, publication_consent_at,
@@ -598,7 +614,7 @@ export async function onRequestPost({ request, env }) {
     let notificationSent = false;
     try {
       notificationSent = await sendNotification(env, {
-        id, displayName, country, contactEmail, question, fileName: originalName,
+        id, displayName, country, contactEmail, contactWhatsapp, question, fileName: originalName,
         publicationConsentConfirmed: true, publicationConsentAt: now
       });
     } catch (error) {
