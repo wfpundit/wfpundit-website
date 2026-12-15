@@ -61,6 +61,15 @@ footer{border-top:1px solid #263b54;padding:23px 0 30px;color:#8fa0b5;font-size:
 .upload-box{position:relative}
 .upload-progress{display:none;margin-top:15px;padding:12px;border:1px solid #37516c;border-radius:10px;background:#0b1929}
 .upload-progress.visible{display:block}
+.file-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:10px;padding:10px 12px;border:1px solid #35516e;border-radius:10px;background:#10243a}
+.file-tools[hidden],.video-preview[hidden]{display:none}
+.file-status{color:#bcebd4;font-size:11px;font-weight:800}
+.file-actions{display:flex;gap:7px;flex-wrap:wrap}
+.file-action{border:1px solid #587391;border-radius:7px;background:#172f49;color:#eaf2fb;padding:8px 11px;font-size:10px;font-weight:850;cursor:pointer}
+.file-action.clear{border-color:#79515b;color:#ffd4d4;background:#2a1d29}
+.file-action:disabled{opacity:.5;cursor:not-allowed}
+.video-preview{display:block;width:100%;max-height:320px;margin-top:10px;border:1px solid #35516e;border-radius:11px;background:#050a11}
+
 .progress-top{display:flex;justify-content:space-between;gap:12px;color:#dce8f6;font-size:11px;font-weight:800}
 .progress-track{height:7px;margin-top:9px;border-radius:99px;background:#263d57;overflow:hidden}
 .progress-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#8bb8e5,#e1bd7b);transition:width .2s}
@@ -123,10 +132,18 @@ footer{border-top:1px solid #263b54;padding:23px 0 30px;color:#8fa0b5;font-size:
           <span class="upload-icon" aria-hidden="true">↑</span>
           <strong>Tap to choose your video</strong>
           <span>MP4, MOV or WebM · Up to 100 MB · Maximum 2 minutes</span>
-          <input id="video" name="video" type="file" accept="video/mp4,video/quicktime,video/webm" required>
+          <input id="video" name="video" type="file" accept="video/mp4,video/quicktime,video/webm">
           <div class="file-meta" id="fileMeta" aria-live="polite"></div>
         </label>
-        <p class="hint">Maximum length: 2 minutes. Maximum file size: 100 MB. Record in a quiet place with good lighting, and only include music or footage you have permission to use.</p>
+        <div class="file-tools" id="fileTools" hidden>
+          <span class="file-status" id="fileStatus">Video ready</span>
+          <div class="file-actions">
+            <button class="file-action" id="replaceVideoButton" type="button">↻ Replace video</button>
+            <button class="file-action clear" id="clearVideoButton" type="button">✕ Clear video</button>
+          </div>
+        </div>
+        <video class="video-preview" id="videoPreview" controls playsinline preload="metadata" hidden aria-label="Preview of the selected video"></video>
+        <p class="hint">Maximum length: 2 minutes. Maximum file size: 100 MB. You can preview, replace or clear your video before sending.</p>
       </div>
 
       <div class="field-wrap">
@@ -185,6 +202,11 @@ footer{border-top:1px solid #263b54;padding:23px 0 30px;color:#8fa0b5;font-size:
   const form = document.getElementById("fanVoiceForm");
   const fileInput = document.getElementById("video");
   const fileMeta = document.getElementById("fileMeta");
+  const fileTools = document.getElementById("fileTools");
+  const fileStatus = document.getElementById("fileStatus");
+  const replaceButton = document.getElementById("replaceVideoButton");
+  const clearButton = document.getElementById("clearVideoButton");
+  const videoPreview = document.getElementById("videoPreview");
   const button = document.getElementById("submitButton");
   const message = document.getElementById("formMessage");
   const progress = document.getElementById("uploadProgress");
@@ -194,6 +216,11 @@ footer{border-top:1px solid #263b54;padding:23px 0 30px;color:#8fa0b5;font-size:
   const maxBytes = 100_000_000;
   const maxDurationSeconds = 120;
   const partSize = 8 * 1024 * 1024;
+  const allowedTypes = ["video/mp4", "video/quicktime", "video/webm"];
+  let selectedFile = null;
+  let previewUrl = null;
+  let selectionVersion = 0;
+  let uploading = false;
   document.getElementById("year").textContent = new Date().getFullYear();
 
   function showMessage(text, kind) {
@@ -209,12 +236,44 @@ footer{border-top:1px solid #263b54;padding:23px 0 30px;color:#8fa0b5;font-size:
     progressFill.style.width = value + "%";
   }
 
+  function setFileControlsDisabled(disabled) {
+    replaceButton.disabled = disabled;
+    clearButton.disabled = disabled;
+  }
+
+  function releasePreview() {
+    videoPreview.pause();
+    videoPreview.removeAttribute("src");
+    videoPreview.load();
+    videoPreview.hidden = true;
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = null;
+  }
+
+  function clearSelectedVideo(clearMessage = true) {
+    selectionVersion += 1;
+    selectedFile = null;
+    fileInput.value = "";
+    releasePreview();
+    fileMeta.textContent = "";
+    fileMeta.classList.remove("visible");
+    fileTools.hidden = true;
+    fileStatus.textContent = "Video ready";
+    progress.classList.remove("visible");
+    if (clearMessage) message.className = "message";
+  }
+
+  function rejectSelectedFile(reason) {
+    clearSelectedVideo(false);
+    showMessage("Upload failed — " + reason + " Please choose another video.", "error");
+  }
+
   function readVideoDuration(file) {
     return new Promise((resolve, reject) => {
       const video = document.createElement("video");
       const objectUrl = URL.createObjectURL(file);
       let finished = false;
-      const timeout = window.setTimeout(() => finish(new Error("We couldn't read this video's length. Please try an MP4 video.")), 15000);
+      const timeout = window.setTimeout(() => finish(new Error("We couldn't read this video's length. Please try an MP4, MOV or WebM video.")), 15000);
       function finish(error, duration) {
         if (finished) return;
         finished = true;
@@ -229,14 +288,14 @@ footer{border-top:1px solid #263b54;padding:23px 0 30px;color:#8fa0b5;font-size:
       video.onloadedmetadata = () => {
         const duration = Number(video.duration);
         if (!Number.isFinite(duration) || duration <= 0) {
-          finish(new Error("We couldn't read this video's length. Please try an MP4 video."));
+          finish(new Error("We couldn't read this video's length. Please try a supported video file."));
         } else if (duration > maxDurationSeconds + 0.05) {
-          finish(new Error("Your video is longer than two minutes. Please trim it and try again."));
+          finish(new Error("The video is longer than two minutes. Please trim it and choose it again."));
         } else {
           finish(null, duration);
         }
       };
-      video.onerror = () => finish(new Error("We couldn't read this video's length. Please try an MP4 video."));
+      video.onerror = () => finish(new Error("We couldn't read this video's length. Please choose a supported video file."));
       video.src = objectUrl;
     });
   }
@@ -251,50 +310,83 @@ footer{border-top:1px solid #263b54;padding:23px 0 30px;color:#8fa0b5;font-size:
 
   fileInput.addEventListener("change", async () => {
     const file = fileInput.files && fileInput.files[0];
+    if (!file) return;
+
+    const version = ++selectionVersion;
     message.className = "message";
-    if (!file) {
-      fileMeta.textContent = "";
-      fileMeta.classList.remove("visible");
+    progress.classList.remove("visible");
+    releasePreview();
+    selectedFile = file;
+
+    if (file.size < 1) {
+      rejectSelectedFile("The selected file is empty.");
       return;
     }
-    const size = (file.size / (1024 * 1024)).toFixed(1);
-    fileMeta.textContent = file.name + " · " + size + " MB · checking length…";
-    fileMeta.classList.add("visible");
     if (file.size > maxBytes) {
-      showMessage("That video is larger than 100 MB. Please choose a smaller file.", "error");
+      rejectSelectedFile("The selected file is larger than 100 MB.");
       return;
     }
-    if (!file.type || !["video/mp4", "video/quicktime", "video/webm"].includes(file.type)) {
-      showMessage("Please upload an MP4, MOV or WebM video.", "error");
+    if (!file.type || !allowedTypes.includes(file.type.toLowerCase())) {
+      rejectSelectedFile("This file type is not supported. Choose an MP4, MOV or WebM video.");
       return;
     }
+
+    const size = (file.size / 1_000_000).toFixed(1);
+    fileMeta.textContent = file.name + " · " + size + " MB · checking video length…";
+    fileMeta.classList.add("visible");
+    fileTools.hidden = false;
+    fileStatus.textContent = "Checking video…";
+
     try {
       const duration = await readVideoDuration(file);
+      if (version !== selectionVersion || selectedFile !== file) return;
       const mins = Math.floor(duration / 60);
       const secs = Math.round(duration % 60).toString().padStart(2, "0");
       fileMeta.textContent = file.name + " · " + size + " MB · " + mins + ":" + secs;
+      fileStatus.textContent = "Video ready to upload";
+      previewUrl = URL.createObjectURL(file);
+      videoPreview.src = previewUrl;
+      videoPreview.hidden = false;
     } catch (error) {
-      showMessage(error.message, "error");
+      if (version !== selectionVersion || selectedFile !== file) return;
+      rejectSelectedFile(error.message);
     }
+  });
+
+  replaceButton.addEventListener("click", () => {
+    if (uploading) return;
+    // Keep the current selection in memory if the file picker is cancelled.
+    fileInput.value = "";
+    fileInput.click();
+  });
+
+  clearButton.addEventListener("click", () => {
+    if (uploading) return;
+    clearSelectedVideo();
   });
 
   form.addEventListener("submit", async event => {
     event.preventDefault();
     message.className = "message";
     progress.classList.remove("visible");
-    const file = fileInput.files && fileInput.files[0];
-    if (!file) return showMessage("Please choose your video first.", "error");
-    if (file.size > maxBytes) return showMessage("Your video must be no larger than 100 MB.", "error");
-    if (!file.type || !["video/mp4", "video/quicktime", "video/webm"].includes(file.type)) {
-      return showMessage("Please upload an MP4, MOV or WebM video.", "error");
+    const file = selectedFile;
+
+    if (!file) return showMessage("Upload failed — please choose your video first.", "error");
+    if (file.size < 1) return rejectSelectedFile("The selected file is empty.");
+    if (file.size > maxBytes) return rejectSelectedFile("The selected file is larger than 100 MB.");
+    if (!file.type || !allowedTypes.includes(file.type.toLowerCase())) {
+      return rejectSelectedFile("This file type is not supported. Choose an MP4, MOV or WebM video.");
     }
     if (!form.reportValidity()) return;
 
     let uploadSession = null;
+    uploading = true;
     button.disabled = true;
+    setFileControlsDisabled(true);
     button.textContent = "Checking video…";
     try {
       const durationSeconds = await readVideoDuration(file);
+      if (selectedFile !== file) throw new Error("The selected video changed. Please choose it again.");
       const initPayload = {
         displayName: form.elements.displayName.value,
         country: form.elements.country.value,
@@ -357,10 +449,9 @@ footer{border-top:1px solid #263b54;padding:23px 0 30px;color:#8fa0b5;font-size:
       const result = await readJsonResponse(completeResponse);
       uploadSession = null;
       setProgress(100, "Upload complete");
-      showMessage(result.message || "Your video has been securely received. Thank you!", result.notificationSent === false ? "warning" : "success");
+      clearSelectedVideo(false);
       form.reset();
-      fileMeta.textContent = "";
-      fileMeta.classList.remove("visible");
+      showMessage(result.message || "Your video has been securely received. Thank you!", result.notificationSent === false ? "warning" : "success");
     } catch (error) {
       if (uploadSession && uploadSession.submissionId && uploadSession.uploadToken) {
         fetch("/api/fan-voices-submit?action=abort&id=" + encodeURIComponent(uploadSession.submissionId), {
@@ -370,12 +461,16 @@ footer{border-top:1px solid #263b54;padding:23px 0 30px;color:#8fa0b5;font-size:
         }).catch(() => {});
       }
       progress.classList.remove("visible");
-      showMessage(error.message || "Upload failed. Please try again.", "error");
+      showMessage("Upload failed. " + (error.message || "Please try again or contact support@wfpundit.uk."), "error");
     } finally {
+      uploading = false;
       button.disabled = false;
+      setFileControlsDisabled(false);
       button.innerHTML = 'Send to WF Pundit <span aria-hidden="true">→</span>';
     }
   });
+
+  window.addEventListener("pagehide", releasePreview, { once: true });
 })();
 </script>
 <script src="/visitor-analytics.js" defer></script>
