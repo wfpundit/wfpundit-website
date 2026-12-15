@@ -49,7 +49,7 @@ export async function onRequestGet({ request, env }) {
       headers.set("Content-Type", submission.mime_type || "application/octet-stream");
       headers.set("Content-Disposition", "inline; filename=\"" + fileName + "\"");
       headers.set("Content-Length", String(object.size || submission.file_size || 0));
-      headers.set("Cache-Control", "public, max-age=300, must-revalidate");
+      headers.set("Cache-Control", "public, max-age=60, must-revalidate");
       headers.set("X-Content-Type-Options", "nosniff");
       headers.set("Referrer-Policy", "no-referrer");
       headers.set("Accept-Ranges", "none");
