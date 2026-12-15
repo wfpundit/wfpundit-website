@@ -142,7 +142,13 @@ export async function onRequestGet({ request, env }) {
     return json({ success: true, authenticated: true, submissions: result.results || [], storage, storageError });
   } catch (error) {
     console.error("WF Pundit Fan Voices admin loading failed:", error);
-    return json({ success: false, error: "Unable to load Fan Voices submissions." }, 500);
+    const detail = String(error?.message || error || "Unknown D1 error").slice(0, 240);
+    return json({
+      success: false,
+      authenticated: true,
+      code: "FAN_VOICES_INBOX_LOAD_FAILED",
+      error: "Your administrator session is verified, but the Fan Voices inbox query failed. Check the production D1 binding and Fan Voices table. Diagnostic: " + detail
+    }, 500);
   }
 }
 
