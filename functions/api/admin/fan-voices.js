@@ -89,8 +89,8 @@ async function getStorageUsage(bucket) {
 
 
 export async function onRequestGet({ request, env }) {
-  if (!(await adminAuthorised(request, env))) return json({ success: false, error: "Unauthorised" }, 401);
-  if (!env.DB || !env.FAN_VOICES_BUCKET) return json({ success: false, error: "Fan Voices storage is not configured." }, 503);
+  if (!(await adminAuthorised(request, env))) return json({ success: false, authenticated: false, code: "UNAUTHORISED", error: "Your administrator session could not be verified. Please sign in to the WF Pundit admin dashboard." }, 401);
+  if (!env.DB) return json({ success: false, authenticated: true, code: "FAN_VOICES_DATABASE_MISSING", error: "Your administrator session is verified, but the Fan Voices database binding (DB) is unavailable in this Pages environment." }, 503);
 
   try {
     await ensureTable(env);
@@ -99,6 +99,7 @@ export async function onRequestGet({ request, env }) {
 
     if (id) {
       if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ success: false, error: "Submission not found." }, 404);
+      if (!env.FAN_VOICES_BUCKET) return json({ success: false, authenticated: true, code: "FAN_VOICES_BUCKET_MISSING", error: "Your administrator session is verified and the submission record is available, but the Fan Voices video-storage bucket binding (FAN_VOICES_BUCKET) is missing. The original video cannot be opened until the R2 binding is restored." }, 503);
       const submission = await loadSubmission(env, id);
       if (!submission) return json({ success: false, error: "Submission not found." }, 404);
       const object = await env.FAN_VOICES_BUCKET.get(submission.object_key);
@@ -126,13 +127,19 @@ export async function onRequestGet({ request, env }) {
     `).all();
 
     let storage = null;
-    try {
-      storage = await getStorageUsage(env.FAN_VOICES_BUCKET);
-    } catch (storageError) {
-      console.error("WF Pundit Fan Voices storage usage could not be calculated:", storageError);
+    let storageError = "";
+    if (!env.FAN_VOICES_BUCKET) {
+      storageError = "The Fan Voices R2 binding (FAN_VOICES_BUCKET) is missing. Submission records can still be reviewed, but video playback and edited-video storage require this binding.";
+    } else {
+      try {
+        storage = await getStorageUsage(env.FAN_VOICES_BUCKET);
+      } catch (error) {
+        console.error("WF Pundit Fan Voices storage usage could not be calculated:", error);
+        storageError = "The Fan Voices storage bucket is configured but its usage could not be read. Video review may still be available.";
+      }
     }
 
-    return json({ success: true, submissions: result.results || [], storage });
+    return json({ success: true, authenticated: true, submissions: result.results || [], storage, storageError });
   } catch (error) {
     console.error("WF Pundit Fan Voices admin loading failed:", error);
     return json({ success: false, error: "Unable to load Fan Voices submissions." }, 500);
@@ -142,7 +149,8 @@ export async function onRequestGet({ request, env }) {
 export async function onRequestPost({ request, env }) {
   if (!(await adminAuthorised(request, env))) return json({ success: false, error: "Unauthorised" }, 401);
   if (!validOrigin(request)) return json({ success: false, error: "This request must come from the WF Pundit review page." }, 403);
-  if (!env.DB || !env.FAN_VOICES_BUCKET) return json({ success: false, error: "Fan Voices storage is not configured." }, 503);
+  if (!env.DB) return json({ success: false, authenticated: true, code: "FAN_VOICES_DATABASE_MISSING", error: "The Fan Voices database binding (DB) is unavailable." }, 503);
+  if (!env.FAN_VOICES_BUCKET) return json({ success: false, authenticated: true, code: "FAN_VOICES_BUCKET_MISSING", error: "The Fan Voices R2 bucket binding (FAN_VOICES_BUCKET) is missing. Your edited video has not been saved." }, 503);
   try {
     await ensureTable(env);
     const form = await request.formData();
@@ -244,6 +252,7 @@ export async function onRequestDelete({ request, env }) {
     if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ success: false, error: "Choose a valid submission." }, 400);
     const submission = await loadSubmission(env, id);
     if (!submission) return json({ success: false, error: "Submission not found." }, 404);
+    if (!env.FAN_VOICES_BUCKET) return json({ success: false, authenticated: true, code: "FAN_VOICES_BUCKET_MISSING", error: "The Fan Voices R2 bucket binding is missing. The submission was not deleted, so its video record is safe." }, 503);
     await env.FAN_VOICES_BUCKET.delete(submission.object_key);
     if (submission.edited_object_key) await env.FAN_VOICES_BUCKET.delete(submission.edited_object_key);
     await env.DB.prepare("DELETE FROM fan_voice_submissions WHERE id = ?").bind(id).run();
