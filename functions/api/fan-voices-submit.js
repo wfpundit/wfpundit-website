@@ -244,6 +244,7 @@ async function findActiveUpload(env, id, token) {
 
 async function createChunkedUpload(request, env) {
   const input = await request.json();
+  await ensureTable(env);
   if (cleanText(input.website, 200)) {
     return json({ success: false, error: "Please reload the page and try again." }, 400);
   }
