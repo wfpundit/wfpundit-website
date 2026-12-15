@@ -146,6 +146,59 @@ body.light-mode .home-return{background:#c99b52;color:#18283c;border-color:#b688
 body.light-mode .theme-toggle{background:#fff;color:#263e58;border-color:#bdcddd}
 @media(max-width:700px){.nav.wrap{width:min(1240px,calc(100% - 34px));min-height:63px}.brand{font-size:21px}.nav-tools{margin-left:auto}.theme-toggle{min-height:36px;padding:0 10px}.theme-toggle .theme-text{display:none}}
 @media(max-width:390px){.nav-tools{gap:7px}.home-return{padding:0 11px}.brand{font-size:20px}}
+
+/* Premium editorial workspace refresh */
+.workspace-hero{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:28px;min-height:260px;margin:0 0 25px;padding:clamp(24px,4vw,42px);overflow:hidden;border:1px solid rgba(205,177,126,.38);border-radius:22px;background:radial-gradient(ellipse at 83% 12%,rgba(72,137,199,.27),transparent 37%),radial-gradient(ellipse at 12% 110%,rgba(215,178,112,.13),transparent 40%),linear-gradient(118deg,#172f4a 0%,#0d1b2d 58%,#132940 100%);box-shadow:0 22px 54px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.07)}
+.workspace-hero:after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,transparent 0 58%,rgba(255,255,255,.025) 58.1%,transparent 58.3%),repeating-linear-gradient(0deg,transparent 0 44px,rgba(255,255,255,.025) 45px);mask-image:linear-gradient(90deg,transparent,#000 85%);pointer-events:none}
+.workspace-hero-copy{position:relative;z-index:2;min-width:0;flex:1}
+.workspace-kicker{display:flex;align-items:center;gap:10px;color:#e6c78f;font-size:9px;font-weight:950;letter-spacing:.2em}
+.workspace-kicker-dot{width:7px;height:7px;border-radius:50%;background:#e6c78f;box-shadow:0 0 12px #e6c78f}
+.workspace-hero .heading{align-items:center;margin:17px 0 20px}
+.workspace-hero .heading h1{max-width:760px;color:#f8fbff;font-size:clamp(36px,5.4vw,59px);font-weight:950;line-height:.98;letter-spacing:-.065em}
+.workspace-hero .heading h1 span{color:#e5c58d}
+.workspace-hero .heading .muted{max-width:620px;margin-top:13px;color:#c1d0e1;font-size:13px;line-height:1.75}
+.workspace-hero .toolbar button{min-height:43px;padding:0 15px;border:1px solid rgba(225,195,143,.55);border-radius:9px;background:linear-gradient(135deg,#e7c991,#c89c59);color:#17283d;font-size:10px;font-weight:950;letter-spacing:.04em;box-shadow:0 7px 18px rgba(0,0,0,.2);cursor:pointer;white-space:nowrap}
+.workspace-hero .toolbar button:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.workspace-hero-foot{display:flex;align-items:center;gap:12px;color:#9fb5cc;font-size:8px;font-weight:900;letter-spacing:.17em}
+.workspace-hero-rule{width:36px;height:1px;background:linear-gradient(90deg,#d8b77c,transparent)}
+.workspace-hero-art{position:relative;flex:0 0 190px;display:grid;place-items:center;width:190px;height:190px;margin-right:10px}
+.hero-orbit{position:absolute;border:1px solid rgba(225,195,143,.34);border-radius:50%}
+.hero-orbit-one{inset:5px;box-shadow:0 0 0 13px rgba(225,195,143,.035),0 0 0 28px rgba(225,195,143,.025)}
+.hero-orbit-two{inset:28px;border-style:dashed;border-color:rgba(126,176,220,.4);transform:rotate(-24deg)}
+.hero-play-mark{display:grid;place-items:center;width:76px;height:76px;padding-left:5px;border:1px solid rgba(238,210,162,.65);border-radius:24px;background:linear-gradient(145deg,rgba(230,197,139,.25),rgba(57,111,164,.25));color:#f0d5a5;font-size:25px;box-shadow:0 12px 32px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.16)}
+.hero-art-caption{position:absolute;right:-17px;bottom:8px;color:rgba(235,214,179,.65);font-size:8px;font-weight:950;line-height:1.3;letter-spacing:.22em;text-align:right}
+.weekly-panel{margin-bottom:23px}
+.storage-grid{gap:13px;margin-bottom:24px}
+.storage-card{position:relative;overflow:hidden;min-height:108px;padding:19px 21px;border-radius:15px;box-shadow:0 10px 26px rgba(0,0,0,.13),inset 0 1px rgba(255,255,255,.05)}
+.storage-card:after{content:"";position:absolute;right:-22px;top:-35px;width:105px;height:105px;border:1px solid rgba(224,190,127,.18);border-radius:50%;box-shadow:0 0 0 12px rgba(224,190,127,.025)}
+.storage-card strong{font-size:clamp(25px,4vw,33px)}
+.layout{align-items:start;gap:18px}
+.layout>.panel{border-radius:17px;box-shadow:0 14px 38px rgba(0,0,0,.15),inset 0 1px rgba(255,255,255,.035)}
+.list-head{min-height:62px;padding:17px 19px;background:linear-gradient(110deg,rgba(224,190,127,.09),transparent)}
+.list-head strong{font-size:12px;font-weight:950;letter-spacing:.035em}
+.list-tools{padding:14px}
+.list-tools input,.list-tools select{border-radius:10px;min-height:44px}
+.item{padding:16px 18px;transition:background .16s,border-color .16s}
+.item strong{font-size:13px;letter-spacing:.005em}
+.item small{line-height:1.55}
+.detail{min-height:390px;padding:clamp(17px,2.3vw,25px)}
+.empty{font-size:13px;line-height:1.8}
+.question-editor{border-radius:14px}
+.question-input-wrap textarea{min-height:106px}
+@media(max-width:800px){.workspace-hero{min-height:0;padding:24px 20px}.workspace-hero .heading{align-items:flex-start;flex-direction:column}.workspace-hero-art{position:absolute;right:-46px;top:12px;opacity:.3;transform:scale(.8)}.workspace-hero-copy{max-width:100%}.workspace-hero .heading h1{font-size:clamp(35px,10vw,49px)}.workspace-hero .toolbar{position:relative;z-index:3}.workspace-hero-foot{font-size:7px}.storage-grid{gap:8px}.storage-card{padding:15px 13px;min-height:98px}}
+@media(max-width:420px){.workspace-hero-art{right:-72px;opacity:.22}.workspace-hero-foot{letter-spacing:.11em}.workspace-hero-foot .workspace-hero-rule{width:22px}.storage-card small{font-size:8px;letter-spacing:.8px}.storage-card strong{font-size:22px}}
+body.light-mode .workspace-hero{background:radial-gradient(ellipse at 83% 12%,rgba(72,137,199,.14),transparent 37%),radial-gradient(ellipse at 12% 110%,rgba(215,178,112,.17),transparent 40%),linear-gradient(118deg,#fff 0%,#edf4fb 58%,#e7eff8 100%);border-color:#d6c49f;box-shadow:0 16px 38px rgba(35,58,82,.10),inset 0 1px #fff}
+body.light-mode .workspace-kicker{color:#87612e}
+body.light-mode .workspace-kicker-dot{background:#b98b4a;box-shadow:0 0 10px rgba(185,139,74,.35)}
+body.light-mode .workspace-hero .heading h1{color:#1c3550}
+body.light-mode .workspace-hero .heading h1 span{color:#9a7139}
+body.light-mode .workspace-hero .heading .muted{color:#60748a}
+body.light-mode .workspace-hero-foot{color:#71849a}
+body.light-mode .hero-orbit{border-color:rgba(155,119,63,.28)}
+body.light-mode .hero-play-mark{background:linear-gradient(145deg,#fff5e3,#e8f1fa);color:#98713b;border-color:#d7bd90;box-shadow:0 10px 25px rgba(35,58,82,.10)}
+body.light-mode .hero-art-caption{color:rgba(126,93,47,.65)}
+body.light-mode .storage-card{box-shadow:0 9px 24px rgba(35,58,82,.07),inset 0 1px #fff}
+
 </style>
 </head>
 <body>
@@ -155,11 +208,10 @@ body.light-mode .theme-toggle{background:#fff;color:#263e58;border-color:#bdcddd
 <div class="nav-tools"><a class="home-return" href="/" aria-label="Return to WF Pundit home">← <span>Home</span></a><button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" aria-pressed="false"><span class="theme-icon" id="themeIcon">☀</span><span class="theme-text" id="themeLabel">Light mode</span></button></div>
 </div></header>
 <main class="wrap">
-  <div class="eyebrow">PRIVATE EDITORIAL AREA</div>
-  <div class="heading"><div><h1>Fan Voices inbox</h1><div class="muted">Review submissions before any video is considered for publication.</div></div><div class="toolbar"><button id="refreshButton" type="button">↻ Refresh inbox</button></div></div>
+  <section class="workspace-hero" aria-label="Fan Voices editorial workspace"><div class="workspace-hero-copy"><div class="workspace-kicker"><span class="workspace-kicker-dot"></span> EDITORIAL CONTROL ROOM</div><div class="heading"><div><h1>Fan Voices <span>Studio</span></h1><div class="muted">A dedicated space to review fan submissions, shape the weekly conversation and prepare standout videos for publication.</div></div><div class="toolbar"><button id="refreshButton" type="button"><span aria-hidden="true">↻</span> Refresh inbox</button></div></div><div class="workspace-hero-foot"><span>LISTEN TO THE FANS</span><span class="workspace-hero-rule"></span><span>REVIEW · EDIT · PUBLISH</span></div></div><div class="workspace-hero-art" aria-hidden="true"><div class="hero-orbit hero-orbit-one"></div><div class="hero-orbit hero-orbit-two"></div><div class="hero-play-mark">▶</div><div class="hero-art-caption">THE<br>FAN<br>VOICE</div></div></section>
   <div id="errorBox" class="error hidden"></div>
   <section class="weekly-panel" aria-label="Weekly Fan Voices question editor">
-    <div class="question-intro"><div class="question-mark" aria-hidden="true">“</div><div class="eyebrow">THE FAN VOICES QUESTION</div><h2>Give the conversation a voice.</h2><p>Set the question fans will respond to this week. It will appear on the public submission page, while previous submissions keep the exact prompt they answered.</p><div class="question-foot"><span class="question-foot-line"></span><span>WF PUNDIT · FAN VOICES</span></div></div>
+    <div class="question-intro"><div class="question-mark" aria-hidden="true">“</div><div class="eyebrow">THE FAN VOICES QUESTION</div><h2>Give the conversation a voice.</h2><p>Set the question fans will respond to this week. It will appear on the public submission page, while previous submissions keep the exact prompt they answered.</p></div>
     <div class="weekly-editor question-editor"><label class="question-label" for="weeklyQuestionField">THIS WEEK’S EDITORIAL PROMPT</label><div class="question-input-wrap"><span class="question-input-quote" aria-hidden="true">“</span><textarea id="weeklyQuestionField" maxlength="240" aria-label="Current weekly Fan Voices question" placeholder="What would you like to ask the fans?"></textarea><span class="question-input-count" id="weeklyQuestionCount">0 / 240</span></div><div class="question-editor-bottom"><div class="weekly-actions"><button id="saveWeeklyQuestion" type="button"><span>Publish question</span><span aria-hidden="true">↗</span></button><span class="weekly-status" id="weeklyQuestionStatus" aria-live="polite">Loading current question…</span></div><span class="question-editor-note"><span class="question-live-dot"></span> Appears on the fan submission page</span></div></div>
   </section>
   <section class="storage-grid" aria-label="Fan Voices storage usage"><div class="storage-card"><small>Private storage used</small><strong id="storageUsed">Calculating…</strong></div><div class="storage-card"><small>Videos stored</small><strong id="storageFiles">—</strong></div><div class="storage-note" id="storageNote">Totals include all stored Fan Voices videos. The 100 MB limit applies to each video, not the whole bucket.</div></section>
@@ -368,7 +420,7 @@ body.light-mode .theme-toggle{background:#fff;color:#263e58;border-color:#bdcddd
         ctx.save();ctx.beginPath();ctx.rect(0,0,width,height);ctx.clip();ctx.drawImage(source,(width-dw)/2,(height-dh)/2,dw,dh);ctx.restore();
       } else {
         const grad=ctx.createLinearGradient(0,0,width,height);grad.addColorStop(0,"#1a3655");grad.addColorStop(1,"#071321");ctx.fillStyle=grad;ctx.fillRect(0,0,width,height);
-        ctx.fillStyle="#d9b879";ctx.font="900 25px Arial";ctx.fillText("WF PUNDIT · FAN VOICES",width*.07,height*.48);
+        ctx.fillStyle="#d9b879";ctx.font="900 25px Arial";ctx.fillText("FAN VOICES",width*.07,height*.48);
       }
       const scale=Math.min(width/1280,height/720),pad=width*.045;
       // Always apply an identity mark: uploaded official artwork when supplied, otherwise the WF Pundit wordmark.
@@ -425,11 +477,11 @@ body.light-mode .theme-toggle{background:#fff;color:#263e58;border-color:#bdcddd
       } else {
         const grad=ctx.createLinearGradient(0,y,0,height);grad.addColorStop(0,"rgba(4,12,23,0)");grad.addColorStop(.28,"rgba(4,12,23,.78)");grad.addColorStop(1,"rgba(4,12,23,.94)");ctx.fillStyle=grad;ctx.fillRect(0,y-25*scale,width,height-y+25*scale);
         ctx.fillStyle="#dfbd7a";ctx.fillRect(x,y+30*scale,5*scale,84*scale);
-        ctx.fillStyle="#dfbd7a";ctx.font="900 "+(13*scale)+"px Arial";ctx.fillText("WF PUNDIT · FAN VOICES",x+22*scale,y+49*scale);
+        ctx.fillStyle="#dfbd7a";ctx.font="900 "+(13*scale)+"px Arial";ctx.fillText("FAN VOICES",x+22*scale,y+49*scale);
         ctx.fillStyle="#fff";ctx.font="800 "+(37*scale)+"px Arial";
         lines.forEach((line,i)=>ctx.fillText(line,x+22*scale,y+98*scale+i*lineHeight*.83));
       }
-      ctx.fillStyle="rgba(255,255,255,.82)";ctx.font="800 "+(10*scale)+"px Arial";ctx.textAlign="right";ctx.fillText("WF PUNDIT  ·  FAN VOICES",width-pad,height-pad*.35);ctx.textAlign="left";
+      ctx.fillStyle="rgba(255,255,255,.82)";ctx.font="800 "+(10*scale)+"px Arial";ctx.textAlign="right";ctx.fillText("WF PUNDIT",width-pad,height-pad*.35);ctx.textAlign="left";
     }
     function animate(){drawFrame();if(!source.paused&&!source.ended)raf=requestAnimationFrame(animate);}
     function startAnimation(){cancelAnimationFrame(raf);animate();}
