@@ -32,7 +32,8 @@ export async function onRequestGet({ request, env }) {
     if (id) {
       if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ success: false, error: "Video not found." }, 404);
       const submission = await env.DB.prepare(`
-        SELECT id, object_key, file_name, mime_type, file_size, created_at,
+        SELECT id, object_key, file_name, mime_type, file_size,
+               edited_object_key, edited_file_name, edited_mime_type, edited_file_size, created_at,
                publication_consent_confirmed, publication_consent_text,
                publication_consent_at, permission_confirmed, adult_submitter_confirmed
         FROM fan_voice_submissions
@@ -42,13 +43,14 @@ export async function onRequestGet({ request, env }) {
       if (!submission || !hasPublicationPermission(submission)) {
         return json({ success: false, error: "Video not found." }, 404);
       }
-      const object = await env.FAN_VOICES_BUCKET.get(submission.object_key);
+      const objectKey = submission.edited_object_key || submission.object_key;
+      const object = await env.FAN_VOICES_BUCKET.get(objectKey);
       if (!object) return json({ success: false, error: "Video not found." }, 404);
-      const fileName = String(submission.file_name || "fan-voice-video").replaceAll("\\", "_").replaceAll("/", "_").replaceAll("\r", "_").replaceAll("\n", "_").replaceAll('"', "_");
+      const fileName = String(submission.edited_file_name || submission.file_name || "fan-voice-video").replaceAll("\\", "_").replaceAll("/", "_").replaceAll("\r", "_").replaceAll("\n", "_").replaceAll('"', "_");
       const headers = new Headers();
-      headers.set("Content-Type", submission.mime_type || "application/octet-stream");
+      headers.set("Content-Type", submission.edited_mime_type || submission.mime_type || "application/octet-stream");
       headers.set("Content-Disposition", "inline; filename=\"" + fileName + "\"");
-      headers.set("Content-Length", String(object.size || submission.file_size || 0));
+      headers.set("Content-Length", String(object.size || submission.edited_file_size || submission.file_size || 0));
       headers.set("Cache-Control", "public, max-age=60, must-revalidate");
       headers.set("X-Content-Type-Options", "nosniff");
       headers.set("Referrer-Policy", "no-referrer");
