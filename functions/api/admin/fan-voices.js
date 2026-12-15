@@ -54,6 +54,22 @@ async function loadSubmission(env, id) {
   return env.DB.prepare("SELECT * FROM fan_voice_submissions WHERE id = ? LIMIT 1").bind(id).first();
 }
 
+async function getStorageUsage(bucket) {
+  let cursor;
+  let totalBytes = 0;
+  let objectCount = 0;
+  do {
+    const page = await bucket.list({ limit: 1000, ...(cursor ? { cursor } : {}) });
+    for (const object of page.objects || []) {
+      totalBytes += Number(object.size || 0);
+      objectCount += 1;
+    }
+    cursor = page.truncated ? page.cursor : undefined;
+  } while (cursor);
+  return { total_bytes: totalBytes, object_count: objectCount };
+}
+
+
 export async function onRequestGet({ request, env }) {
   if (!(await adminAuthorised(request, env))) return json({ success: false, error: "Unauthorised" }, 401);
   if (!env.DB || !env.FAN_VOICES_BUCKET) return json({ success: false, error: "Fan Voices storage is not configured." }, 503);
@@ -90,7 +106,14 @@ export async function onRequestGet({ request, env }) {
       LIMIT 100
     `).all();
 
-    return json({ success: true, submissions: result.results || [] });
+    let storage = null;
+    try {
+      storage = await getStorageUsage(env.FAN_VOICES_BUCKET);
+    } catch (storageError) {
+      console.error("WF Pundit Fan Voices storage usage could not be calculated:", storageError);
+    }
+
+    return json({ success: true, submissions: result.results || [], storage });
   } catch (error) {
     console.error("WF Pundit Fan Voices admin loading failed:", error);
     return json({ success: false, error: "Unable to load Fan Voices submissions." }, 500);
