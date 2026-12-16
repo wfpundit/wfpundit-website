@@ -17,12 +17,6 @@ function hasPublicationPermission(submission) {
     Boolean(String(submission.publication_consent_text || "").trim());
 }
 
-function referenceCode(id, createdAt) {
-  const year = new Date(createdAt).getUTCFullYear();
-  return "WFV-" + (Number.isFinite(year) ? year : new Date().getUTCFullYear()) +
-    "-" + String(id).replace(/-/g, "").slice(0, 8).toUpperCase();
-}
-
 export async function onRequestGet({ request, env }) {
   if (!env.DB || !env.FAN_VOICES_BUCKET) return json({ success: false, error: "The Fan Voices public feed is not connected to its database or video storage." }, 503);
   try {
@@ -78,8 +72,7 @@ export async function onRequestGet({ request, env }) {
       id: item.id,
       displayName: item.display_name || "WF Pundit fan",
       question: item.question || "A fan perspective on women's football",
-      createdAt: item.created_at,
-      referenceCode: referenceCode(item.id, item.created_at)
+      createdAt: item.created_at
     }));
     return json({ success: true, videos });
   } catch (error) {
