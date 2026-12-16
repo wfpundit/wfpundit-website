@@ -42,7 +42,8 @@ async function ensureTrackingColumns(env) {
     ["tracking_token_hash", "ALTER TABLE fan_voice_submissions ADD COLUMN tracking_token_hash TEXT"],
     ["reviewed_email_sent_at", "ALTER TABLE fan_voice_submissions ADD COLUMN reviewed_email_sent_at TEXT"],
     ["approved_email_sent_at", "ALTER TABLE fan_voice_submissions ADD COLUMN approved_email_sent_at TEXT"],
-    ["edited_object_key", "ALTER TABLE fan_voice_submissions ADD COLUMN edited_object_key TEXT"]
+    ["edited_object_key", "ALTER TABLE fan_voice_submissions ADD COLUMN edited_object_key TEXT"],
+    ["contributor_hidden_at", "ALTER TABLE fan_voice_submissions ADD COLUMN contributor_hidden_at TEXT"]
   ]) {
     if (!columns.has(name)) {
       try { await env.DB.prepare(statement).run(); }
@@ -85,7 +86,7 @@ async function findByPrivateCredential(env, value) {
     return env.DB.prepare(`
       SELECT id, display_name, question, file_name, mime_type, object_key, edited_object_key, status, reference_code, created_at, reviewed_at
       FROM fan_voice_submissions
-      WHERE tracking_token_hash = ?
+      WHERE tracking_token_hash = ? AND (contributor_hidden_at IS NULL OR contributor_hidden_at = '')
       LIMIT 1
     `).bind(tokenHash).first();
   }
@@ -95,7 +96,7 @@ async function findByPrivateCredential(env, value) {
   return env.DB.prepare(`
     SELECT id, display_name, question, file_name, mime_type, object_key, status, reference_code, created_at, reviewed_at
     FROM fan_voice_submissions
-    WHERE reference_code = ?
+    WHERE reference_code = ? AND (contributor_hidden_at IS NULL OR contributor_hidden_at = '')
     LIMIT 1
   `).bind(referenceCode).first();
 }
@@ -114,7 +115,7 @@ export async function onRequestGet({ request, env }) {
         submission = await env.DB.prepare(`
           SELECT id, object_key, file_name, mime_type
           FROM fan_voice_submissions
-          WHERE id = ? AND contributor_account_id = ?
+          WHERE id = ? AND contributor_account_id = ? AND (contributor_hidden_at IS NULL OR contributor_hidden_at = '')
           LIMIT 1
         `).bind(requestedVideoId, user.id).first();
       }
@@ -145,7 +146,7 @@ export async function onRequestGet({ request, env }) {
     const result = await env.DB.prepare(`
       SELECT id, display_name, question, file_name, status, reference_code, created_at, reviewed_at
       FROM fan_voice_submissions
-      WHERE contributor_account_id = ?
+      WHERE contributor_account_id = ? AND (contributor_hidden_at IS NULL OR contributor_hidden_at = '')
       ORDER BY created_at DESC
       LIMIT 100
     `).bind(user.id).all();
@@ -178,7 +179,7 @@ export async function onRequestPost({ request, env }) {
 
 export async function onRequestDelete({ request, env }) {
   if (!validOrigin(request)) return json({ success: false, error: "This request must come from the WF Pundit website." }, 403);
-  if (!env.DB || !env.FAN_VOICES_BUCKET) return json({ success: false, error: "Private video storage is temporarily unavailable." }, 503);
+  if (!env.DB) return json({ success: false, error: "Submission tracking is temporarily unavailable." }, 503);
   try {
     await ensureTrackingColumns(env);
     const url = new URL(request.url);
@@ -186,58 +187,39 @@ export async function onRequestDelete({ request, env }) {
     if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ success: false, error: "Video not found." }, 404);
 
     const user = await currentUser(request, env);
-    let submission = null;
-    let ownershipMode = "";
+    let result = null;
     if (user) {
-      submission = await env.DB.prepare(`
-        SELECT id, object_key, edited_object_key
-        FROM fan_voice_submissions
+      result = await env.DB.prepare(`
+        UPDATE fan_voice_submissions
+        SET contributor_hidden_at = datetime('now'), updated_at = datetime('now')
         WHERE id = ? AND contributor_account_id = ?
-        LIMIT 1
-      `).bind(id, user.id).first();
-      if (submission) ownershipMode = "account";
+          AND (contributor_hidden_at IS NULL OR contributor_hidden_at = '')
+      `).bind(id, user.id).run();
     }
-    if (!submission) {
+    if (!result?.meta?.changes) {
       const credential = request.headers.get("X-Fan-Voice-Tracking-Token") ||
         request.headers.get("X-Fan-Voice-Reference") || "";
-      const owned = await findByPrivateCredential(env, credential);
-      if (owned && owned.id === id) {
-        submission = owned;
-        ownershipMode = "credential";
-      }
-    }
-    if (!submission) return json({ success: false, error: "This video could not be found in your own submissions." }, 404);
-
-    const objectKeys = [...new Set([submission.object_key, submission.edited_object_key].filter(Boolean))];
-    try {
-      for (const key of objectKeys) await env.FAN_VOICES_BUCKET.delete(key);
-    } catch (storageError) {
-      console.error("WF Pundit contributor video deletion from private storage failed:", storageError);
-      return json({ success: false, error: "The video could not be removed from private storage. Please try again." }, 503);
-    }
-
-    let result;
-    if (ownershipMode === "account") {
-      result = await env.DB.prepare(
-        "DELETE FROM fan_voice_submissions WHERE id = ? AND contributor_account_id = ?"
-      ).bind(id, user.id).run();
-    } else {
-      const credential = request.headers.get("X-Fan-Voice-Tracking-Token") ||
-        request.headers.get("X-Fan-Voice-Reference") || "";
-      if (/^[A-Za-z0-9_-]{43}$/.test(String(credential).trim())) {
-        result = await env.DB.prepare(
-          "DELETE FROM fan_voice_submissions WHERE id = ? AND tracking_token_hash = ?"
-        ).bind(id, await sha256(String(credential).trim())).run();
+      const cleanCredential = String(credential).trim();
+      if (/^[A-Za-z0-9_-]{43}$/.test(cleanCredential)) {
+        result = await env.DB.prepare(`
+          UPDATE fan_voice_submissions
+          SET contributor_hidden_at = datetime('now'), updated_at = datetime('now')
+          WHERE id = ? AND tracking_token_hash = ?
+            AND (contributor_hidden_at IS NULL OR contributor_hidden_at = '')
+        `).bind(id, await sha256(cleanCredential)).run();
       } else {
-        result = await env.DB.prepare(
-          "DELETE FROM fan_voice_submissions WHERE id = ? AND reference_code = ?"
-        ).bind(id, String(credential).trim().toUpperCase()).run();
+        result = await env.DB.prepare(`
+          UPDATE fan_voice_submissions
+          SET contributor_hidden_at = datetime('now'), updated_at = datetime('now')
+          WHERE id = ? AND reference_code = ?
+            AND (contributor_hidden_at IS NULL OR contributor_hidden_at = '')
+        `).bind(id, cleanCredential.toUpperCase()).run();
       }
     }
-    if (!result?.meta?.changes) return json({ success: false, error: "The submission could not be removed. Refresh and try again." }, 409);
-    return json({ success: true, deleted: true });
+    if (!result?.meta?.changes) return json({ success: false, error: "This video could not be found in your active personal submissions." }, 404);
+    return json({ success: true, hidden: true, deleted: false });
   } catch (error) {
-    console.error("WF Pundit contributor Fan Voices deletion failed:", error);
-    return json({ success: false, error: "Your video could not be deleted right now. Please try again." }, 500);
+    console.error("WF Pundit contributor Fan Voices hide failed:", error);
+    return json({ success: false, error: "Your video could not be removed from your personal list right now. Please try again." }, 500);
   }
 }
