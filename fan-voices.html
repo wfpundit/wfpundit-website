@@ -1649,8 +1649,21 @@ body.light-mode .hp{color:inherit}
     clearSelectedVideo();
   });
 
+  // A native form-submit event alone is not enough: require a deliberate
+  // activation of the visible Send button before any network upload can begin.
+  let explicitSendActivation = false;
+  button.addEventListener("click", () => { explicitSendActivation = true; });
+  button.addEventListener("keydown", event => {
+    if (event.key === "Enter" || event.key === " ") explicitSendActivation = true;
+  });
+
   form.addEventListener("submit", async event => {
     event.preventDefault();
+    if (!explicitSendActivation) {
+      showMessage("Your video has not been sent. Review the permissions, then tap “Send to WF Pundit” when you are ready.", "neutral");
+      return;
+    }
+    explicitSendActivation = false;
     message.className = "message";
     progress.classList.remove("visible");
     const file = selectedFile;
