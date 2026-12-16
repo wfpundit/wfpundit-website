@@ -1006,10 +1006,13 @@ body.light-mode .hp{color:inherit}
         emailInput.readOnly = true;
         emailInput.setAttribute("aria-readonly", "true");
         emailInput.classList.add("account-email-locked");
-        accountEmailOptions.hidden = true;
+        accountEmailOptions.hidden = false;
         emailInput.dispatchEvent(new Event("input", { bubbles: true }));
       });
       useDifferentEmailButton.addEventListener("click", () => {
+        emailInput.readOnly = false;
+        emailInput.removeAttribute("aria-readonly");
+        emailInput.classList.remove("account-email-locked");
         emailInput.focus();
         emailInput.select();
       });
