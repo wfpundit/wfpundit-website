@@ -28,7 +28,7 @@
 .studio-header h3:before{content:"✦";display:grid;place-items:center;width:32px;height:32px;border:1px solid rgba(224,190,127,.4);border-radius:10px;background:linear-gradient(145deg,rgba(224,190,127,.2),rgba(224,190,127,.04));color:#f0d39c;font-size:16px}
 .studio-header p{max-width:620px;font-size:12px;line-height:1.6;color:#b6c7da}
 .studio-tag{padding:7px 11px;background:rgba(224,190,127,.08);border-color:rgba(224,190,127,.4);color:#f2d9aa;box-shadow:inset 0 1px rgba(255,255,255,.05)}
-.studio canvas{position:relative;overflow:hidden;max-height:650px;border:1px solid rgba(193,211,230,.28);border-radius:13px;box-shadow:0 12px 28px rgba(0,0,0,.28),0 0 0 5px rgba(255,255,255,.018)}
+.studio canvas{position:relative;overflow:hidden;max-height:650px;border:1px solid rgba(193,211,230,.28);border-radius:13px;box-shadow:0 12px 28px rgba(0,0,0,.28),0 0 0 5px rgba(255,255,255,.018)}.studio canvas{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}.studio canvas.crop-dragging{cursor:grabbing}.crop-gesture-help{border-color:rgba(224,190,127,.3);background:linear-gradient(120deg,rgba(224,190,127,.09),rgba(3,13,24,.24))}.crop-gesture-help label:before{content:"↔";display:inline-grid;place-items:center;width:22px;height:22px;margin-right:7px;border-radius:6px;background:rgba(224,190,127,.15);color:#f0d39c}
 .studio-controls{gap:13px;margin-top:17px}
 .studio-field{padding:12px;border:1px solid rgba(142,169,198,.15);border-radius:11px;background:rgba(3,13,24,.25)}
 .studio-field label{color:#e0c99f;font-size:9px;letter-spacing:.09em}
@@ -577,9 +577,7 @@ body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#
       '<div class="studio-field wide"><label for="studioFanText">Editorial caption · optional</label><textarea id="studioFanText" maxlength="180" rows="2" placeholder="Add a short caption only when needed…"></textarea><small>Only text you enter is shown. Leave this blank and the caption section is removed from the design.</small></div>'+
         '<div class="studio-field wide studio-subtitles"><label>SUBTITLES STUDIO</label><div class="studio-subtitle-actions"><button class="btn primary" id="studioTranscribe" type="button">✦ Generate subtitles automatically</button><label class="studio-subtitle-toggle"><input id="studioBurnSubtitles" type="checkbox" checked> Burn subtitles into video</label><label class="studio-subtitle-toggle"><input id="studioAiDisclosure" type="checkbox"> I have confirmed the contributor was informed about AI transcription</label></div><textarea id="studioVtt" class="studio-vtt" rows="7" spellcheck="true" placeholder="Generated timed subtitles will appear here. You can edit the words and timings before rendering."></textarea><small class="studio-subtitle-note">Generate subtitles from the selected clip, correct names and wording, then preview. Subtitles are included in the rendered video when the checkbox is selected. Automatic transcription may make mistakes, so check it before publishing.</small></div>'+'<div class="studio-field"><label>Precise trim values · seconds</label><div class="studio-trim"><input id="studioStart" type="number" min="0" step="0.1" value="0" aria-label="Start time in seconds"><input id="studioEnd" type="number" min="0.1" step="0.1" value="120" aria-label="End time in seconds"></div><small>These values stay synced with the draggable timeline. Final edit: maximum 2 minutes.</small></div>'+
         '<div class="studio-field"><label for="studioFormat">Video framing</label><select id="studioFormat"><option value="landscape">Landscape · 16:9</option><option value="portrait">Portrait · 9:16</option><option value="square">Square · 1:1</option><option value="original">Original aspect ratio</option></select><small>Choose the output shape, then adjust the crop below.</small></div>'+
-        '<div class="studio-field wide"><label for="studioCropX">Crop position · left / right</label><input id="studioCropX" type="range" min="-100" max="100" step="1" value="0"><small>Move the footage horizontally inside the selected frame.</small></div>'+
-        '<div class="studio-field"><label for="studioCropY">Crop position · up / down</label><input id="studioCropY" type="range" min="-100" max="100" step="1" value="0"><small>Reposition the subject vertically.</small></div>'+
-        '<div class="studio-field"><label for="studioCropZoom">Crop zoom</label><input id="studioCropZoom" type="range" min="1" max="2.5" step="0.05" value="1"><small>Zoom in to frame the subject more tightly.</small></div>'+
+        '<div class="studio-field wide crop-gesture-help"><label>Touch the video to adjust the frame</label><small>Drag with one finger to move the footage. Pinch with two fingers to zoom in or out. Your framing is applied to the saved video.</small><input id="studioCropX" type="hidden" value="0"><input id="studioCropY" type="hidden" value="0"><input id="studioCropZoom" type="hidden" value="1"></div>'+
         '<div class="studio-field"><label for="studioStyle">Video design</label><select id="studioStyle"><option value="lower">01 · WF Pundit Signature — Premium lower-third</option><option value="cinematic" selected>02 · Broadcast — Clean TV lower-third</option><option value="minimal">03 · Clean — Editorial</option></select><small>Choose a look and watch the branded preview update. The wf_pundit wordmark and original Fan Voices programme strap stay consistent. Broadcast is the default, with clean typography over authentic footage.</small></div>'+
         '<div class="studio-field"><label for="studioLogo">WF Pundit branding · automatic</label><input id="studioLogo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><small>The WF Pundit wordmark and blue verification mark are applied automatically. Upload a transparent logo only to override the default for this edit.</small></div>'+
         '<div class="studio-field"><label>Audio</label><label class="studio-check"><input id="studioAudio" type="checkbox" checked> Keep the original audio</label><small>Uncheck to create a silent branded video.</small></div>'+
@@ -929,7 +927,49 @@ body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#
     },{once:true});
     if(source.readyState>=1)sourceReady();
     source.addEventListener("timeupdate",()=>{drawFrame();updateTimeline();});source.addEventListener("seeked",()=>{drawFrame();updateTimeline();});source.addEventListener("play",startAnimation);source.addEventListener("pause",()=>{cancelAnimationFrame(raf);drawFrame();});
-    format.addEventListener("change",setCanvasSize);[cropX,cropY,cropZoom].forEach(control=>control.addEventListener("input",drawFrame));style.addEventListener("change",drawFrame);question.addEventListener("input",drawFrame);fanText.addEventListener("input",drawFrame);
+    format.addEventListener("change",setCanvasSize);style.addEventListener("change",drawFrame);question.addEventListener("input",drawFrame);fanText.addEventListener("input",drawFrame);
+    // Direct-manipulation crop: one pointer pans; two pointers pinch-zoom and pan.
+    const cropPointers=new Map();let cropGesture=null;
+    const clampCrop=(value,min,max)=>Math.max(min,Math.min(max,value));
+    function cropPanBy(dx,dy){
+      const sw=source.videoWidth||1,sh=source.videoHeight||1,cover=Math.max(width/sw,height/sh),scale=cover*Math.max(1,Number(cropZoom.value)||1),dw=sw*scale,dh=sh*scale;
+      if(width-dw<0)cropX.value=String(clampCrop((Number(cropX.value)||0)+(dx*200/(width-dw)),-100,100));
+      if(height-dh<0)cropY.value=String(clampCrop((Number(cropY.value)||0)+(dy*200/(height-dh)),-100,100));
+    }
+    function cropDistance(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
+    function cropCenter(a,b){return{x:(a.x+b.x)/2,y:(a.y+b.y)/2};}
+    function canvasPoint(event){const rect=canvas.getBoundingClientRect();return{x:(event.clientX-rect.left)*(width/rect.width),y:(event.clientY-rect.top)*(height/rect.height)};}
+    canvas.addEventListener("pointerdown",event=>{
+      if(!source.videoWidth||!source.videoHeight)return;
+      event.preventDefault();canvas.setPointerCapture(event.pointerId);
+      const point=canvasPoint(event);cropPointers.set(event.pointerId,point);canvas.classList.add("crop-dragging");
+      if(cropPointers.size===1)cropGesture={kind:"pan",last:point};
+      else if(cropPointers.size===2){const pts=[...cropPointers.values()];cropGesture={kind:"pinch",distance:Math.max(1,cropDistance(pts[0],pts[1])),zoom:Number(cropZoom.value)||1,center:cropCenter(pts[0],pts[1])};}
+    });
+    canvas.addEventListener("pointermove",event=>{
+      if(!cropPointers.has(event.pointerId))return;
+      event.preventDefault();const point=canvasPoint(event);cropPointers.set(event.pointerId,point);
+      if(cropPointers.size>=2){
+        const pts=[...cropPointers.values()].slice(0,2),distance=Math.max(1,cropDistance(pts[0],pts[1])),center=cropCenter(pts[0],pts[1]);
+        if(!cropGesture||cropGesture.kind!=="pinch")cropGesture={kind:"pinch",distance,zoom:Number(cropZoom.value)||1,center};
+        else{
+          cropZoom.value=String(clampCrop(cropGesture.zoom*(distance/cropGesture.distance),1,2.5));
+          cropPanBy(center.x-cropGesture.center.x,center.y-cropGesture.center.y);
+          drawFrame();
+        }
+      }else{
+        if(!cropGesture||cropGesture.kind!=="pan")cropGesture={kind:"pan",last:point};
+        else{cropPanBy(point.x-cropGesture.last.x,point.y-cropGesture.last.y);cropGesture.last=point;drawFrame();}
+      }
+    });
+    function endCropPointer(event){
+      cropPointers.delete(event.pointerId);
+      if(cropPointers.size===1){const remaining=[...cropPointers.values()][0];cropGesture={kind:"pan",last:remaining};}
+      else if(cropPointers.size===0){cropGesture=null;canvas.classList.remove("crop-dragging");}
+      else{const pts=[...cropPointers.values()].slice(0,2);cropGesture={kind:"pinch",distance:Math.max(1,cropDistance(pts[0],pts[1])),zoom:Number(cropZoom.value)||1,center:cropCenter(pts[0],pts[1])};}
+      drawFrame();
+    }
+    canvas.addEventListener("pointerup",endCropPointer);canvas.addEventListener("pointercancel",endCropPointer);
     transcribeButton.addEventListener("click",async()=>{
       if(typeof MediaRecorder==="undefined"){setStatus("This browser does not support recording audio for automatic subtitles. Please update Chrome or try a supported desktop browser.",true);return;}
       const start=Math.max(0,Number(startInput.value)||0),end=Math.min(Number(source.duration)||120,Number(endInput.value)||120);
