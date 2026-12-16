@@ -126,7 +126,8 @@ export async function onRequestGet({ request, env }) {
       if (!env.FAN_VOICES_BUCKET) return json({ success: false, error: "Private video storage is temporarily unavailable." }, 503);
       const object = await env.FAN_VOICES_BUCKET.get(submission.object_key);
       if (!object) return json({ success: false, error: "Video not found." }, 404);
-      const fileName = String(submission.file_name || "fan-voice-video").replace(/["\\\\\\r\\n]/g, "_");
+      const fileName = String(submission.file_name || "fan-voice-video")
+        .replaceAll('"', "_").replaceAll("\\", "_").replaceAll("\r", "_").replaceAll("\n", "_");
       const headers = new Headers();
       headers.set("Content-Type", submission.mime_type || "application/octet-stream");
       headers.set("Content-Disposition", "inline; filename=\"" + fileName + "\"");
