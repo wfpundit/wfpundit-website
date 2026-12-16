@@ -3717,15 +3717,65 @@ body.light-mode .wf-fv-heading p,body.light-mode .wf-fv-card-copy p{color:#52657
 body.light-mode .wf-fv-card{border-color:#c3d0df;background:#fff}
 body.light-mode .wf-fv-empty{border-color:#b8c6d6;background:#f6f9fc;color:#53667d}
 </style>
+
+<style>
+/* Fan Voices: WF Pundit broadcast-room treatment */
+.wf-fan-voices-home{margin-top:34px;margin-bottom:44px}
+.wf-fv-shell{position:relative;isolation:isolate;overflow:hidden;padding:clamp(20px,3.8vw,38px);border:1px solid rgba(195,166,112,.5);border-radius:23px;background:radial-gradient(ellipse at 91% 4%,rgba(64,133,194,.24),transparent 34%),radial-gradient(ellipse at 4% 100%,rgba(213,174,105,.12),transparent 35%),linear-gradient(135deg,#071321 0%,#10243a 48%,#081625 100%);box-shadow:0 22px 58px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.07)}
+.wf-fv-shell:before,.wf-fv-shell:after{content:"";position:absolute;z-index:-1;border:1px solid rgba(222,190,132,.12);border-radius:50%;pointer-events:none}
+.wf-fv-shell:before{width:360px;height:360px;right:-180px;top:-225px;box-shadow:0 0 0 22px rgba(222,190,132,.025),0 0 0 48px rgba(222,190,132,.018)}
+.wf-fv-shell:after{width:230px;height:230px;left:-150px;bottom:-165px}
+.wf-fv-broadcast-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:21px;padding-bottom:13px;border-bottom:1px solid rgba(179,199,219,.18)}
+.wf-fv-broadcast-status{display:inline-flex;align-items:center;gap:9px;color:#f0d39f;font-size:9px;font-weight:950;letter-spacing:.17em}
+.wf-fv-broadcast-status:before{content:"";width:7px;height:7px;border-radius:50%;background:#e8bd75;box-shadow:0 0 0 4px rgba(232,189,117,.12),0 0 13px rgba(232,189,117,.75);animation:wfFvPulse 2s ease-in-out infinite}
+.wf-fv-broadcast-note{color:#91a8c1;font-size:9px;font-weight:850;letter-spacing:.16em;text-align:right}
+@keyframes wfFvPulse{50%{opacity:.45;box-shadow:0 0 0 7px rgba(232,189,117,.035),0 0 5px rgba(232,189,117,.3)}}
+.wf-fv-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:23px}
+.wf-fv-heading .section-kicker{display:flex;align-items:center;gap:8px;color:#d8b879;font-size:9px;font-weight:950;letter-spacing:.2em}
+.wf-fv-heading h2{max-width:700px;margin:9px 0 8px;color:#fff;font-size:clamp(27px,4.5vw,43px);font-weight:950;letter-spacing:-.055em;line-height:1.03}
+.wf-fv-heading p{max-width:650px;margin:0;color:#b8c8da;font-size:13px;line-height:1.75}
+.wf-fv-cta{display:inline-flex;align-items:center;justify-content:center;gap:12px;flex:none;min-height:48px;padding:0 18px;border:1px solid #e3c48b;border-radius:10px;background:linear-gradient(115deg,#e6c98f,#c79e5f);color:#142439;font-size:9px;font-weight:950;letter-spacing:.12em;text-transform:uppercase;box-shadow:0 8px 20px rgba(0,0,0,.2);transition:transform .2s,filter .2s}
+.wf-fv-cta:hover{filter:brightness(1.07);transform:translateY(-2px)}
+.wf-fv-grid{position:relative;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(245px,.85fr);grid-auto-rows:minmax(175px,auto);gap:14px;align-items:stretch}
+.wf-fv-card{position:relative;display:flex;flex-direction:column;overflow:hidden;min-width:0;border:1px solid rgba(153,180,208,.23);border-radius:15px;background:linear-gradient(150deg,#142b43,#081624);box-shadow:0 12px 28px rgba(0,0,0,.24);transition:transform .22s,border-color .22s,box-shadow .22s}
+.wf-fv-card:hover{transform:translateY(-3px);border-color:rgba(224,190,130,.62);box-shadow:0 18px 34px rgba(0,0,0,.31)}
+.wf-fv-card-lead{grid-row:span 2;min-height:380px;border-color:rgba(224,190,130,.55);box-shadow:0 16px 40px rgba(0,0,0,.3),inset 0 0 0 1px rgba(224,190,130,.08)}
+.wf-fv-card video{display:block;width:100%;aspect-ratio:16/9;max-height:260px;object-fit:contain;background:#020811}
+.wf-fv-card-lead video{aspect-ratio:16/10;max-height:none}
+.wf-fv-card-copy{flex:1;padding:14px 16px 17px;background:linear-gradient(180deg,rgba(15,34,53,.82),rgba(7,19,32,.98))}
+.wf-fv-card-lead .wf-fv-card-copy{padding:19px 20px 21px}
+.wf-fv-card-copy span{display:inline-flex;align-items:center;gap:7px;color:#e5c991;font-size:8px;font-weight:950;letter-spacing:.16em;text-transform:uppercase}
+.wf-fv-card-copy span:before{content:"";width:5px;height:5px;border-radius:50%;background:#dfbd7a}
+.wf-fv-card-copy h3{margin:8px 0 6px;color:#fff;font-size:clamp(15px,2vw,19px);font-weight:900;letter-spacing:-.025em}
+.wf-fv-card-lead .wf-fv-card-copy h3{font-size:clamp(20px,2.6vw,27px)}
+.wf-fv-card-copy p{margin:0;color:#b0c1d3;font-size:12px;line-height:1.65}
+.wf-fv-empty{grid-column:1/-1;display:flex;align-items:center;min-height:170px;padding:clamp(20px,4vw,34px);border:1px dashed rgba(221,190,132,.45);border-radius:15px;background:radial-gradient(circle at 90% 50%,rgba(67,130,188,.15),transparent 35%),linear-gradient(120deg,rgba(20,43,66,.9),rgba(8,21,35,.98));color:#cad6e3;font-size:13px;line-height:1.75}
+body.light-mode .wf-fv-shell{border-color:#b6c7d9;background:radial-gradient(ellipse at 91% 4%,rgba(70,131,194,.13),transparent 34%),linear-gradient(135deg,#edf3f9,#fff 52%,#edf3f9);box-shadow:0 16px 38px rgba(35,58,82,.12)}
+body.light-mode .wf-fv-broadcast-note{color:#657c94}
+body.light-mode .wf-fv-heading h2{color:#17283d}
+body.light-mode .wf-fv-heading p{color:#53677e}
+body.light-mode .wf-fv-card{border-color:#c6d3e1;background:#fff;box-shadow:0 10px 25px rgba(35,58,82,.1)}
+body.light-mode .wf-fv-card-copy{background:linear-gradient(180deg,#fff,#f3f7fb)}
+body.light-mode .wf-fv-card-copy h3{color:#17283d}
+body.light-mode .wf-fv-card-copy p{color:#52657b}
+body.light-mode .wf-fv-empty{border-color:#aebfd1;background:linear-gradient(120deg,#f5f8fc,#eaf1f8);color:#435b73}
+@media(max-width:760px){.wf-fan-voices-home{margin-top:23px;margin-bottom:32px}.wf-fv-heading{align-items:flex-start;flex-direction:column;gap:16px}.wf-fv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wf-fv-card-lead{grid-column:1/-1;grid-row:auto;min-height:0}.wf-fv-card-lead video{aspect-ratio:16/9}.wf-fv-cta{width:100%}}
+@media(max-width:520px){.wf-fv-shell{padding:17px;border-radius:17px}.wf-fv-broadcast-bar{align-items:flex-start;flex-direction:column;gap:7px;margin-bottom:17px}.wf-fv-broadcast-note{text-align:left}.wf-fv-heading h2{font-size:clamp(27px,8vw,34px)}.wf-fv-heading p{font-size:12px}.wf-fv-grid{grid-template-columns:1fr;gap:11px}.wf-fv-card-lead{grid-column:auto}.wf-fv-card-lead .wf-fv-card-copy{padding:15px}.wf-fv-card video{max-height:none}}
+@media(prefers-reduced-motion:reduce){.wf-fv-broadcast-status:before{animation:none}.wf-fv-card,.wf-fv-cta{transition:none}}
+</style>
 <section class="wrap section wf-fan-voices-home" id="fan-voices-home" aria-labelledby="wfFanVoicesTitle">
   <div class="wf-fv-shell">
+    <div class="wf-fv-broadcast-bar">
+      <span class="wf-fv-broadcast-status">WF PUNDIT · COMMUNITY BROADCAST</span>
+      <span class="wf-fv-broadcast-note">VOICES FROM THE WOMEN'S GAME · WORLDWIDE</span>
+    </div>
     <div class="wf-fv-heading">
       <div>
-        <div class="section-kicker">THE FANS' VOICE MATTERS</div>
-        <h2 id="wfFanVoicesTitle">The conversation belongs to everyone.</h2>
-        <p>Hear the perspectives of women's-football fans. Selected videos are featured here only after editorial review and permission checks.</p>
+        <div class="section-kicker">THE FAN ROOM · REAL PEOPLE. REAL PERSPECTIVES.</div>
+        <h2 id="wfFanVoicesTitle">Inside the Fan Room.</h2>
+        <p>Hear the game through the people who live it. Watch selected supporters share their views, stories and opinions — featured after editorial review and permission checks.</p>
       </div>
-      <a class="wf-fv-cta" href="/fan-voices">Have your say <span aria-hidden="true">→</span></a>
+      <a class="wf-fv-cta" href="/fan-voices">Join the conversation <span aria-hidden="true">↗</span></a>
     </div>
     <div class="wf-fv-grid" id="wfFanVoicesFeaturedGrid">
       <div class="wf-fv-empty">Your voice could be featured here. Share a short video about women's football with WF Pundit.</div>
@@ -3738,7 +3788,7 @@ body.light-mode .wf-fv-empty{border-color:#b8c6d6;background:#f6f9fc;color:#5366
   if (!grid) return;
   const addFeaturedVideo = item => {
     const card = document.createElement("article");
-    card.className = "wf-fv-card";
+    card.className = "wf-fv-card" + (grid.children.length === 0 ? " wf-fv-card-lead" : "");
     const video = document.createElement("video");
     video.controls = true;
     video.playsInline = true;
