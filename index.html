@@ -3235,6 +3235,72 @@ body.light-mode #matchday .football-match--live .football-score{background:linea
 @media(max-width:350px){#matchday .football-team-badge{flex-basis:24px;width:24px;height:24px;font-size:7px}#matchday .football-team-name{font-size:8px}#matchday .football-score{min-width:46px;font-size:18px}}
 @media(prefers-reduced-motion:reduce){#matchday .football-match{transition:none}}
 </style>
+
+<style id="wf-fan-voices-question-panel">
+/* The weekly question belongs beneath the video, never over the fan's face. */
+.wf-fv-slide-copy{
+  margin-top:0;
+  padding:clamp(18px,2.7vw,26px);
+  border:1px solid rgba(222,190,132,.38);
+  border-top:3px solid #3978c8;
+  border-radius:0 0 14px 14px;
+  background:linear-gradient(118deg,rgba(17,33,53,.98),rgba(9,20,34,.98));
+  box-shadow:0 14px 30px rgba(0,0,0,.2);
+}
+.wf-fv-question-topline{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px 14px;
+}
+.wf-fv-question-index{
+  color:#9fc8f2;
+  font-size:9px;
+  font-weight:950;
+  letter-spacing:.14em;
+}
+.wf-fv-slide-copy h3{
+  max-width:1050px;
+  margin:9px 0 13px;
+  color:#fff;
+  font-size:clamp(23px,3.1vw,37px);
+  font-weight:1000;
+  line-height:1.14;
+  letter-spacing:-.045em;
+  text-wrap:balance;
+}
+.wf-fv-slide-copy .wf-fv-answer-credit{
+  margin:0;
+  color:#aebed1;
+  font-size:10px;
+  font-weight:900;
+  line-height:1.55;
+  letter-spacing:.1em;
+}
+.wf-fv-answer-credit strong{
+  color:#f0d9a8;
+  font-weight:950;
+  letter-spacing:.04em;
+}
+body.light-mode .wf-fv-slide-copy{
+  border-color:#c1d0df;
+  border-top-color:#286db7;
+  background:linear-gradient(118deg,#fff,#edf3f9);
+  box-shadow:0 12px 25px rgba(35,67,101,.09);
+}
+body.light-mode .wf-fv-question-index{color:#2869a9}
+body.light-mode .wf-fv-slide-copy h3{color:#182b42}
+body.light-mode .wf-fv-slide-copy .wf-fv-answer-credit{color:#607188}
+body.light-mode .wf-fv-answer-credit strong{color:#94651c}
+@media(max-width:520px){
+  .wf-fv-slide-copy{padding:16px 14px 18px}
+  .wf-fv-question-topline{align-items:flex-start;flex-direction:column;gap:5px}
+  .wf-fv-slide-copy h3{margin:8px 0 11px;font-size:clamp(21px,6.2vw,29px);line-height:1.18}
+  .wf-fv-question-index{font-size:8px}
+}
+</style>
+
 </head><body>
 
 <div class="site-loader" id="siteLoader">
@@ -3858,9 +3924,12 @@ body.light-mode .wf-fv-video-stage{border-color:#9db6d1;box-shadow:0 16px 36px r
         <div class="wf-fv-video-error" id="wfFanVoicesVideoError" hidden></div>
       </div>
       <div class="wf-fv-slide-copy" aria-live="polite">
-        <div class="wf-fv-slide-kicker">THE SUPPORTER'S PERSPECTIVE</div>
-        <h3 id="wfFanVoicesSlideName">Featured Fan Voice</h3>
-        <p id="wfFanVoicesSlideQuestion">Real people. Real perspectives. Celebrating the voices of the women's game.</p>
+        <div class="wf-fv-question-topline">
+          <span class="wf-fv-slide-kicker">THE QUESTION WE ASKED</span>
+          <span class="wf-fv-question-index">FAN VOICES · WEEKLY DEBATE</span>
+        </div>
+        <h3 id="wfFanVoicesSlideQuestion">What question is shaping this Fan Voices conversation?</h3>
+        <p class="wf-fv-answer-credit">FAN PERSPECTIVE FROM <strong id="wfFanVoicesSlideName">FEATURED SUPPORTER</strong></p>
       </div>
       <div class="wf-fv-carousel-controls">
         <button type="button" class="wf-fv-arrow" id="wfFanVoicesPrevious" aria-label="Previous Fan Voice">←</button>
@@ -3887,6 +3956,12 @@ body.light-mode .wf-fv-video-stage{border-color:#9db6d1;box-shadow:0 16px 36px r
   const previousButton = document.getElementById("wfFanVoicesPrevious");
   const nextButton = document.getElementById("wfFanVoicesNext");
   if (!carousel || !stage || !video || !dots) return;
+
+  let currentWeeklyQuestion = "What would you like the women's football world to hear from fans?";
+  const weeklyQuestionRequest = fetch("/api/fan-voices-question", {
+    credentials: "same-origin",
+    cache: "no-store"
+  }).then(response => response.ok ? response.json() : null).catch(() => null);
 
   const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let items = [], activeIndex = 0, rotationPaused = Boolean(reducedMotion);
@@ -3941,7 +4016,7 @@ body.light-mode .wf-fv-video-stage{border-color:#9db6d1;box-shadow:0 16px 36px r
     const item = items[activeIndex];
     errorBox.hidden = true;
     name.textContent = item.displayName || "WF Pundit fan";
-    question.textContent = item.question || "A fan perspective on women's football.";
+    question.textContent = String(item.question || "").trim() || currentWeeklyQuestion;
     video.pause();
     video.muted = true;
     video.src = "/api/fan-voices-featured?id=" + encodeURIComponent(item.id);
@@ -3957,8 +4032,8 @@ body.light-mode .wf-fv-video-stage{border-color:#9db6d1;box-shadow:0 16px 36px r
     startRotation();
   };
   const showState = message => {
-    name.textContent = "The Fan Room";
-    question.textContent = message;
+    name.textContent = message;
+    question.textContent = currentWeeklyQuestion;
     video.removeAttribute("src");
     video.load();
     dots.replaceChildren();
@@ -3972,7 +4047,13 @@ body.light-mode .wf-fv-video-stage{border-color:#9db6d1;box-shadow:0 16px 36px r
     if (requestRunning) return;
     requestRunning = true;
     try {
-      const response = await fetch("/api/fan-voices-featured?all=1", { credentials: "same-origin", cache: "no-store" });
+      const [response, weeklyQuestionData] = await Promise.all([
+        fetch("/api/fan-voices-featured?all=1", { credentials: "same-origin", cache: "no-store" }),
+        weeklyQuestionRequest
+      ]);
+      if (weeklyQuestionData && weeklyQuestionData.success && weeklyQuestionData.question) {
+        currentWeeklyQuestion = String(weeklyQuestionData.question).slice(0, 240);
+      }
       const data = await response.json().catch(() => null);
       if (!response.ok || !data || !data.success || !Array.isArray(data.videos)) {
         throw new Error(data?.error || "The Fan Voices feed could not be reached.");
