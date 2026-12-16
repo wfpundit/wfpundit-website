@@ -1023,7 +1023,7 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
     // atoms that older browser-side parsers do not descend into. Validate the
     // enclosing atom size, version, timescale and duration before trusting it.
     const readTaggedHeader = wanted => {
-      for (let tag = 4; tag + 4 <= bytes.length; tag++) {
+      for (let tag = 4; tag + 4 <= bytes.length; tag += 4) {
         if (bytes[tag] !== wanted.charCodeAt(0) ||
             bytes[tag+1] !== wanted.charCodeAt(1) ||
             bytes[tag+2] !== wanted.charCodeAt(2) ||
