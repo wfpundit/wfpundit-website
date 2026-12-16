@@ -5386,7 +5386,7 @@ function getCardArticleExcerpt(article,maxLength=155){
 async function loadWFArticles(){
 try{
 const [r,preferencesResponse]=await Promise.all([
-fetch('/api/articles'),
+fetch('/api/articles',{credentials:'same-origin',cache:'no-store'}),
 fetch('/api/settings-preferences').catch(()=>null)
 ]);
 
