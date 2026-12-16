@@ -804,16 +804,16 @@ body.light-mode .hp{color:inherit}
       </div>
 
       <div class="field-wrap">
-        <label class="field" for="displayName">Name to credit <span style="color:#93a5ba;font-weight:500">(optional)</span></label>
-        <input class="field-control" id="displayName" name="displayName" maxlength="60" autocomplete="given-name" placeholder="First name or preferred display name">
+        <label class="field" for="displayName">Your name <span class="required-mark" aria-hidden="true">*</span></label>
+        <input class="field-control" id="displayName" name="displayName" maxlength="60" autocomplete="name" placeholder="Enter your name" required>
       </div>
       <div class="field-wrap">
         <label class="field" for="country">Country <span style="color:#93a5ba;font-weight:500">(optional)</span></label>
         <input class="field-control" id="country" name="country" maxlength="80" autocomplete="country-name" placeholder="Where are you watching from?">
       </div>
       <div class="field-wrap">
-        <label class="field" for="email">Email address <span style="color:#93a5ba;font-weight:500">(optional)</span></label>
-        <input class="field-control" id="email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="name@example.com" aria-describedby="emailValidation">
+        <label class="field" for="email">Email address <span class="required-mark" aria-hidden="true">*</span></label>
+        <input class="field-control" id="email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="name@example.com" aria-describedby="emailValidation" required>
         <p class="contact-validation neutral" id="emailValidation" aria-live="polite"></p>
       </div>
       <div class="contact-preview" id="contactPreview" aria-live="polite">
@@ -966,8 +966,8 @@ body.light-mode .hp{color:inherit}
   function validateEmail() {
     const value = emailInput.value.trim();
     if (!value) {
-      setContactValidation(emailInput, "emailValidation", "neutral", "Optional — add an email or leave this blank.");
-      return true;
+      setContactValidation(emailInput, "emailValidation", "invalid", "Email address is required so we can send your submission receipt and private tracking details.");
+      return false;
     }
     const parts=value.split("@");
     const domain=parts.length===2?parts[1].toLowerCase():"";
@@ -1680,8 +1680,17 @@ body.light-mode .hp{color:inherit}
     if (!videoMimeForFile(file)) {
       return rejectSelectedFile("This video format is not supported. Choose an MP4, M4V, MOV or WebM video.");
     }
+    const displayName = form.elements.displayName.value.trim();
+    if (!displayName) {
+      form.elements.displayName.setCustomValidity("Please enter your name.");
+      form.elements.displayName.reportValidity();
+      form.elements.displayName.addEventListener("input", () => form.elements.displayName.setCustomValidity(""), { once: true });
+      showMessage("Please enter your name before sending your video.", "error");
+      return;
+    }
     if (!validateEmail()) {
-      showMessage("Please correct the email address above, or leave it blank.", "error");
+      emailInput.focus();
+      showMessage("A valid email address is required so we can send your submission receipt and private tracking details.", "error");
       return;
     }
     if (!form.reportValidity()) return;
