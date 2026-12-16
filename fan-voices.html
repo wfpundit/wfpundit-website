@@ -1224,9 +1224,16 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
     setFileControlsDisabled(true);
     button.textContent = "Checking video…";
     try {
-      const durationSeconds = await readVideoDuration(file);
+      // Duration was already read and validated when this exact file was selected.
+      // Re-reading it here can fail intermittently with Android/Google Photos
+      // document-provider files even though the selection check succeeded.
+      // Trimming updates sourceDuration to the verified duration of the new clip.
       if (selectedFile !== file) throw new Error("The selected video changed. Please choose it again.");
       if (!trimPrepared) throw new Error("Please tap 'Use this clip' to prepare your selected trim before sending.");
+      const durationSeconds = Number(sourceDuration);
+      if (!Number.isFinite(durationSeconds) || durationSeconds <= 0 || durationSeconds > 600) {
+        throw new Error("We couldn't confirm this video's length. Please select the video again.");
+      }
       if (durationSeconds > maxDurationSeconds + 0.05) throw new Error("Please trim your video to two minutes or less using the video editor above before sending.");
       const initPayload = {
         displayName: form.elements.displayName.value,
