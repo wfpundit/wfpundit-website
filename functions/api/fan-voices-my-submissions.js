@@ -187,6 +187,7 @@ export async function onRequestDelete({ request, env }) {
 
     const user = await currentUser(request, env);
     let submission = null;
+    let ownershipMode = "";
     if (user) {
       submission = await env.DB.prepare(`
         SELECT id, object_key, edited_object_key
@@ -194,11 +195,16 @@ export async function onRequestDelete({ request, env }) {
         WHERE id = ? AND contributor_account_id = ?
         LIMIT 1
       `).bind(id, user.id).first();
-    } else {
+      if (submission) ownershipMode = "account";
+    }
+    if (!submission) {
       const credential = request.headers.get("X-Fan-Voice-Tracking-Token") ||
         request.headers.get("X-Fan-Voice-Reference") || "";
       const owned = await findByPrivateCredential(env, credential);
-      if (owned && owned.id === id) submission = owned;
+      if (owned && owned.id === id) {
+        submission = owned;
+        ownershipMode = "credential";
+      }
     }
     if (!submission) return json({ success: false, error: "This video could not be found in your own submissions." }, 404);
 
@@ -211,7 +217,7 @@ export async function onRequestDelete({ request, env }) {
     }
 
     let result;
-    if (user) {
+    if (ownershipMode === "account") {
       result = await env.DB.prepare(
         "DELETE FROM fan_voice_submissions WHERE id = ? AND contributor_account_id = ?"
       ).bind(id, user.id).run();
