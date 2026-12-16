@@ -155,6 +155,22 @@ footer{border-top:1px solid #263b54;padding:23px 0 30px;color:#8fa0b5;font-size:
 .receipt-privacy{margin:12px 0 0;color:#9eb4bf;font-size:9px;line-height:1.65}
 .receipt-email{margin:8px 0 0;color:#9ce8bd;font-size:9px;line-height:1.55}
 @media(max-width:600px){.submission-receipt{padding:15px}.receipt-top{align-items:flex-start;flex-wrap:wrap}.receipt-status{margin-left:56px}.receipt-details{grid-template-columns:1fr 1fr}.receipt-file{grid-column:1/-1}.receipt-detail{padding:10px}.receipt-stage{padding:10px}}
+
+/* Premium, reliable video picker treatment */
+.upload-box{min-height:260px;gap:10px;padding:34px 22px;border:1px solid #526d8c;background:radial-gradient(ellipse at 50% 0%,#dfbd7a20,transparent 48%),linear-gradient(145deg,#172f49 0%,#102238 55%,#0a1727 100%);box-shadow:inset 0 1px #ffffff12,0 18px 38px #0004}
+.upload-box:after{content:"";position:absolute;inset:9px;border:1px solid #ffffff12;border-radius:12px;pointer-events:none}
+.upload-box:hover,.upload-box:focus-within{border-color:#f0d9a8;transform:translateY(-2px);box-shadow:inset 0 1px #ffffff18,0 20px 42px #0005,0 0 0 3px #dfbd7a18}
+.upload-icon{width:66px;height:66px;border-radius:20px;font-size:30px;box-shadow:0 10px 24px #0004}
+.upload-box strong{font-size:clamp(17px,2.5vw,21px)}
+.upload-box span{max-width:440px;font-size:12px}
+.upload-box input{position:absolute;inset:0;z-index:4;width:100%;height:100%;opacity:0;cursor:pointer}
+.upload-box:focus-within{outline:3px solid #dfbd7a66;outline-offset:3px}
+.file-meta{position:relative;z-index:5;pointer-events:none;margin:12px 0 0;width:100%;padding:12px 14px;border-color:#587795;background:#0b1b2c}
+.video-preview{max-height:min(62vh,520px);aspect-ratio:16/9;object-fit:contain;padding:5px;background:radial-gradient(ellipse at center,#17283b,#050a11);border-color:#607b98;box-shadow:0 14px 30px #0004}
+.file-tools{border-color:#526d8c;background:linear-gradient(120deg,#132a41,#0c1a2b)}
+.file-action{min-height:38px;padding:8px 13px}
+@media(max-width:600px){.upload-box{min-height:220px;padding:27px 15px}.upload-icon{width:58px;height:58px}.video-preview{max-height:55vh;aspect-ratio:4/3}}
+
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/css/intlTelInput.css">
 <style>
@@ -426,7 +442,7 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
           <span class="upload-icon" aria-hidden="true">↑</span>
           <strong>Tap to choose your video</strong>
           <span>MP4, MOV or WebM · Up to 100 MB · Maximum 2 minutes</span>
-          <input id="video" name="video" type="file" accept="video/mp4,video/quicktime,video/webm">
+          <input id="video" name="video" type="file" accept="video/*,.mp4,.m4v,.mov,.webm">
           <div class="file-meta" id="fileMeta" aria-live="polite"></div>
         </label>
         <div class="file-tools" id="fileTools" hidden>
@@ -595,6 +611,19 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
   const maxDurationSeconds = 120;
   const partSize = 8 * 1024 * 1024;
   const allowedTypes = ["video/mp4", "video/quicktime", "video/webm"];
+  function videoMimeForFile(file) {
+    const name = String(file && file.name || "").toLowerCase();
+    const type = String(file && file.type || "").toLowerCase().split(";")[0].trim();
+    const extension = name.includes(".") ? name.split(".").pop() : "";
+    const byExtension = {
+      mp4: "video/mp4",
+      m4v: "video/mp4",
+      mov: "video/quicktime",
+      webm: "video/webm"
+    };
+    if (allowedTypes.includes(type)) return type;
+    return byExtension[extension] || "";
+  }
   let selectedFile = null;
   let previewUrl = null;
   let sourceDuration = 0;
@@ -928,14 +957,14 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
     }
     const fileType = String(file.type || "").toLowerCase();
     const fileName = String(file.name || "").toLowerCase();
-    const fileExtension = fileName.split(".").pop();
+    const fileExtension = fileName.includes(".") ? fileName.split(".").pop() : "";
     const isImage = fileType.startsWith("image/") || ["jpg", "jpeg", "png", "gif", "webp", "heic", "avif", "bmp", "tif", "tiff"].includes(fileExtension);
     if (isImage) {
       rejectSelectedFile("This is an image, not a video. Photos such as JPEG and PNG cannot be submitted here. Choose an MP4, MOV or WebM video.");
       return;
     }
-    if (!allowedTypes.includes(fileType)) {
-      rejectSelectedFile("This file type is not supported. Choose an MP4, MOV or WebM video.");
+    if (!videoMimeForFile(file)) {
+      rejectSelectedFile("This video format is not supported. Choose an MP4, M4V, MOV or WebM video.");
       return;
     }
 
@@ -990,10 +1019,10 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
     const fileName = String(file.name || "").toLowerCase();
     const isImage = fileType.startsWith("image/") || /\.(?:jpe?g|png|gif|webp|heic|avif|bmp|tiff?)$/.test(fileName);
     if (isImage) {
-      return rejectSelectedFile("This is an image, not a video. Photos such as JPEG and PNG cannot be submitted here. Choose an MP4, MOV or WebM video.");
+      return rejectSelectedFile("This is an image, not a video. Photos such as JPEG and PNG cannot be submitted here. Choose an MP4, M4V, MOV or WebM video.");
     }
-    if (!allowedTypes.includes(fileType)) {
-      return rejectSelectedFile("This file type is not supported. Choose an MP4, MOV or WebM video.");
+    if (!videoMimeForFile(file)) {
+      return rejectSelectedFile("This video format is not supported. Choose an MP4, M4V, MOV or WebM video.");
     }
     if (!validateEmail() || !validateWhatsapp()) {
       showMessage("Please correct the contact detail marked above, or leave that optional field blank.", "error");
@@ -1019,7 +1048,7 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
         question: form.elements.question.value,
         website: form.elements.website.value,
         fileName: file.name,
-        fileType: file.type,
+        fileType: videoMimeForFile(file),
         fileSize: file.size,
         durationSeconds,
         publicationConsentConfirmed: form.elements.publicationConsentConfirmed.checked,
