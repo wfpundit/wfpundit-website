@@ -650,7 +650,7 @@ body.light-mode .hp{color:inherit}
       <span class="fv-menu-divider" aria-hidden="true"></span>
       <a href="/about.html">About</a>
       <a href="/#latest">Latest news</a>
-      <a class="fv-auth-link" id="fvAuthLink" href="/account.html?returnTo=%2Ffan-voices">Log in / Register</a>
+      <a class="fv-auth-link" id="fvAuthLink" href="/account.html?returnTo=%2Ffan-voices" hidden>Log in / Register</a>
       <button class="fv-auth-logout" id="fvAuthLogout" type="button" hidden>Log out</button>
     </nav>
     <div class="fv-top-tools">
@@ -2135,6 +2135,9 @@ body.light-mode .hp{color:inherit}
  const mark=document.getElementById("fvSignedIn"),greeting=document.getElementById("fvAuthGreeting");
  const signInUrl="/account.html?returnTo="+encodeURIComponent(location.pathname+location.search);
  let currentUser=null;
+ // Keep authentication actions out of the menu until the session check completes.
+ if(login)login.hidden=true;
+ if(logout)logout.hidden=true;
  function updateAuth(){
   if(login){login.href=signInUrl;login.hidden=Boolean(currentUser);}
   if(logout)logout.hidden=!currentUser;
