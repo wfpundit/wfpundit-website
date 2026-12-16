@@ -541,6 +541,11 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
           <p class="receipt-privacy">This confirms receipt only. Your video remains private and is not published automatically. Submission does not guarantee publication.</p>
           <p class="receipt-email" id="receiptEmailStatus"></p>
         </section>
+        <div class="upload-progress" id="uploadProgress" aria-live="polite">
+          <div class="progress-top"><span id="progressLabel">Preparing secure upload…</span><span id="progressPercent">0%</span></div>
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        </div>
+        <div class="message" id="formMessage" role="status" aria-live="polite"></div>
       </div>
 
       <div class="field-wrap">
@@ -585,11 +590,6 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
       <label class="consent"><input type="checkbox" name="adultSubmitterConfirmed" value="yes" required><span><strong>Age and guardian confirmation:</strong> I am 18 or older, or I am the parent/legal guardian submitting and giving permission on behalf of a contributor under 18.</span></label>
 
       <button class="submit" id="submitButton" type="submit">Send to WF Pundit <span aria-hidden="true">→</span></button>
-      <div class="upload-progress" id="uploadProgress" aria-live="polite">
-        <div class="progress-top"><span id="progressLabel">Preparing secure upload…</span><span id="progressPercent">0%</span></div>
-        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-      </div>
-      <div class="message" id="formMessage" role="status" aria-live="polite"></div>
     </form>
 
     <section class="contributor-tracker" id="myFanVoiceSubmissions" aria-labelledby="myFanVoiceSubmissionsTitle">
@@ -794,9 +794,19 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
   whatsappInput.addEventListener("blur", () => { validateWhatsapp(); updateContactPreview(); });
   validateEmail(); validateWhatsapp(); updateContactPreview();
 
+  function revealUploadStatus(element) {
+    if (!element) return;
+    const bounds = element.getBoundingClientRect();
+    if (bounds.top < 0 || bounds.bottom > window.innerHeight) {
+      const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      element.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" });
+    }
+  }
+
   function showMessage(text, kind) {
     message.textContent = text;
     message.className = "message visible " + kind;
+    revealUploadStatus(message);
   }
 
   function formatReceiptFileSize(bytes) {
@@ -834,10 +844,12 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
 
   function setProgress(percent, label) {
     const value = Math.max(0, Math.min(100, Math.round(percent)));
+    const wasVisible = progress.classList.contains("visible");
     progress.classList.add("visible");
     progressLabel.textContent = label;
     progressPercent.textContent = value + "%";
     progressFill.style.width = value + "%";
+    if (!wasVisible) revealUploadStatus(progress);
   }
 
   function setFileControlsDisabled(disabled) {
