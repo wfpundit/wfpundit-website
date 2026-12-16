@@ -4714,15 +4714,7 @@ menuButton.setAttribute('aria-expanded','false');
 menuButton.textContent='☰';
 }));
 
-/* WEBSITE TRANSLATION */
-$('#languageSelect').addEventListener('change',e=>{
-const lang=e.target.value;
-if(lang==='en')return;
-
-const url='https://translate.google.com/translate?sl=auto&tl='+encodeURIComponent(lang)+'&u='+encodeURIComponent(location.href);
-window.open(url,'_blank','noopener,noreferrer');
-e.target.value='en';
-});
+/* Translation is handled by the shared site-wide language script. */
 
 /* NEWSLETTER */
 const newsletterFormWrap = $('#newsletterFormWrap');
@@ -5587,5 +5579,6 @@ setTimeout(finishLoading,3000);
 
 <script src="/live-broadcast.js?v=1" defer></script>
 <script src="/visitor-push.js?v=1" defer></script>
+<script src="/language-translate.js?v=1" defer></script>
 </body>
 </html>
