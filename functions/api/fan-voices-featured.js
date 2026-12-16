@@ -43,8 +43,8 @@ export async function onRequestGet({ request, env }) {
       if (!submission || !hasPublicationPermission(submission)) {
         return json({ success: false, error: "Video not found." }, 404);
       }
-      const objectKey = submission.edited_object_key || submission.object_key;
-      const object = await env.FAN_VOICES_BUCKET.get(objectKey);
+      if (!submission.edited_object_key) return json({ success: false, error: "Video not found." }, 404);
+      const object = await env.FAN_VOICES_BUCKET.get(submission.edited_object_key);
       if (!object) return json({ success: false, error: "Video not found." }, 404);
       const fileName = String(submission.edited_file_name || submission.file_name || "fan-voice-video").replaceAll("\\", "_").replaceAll("/", "_").replaceAll("\r", "_").replaceAll("\n", "_").replaceAll('"', "_");
       const headers = new Headers();
@@ -69,6 +69,8 @@ export async function onRequestGet({ request, env }) {
         AND adult_submitter_confirmed = 1
         AND publication_consent_at IS NOT NULL
         AND publication_consent_text != ''
+        AND edited_object_key IS NOT NULL
+        AND edited_object_key != ''
       ORDER BY COALESCE(reviewed_at, updated_at) DESC
       LIMIT ${requestedAll ? 100 : 3}
     `).all();
