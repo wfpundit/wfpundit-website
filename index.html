@@ -3834,6 +3834,13 @@ body.light-mode .wf-fv-empty{border-color:#aebfd1;background:linear-gradient(120
 .wf-fv-carousel{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-width:0}
 .wf-fv-video-stage{position:relative;isolation:isolate;display:grid;place-items:center;overflow:hidden;width:100%;aspect-ratio:16/9;min-height:300px;max-height:690px;border:1px solid rgba(223,190,128,.48);border-radius:17px;background:#020812;box-shadow:0 18px 42px rgba(0,0,0,.36);touch-action:pan-y;user-select:none}
 .wf-fv-video-stage video{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;background:#020812}
+/* Let each featured fan video use its recorded orientation without cropping. */
+.wf-fv-video-stage.is-portrait{width:min(100%,430px);aspect-ratio:9/16;min-height:0;max-height:min(78svh,690px);margin-inline:auto}
+.wf-fv-video-stage.is-landscape{width:100%;aspect-ratio:16/9;min-height:260px;max-height:690px;margin-inline:auto}
+.wf-fv-video-stage.is-square{width:min(100%,680px);aspect-ratio:1/1;min-height:0;max-height:min(78svh,690px);margin-inline:auto}
+.wf-fv-video-stage.is-four-three{width:min(100%,900px);aspect-ratio:4/3;min-height:0;max-height:min(78svh,690px);margin-inline:auto}
+@media(max-width:600px){.wf-fv-video-stage.is-landscape{min-height:210px;max-height:62svh}.wf-fv-video-stage.is-portrait,.wf-fv-video-stage.is-square,.wf-fv-video-stage.is-four-three{max-height:78svh}}
+
 .wf-fv-video-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(2,8,17,.5),transparent 26%,transparent 68%,rgba(2,8,17,.2))}
 .wf-fv-live-label{position:absolute;top:17px;left:18px;display:inline-flex;align-items:center;gap:9px;padding:9px 12px;border:1px solid rgba(238,215,172,.42);border-radius:6px;background:rgba(5,17,30,.75);backdrop-filter:blur(12px);color:#f4dbab;font-size:9px;font-weight:950;letter-spacing:.15em}
 .wf-fv-live-label span{width:7px;height:7px;border-radius:50%;background:#e2bd7b;box-shadow:0 0 12px #e2bd7b;animation:wfFvPulse 1.8s ease-in-out infinite}
@@ -4055,6 +4062,15 @@ body.light-mode .wf-fv-empty-index{color:#71869c}
     question.textContent = String(item.question || "").trim() || currentWeeklyQuestion;
     video.pause();
     video.muted = true;
+    stage.classList.remove("is-portrait","is-landscape","is-square","is-four-three");
+    video.onloadedmetadata = () => {
+      const ratio = video.videoWidth / Math.max(1, video.videoHeight);
+      stage.classList.remove("is-portrait","is-landscape","is-square","is-four-three");
+      if (ratio < 0.78) stage.classList.add("is-portrait");
+      else if (ratio > 1.55) stage.classList.add("is-landscape");
+      else if (ratio > 0.9 && ratio < 1.1) stage.classList.add("is-square");
+      else stage.classList.add("is-four-three");
+    };
     video.src = "/api/fan-voices-featured?id=" + encodeURIComponent(item.id);
     video.load();
     const playPromise = video.play();
