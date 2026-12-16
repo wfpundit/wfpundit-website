@@ -955,6 +955,7 @@ body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#
         else{
           cropZoom.value=String(clampCrop(cropGesture.zoom*(distance/cropGesture.distance),1,2.5));
           cropPanBy(center.x-cropGesture.center.x,center.y-cropGesture.center.y);
+          cropGesture={kind:"pinch",distance,zoom:Number(cropZoom.value)||1,center};
           drawFrame();
         }
       }else{
