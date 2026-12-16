@@ -35,6 +35,7 @@
 .studio-field small{font-size:10px;line-height:1.55;color:#9fb2c8}
 .studio-field.wide{background:linear-gradient(120deg,rgba(224,190,127,.065),rgba(3,13,24,.23))}
 .studio-trim input{font-variant-numeric:tabular-nums}
+.studio input[type="range"]{width:100%;min-height:28px;padding:0;background:transparent;accent-color:#dfbd7a;cursor:pointer}
 .clip-timeline{margin:14px 0 2px;padding:15px 16px 13px;border:1px solid rgba(224,190,127,.28);border-radius:13px;background:linear-gradient(180deg,rgba(5,16,29,.88),rgba(10,25,41,.92));box-shadow:inset 0 1px rgba(255,255,255,.04),0 8px 22px rgba(0,0,0,.18);touch-action:pan-y}
 .clip-timeline-top,.clip-timeline-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px}.clip-timeline-top{margin-bottom:13px;color:#d8bd8c;font-size:9px;font-weight:900;letter-spacing:.14em}.clip-timeline-top strong{color:#f5f7fb;font-size:11px;letter-spacing:.04em;font-variant-numeric:tabular-nums}
 .clip-track{position:relative;height:54px;border:1px solid #39536e;border-radius:9px;background:repeating-linear-gradient(90deg,rgba(125,161,194,.16) 0 2px,transparent 2px 8px),linear-gradient(180deg,#1a3048,#102137);overflow:visible;touch-action:pan-y;cursor:crosshair}
@@ -575,8 +576,11 @@ body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#
         '<div class="studio-field wide"><label for="studioQuestion">Question / prompt · optional</label><textarea id="studioQuestion" maxlength="180" rows="2">'+esc(prompt)+'</textarea><small>The saved question loads here when available. Leave it blank to omit this section entirely from the finished video.</small></div>'+
       '<div class="studio-field wide"><label for="studioFanText">Editorial caption · optional</label><textarea id="studioFanText" maxlength="180" rows="2" placeholder="Add a short caption only when needed…"></textarea><small>Only text you enter is shown. Leave this blank and the caption section is removed from the design.</small></div>'+
         '<div class="studio-field wide studio-subtitles"><label>SUBTITLES STUDIO</label><div class="studio-subtitle-actions"><button class="btn primary" id="studioTranscribe" type="button">✦ Generate subtitles automatically</button><label class="studio-subtitle-toggle"><input id="studioBurnSubtitles" type="checkbox" checked> Burn subtitles into video</label><label class="studio-subtitle-toggle"><input id="studioAiDisclosure" type="checkbox"> I have confirmed the contributor was informed about AI transcription</label></div><textarea id="studioVtt" class="studio-vtt" rows="7" spellcheck="true" placeholder="Generated timed subtitles will appear here. You can edit the words and timings before rendering."></textarea><small class="studio-subtitle-note">Generate subtitles from the selected clip, correct names and wording, then preview. Subtitles are included in the rendered video when the checkbox is selected. Automatic transcription may make mistakes, so check it before publishing.</small></div>'+'<div class="studio-field"><label>Precise trim values · seconds</label><div class="studio-trim"><input id="studioStart" type="number" min="0" step="0.1" value="0" aria-label="Start time in seconds"><input id="studioEnd" type="number" min="0.1" step="0.1" value="120" aria-label="End time in seconds"></div><small>These values stay synced with the draggable timeline. Final edit: maximum 2 minutes.</small></div>'+
-        '<div class="studio-field"><label for="studioFormat">Video framing</label><select id="studioFormat"><option value="landscape">Landscape · 16:9</option><option value="portrait">Portrait · 9:16</option><option value="square">Square · 1:1</option><option value="original">Original aspect ratio</option></select></div>'+
-        '<div class="studio-field"><label for="studioStyle">Video design</label><select id="studioStyle"><option value="lower">01 · WF Pundit Signature — Premium lower-third</option><option value="cinematic" selected>02 · Broadcast — Clean TV lower-third</option><option value="minimal">03 · Clean — Editorial</option></select><small>Choose a look and watch the branded preview update. The wf_pundit wordmark and original Fan Voices programme strap stay consistent. Broadcast is the default, with clean typography over the fan's real footage.</small></div>'+
+        '<div class="studio-field"><label for="studioFormat">Video framing</label><select id="studioFormat"><option value="landscape">Landscape · 16:9</option><option value="portrait">Portrait · 9:16</option><option value="square">Square · 1:1</option><option value="original">Original aspect ratio</option></select><small>Choose the output shape, then adjust the crop below.</small></div>'+
+        '<div class="studio-field wide"><label for="studioCropX">Crop position · left / right</label><input id="studioCropX" type="range" min="-100" max="100" step="1" value="0"><small>Move the footage horizontally inside the selected frame.</small></div>'+
+        '<div class="studio-field"><label for="studioCropY">Crop position · up / down</label><input id="studioCropY" type="range" min="-100" max="100" step="1" value="0"><small>Reposition the subject vertically.</small></div>'+
+        '<div class="studio-field"><label for="studioCropZoom">Crop zoom</label><input id="studioCropZoom" type="range" min="1" max="2.5" step="0.05" value="1"><small>Zoom in to frame the subject more tightly.</small></div>'+
+        '<div class="studio-field"><label for="studioStyle">Video design</label><select id="studioStyle"><option value="lower">01 · WF Pundit Signature — Premium lower-third</option><option value="cinematic" selected>02 · Broadcast — Clean TV lower-third</option><option value="minimal">03 · Clean — Editorial</option></select><small>Choose a look and watch the branded preview update. The wf_pundit wordmark and original Fan Voices programme strap stay consistent. Broadcast is the default, with clean typography over authentic footage.</small></div>'+
         '<div class="studio-field"><label for="studioLogo">WF Pundit branding · automatic</label><input id="studioLogo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><small>The WF Pundit wordmark and blue verification mark are applied automatically. Upload a transparent logo only to override the default for this edit.</small></div>'+
         '<div class="studio-field"><label>Audio</label><label class="studio-check"><input id="studioAudio" type="checkbox" checked> Keep the original audio</label><small>Uncheck to create a silent branded video.</small></div>'+
       '</div>'+
@@ -594,6 +598,7 @@ body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#
     const ctx=canvas.getContext("2d");
     const question=document.getElementById("studioQuestion"), fanText=document.getElementById("studioFanText"), startInput=document.getElementById("studioStart"), endInput=document.getElementById("studioEnd");
     const format=document.getElementById("studioFormat"), style=document.getElementById("studioStyle"), logoInput=document.getElementById("studioLogo");
+    const cropX=document.getElementById("studioCropX"),cropY=document.getElementById("studioCropY"),cropZoom=document.getElementById("studioCropZoom");
     const transcribeButton=document.getElementById("studioTranscribe"), vttInput=document.getElementById("studioVtt"), burnSubtitles=document.getElementById("studioBurnSubtitles");
     const aiDisclosure=document.getElementById("studioAiDisclosure");
     const audioToggle=document.getElementById("studioAudio"), playButton=document.getElementById("studioPlay"), renderButton=document.getElementById("studioRender"), saveButton=document.getElementById("studioSave"), phoneSaveButton=document.getElementById("studioSavePhone");
@@ -694,8 +699,9 @@ body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#
       if(!ctx)return;
       ctx.fillStyle="#06101c";ctx.fillRect(0,0,width,height);
       if(source.readyState>=2&&source.videoWidth&&source.videoHeight){
-        const sw=source.videoWidth,sh=source.videoHeight,scale=Math.max(width/sw,height/sh),dw=sw*scale,dh=sh*scale;
-        ctx.save();ctx.beginPath();ctx.rect(0,0,width,height);ctx.clip();ctx.drawImage(source,(width-dw)/2,(height-dh)/2,dw,dh);ctx.restore();
+        const sw=source.videoWidth,sh=source.videoHeight,cover=Math.max(width/sw,height/sh),scale=cover*Math.max(1,Number(cropZoom.value)||1),dw=sw*scale,dh=sh*scale;
+        const x=(width-dw)*(0.5+(Number(cropX.value)||0)/200),y=(height-dh)*(0.5+(Number(cropY.value)||0)/200);
+        ctx.save();ctx.beginPath();ctx.rect(0,0,width,height);ctx.clip();ctx.drawImage(source,x,y,dw,dh);ctx.restore();
       } else {
         const grad=ctx.createLinearGradient(0,0,width,height);grad.addColorStop(0,"#1a3655");grad.addColorStop(1,"#071321");ctx.fillStyle=grad;ctx.fillRect(0,0,width,height);
         ctx.fillStyle="#d9b879";ctx.font="900 25px Arial";ctx.fillText("FAN VOICES",width*.07,height*.48);
@@ -795,7 +801,7 @@ body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#
           questionLines.forEach(line=>{y+=qLine;ctx.fillText(line,tx,y);});
         }
         ctx.restore();
-      }      } else if(hasOverlay&&style.value==="minimal"){
+      } else if(hasOverlay&&style.value==="minimal"){
         // Clean editorial: no enclosing card, just a soft full-width fade,
         // hairline divider and restrained typographic hierarchy.
         const padX=pad*1.18,topPad=Math.max(14,21*scale);
@@ -923,7 +929,7 @@ body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#
     },{once:true});
     if(source.readyState>=1)sourceReady();
     source.addEventListener("timeupdate",()=>{drawFrame();updateTimeline();});source.addEventListener("seeked",()=>{drawFrame();updateTimeline();});source.addEventListener("play",startAnimation);source.addEventListener("pause",()=>{cancelAnimationFrame(raf);drawFrame();});
-    format.addEventListener("change",setCanvasSize);style.addEventListener("change",drawFrame);question.addEventListener("input",drawFrame);fanText.addEventListener("input",drawFrame);
+    format.addEventListener("change",setCanvasSize);[cropX,cropY,cropZoom].forEach(control=>control.addEventListener("input",drawFrame));style.addEventListener("change",drawFrame);question.addEventListener("input",drawFrame);fanText.addEventListener("input",drawFrame);
     transcribeButton.addEventListener("click",async()=>{
       if(typeof MediaRecorder==="undefined"){setStatus("This browser does not support recording audio for automatic subtitles. Please update Chrome or try a supported desktop browser.",true);return;}
       const start=Math.max(0,Number(startInput.value)||0),end=Math.min(Number(source.duration)||120,Number(endInput.value)||120);
