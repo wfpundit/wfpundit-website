@@ -444,13 +444,13 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
     <form id="fanVoiceForm" enctype="multipart/form-data" novalidate>
       <div class="field-wrap">
         <label class="field" for="video">Your video</label>
-        <label class="upload-box" for="video">
+        <div class="upload-box" id="videoUploadBox">
           <span class="upload-icon" aria-hidden="true">↑</span>
           <strong>Tap to choose your video</strong>
           <span>MP4, MOV or WebM · Up to 100 MB · Maximum 2 minutes</span>
           <input id="video" name="video" type="file" accept="video/*,.mp4,.m4v,.mov,.webm">
           <div class="file-meta" id="fileMeta" aria-live="polite"></div>
-        </label>
+        </div>
         <div class="file-tools" id="fileTools" hidden>
           <span class="file-status" id="fileStatus">Video ready</span>
           <div class="file-actions">
@@ -1006,11 +1006,17 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
   // file-selection events. Listen to both, and deduplicate the same File.
   fileInput.addEventListener("input", handleVideoSelection);
   fileInput.addEventListener("change", handleVideoSelection);
-  fileInput.addEventListener("click", () => {
-    // Clearing the native input lets a user select the same video again.
-    // The current File remains safely held in selectedFile until replaced.
+  // Clear the native input before the picker opens, not during click.
+  // Android document pickers can otherwise return without updating the control.
+  fileInput.addEventListener("pointerdown", () => {
     lastHandledFile = null;
     fileInput.value = "";
+  });
+  fileInput.addEventListener("keydown", event => {
+    if (event.key === "Enter" || event.key === " ") {
+      lastHandledFile = null;
+      fileInput.value = "";
+    }
   });
 
   replaceButton.addEventListener("click", () => {
