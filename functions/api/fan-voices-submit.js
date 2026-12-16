@@ -1,4 +1,4 @@
-import { validOrigin } from "./_auth.js";
+import { currentUser, sha256, validOrigin } from "./_auth.js";
 
 const SUPPORT_EMAIL = "support@wfpundit.uk";
 const PUBLICATION_CONSENT_TEXT = "I (or, if the contributor is under 18, I as their parent or legal guardian) give WF Pundit permission to publish this video on its website and official social media channels if selected. I understand it may be edited for length, captions or presentation without changing its meaning, and that submission does not guarantee publication.";
@@ -47,6 +47,19 @@ function validEmail(value) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) && value.length <= 254;
 }
 
+function makeReferenceCode(date = new Date()) {
+  const bytes = crypto.getRandomValues(new Uint8Array(10));
+  const suffix = Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("").toUpperCase();
+  return "WFV-" + date.getUTCFullYear() + "-" + suffix;
+}
+
+function makeTrackingToken() {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+
 async function ensureTable(env) {
   await env.DB.prepare(`
     CREATE TABLE IF NOT EXISTS fan_voice_submissions (
@@ -71,6 +84,9 @@ async function ensureTable(env) {
   `).run();
   await env.DB.prepare("CREATE INDEX IF NOT EXISTS fan_voice_submissions_created_idx ON fan_voice_submissions(created_at DESC)").run();
   await env.DB.prepare("CREATE INDEX IF NOT EXISTS fan_voice_submissions_status_idx ON fan_voice_submissions(status)").run();
+  await env.DB.prepare("CREATE INDEX IF NOT EXISTS fan_voice_submissions_contributor_idx ON fan_voice_submissions(contributor_account_id, created_at DESC)").run();
+  await env.DB.prepare("CREATE INDEX IF NOT EXISTS fan_voice_submissions_tracking_idx ON fan_voice_submissions(tracking_token_hash)").run();
+  await env.DB.prepare("CREATE INDEX IF NOT EXISTS fan_voice_submissions_reference_idx ON fan_voice_submissions(reference_code)").run();
   const schema = await env.DB.prepare("PRAGMA table_info(fan_voice_submissions)").all();
   const existingColumns = new Set((schema.results || []).map(column => column.name));
   for (const [name, statement] of [
@@ -82,7 +98,12 @@ async function ensureTable(env) {
     ["edited_file_name", "ALTER TABLE fan_voice_submissions ADD COLUMN edited_file_name TEXT"],
     ["edited_mime_type", "ALTER TABLE fan_voice_submissions ADD COLUMN edited_mime_type TEXT"],
     ["edited_file_size", "ALTER TABLE fan_voice_submissions ADD COLUMN edited_file_size INTEGER NOT NULL DEFAULT 0"],
-    ["contact_whatsapp", "ALTER TABLE fan_voice_submissions ADD COLUMN contact_whatsapp TEXT NOT NULL DEFAULT ''"]
+    ["contact_whatsapp", "ALTER TABLE fan_voice_submissions ADD COLUMN contact_whatsapp TEXT NOT NULL DEFAULT ''"],
+    ["contributor_account_id", "ALTER TABLE fan_voice_submissions ADD COLUMN contributor_account_id TEXT"],
+    ["reference_code", "ALTER TABLE fan_voice_submissions ADD COLUMN reference_code TEXT"],
+    ["tracking_token_hash", "ALTER TABLE fan_voice_submissions ADD COLUMN tracking_token_hash TEXT"],
+    ["reviewed_email_sent_at", "ALTER TABLE fan_voice_submissions ADD COLUMN reviewed_email_sent_at TEXT"],
+    ["approved_email_sent_at", "ALTER TABLE fan_voice_submissions ADD COLUMN approved_email_sent_at TEXT"]
   ]) {
     if (!existingColumns.has(name)) {
       try { await env.DB.prepare(statement).run(); }
@@ -183,6 +204,8 @@ async function sendContributorAcknowledgement(env, details) {
     '<p style="color:#5b6b7f;line-height:1.7">Thank you' + safeName + ' for sharing your perspective on women\'s football. Your video is safely in our private editorial inbox and has not been published.</p>' +
     '<div style="padding:16px;border:1px solid #dfe7f0;border-radius:10px;background:#f7f9fc"><div style="font-size:10px;color:#718198;font-weight:800;letter-spacing:1px">YOUR SUBMISSION REFERENCE</div><div style="margin-top:6px;font-size:22px;font-weight:900;letter-spacing:1px;color:#173451">' + escapeHtml(details.referenceCode) + '</div></div>' +
     '<p style="color:#5b6b7f;line-height:1.7">Our editorial team will review your submission. This receipt confirms delivery only; it does not guarantee publication. Please quote your reference if you contact us about this video.</p>' +
+    '<p style="margin:20px 0"><a href="https://www.wfpundit.uk/fan-voices#track=' + encodeURIComponent(details.trackingToken || "") + '" style="display:inline-block;padding:13px 18px;border-radius:7px;background:#1e65a5;color:#fff;text-decoration:none;font-size:12px;font-weight:800">VIEW YOUR SUBMISSION STATUS</a></p>' +
+    '<p style="color:#718198;font-size:12px;line-height:1.6">Keep this private link safe. It opens only your submission status and should not be shared.</p>' +
     '<p style="margin:20px 0 0"><a href="mailto:support@wfpundit.uk" style="color:#1e65a5">Contact WF Pundit Support</a></p></div></div></div>';
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -195,6 +218,7 @@ async function sendContributorAcknowledgement(env, details) {
       html,
       text: [
         "We have received your Fan Voices video. Thank you for sharing your perspective on women's football.",
+        "Private tracking link: " + (details.trackingToken ? "https://www.wfpundit.uk/fan-voices#track=" + encodeURIComponent(details.trackingToken) : "not available"),
         "Reference: " + details.referenceCode,
         "Your video is in our private editorial inbox and has not been published.",
         "Our editorial team will review it. This receipt confirms delivery only and does not guarantee publication.",
@@ -220,6 +244,7 @@ async function ensureUploadSessionsTable(env) {
       country TEXT NOT NULL DEFAULT '',
       contact_email TEXT NOT NULL DEFAULT '',
       contact_whatsapp TEXT NOT NULL DEFAULT '',
+      contributor_account_id TEXT,
       question TEXT NOT NULL DEFAULT '',
       file_name TEXT NOT NULL,
       mime_type TEXT NOT NULL,
@@ -240,6 +265,9 @@ async function ensureUploadSessionsTable(env) {
   if (!columns.has("contact_whatsapp")) {
     await env.DB.prepare("ALTER TABLE fan_voice_upload_sessions ADD COLUMN contact_whatsapp TEXT NOT NULL DEFAULT ''").run();
   }
+  if (!columns.has("contributor_account_id")) {
+    await env.DB.prepare("ALTER TABLE fan_voice_upload_sessions ADD COLUMN contributor_account_id TEXT").run();
+  }
 }
 
 async function findActiveUpload(env, id, token) {
@@ -256,6 +284,8 @@ async function findActiveUpload(env, id, token) {
 async function createChunkedUpload(request, env) {
   const input = await request.json();
   await ensureTable(env);
+  const signedInContributor = await currentUser(request, env).catch(() => null);
+  const contributorAccountId = signedInContributor?.id || null;
   if (cleanText(input.website, 200)) {
     return json({ success: false, error: "Please reload the page and try again." }, 400);
   }
@@ -326,14 +356,14 @@ async function createChunkedUpload(request, env) {
     await env.DB.prepare(`
       INSERT INTO fan_voice_upload_sessions (
         id, upload_token, upload_id, object_key, display_name, country,
-        contact_email, contact_whatsapp, question, file_name, mime_type, file_size,
+        contact_email, contact_whatsapp, contributor_account_id, question, file_name, mime_type, file_size,
         duration_seconds, part_size, part_count, parts_json,
         publication_consent_text, publication_consent_at,
         created_at, expires_at, status
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '[]', ?, ?, ?, ?, 'uploading')
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '[]', ?, ?, ?, ?, 'uploading')
     `).bind(
       id, uploadToken, multipart.uploadId, objectKey, displayName, country,
-      contactEmail, contactWhatsapp, question, originalName, mimeType, fileSize, durationSeconds,
+      contactEmail, contactWhatsapp, contributorAccountId, question, originalName, mimeType, fileSize, durationSeconds,
       UPLOAD_PART_SIZE, partCount, PUBLICATION_CONSENT_TEXT, now, now, expiresAt
     ).run();
   } catch (error) {
@@ -406,21 +436,24 @@ async function completeChunkedUpload(request, env, url) {
     partNumber: Number(part.partNumber), etag: part.etag
   })));
   const now = new Date().toISOString();
+  const referenceCode = makeReferenceCode(new Date(now));
+  const trackingToken = session.contact_email ? makeTrackingToken() : "";
+  const trackingTokenHash = trackingToken ? await sha256(trackingToken) : null;
 
   try {
     await env.DB.prepare(`
       INSERT INTO fan_voice_submissions (
-        id, display_name, country, contact_email, contact_whatsapp, question, object_key,
+        id, display_name, country, contact_email, contact_whatsapp, contributor_account_id, question, object_key,
         file_name, mime_type, file_size, status, permission_confirmed,
         adult_submitter_confirmed, publication_consent_confirmed,
-        publication_consent_text, publication_consent_at,
+        publication_consent_text, publication_consent_at, reference_code, tracking_token_hash,
         notification_status, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', 1, 1, 1, ?, ?, 'pending', ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', 1, 1, 1, ?, ?, ?, ?, 'pending', ?, ?)
     `).bind(
       session.id, session.display_name, session.country, session.contact_email, session.contact_whatsapp,
-      session.question, session.object_key, session.file_name, session.mime_type,
+      session.contributor_account_id || null, session.question, session.object_key, session.file_name, session.mime_type,
       session.file_size, session.publication_consent_text, session.publication_consent_at,
-      now, now
+      referenceCode, trackingTokenHash, now, now
     ).run();
   } catch (error) {
     await env.FAN_VOICES_BUCKET.delete(completedObject.key).catch(() => {});
@@ -428,7 +461,6 @@ async function completeChunkedUpload(request, env, url) {
     throw error;
   }
 
-  const referenceCode = "WFV-" + new Date(now).getUTCFullYear() + "-" + session.id.replace(/-/g, "").slice(0, 8).toUpperCase();
   let notificationSent = false;
   try {
     notificationSent = await sendNotification(env, {
@@ -444,7 +476,7 @@ async function completeChunkedUpload(request, env, url) {
     contributorAcknowledgementSent = false;
     try {
       contributorAcknowledgementSent = await sendContributorAcknowledgement(env, {
-        referenceCode, displayName: session.display_name, contactEmail: session.contact_email
+        referenceCode, displayName: session.display_name, contactEmail: session.contact_email, trackingToken
       });
     } catch (error) {
       console.error("WF Pundit Fan Voices contributor receipt exception:", error);
