@@ -35,6 +35,23 @@
 .studio-field small{font-size:10px;line-height:1.55;color:#9fb2c8}
 .studio-field.wide{background:linear-gradient(120deg,rgba(224,190,127,.065),rgba(3,13,24,.23))}
 .studio-trim input{font-variant-numeric:tabular-nums}
+.clip-timeline{margin:14px 0 2px;padding:15px 16px 13px;border:1px solid rgba(224,190,127,.28);border-radius:13px;background:linear-gradient(180deg,rgba(5,16,29,.88),rgba(10,25,41,.92));box-shadow:inset 0 1px rgba(255,255,255,.04),0 8px 22px rgba(0,0,0,.18);touch-action:pan-y}
+.clip-timeline-top,.clip-timeline-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px}.clip-timeline-top{margin-bottom:13px;color:#d8bd8c;font-size:9px;font-weight:900;letter-spacing:.14em}.clip-timeline-top strong{color:#f5f7fb;font-size:11px;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.clip-track{position:relative;height:54px;border:1px solid #39536e;border-radius:9px;background:repeating-linear-gradient(90deg,rgba(125,161,194,.16) 0 2px,transparent 2px 8px),linear-gradient(180deg,#1a3048,#102137);overflow:visible;touch-action:pan-y;cursor:crosshair}
+.clip-track-fill{position:absolute;inset:0;border-radius:8px;background:linear-gradient(90deg,rgba(5,13,23,.35),rgba(5,13,23,.05) 50%,rgba(5,13,23,.35))}
+.clip-selection{position:absolute;top:0;bottom:0;left:0;width:100%;border:2px solid #e4c58f;border-top-color:#f2d9aa;border-bottom-color:#c99b52;border-radius:5px;background:linear-gradient(180deg,rgba(223,189,122,.18),rgba(223,189,122,.08));pointer-events:none}
+.clip-playhead{position:absolute;z-index:3;top:-5px;bottom:-5px;left:0;width:2px;background:#fff;box-shadow:0 0 0 1px rgba(5,12,20,.4),0 0 9px rgba(255,255,255,.7);pointer-events:none}
+.clip-playhead:before{content:"";position:absolute;top:-1px;left:-4px;width:10px;height:10px;border-radius:3px;background:#fff}
+.clip-handle{position:absolute;z-index:4;top:-7px;bottom:-7px;width:20px;min-height:0;padding:0;border:0;border-radius:7px;background:transparent;cursor:ew-resize;touch-action:none}
+.clip-handle:before{content:"";position:absolute;top:0;bottom:0;left:5px;width:10px;border:1px solid #f5d9a7;border-radius:5px;background:linear-gradient(180deg,#f4d9a6,#c99a52);box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.clip-handle:after{content:"";position:absolute;top:20px;left:9px;width:2px;height:14px;border-radius:2px;background:#26384d;box-shadow:3px 0 #26384d}
+.clip-handle-start{transform:translateX(-50%)}.clip-handle-end{transform:translateX(-50%)}
+.clip-timeline-bottom{margin-top:12px;color:#c9d6e5;font-size:9px;font-weight:850;letter-spacing:.06em;font-variant-numeric:tabular-nums}.clip-timeline-bottom span:nth-child(2){color:#8fa5bc;font-size:8px;letter-spacing:.1em;text-align:center}
+.clip-timeline-hint{margin-top:9px;color:#91a6bc;font-size:10px;line-height:1.5}
+body.light-mode .clip-timeline{background:linear-gradient(180deg,#fff,#edf3f9);border-color:#d9c59f;box-shadow:0 8px 22px rgba(35,58,82,.07)}
+body.light-mode .clip-timeline-top strong{color:#20364d}body.light-mode .clip-timeline-bottom{color:#425a73}body.light-mode .clip-timeline-bottom span:nth-child(2),body.light-mode .clip-timeline-hint{color:#71859a}
+@media(max-width:520px){.clip-timeline{padding:12px 10px}.clip-timeline-bottom{font-size:8px}.clip-timeline-bottom span:nth-child(2){max-width:90px;line-height:1.35}.clip-track{height:50px}}
+
 .studio-check{padding:9px 10px;border:1px solid rgba(142,169,198,.18);border-radius:9px;background:rgba(255,255,255,.025)}
 .studio-check input{accent-color:#d9b879}
 .studio-actions{gap:10px;margin-top:17px}
@@ -380,10 +397,21 @@ body.light-mode .storage-card{box-shadow:0 9px 24px rgba(35,58,82,.07),inset 0 1
     return '<section class="studio" aria-label="Fan Voices video editing studio">'+
       '<div class="studio-header"><div><h3>Fan Voices Studio</h3><p>Make a branded publication copy. Your original submission remains untouched and private.</p></div><span class="studio-tag">WF PUNDIT · EDIT SUITE</span></div>'+
       '<canvas id="studioCanvas" width="1280" height="720" aria-label="Branded video preview"></canvas>'+
+      '<div class="clip-timeline" id="studioTimeline" aria-label="Clip trimming timeline">'+
+        '<div class="clip-timeline-top"><span>CLIP EDITOR</span><strong id="studioTrimReadout">00:00.0 — 02:00.0</strong></div>'+
+        '<div class="clip-track" id="studioClipTrack" role="group" aria-label="Drag the trim handles to choose the clip">'+
+          '<div class="clip-track-fill"></div><div class="clip-selection" id="studioClipSelection"></div>'+
+          '<div class="clip-playhead" id="studioPlayhead"></div>'+
+          '<button class="clip-handle clip-handle-start" id="studioStartHandle" type="button" aria-label="Drag clip start"></button>'+
+          '<button class="clip-handle clip-handle-end" id="studioEndHandle" type="button" aria-label="Drag clip end"></button>'+
+        '</div>'+
+        '<div class="clip-timeline-bottom"><span id="studioStartReadout">IN 00:00.0</span><span>DRAG TO TRIM · TAP TRACK TO SEEK</span><span id="studioEndReadout">OUT 02:00.0</span></div>'+
+        '<div class="clip-timeline-hint">Drag the gold handles on the timeline to set your in and out points. The video preview follows your selection.</div>'+
+      '</div>'+
       '<div class="studio-controls">'+
         '<div class="studio-field wide"><label for="studioQuestion">The exact question this fan answered</label><textarea id="studioQuestion" maxlength="180" rows="2">'+esc(prompt)+'</textarea><small>Loaded from this submission\'s saved question. It stays tied to this video and is never replaced by a newer weekly prompt. You can shorten it for the on-screen layout.</small></div>'+
       '<div class="studio-field wide"><label for="studioFanText">Fan caption · optional</label><textarea id="studioFanText" maxlength="180" rows="2" placeholder="Add the fan\'s words or a short caption…"></textarea><small>This is an editorial caption you enter. It fades in over the video. The fan\'s name and country are added automatically when available.</small></div>'+
-        '<div class="studio-field wide studio-subtitles"><label>SUBTITLES STUDIO</label><div class="studio-subtitle-actions"><button class="btn primary" id="studioTranscribe" type="button">✦ Generate subtitles automatically</button><label class="studio-subtitle-toggle"><input id="studioBurnSubtitles" type="checkbox" checked> Burn subtitles into video</label><label class="studio-subtitle-toggle"><input id="studioAiDisclosure" type="checkbox"> I have confirmed the contributor was informed about AI transcription</label></div><textarea id="studioVtt" class="studio-vtt" rows="7" spellcheck="true" placeholder="Generated timed subtitles will appear here. You can edit the words and timings before rendering."></textarea><small class="studio-subtitle-note">Generate subtitles from the selected clip, correct names and wording, then preview. Subtitles are included in the rendered video when the checkbox is selected. Automatic transcription may make mistakes, so check it before publishing.</small></div>'+'<div class="studio-field"><label>Trim clip · seconds</label><div class="studio-trim"><input id="studioStart" type="number" min="0" step="0.1" value="0" aria-label="Start time in seconds"><input id="studioEnd" type="number" min="0.1" step="0.1" value="120" aria-label="End time in seconds"></div><small>Keep the final edit at or below 2 minutes.</small></div>'+
+        '<div class="studio-field wide studio-subtitles"><label>SUBTITLES STUDIO</label><div class="studio-subtitle-actions"><button class="btn primary" id="studioTranscribe" type="button">✦ Generate subtitles automatically</button><label class="studio-subtitle-toggle"><input id="studioBurnSubtitles" type="checkbox" checked> Burn subtitles into video</label><label class="studio-subtitle-toggle"><input id="studioAiDisclosure" type="checkbox"> I have confirmed the contributor was informed about AI transcription</label></div><textarea id="studioVtt" class="studio-vtt" rows="7" spellcheck="true" placeholder="Generated timed subtitles will appear here. You can edit the words and timings before rendering."></textarea><small class="studio-subtitle-note">Generate subtitles from the selected clip, correct names and wording, then preview. Subtitles are included in the rendered video when the checkbox is selected. Automatic transcription may make mistakes, so check it before publishing.</small></div>'+'<div class="studio-field"><label>Precise trim values · seconds</label><div class="studio-trim"><input id="studioStart" type="number" min="0" step="0.1" value="0" aria-label="Start time in seconds"><input id="studioEnd" type="number" min="0.1" step="0.1" value="120" aria-label="End time in seconds"></div><small>These values stay synced with the draggable timeline. Final edit: maximum 2 minutes.</small></div>'+
         '<div class="studio-field"><label for="studioFormat">Video framing</label><select id="studioFormat"><option value="landscape">Landscape · 16:9</option><option value="portrait">Portrait · 9:16</option><option value="square">Square · 1:1</option><option value="original">Original aspect ratio</option></select></div>'+
         '<div class="studio-field"><label for="studioStyle">Question design</label><select id="studioStyle"><option value="lower">Premium lower-third</option><option value="cinematic">Cinematic title panel</option><option value="minimal">Clean editorial</option></select></div>'+
         '<div class="studio-field"><label for="studioLogo">WF Pundit branding · automatic</label><input id="studioLogo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><small>The WF Pundit wordmark and blue verification mark are applied automatically. Upload a transparent logo only to override the default for this edit.</small></div>'+
@@ -405,6 +433,7 @@ body.light-mode .storage-card{box-shadow:0 9px 24px rgba(35,58,82,.07),inset 0 1
     const transcribeButton=document.getElementById("studioTranscribe"), vttInput=document.getElementById("studioVtt"), burnSubtitles=document.getElementById("studioBurnSubtitles");\n    const aiDisclosure=document.getElementById("studioAiDisclosure");
     const audioToggle=document.getElementById("studioAudio"), playButton=document.getElementById("studioPlay"), renderButton=document.getElementById("studioRender"), saveButton=document.getElementById("studioSave");
     const output=document.getElementById("studioOutput"), download=document.getElementById("studioDownload"), status=document.getElementById("studioStatus");
+    const timeline=document.getElementById("studioTimeline"), track=document.getElementById("studioClipTrack"), selection=document.getElementById("studioClipSelection"), playhead=document.getElementById("studioPlayhead"), startHandle=document.getElementById("studioStartHandle"), endHandle=document.getElementById("studioEndHandle"), trimReadout=document.getElementById("studioTrimReadout"), startReadout=document.getElementById("studioStartReadout"), endReadout=document.getElementById("studioEndReadout");
     const MAX_EXPORT_BYTES=100_000_000;
     let logoImage=null, logoUrl="", outputBlob=null, outputUrl="", recorder=null, raf=0, currentStream=null, subtitleCues=[];
     function parseTimestamp(value){const p=String(value||"").trim().replace(",",".").split(":");if(p.length===3)return Number(p[0])*3600+Number(p[1])*60+Number(p[2]);if(p.length===2)return Number(p[0])*60+Number(p[1]);return Number(p[0])||0;}
@@ -412,6 +441,33 @@ body.light-mode .storage-card{box-shadow:0 9px 24px rgba(35,58,82,.07),inset 0 1
     vttInput.addEventListener("input",()=>{subtitleCues=parseVtt(vttInput.value);drawFrame();});burnSubtitles.addEventListener("change",drawFrame);
     let width=1280,height=720;
     function setStatus(message,isError=false){status.textContent=message;status.classList.toggle("error",isError);}
+    const fmtTime=value=>{const n=Math.max(0,Number(value)||0),m=Math.floor(n/60),sec=(n%60).toFixed(1).padStart(4,"0");return String(m).padStart(2,"0")+":"+sec;};
+    function updateTimeline(){
+      const duration=Number(source.duration)||120,start=Math.max(0,Math.min(duration,Number(startInput.value)||0)),end=Math.max(start,Math.min(duration,Number(endInput.value)||duration)),current=Math.max(0,Math.min(duration,Number(source.currentTime)||0));
+      const left=start/duration*100,right=end/duration*100,head=current/duration*100;
+      selection.style.left=left+"%";selection.style.width=Math.max(0,right-left)+"%";startHandle.style.left=left+"%";endHandle.style.left=right+"%";playhead.style.left=head+"%";
+      trimReadout.textContent=fmtTime(start)+" — "+fmtTime(end);startReadout.textContent="IN "+fmtTime(start);endReadout.textContent="OUT "+fmtTime(end);
+      startHandle.setAttribute("aria-valuemin","0");startHandle.setAttribute("aria-valuemax",String(Math.max(0,end-.1)));startHandle.setAttribute("aria-valuenow",String(start));
+      endHandle.setAttribute("aria-valuemin",String(Math.min(duration,start+.1)));endHandle.setAttribute("aria-valuemax",String(duration));endHandle.setAttribute("aria-valuenow",String(end));
+    }
+    function setTrim(which,value,seek=true){
+      const duration=Number(source.duration)||120;let start=Math.max(0,Math.min(duration,Number(startInput.value)||0)),end=Math.max(0,Math.min(duration,Number(endInput.value)||duration)),v=Math.max(0,Math.min(duration,Number(value)||0));
+      if(which==="start"){start=Math.min(v,Math.max(0,end-.1));startInput.value=start.toFixed(1);}
+      else{end=Math.max(v,Math.min(duration,start+.1));endInput.value=end.toFixed(1);}
+      if(seek){const target=which==="start"?start:end;if(source.currentTime<start||source.currentTime>end||Math.abs(source.currentTime-target)>.2)source.currentTime=target;}
+      updateTimeline();drawFrame();
+    }
+    function bindTrimHandle(handle,which){
+      let dragging=false;
+      handle.addEventListener("pointerdown",event=>{dragging=true;handle.setPointerCapture(event.pointerId);event.preventDefault();});
+      handle.addEventListener("pointermove",event=>{if(!dragging)return;const rect=track.getBoundingClientRect(),duration=Number(source.duration)||120,ratio=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));setTrim(which,ratio*duration,false);});
+      const stop=()=>{if(!dragging)return;dragging=false;const value=which==="start"?Number(startInput.value):Number(endInput.value);source.currentTime=value;updateTimeline();};
+      handle.addEventListener("pointerup",stop);handle.addEventListener("pointercancel",stop);handle.addEventListener("keydown",event=>{if(!["ArrowLeft","ArrowRight","Home","End"].includes(event.key))return;event.preventDefault();const duration=Number(source.duration)||120,current=which==="start"?Number(startInput.value):Number(endInput.value),step=event.shiftKey?5:1;setTrim(which,event.key==="Home"?0:event.key==="End"?duration:current+(event.key==="ArrowRight"?step:-step));});
+    }
+    bindTrimHandle(startHandle,"start");bindTrimHandle(endHandle,"end");
+    track.addEventListener("pointerdown",event=>{if(event.target===startHandle||event.target===endHandle)return;const rect=track.getBoundingClientRect(),duration=Number(source.duration)||120,ratio=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));source.currentTime=ratio*duration;updateTimeline();});
+    startInput.addEventListener("change",()=>setTrim("start",startInput.value));
+    endInput.addEventListener("change",()=>setTrim("end",endInput.value));
     function setCanvasSize(){
       const ratio=Number(source.videoWidth&&source.videoHeight?source.videoWidth/source.videoHeight:16/9);
       if(format.value==="portrait"){width=720;height=1280;}
@@ -522,11 +578,11 @@ body.light-mode .storage-card{box-shadow:0 9px 24px rgba(35,58,82,.07),inset 0 1
     source.addEventListener("loadedmetadata",()=>{
       const duration=Math.min(120,Number(source.duration)||120);
       endInput.value=duration.toFixed(1);endInput.max=duration;
-      startInput.max=duration;setCanvasSize();
-      setStatus("Original loaded · "+duration.toFixed(1)+" seconds. Shape the overlay and trim, then render.");
+      startInput.max=duration;setCanvasSize();updateTimeline();
+      setStatus("Original loaded · "+duration.toFixed(1)+" seconds. Drag the gold timeline handles to trim your clip.");
     },{once:true});
-    if(source.readyState>=1){const d=Math.min(120,Number(source.duration)||120);endInput.value=d.toFixed(1);endInput.max=d;startInput.max=d;setCanvasSize();}
-    source.addEventListener("timeupdate",drawFrame);source.addEventListener("seeked",drawFrame);source.addEventListener("play",startAnimation);source.addEventListener("pause",()=>{cancelAnimationFrame(raf);drawFrame();});
+    if(source.readyState>=1){const d=Math.min(120,Number(source.duration)||120);endInput.value=d.toFixed(1);endInput.max=d;startInput.max=d;setCanvasSize();updateTimeline();}
+    source.addEventListener("timeupdate",()=>{drawFrame();updateTimeline();});source.addEventListener("seeked",()=>{drawFrame();updateTimeline();});source.addEventListener("play",startAnimation);source.addEventListener("pause",()=>{cancelAnimationFrame(raf);drawFrame();});
     format.addEventListener("change",setCanvasSize);style.addEventListener("change",drawFrame);question.addEventListener("input",drawFrame);fanText.addEventListener("input",drawFrame);
     transcribeButton.addEventListener("click",async()=>{
       const capture=source.captureStream||source.mozCaptureStream;if(typeof MediaRecorder==="undefined"||!capture){setStatus("Automatic subtitles need a recent browser that supports video audio capture. Try the latest Chrome or Safari.",true);return;}
