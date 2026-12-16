@@ -433,8 +433,7 @@ body.light-mode .permission-editor-status{color:#526a82}
       (s.status!=="published"&&!publishReady?'<div class="publish-gate"><strong>Publishing requirements still outstanding:</strong><ul>'+publishMissing.map(item=>'<li>'+esc(item)+'</li>').join('')+'</ul></div>':'')+
       '<div class="status" id="actionStatus"></div></section>'+
       '<div class="muted" style="margin-top:13px">Before public use, independently verify publication permission and agreement from everyone identifiable. For contributors under 18, an adult editor must verify permission from their parent or legal guardian. Only videos marked Published appear on the homepage.</div>'+
-      '<div class="retention-note">Privacy reminder: remove declined or unused videos when they are no longer needed. Contributors can request deletion at support@wfpundit.uk. Use Delete permanently to remove this video and its submission record.</div>'+
-      ;
+      '<div class="retention-note">Privacy reminder: remove declined or unused videos when they are no longer needed. Contributors can request deletion at support@wfpundit.uk. Use Delete permanently to remove this video and its submission record.</div>';
     const permissionSaveButton=document.getElementById("savePermissionRecord");
     if(permissionSaveButton)permissionSaveButton.addEventListener("click",()=>savePermissionRecord(s));
     detail.querySelectorAll("[data-action]").forEach(button=>button.addEventListener("click",()=>update(button.dataset.action)));
