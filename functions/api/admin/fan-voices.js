@@ -47,7 +47,9 @@ async function ensureTable(env) {
     ["edited_mime_type", "ALTER TABLE fan_voice_submissions ADD COLUMN edited_mime_type TEXT"],
     ["edited_file_size", "ALTER TABLE fan_voice_submissions ADD COLUMN edited_file_size INTEGER NOT NULL DEFAULT 0"],
     ["contact_whatsapp", "ALTER TABLE fan_voice_submissions ADD COLUMN contact_whatsapp TEXT NOT NULL DEFAULT ''"],
-    ["source_channel", "ALTER TABLE fan_voice_submissions ADD COLUMN source_channel TEXT NOT NULL DEFAULT 'Website'"]
+    ["source_channel", "ALTER TABLE fan_voice_submissions ADD COLUMN source_channel TEXT NOT NULL DEFAULT 'Website'"],
+    ["permission_verified_by", "ALTER TABLE fan_voice_submissions ADD COLUMN permission_verified_by TEXT"],
+    ["permission_verified_at", "ALTER TABLE fan_voice_submissions ADD COLUMN permission_verified_at TEXT"]
   ]) {
     if (!existingColumns.has(name)) {
       try { await env.DB.prepare(statement).run(); }
@@ -121,7 +123,7 @@ export async function onRequestGet({ request, env }) {
              mime_type, file_size, status, notification_status, created_at, reviewed_at,
              edited_object_key, edited_file_name, edited_mime_type, edited_file_size,
              permission_confirmed, adult_submitter_confirmed, contributor_ack_status,
-             publication_consent_confirmed, publication_consent_text, publication_consent_at, source_channel
+             publication_consent_confirmed, publication_consent_text, publication_consent_at, source_channel, permission_verified_by, permission_verified_at
       FROM fan_voice_submissions
       ORDER BY created_at DESC
       LIMIT 100
@@ -244,47 +246,54 @@ export async function onRequestPost({ request, env }) {
 }
 
 export async function onRequestPatch({ request, env }) {
-  if (!(await adminAuthorised(request, env))) return json({ success: false, error: "Unauthorised" }, 401);
+  if (!(await adminAuthorised(request, env))) return json({ success: false, error: "Your administrator session could not be verified. Sign in again and retry." }, 401);
   try {
     await ensureTable(env);
     const data = await request.json();
     const id = String(data.id || "").trim();
     const status = String(data.status || "").trim();
-    if (!/^[0-9a-f-]{36}$/i.test(id) || !["reviewed", "approved", "declined", "published"].includes(status)) {
-      return json({ success: false, error: "Choose a valid submission and review status." }, 400);
-    }
-    if (status === "published") {
-      const confirmPermission = data.confirmPublicationPermission === true;
-      if (!confirmPermission) {
-        return json({ success: false, error: "Confirm that publication permission has been independently checked before publishing." }, 400);
-      }
+    if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ success: false, error: "Choose a valid submission." }, 400);
+    if (status === "record_permissions") {
+      const publication = data.publicationConsentConfirmed === true;
+      const everyone = data.permissionConfirmed === true;
+      const adultGuardian = data.adultGuardianConfirmed === true;
+      const verifier = String(data.verifiedBy || "").trim().slice(0, 100);
+      const evidence = String(data.consentEvidence || "").trim().slice(0, 1000);
+      if (!publication || !everyone || !adultGuardian) return json({ success: false, error: "All three permission checks must be verified before saving this permission record." }, 400);
+      if (verifier.length < 2) return json({ success: false, error: "Enter the name of the adult editor who checked the permission evidence." }, 400);
+      if (evidence.length < 12) return json({ success: false, error: "Add the written permission or a clear note identifying where the original written permission is held." }, 400);
       const candidate = await loadSubmission(env, id);
       if (!candidate) return json({ success: false, error: "Submission not found." }, 404);
-      if (Number(candidate.publication_consent_confirmed) !== 1 ||
-          Number(candidate.permission_confirmed) !== 1 ||
-          Number(candidate.adult_submitter_confirmed) !== 1 ||
-          !candidate.publication_consent_at ||
-          !String(candidate.publication_consent_text || "").trim()) {
-        return json({ success: false, error: "This video does not have all required recorded permissions. It cannot be published." }, 409);
-      }
-      if (!candidate.edited_object_key) {
-        return json({ success: false, error: "Save a branded edited copy in Fan Voices Studio before publishing this video." }, 409);
-      }
+      const now = new Date().toISOString();
+      const result = await env.DB.prepare("UPDATE fan_voice_submissions SET publication_consent_confirmed = 1, permission_confirmed = 1, adult_submitter_confirmed = 1, publication_consent_text = ?, publication_consent_at = ?, permission_verified_by = ?, permission_verified_at = ?, updated_at = ? WHERE id = ?").bind(evidence, now, verifier, now, now, id).run();
+      if (!result.meta?.changes) return json({ success: false, error: "Submission not found." }, 404);
+      return json({ success: true, message: "Permission record saved. The publishing checks have been refreshed.", verifiedBy: verifier, verifiedAt: now });
+    }
+    if (!["reviewed", "approved", "declined", "published"].includes(status)) return json({ success: false, error: "Choose a valid submission action." }, 400);
+    if (status === "published") {
+      if (data.confirmPublicationPermission !== true) return json({ success: false, error: "Confirm that publication permission has been independently checked before publishing." }, 400);
+      const candidate = await loadSubmission(env, id);
+      if (!candidate) return json({ success: false, error: "Submission not found." }, 404);
+      const missing = [];
+      if (Number(candidate.publication_consent_confirmed) !== 1) missing.push("recorded publication consent");
+      if (Number(candidate.permission_confirmed) !== 1) missing.push("permission from everyone identifiable");
+      if (Number(candidate.adult_submitter_confirmed) !== 1) missing.push("adult / parent or guardian confirmation");
+      if (!candidate.publication_consent_at) missing.push("recorded consent date");
+      if (!String(candidate.publication_consent_text || "").trim()) missing.push("stored consent wording");
+      if (!candidate.edited_object_key) missing.push("saved branded edited copy");
+      if (["WhatsApp", "Gmail"].includes(String(candidate.source_channel || "")) && !String(candidate.permission_verified_by || "").trim()) missing.push("adult editor permission verification");
+      if (missing.length) return json({ success: false, code: "PUBLICATION_CHECKS_INCOMPLETE", error: "Not published. Still required: " + missing.join("; ") + "." }, 409);
     }
     const now = new Date().toISOString();
-    const result = await env.DB.prepare(`
-      UPDATE fan_voice_submissions
-      SET status = ?, updated_at = ?, reviewed_at = ?
-      WHERE id = ?
-    `).bind(status, now, now, id).run();
+    const result = await env.DB.prepare("UPDATE fan_voice_submissions SET status = ?, updated_at = ?, reviewed_at = ? WHERE id = ?").bind(status, now, now, id).run();
     if (!result.meta?.changes) return json({ success: false, error: "Submission not found." }, 404);
-    return json({ success: true, message: "Submission status updated." });
+    const message = status === "published" ? "Published successfully. This Fan Voice is now available in the public Fan Voices collection and homepage feature." : status === "approved" ? "Submission approved for follow-up." : status === "reviewed" ? "Submission marked as reviewed." : "Submission declined.";
+    return json({ success: true, message, status });
   } catch (error) {
     console.error("WF Pundit Fan Voices status update failed:", error);
-    return json({ success: false, error: "Could not update this submission." }, 500);
+    return json({ success: false, error: "Could not update this submission. Please refresh the inbox and retry." }, 500);
   }
 }
-
 export async function onRequestDelete({ request, env }) {
   if (!(await adminAuthorised(request, env))) return json({ success: false, error: "Unauthorised" }, 401);
   try {
