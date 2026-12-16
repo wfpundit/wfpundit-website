@@ -1191,7 +1191,7 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
             console.warn("WF Fan Voices: WebM duration reader failed", readerError);
           }
         }
-        if (fallback && fallback <= 600) {
+        if (fallback && fallback <= 86400) {
           resolve(fallback);
         } else if (fallback > 86400) {
           reject(new Error("This video is longer than 24 hours. Please choose a shorter original video."));
