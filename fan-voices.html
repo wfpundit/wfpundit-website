@@ -408,6 +408,22 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
 @media(max-width:520px){.contributor-tracker{padding:17px}.tracker-lookup{flex-direction:column}.tracker-lookup button{width:100%}.tracker-item{grid-template-columns:1fr;gap:8px}.tracker-status{justify-self:start}}
 </style>
 
+<style id="fan-voices-usability">
+.fan-flow-guide{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:0 0 25px;padding:0;list-style:none}
+.fan-flow-guide li{display:flex;align-items:flex-start;gap:9px;min-width:0;padding:12px 10px;border:1px solid #3a536f;border-radius:11px;background:linear-gradient(145deg,#142a41,#0c1a2a)}
+.fan-flow-guide li>span{display:grid;place-items:center;flex:none;width:25px;height:25px;border:1px solid #9c824c88;border-radius:50%;color:#f0d9a8;font-size:9px;font-weight:950}
+.fan-flow-guide li div{display:grid;gap:3px;min-width:0}
+.fan-flow-guide strong{color:#f4f7fc;font-size:10px;line-height:1.3}
+.fan-flow-guide small{color:#aebdd0;font-size:9px;line-height:1.45}
+.trim-handle:focus-visible{outline:3px solid #fff;outline-offset:4px;border-radius:7px}
+.trim-timeline:focus-within .trim-track{border-color:#dfbd7a}
+.file-action:focus-visible,.trim-prepare:focus-visible,.submit:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.message{scroll-margin:24px}
+@media(max-width:760px){.fan-flow-guide{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.fan-flow-guide{gap:7px}.fan-flow-guide li{padding:10px 8px;gap:7px}.fan-flow-guide strong{font-size:9px}.fan-flow-guide small{font-size:8px}}
+@media(prefers-reduced-motion:reduce){.fan-flow-guide *{transition:none!important}}
+</style>
+
 </head>
 <body>
 <header><div class="wrap nav">
@@ -456,6 +472,12 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
     <div class="section-kicker">Submit your video</div>
     <h2 id="formTitle">MAKE YOURSELF HEARD.</h2>
     <p class="intro">Choose your video, add a little context and send it securely to our editorial team. It takes just a few steps.</p>
+    <ol class="fan-flow-guide" aria-label="Four steps to submit your Fan Voice">
+      <li><span>01</span><div><strong>Choose a video</strong><small>Select it from your phone or computer.</small></div></li>
+      <li><span>02</span><div><strong>Pick your moment</strong><small>Preview and trim it to two minutes or less.</small></div></li>
+      <li><span>03</span><div><strong>Add your details</strong><small>Contact details are optional; permissions are required.</small></div></li>
+      <li><span>04</span><div><strong>Send securely</strong><small>We review it before anything can be published.</small></div></li>
+    </ol>
 
     <div class="submission-methods" aria-label="Ways to send your Fan Voices video">
       <div class="methods-heading">
@@ -503,7 +525,7 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
             <button class="trim-handle trim-start" id="trimStartHandle" type="button" aria-label="Drag to set video start"></button>
             <button class="trim-handle trim-end" id="trimEndHandle" type="button" aria-label="Drag to set video end"></button>
           </div>
-          <div class="trim-time-row"><strong id="trimStartLabel">IN 00:00.0</strong><span>DRAG TO TRIM · TAP TO PREVIEW</span><strong id="trimEndLabel">OUT 02:00.0</strong></div>
+          <div class="trim-time-row"><strong id="trimStartLabel">IN 00:00.0</strong><span>DRAG HANDLES TO TRIM · TAP TIMELINE TO SEEK</span><strong id="trimEndLabel">OUT 02:00.0</strong></div>
           <div class="trim-editor-bottom"><span id="trimLengthLabel">Selected clip · 00:00.0</span><button class="trim-prepare" id="trimPrepareButton" type="button">Use this clip <span aria-hidden="true">→</span></button></div>
           <p class="trim-help" id="trimHelp">Your original video stays on your device. We'll prepare only the selected section for submission.</p>
           <canvas id="trimRenderCanvas" hidden></canvas>
@@ -896,6 +918,14 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
     trimSelected.style.left=(start/sourceDuration*100)+"%";trimSelected.style.width=((end-start)/sourceDuration*100)+"%";
     trimStartHandle.style.left=(start/sourceDuration*100)+"%";trimEndHandle.style.left=(end/sourceDuration*100)+"%";trimPlayhead.style.left=(current/sourceDuration*100)+"%";
     trimStartLabel.textContent="IN "+trimTime(start);trimEndLabel.textContent="OUT "+trimTime(end);
+    trimStartHandle.setAttribute("aria-valuemin","0");
+    trimStartHandle.setAttribute("aria-valuemax",String(Math.max(0,sourceDuration-0.2)));
+    trimStartHandle.setAttribute("aria-valuenow",String(Number(start.toFixed(1))));
+    trimStartHandle.setAttribute("aria-valuetext","Start at "+trimTime(start));
+    trimEndHandle.setAttribute("aria-valuemin",String(Math.min(sourceDuration, start+0.2)));
+    trimEndHandle.setAttribute("aria-valuemax",String(sourceDuration));
+    trimEndHandle.setAttribute("aria-valuenow",String(Number(end.toFixed(1))));
+    trimEndHandle.setAttribute("aria-valuetext","End at "+trimTime(end));
     trimLengthLabel.textContent="Selected clip · "+trimTime(end-start);
     trimDurationBadge.textContent=trimTime(end-start)+" / 02:00 MAX";
     trimPrepareButton.textContent=trimPrepared?"Clip ready ✓":"Use this clip →";
@@ -910,6 +940,10 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
     updateTrimUI();
   }
   function bindTrimHandle(handle,which) {
+    handle.setAttribute("role","slider");
+    handle.setAttribute("tabindex","0");
+    handle.setAttribute("aria-orientation","horizontal");
+    handle.setAttribute("aria-label",which==="start"?"Video start point. Use left and right arrow keys to adjust; hold Shift for five-second steps.":"Video end point. Use left and right arrow keys to adjust; hold Shift for five-second steps.");
     let dragging=false;
     handle.addEventListener("pointerdown",event=>{dragging=true;handle.setPointerCapture(event.pointerId);event.preventDefault();});
     handle.addEventListener("pointermove",event=>{if(!dragging)return;const rect=trimTimeline.getBoundingClientRect(),ratio=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));setTrim(which,ratio*sourceDuration,false);});
