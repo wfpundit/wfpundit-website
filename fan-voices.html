@@ -921,57 +921,141 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
   trimTimeline.addEventListener("pointerdown",event=>{if(event.target===trimStartHandle||event.target===trimEndHandle)return;const rect=trimTimeline.getBoundingClientRect(),ratio=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));videoPreview.currentTime=ratio*sourceDuration;updateTrimUI();});
   videoPreview.addEventListener("timeupdate",updateTrimUI);
   async function prepareTrimmedVideo() {
-    if(!selectedFile||!sourceDuration)return;
-    const clipLength=trimEnd-trimStart;
-    if(clipLength<=0||clipLength>maxDurationSeconds+.05){showMessage("Choose a clip between a fraction of a second and two minutes.", "error");return;}
-    if(trimStart<=.05&&Math.abs(trimEnd-sourceDuration)<=.05&&sourceDuration<=maxDurationSeconds){trimPrepared=true;fileStatus.textContent="Video ready to upload";updateTrimUI();return;}
-    const capture=videoPreview.captureStream||videoPreview.mozCaptureStream;
-    if(!capture||typeof MediaRecorder==="undefined"||!trimRenderCanvas.captureStream){showMessage("This browser cannot prepare a trimmed video on this device. Please use a recent Chrome or Safari browser, or choose a video already within the two-minute limit.", "error");return;}
-    trimPrepareButton.disabled=true;replaceButton.disabled=true;clearButton.disabled=true;button.disabled=true;
-    fileStatus.textContent="Preparing trimmed clip…";trimHelp.textContent="Creating your selected video section on this device. Keep this page open.";
-    const ctx=trimRenderCanvas.getContext("2d");
-    const width=1280,height=720;trimRenderCanvas.width=width;trimRenderCanvas.height=height;
-    const source=videoPreview;const scale=Math.min(width/source.videoWidth,height/source.videoHeight);
-    const dw=source.videoWidth*scale,dh=source.videoHeight*scale;
-    const canvasStream=trimRenderCanvas.captureStream(30);
-    let audioStream=null,combined=null,recorder=null,raf=0,stopTimer=null;
-    try {
-      const captured=capture.call(source),audioTracks=captured.getAudioTracks();
-      if(!audioTracks.length)throw new Error("No audio track was detected. Please check that your video has sound.");
-      audioStream=new MediaStream(audioTracks);
-      combined=new MediaStream([...canvasStream.getVideoTracks(),...audioStream.getAudioTracks()]);
-      const mimeChoices=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
-      const mime=mimeChoices.find(type=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(type));
-      recorder=mime?new MediaRecorder(combined,{mimeType:mime,videoBitsPerSecond:2_500_000,audioBitsPerSecond:128_000}):new MediaRecorder(combined);
-      const chunks=[];
-      const recording=new Promise((resolve,reject)=>{recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};recorder.onerror=()=>reject(new Error("Your browser could not prepare this clip. Try another browser."));recorder.onstop=()=>resolve(new Blob(chunks,{type:recorder.mimeType||mime||"video/webm"}));});
-      const draw=()=>{ctx.fillStyle="#050a11";ctx.fillRect(0,0,width,height);const x=(width-dw)/2,y=(height-dh)/2;ctx.drawImage(source,x,y,dw,dh);if(!source.paused&&!source.ended)raf=requestAnimationFrame(draw);};
-      const seekToStart=()=>new Promise((resolve,reject)=>{if(Math.abs(source.currentTime-trimStart)<.05){resolve();return;}const timer=setTimeout(()=>reject(new Error("The video could not seek to the selected start point.")),8000);source.addEventListener("seeked",()=>{clearTimeout(timer);resolve();},{once:true});source.currentTime=trimStart;});
-      source.pause();await seekToStart();draw();recorder.start(500);await source.play();
-      await new Promise((resolve,reject)=>{const tick=()=>{if(source.currentTime>=trimEnd||source.ended){source.pause();source.removeEventListener("timeupdate",tick);resolve();}};source.addEventListener("timeupdate",tick);stopTimer=setTimeout(()=>reject(new Error("The clip preparation timed out. Please try again.")),Math.max(15000,(clipLength+10)*1500));});
-      if(recorder.state!=="inactive")recorder.stop();
-      const blob=await recording;
-      if(blob.size<1000)throw new Error("The trimmed clip could not be created. Please try again.");
-      if(blob.size>maxBytes)throw new Error("The trimmed video is larger than 100 MB. Select a shorter section and try again.");
-      const type=blob.type.toLowerCase().includes("mp4")?"video/mp4":"video/webm";
-      const extension=type==="video/mp4"?"mp4":"webm";
-      selectedFile=new File([blob],"fan-voices-trimmed."+extension,{type,lastModified:Date.now()});
-      trimPrepared=true;fileMeta.textContent="Trimmed video · "+(blob.size/1_000_000).toFixed(1)+" MB · "+trimTime(clipLength);fileStatus.textContent="Trimmed clip ready to upload";
-      const oldUrl=previewUrl;previewUrl=URL.createObjectURL(selectedFile);videoPreview.src=previewUrl;videoPreview.load();
-      videoPreview.addEventListener("loadedmetadata",()=>{if(oldUrl)URL.revokeObjectURL(oldUrl);},{once:true});
-      sourceDuration=clipLength;trimStart=0;trimEnd=clipLength;
-      showMessage("Your trimmed clip is ready. Review it above before sending.", "success");
+    if (uploading || trimPrepareButton.disabled || !selectedFile || !sourceDuration) return;
+    const clipLength = trimEnd - trimStart;
+    if (clipLength <= 0 || clipLength > maxDurationSeconds + .05) {
+      showMessage("Choose a clip between a fraction of a second and two minutes.", "error");
+      return;
+    }
+    if (trimStart <= .05 && Math.abs(trimEnd - sourceDuration) <= .05 && sourceDuration <= maxDurationSeconds) {
+      trimPrepared = true;
+      fileStatus.textContent = "Video ready to upload";
       updateTrimUI();
-    } catch(error) {
-      showMessage("Could not prepare the trimmed clip. "+(error.message||"Please try again."),"error");
-      fileStatus.textContent="Original video retained";
+      return;
+    }
+
+    const capture = videoPreview.captureStream || videoPreview.mozCaptureStream;
+    if (!capture || typeof MediaRecorder === "undefined" || !trimRenderCanvas.captureStream) {
+      showMessage("This browser cannot prepare a trimmed video on this device. Please use a recent Chrome browser, or choose a video already within the two-minute limit.", "error");
+      return;
+    }
+
+    let canvasStream = null, audioStream = null, combined = null, recorder = null;
+    let raf = 0, stopTimer = null;
+    trimPrepareButton.disabled = true;
+    replaceButton.disabled = true;
+    clearButton.disabled = true;
+    button.disabled = true;
+    fileStatus.textContent = "Preparing trimmed clip…";
+    trimHelp.textContent = "Creating your selected video section on this device. Keep this page open.";
+
+    try {
+      // Keep every operation that can throw inside this try block. In
+      // particular, Android may briefly report zero video dimensions after
+      // returning from Google Photos; that must never leave Send disabled.
+      const source = videoPreview;
+      if (!source.videoWidth || !source.videoHeight) {
+        await new Promise((resolve, reject) => {
+          const timer = setTimeout(() => reject(new Error("The video preview is not ready yet. Wait a moment and tap Use this clip again.")), 10000);
+          source.addEventListener("loadedmetadata", () => { clearTimeout(timer); resolve(); }, { once: true });
+          source.addEventListener("error", () => { clearTimeout(timer); reject(new Error("The selected video could not be decoded for trimming. Please export it as MP4 or MOV and try again.")); }, { once: true });
+        });
+      }
+      if (!source.videoWidth || !source.videoHeight) throw new Error("The video preview is not ready for trimming. Please select the video again.");
+      const ctx = trimRenderCanvas.getContext("2d");
+      if (!ctx) throw new Error("The video editor could not start on this device. Please reload the page and try again.");
+      const width = 1280, height = 720;
+      trimRenderCanvas.width = width;
+      trimRenderCanvas.height = height;
+      const scale = Math.min(width / source.videoWidth, height / source.videoHeight);
+      const dw = source.videoWidth * scale, dh = source.videoHeight * scale;
+      canvasStream = trimRenderCanvas.captureStream(30);
+      if (!canvasStream) throw new Error("Your browser could not start the video editor. Please try the latest Chrome browser.");
+      const captured = capture.call(source);
+      const audioTracks = captured.getAudioTracks();
+      if (!audioTracks.length) throw new Error("No audio track was detected. Please check that your video has sound.");
+      audioStream = new MediaStream(audioTracks);
+      combined = new MediaStream([...canvasStream.getVideoTracks(), ...audioStream.getAudioTracks()]);
+      const mimeChoices = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
+      const mime = mimeChoices.find(type => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(type));
+      recorder = mime
+        ? new MediaRecorder(combined, { mimeType: mime, videoBitsPerSecond: 2500000, audioBitsPerSecond: 128000 })
+        : new MediaRecorder(combined);
+      const chunks = [];
+      const recording = new Promise((resolve, reject) => {
+        recorder.ondataavailable = event => { if (event.data && event.data.size) chunks.push(event.data); };
+        recorder.onerror = () => reject(new Error("Your browser could not prepare this clip. Try another browser."));
+        recorder.onstop = () => resolve(new Blob(chunks, { type: recorder.mimeType || mime || "video/webm" }));
+      });
+      const draw = () => {
+        ctx.fillStyle = "#050a11";
+        ctx.fillRect(0, 0, width, height);
+        const x = (width - dw) / 2, y = (height - dh) / 2;
+        ctx.drawImage(source, x, y, dw, dh);
+        if (!source.paused && !source.ended) raf = requestAnimationFrame(draw);
+      };
+      const seekToStart = () => new Promise((resolve, reject) => {
+        if (Math.abs(source.currentTime - trimStart) < .05) { resolve(); return; }
+        const timer = setTimeout(() => reject(new Error("The video could not seek to the selected start point. Please try again.")), 8000);
+        source.addEventListener("seeked", () => { clearTimeout(timer); resolve(); }, { once: true });
+        source.currentTime = trimStart;
+      });
+
+      source.pause();
+      await seekToStart();
+      draw();
+      recorder.start(500);
+      await source.play();
+      await new Promise((resolve, reject) => {
+        const tick = () => {
+          if (source.currentTime >= trimEnd || source.ended) {
+            source.pause();
+            source.removeEventListener("timeupdate", tick);
+            resolve();
+          }
+        };
+        source.addEventListener("timeupdate", tick);
+        stopTimer = setTimeout(() => {
+          source.removeEventListener("timeupdate", tick);
+          reject(new Error("Clip preparation timed out. Please try again."));
+        }, Math.max(15000, (clipLength + 10) * 1500));
+      });
+      if (recorder.state !== "inactive") recorder.stop();
+      const blob = await recording;
+      if (blob.size < 1000) throw new Error("The trimmed clip could not be created. Please try again.");
+      if (blob.size > maxBytes) throw new Error("The trimmed video is larger than 100 MB. Select a shorter section and try again.");
+      const type = blob.type.toLowerCase().includes("mp4") ? "video/mp4" : "video/webm";
+      const extension = type === "video/mp4" ? "mp4" : "webm";
+      selectedFile = new File([blob], "fan-voices-trimmed." + extension, { type, lastModified: Date.now() });
+      trimPrepared = true;
+      fileMeta.textContent = "Trimmed video · " + (blob.size / 1000000).toFixed(1) + " MB · " + trimTime(clipLength);
+      fileStatus.textContent = "Trimmed clip ready to upload";
+      const oldUrl = previewUrl;
+      previewUrl = URL.createObjectURL(selectedFile);
+      videoPreview.src = previewUrl;
+      videoPreview.load();
+      videoPreview.addEventListener("loadedmetadata", () => { if (oldUrl) URL.revokeObjectURL(oldUrl); }, { once: true });
+      sourceDuration = clipLength;
+      trimStart = 0;
+      trimEnd = clipLength;
+      showMessage("Your trimmed clip is ready. Review it above, then tap Send to WF Pundit.", "success");
+      updateTrimUI();
+    } catch (error) {
+      trimPrepared = false;
+      showMessage("Could not prepare the trimmed clip. " + (error.message || "Please try again."), "error");
+      fileStatus.textContent = "Original video retained";
     } finally {
-      clearTimeout(stopTimer);cancelAnimationFrame(raf);videoPreview.pause();
-      if(recorder&&recorder.state!=="inactive"){try{recorder.stop();}catch(e){}}
-      if(combined)combined.getTracks().forEach(track=>track.stop());
-      else canvasStream.getTracks().forEach(track=>track.stop());
-      if(audioStream)audioStream.getTracks().forEach(track=>track.stop());
-      trimPrepareButton.disabled=false;replaceButton.disabled=false;clearButton.disabled=false;button.disabled=false;
+      clearTimeout(stopTimer);
+      cancelAnimationFrame(raf);
+      videoPreview.pause();
+      if (recorder && recorder.state !== "inactive") { try { recorder.stop(); } catch (_) {} }
+      if (combined) combined.getTracks().forEach(track => track.stop());
+      else if (canvasStream) canvasStream.getTracks().forEach(track => track.stop());
+      if (audioStream) audioStream.getTracks().forEach(track => track.stop());
+      trimPrepareButton.disabled = false;
+      replaceButton.disabled = false;
+      clearButton.disabled = false;
+      button.disabled = false;
     }
   }
   trimPrepareButton.addEventListener("click",prepareTrimmedVideo);
