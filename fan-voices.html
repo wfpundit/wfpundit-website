@@ -131,6 +131,30 @@ footer{border-top:1px solid #263b54;padding:23px 0 30px;color:#8fa0b5;font-size:
 .whatsapp-field-card .contact-validation.invalid{color:#ffaaaa}
 .whatsapp-field-card .field-control[aria-invalid="true"]{border-color:#d77b82}
 @media(max-width:600px){.whatsapp-field-card{padding:15px;border-radius:14px}.whatsapp-card-top{gap:10px;margin-bottom:16px}.whatsapp-card-mark{width:39px;height:39px}.whatsapp-card-heading small{max-width:210px}.whatsapp-optional{padding:5px 7px;font-size:7px}.whatsapp-field-card .iti input.field-control{min-height:53px;font-size:14px}}
+
+/* Premium on-screen receipt shown only after the server confirms a completed upload. */
+.submission-receipt[hidden]{display:none!important}
+.submission-receipt{position:relative;isolation:isolate;overflow:hidden;margin-top:19px;padding:19px;border:1px solid #367b61;border-radius:15px;background:radial-gradient(ellipse at 100% 0%,#42ca9223,transparent 43%),linear-gradient(145deg,#102d2b 0%,#0d202b 58%,#0b1928 100%);box-shadow:inset 0 1px #ffffff0c,0 15px 35px #0004}
+.submission-receipt:before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#41c58b,#d9bd7d 58%,#6ca8df)}
+.receipt-top{display:flex;align-items:center;gap:13px;min-width:0}
+.receipt-check{display:grid;place-items:center;flex:none;width:43px;height:43px;border:1px solid #61d9a255;border-radius:14px;background:linear-gradient(145deg,#39c98b36,#39c98b12);color:#8bf0bb;font-size:24px;font-weight:900;box-shadow:0 7px 18px #0003}
+.receipt-heading{min-width:0;flex:1}
+.receipt-kicker{display:block;color:#8fe5b7;font-size:8px;font-weight:950;letter-spacing:.16em}
+.receipt-heading h3{margin:4px 0 2px;color:#f5fbff;font-size:clamp(16px,2.2vw,20px);line-height:1.2;letter-spacing:-.025em}
+.receipt-heading p{margin:0;color:#b6c9d0;font-size:10px;line-height:1.55}
+.receipt-status{display:inline-flex;align-items:center;gap:6px;flex:none;padding:7px 9px;border:1px solid #49b98277;border-radius:99px;background:#39c98b15;color:#9af0c0;font-size:8px;font-weight:950;letter-spacing:.09em;white-space:nowrap}
+.receipt-details{display:grid;grid-template-columns:1.45fr 1fr 1fr;gap:8px;margin-top:16px}
+.receipt-detail{min-width:0;padding:11px 12px;border:1px solid #395765;border-radius:10px;background:#081a24a8}
+.receipt-detail small{display:block;color:#8faeb7;font-size:8px;font-weight:900;letter-spacing:.11em}
+.receipt-detail strong{display:block;margin-top:5px;color:#f1f7fa;font-size:11px;line-height:1.45;overflow-wrap:anywhere}
+.receipt-detail span{display:block;margin-top:3px;color:#9bb3bc;font-size:9px}
+.receipt-stage{display:flex;align-items:flex-start;gap:10px;margin-top:12px;padding:12px;border:1px solid #806b454d;border-radius:10px;background:#dfbd7a0c}
+.receipt-stage-dot{width:8px;height:8px;flex:none;margin:4px 0 0;border-radius:50%;background:#e4bd73;box-shadow:0 0 0 4px #dfbd7a19}
+.receipt-stage strong{display:block;color:#f0d9a8;font-size:9px;font-weight:950;letter-spacing:.1em}
+.receipt-stage small{display:block;margin-top:3px;color:#c1ced6;font-size:10px;line-height:1.5}
+.receipt-privacy{margin:12px 0 0;color:#9eb4bf;font-size:9px;line-height:1.65}
+.receipt-email{margin:8px 0 0;color:#9ce8bd;font-size:9px;line-height:1.55}
+@media(max-width:600px){.submission-receipt{padding:15px}.receipt-top{align-items:flex-start;flex-wrap:wrap}.receipt-status{margin-left:56px}.receipt-details{grid-template-columns:1fr 1fr}.receipt-file{grid-column:1/-1}.receipt-detail{padding:10px}.receipt-stage{padding:10px}}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/css/intlTelInput.css">
 <style>
@@ -426,6 +450,38 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
           <canvas id="trimRenderCanvas" hidden></canvas>
         </section>
         <p class="hint">Maximum submitted length: 2 minutes. Maximum file size: 100 MB. Trim your clip here before sending, or submit a video that is already within the limit.</p>
+        <section class="submission-receipt" id="submissionReceipt" role="status" aria-live="polite" aria-atomic="true" aria-labelledby="receiptTitle" tabindex="-1" hidden>
+          <div class="receipt-top">
+            <span class="receipt-check" aria-hidden="true">✓</span>
+            <div class="receipt-heading">
+              <span class="receipt-kicker">WF PUNDIT · SUBMISSION RECEIPT</span>
+              <h3 id="receiptTitle">Your video has been submitted.</h3>
+              <p>We have safely received your video in our private editorial inbox.</p>
+            </div>
+            <span class="receipt-status"><span aria-hidden="true">✓</span> SUBMITTED</span>
+          </div>
+          <div class="receipt-details">
+            <div class="receipt-detail receipt-file">
+              <small>VIDEO FILE</small>
+              <strong id="receiptFileName">—</strong>
+              <span id="receiptFileSize"></span>
+            </div>
+            <div class="receipt-detail">
+              <small>SUBMISSION REFERENCE</small>
+              <strong id="receiptReference">—</strong>
+            </div>
+            <div class="receipt-detail">
+              <small>RECEIVED</small>
+              <strong id="receiptSubmittedAt">—</strong>
+            </div>
+          </div>
+          <div class="receipt-stage">
+            <span class="receipt-stage-dot" aria-hidden="true"></span>
+            <div><strong>AWAITING EDITORIAL REVIEW</strong><small>Our team will review your video and contact you if needed.</small></div>
+          </div>
+          <p class="receipt-privacy">This confirms receipt only. Your video remains private and is not published automatically. Submission does not guarantee publication.</p>
+          <p class="receipt-email" id="receiptEmailStatus"></p>
+        </section>
       </div>
 
       <div class="field-wrap">
@@ -525,6 +581,12 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
   const trimRenderCanvas = document.getElementById("trimRenderCanvas");
   const button = document.getElementById("submitButton");
   const message = document.getElementById("formMessage");
+  const submissionReceipt = document.getElementById("submissionReceipt");
+  const receiptFileName = document.getElementById("receiptFileName");
+  const receiptFileSize = document.getElementById("receiptFileSize");
+  const receiptReference = document.getElementById("receiptReference");
+  const receiptSubmittedAt = document.getElementById("receiptSubmittedAt");
+  const receiptEmailStatus = document.getElementById("receiptEmailStatus");
   const progress = document.getElementById("uploadProgress");
   const progressLabel = document.getElementById("progressLabel");
   const progressPercent = document.getElementById("progressPercent");
@@ -638,6 +700,39 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
   function showMessage(text, kind) {
     message.textContent = text;
     message.className = "message visible " + kind;
+  }
+
+  function formatReceiptFileSize(bytes) {
+    const size = Number(bytes) || 0;
+    return size >= 1024 * 1024
+      ? (size / (1024 * 1024)).toFixed(1) + " MB"
+      : Math.max(1, Math.round(size / 1024)) + " KB";
+  }
+
+  function showSubmissionReceipt(result, file) {
+    if (!submissionReceipt || !file) return;
+    receiptFileName.textContent = file.name || "Fan Voices video";
+    receiptFileSize.textContent = formatReceiptFileSize(file.size);
+    receiptReference.textContent = result.referenceCode || "Reference not returned";
+    receiptSubmittedAt.textContent = new Intl.DateTimeFormat(undefined, {
+      dateStyle: "medium",
+      timeStyle: "short"
+    }).format(new Date());
+
+    if (result.contributorAcknowledgementSent === true) {
+      receiptEmailStatus.textContent = "A confirmation email has also been sent to the address you provided.";
+    } else if (result.contributorAcknowledgementSent === false) {
+      receiptEmailStatus.textContent = "The email receipt could not be sent. Please keep the submission reference shown above.";
+    } else {
+      receiptEmailStatus.textContent = "No email receipt was requested. Please keep the submission reference shown above.";
+    }
+
+    submissionReceipt.hidden = false;
+    const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    submissionReceipt.scrollIntoView({
+      behavior: prefersReducedMotion ? "auto" : "smooth",
+      block: "center"
+    });
   }
 
   function setProgress(percent, label) {
@@ -978,6 +1073,7 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
       );
       const result = await readJsonResponse(completeResponse);
       uploadSession = null;
+      showSubmissionReceipt(result, file);
       setProgress(100, "Upload complete");
       clearSelectedVideo(false);
       form.reset();
