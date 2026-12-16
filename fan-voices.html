@@ -69,6 +69,12 @@ footer{border-top:1px solid #263b54;padding:23px 0 30px;color:#8fa0b5;font-size:
 .file-action.clear{border-color:#79515b;color:#ffd4d4;background:#2a1d29}
 .file-action:disabled{opacity:.5;cursor:not-allowed}
 .video-preview{display:block;width:100%;max-height:320px;margin-top:10px;border:1px solid #35516e;border-radius:11px;background:#050a11}
+.trim-editor{margin-top:13px;padding:16px;border:1px solid #8a754f66;border-radius:14px;background:radial-gradient(ellipse at 100% 0%,#dfbd7a16,transparent 45%),linear-gradient(145deg,#132a42,#0a1929);box-shadow:inset 0 1px #ffffff0a,0 12px 28px #0003}
+.trim-editor-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.trim-editor-head>div{display:grid;gap:4px}.trim-kicker{color:#e2c58d;font-size:9px;font-weight:950;letter-spacing:.16em}.trim-editor-head strong{color:#fff;font-size:17px;letter-spacing:-.025em}.trim-editor-head small{color:#aebfd1;font-size:10px;line-height:1.5}.trim-duration-badge{flex:none;padding:6px 8px;border:1px solid #806b48;border-radius:99px;background:#dfbd7a12;color:#f0d9a8;font-size:8px;font-weight:900;letter-spacing:.08em}
+.trim-timeline{position:relative;height:54px;margin:22px 10px 8px;touch-action:pan-y;cursor:pointer}.trim-track{position:absolute;inset:0;border:1px solid #49627d;border-radius:9px;background:repeating-linear-gradient(90deg,#8aa6c31c 0 2px,transparent 2px 9px),linear-gradient(180deg,#1b344e,#102137);overflow:hidden}.trim-selected{position:absolute;top:0;bottom:0;left:0;width:100%;border:2px solid #e5c68f;border-radius:7px;background:linear-gradient(180deg,#dfbd7a35,#dfbd7a12);pointer-events:none}.trim-playhead{position:absolute;z-index:2;top:-4px;bottom:-4px;left:0;width:2px;background:#fff;box-shadow:0 0 8px #fff9;pointer-events:none}
+.trim-handle{position:absolute;z-index:3;top:-7px;bottom:-7px;width:24px;min-height:0;padding:0;border:0;background:transparent;cursor:ew-resize;touch-action:none;transform:translateX(-50%)}.trim-handle:before{content:"";position:absolute;inset:0 5px;border:1px solid #f5dba9;border-radius:6px;background:linear-gradient(180deg,#f4d9a6,#c99a52);box-shadow:0 2px 8px #0007}.trim-handle:after{content:"";position:absolute;top:19px;left:11px;width:2px;height:16px;border-radius:2px;background:#304056;box-shadow:3px 0 #304056}
+.trim-start{left:0}.trim-end{left:100%}.trim-time-row{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#d8e3ef;font-size:9px;font-weight:900;font-variant-numeric:tabular-nums}.trim-time-row span{color:#8fa5bc;font-size:8px;letter-spacing:.08em;text-align:center}.trim-editor-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:15px;padding-top:13px;border-top:1px solid #ffffff17}.trim-editor-bottom>span{color:#b9c9da;font-size:10px;font-weight:800}.trim-prepare{min-height:40px;padding:0 14px;border:1px solid #d9b879;border-radius:8px;background:linear-gradient(120deg,#d8b46e,#f0d9a8);color:#18283d;font-size:10px;font-weight:950;cursor:pointer}.trim-prepare:disabled{opacity:.55;cursor:wait}.trim-help{margin:10px 0 0;color:#94a9bf;font-size:10px;line-height:1.6}
+@media(max-width:520px){.trim-editor{padding:13px}.trim-editor-head{flex-direction:column}.trim-duration-badge{align-self:flex-start}.trim-time-row span{max-width:100px;line-height:1.35}.trim-editor-bottom{align-items:flex-start;flex-direction:column}.trim-prepare{width:100%}}
 
 .progress-top{display:flex;justify-content:space-between;gap:12px;color:#dce8f6;font-size:11px;font-weight:800}
 .progress-track{height:7px;margin-top:9px;border-radius:99px;background:#263d57;overflow:hidden}
@@ -309,7 +315,19 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
           </div>
         </div>
         <video class="video-preview" id="videoPreview" controls playsinline preload="metadata" hidden aria-label="Preview of the selected video"></video>
-        <p class="hint">Maximum length: 2 minutes. Maximum file size: 100 MB. You can preview, replace or clear your video before sending.</p>
+        <section class="trim-editor" id="trimEditor" hidden aria-label="Trim your video before sending">
+          <div class="trim-editor-head"><div><span class="trim-kicker">VIDEO EDITOR</span><strong>Choose your best moment</strong><small>Drag either gold handle to set where your video starts and ends.</small></div><span class="trim-duration-badge" id="trimDurationBadge">00:00 / 02:00 MAX</span></div>
+          <div class="trim-timeline" id="trimTimeline">
+            <div class="trim-track"><div class="trim-selected" id="trimSelected"></div><div class="trim-playhead" id="trimPlayhead"></div></div>
+            <button class="trim-handle trim-start" id="trimStartHandle" type="button" aria-label="Drag to set video start"></button>
+            <button class="trim-handle trim-end" id="trimEndHandle" type="button" aria-label="Drag to set video end"></button>
+          </div>
+          <div class="trim-time-row"><strong id="trimStartLabel">IN 00:00.0</strong><span>DRAG TO TRIM · TAP TO PREVIEW</span><strong id="trimEndLabel">OUT 02:00.0</strong></div>
+          <div class="trim-editor-bottom"><span id="trimLengthLabel">Selected clip · 00:00.0</span><button class="trim-prepare" id="trimPrepareButton" type="button">Use this clip <span aria-hidden="true">→</span></button></div>
+          <p class="trim-help" id="trimHelp">Your original video stays on your device. We'll prepare only the selected section for submission.</p>
+          <canvas id="trimRenderCanvas" hidden></canvas>
+        </section>
+        <p class="hint">Maximum submitted length: 2 minutes. Maximum file size: 100 MB. Trim your clip here before sending, or submit a video that is already within the limit.</p>
       </div>
 
       <div class="field-wrap">
@@ -394,6 +412,19 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
   const replaceButton = document.getElementById("replaceVideoButton");
   const clearButton = document.getElementById("clearVideoButton");
   const videoPreview = document.getElementById("videoPreview");
+  const trimEditor = document.getElementById("trimEditor");
+  const trimTimeline = document.getElementById("trimTimeline");
+  const trimSelected = document.getElementById("trimSelected");
+  const trimPlayhead = document.getElementById("trimPlayhead");
+  const trimStartHandle = document.getElementById("trimStartHandle");
+  const trimEndHandle = document.getElementById("trimEndHandle");
+  const trimStartLabel = document.getElementById("trimStartLabel");
+  const trimEndLabel = document.getElementById("trimEndLabel");
+  const trimLengthLabel = document.getElementById("trimLengthLabel");
+  const trimDurationBadge = document.getElementById("trimDurationBadge");
+  const trimPrepareButton = document.getElementById("trimPrepareButton");
+  const trimHelp = document.getElementById("trimHelp");
+  const trimRenderCanvas = document.getElementById("trimRenderCanvas");
   const button = document.getElementById("submitButton");
   const message = document.getElementById("formMessage");
   const progress = document.getElementById("uploadProgress");
@@ -406,6 +437,10 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
   const allowedTypes = ["video/mp4", "video/quicktime", "video/webm"];
   let selectedFile = null;
   let previewUrl = null;
+  let sourceDuration = 0;
+  let trimStart = 0;
+  let trimEnd = 0;
+  let trimPrepared = false;
   let selectionVersion = 0;
   let uploading = false;
   document.getElementById("year").textContent = new Date().getFullYear();
@@ -537,6 +572,8 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
     fileMeta.textContent = "";
     fileMeta.classList.remove("visible");
     fileTools.hidden = true;
+    trimEditor.hidden = true;
+    sourceDuration = 0;trimStart = 0;trimEnd = 0;trimPrepared = false;
     fileStatus.textContent = "Video ready";
     progress.classList.remove("visible");
     if (clearMessage) message.className = "message";
@@ -546,6 +583,94 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
     clearSelectedVideo(false);
     showMessage("Upload failed — " + reason + " Please choose another video.", "error");
   }
+
+  function trimTime(value) {
+    const n=Math.max(0,Number(value)||0),m=Math.floor(n/60),s=(n%60).toFixed(1).padStart(4,"0");
+    return String(m).padStart(2,"0")+":"+s;
+  }
+  function updateTrimUI() {
+    if(!sourceDuration)return;
+    const start=Math.max(0,Math.min(sourceDuration,trimStart)),end=Math.max(start,Math.min(sourceDuration,trimEnd)),current=Math.max(0,Math.min(sourceDuration,Number(videoPreview.currentTime)||0));
+    trimSelected.style.left=(start/sourceDuration*100)+"%";trimSelected.style.width=((end-start)/sourceDuration*100)+"%";
+    trimStartHandle.style.left=(start/sourceDuration*100)+"%";trimEndHandle.style.left=(end/sourceDuration*100)+"%";trimPlayhead.style.left=(current/sourceDuration*100)+"%";
+    trimStartLabel.textContent="IN "+trimTime(start);trimEndLabel.textContent="OUT "+trimTime(end);
+    trimLengthLabel.textContent="Selected clip · "+trimTime(end-start);
+    trimDurationBadge.textContent=trimTime(end-start)+" / 02:00 MAX";
+    trimPrepareButton.textContent=trimPrepared?"Clip ready ✓":"Use this clip →";
+    trimHelp.textContent=trimPrepared?"Your trimmed copy is ready to send. The original file remains unchanged on your device.":"Drag the gold handles to choose the exact section. Your submitted clip must be no longer than two minutes.";
+  }
+  function setTrim(which,value,seek=true) {
+    const v=Math.max(0,Math.min(sourceDuration,Number(value)||0));
+    if(which==="start")trimStart=Math.min(v,Math.max(0,trimEnd-.2));
+    else trimEnd=Math.max(v,Math.min(sourceDuration,trimStart+.2));
+    trimPrepared=false;
+    if(seek){videoPreview.currentTime=which==="start"?trimStart:trimEnd;}
+    updateTrimUI();
+  }
+  function bindTrimHandle(handle,which) {
+    let dragging=false;
+    handle.addEventListener("pointerdown",event=>{dragging=true;handle.setPointerCapture(event.pointerId);event.preventDefault();});
+    handle.addEventListener("pointermove",event=>{if(!dragging)return;const rect=trimTimeline.getBoundingClientRect(),ratio=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));setTrim(which,ratio*sourceDuration,false);});
+    const stop=()=>{if(!dragging)return;dragging=false;videoPreview.currentTime=which==="start"?trimStart:trimEnd;updateTrimUI();};
+    handle.addEventListener("pointerup",stop);handle.addEventListener("pointercancel",stop);
+    handle.addEventListener("keydown",event=>{if(!["ArrowLeft","ArrowRight","Home","End"].includes(event.key))return;event.preventDefault();const current=which==="start"?trimStart:trimEnd,step=event.shiftKey?5:1;setTrim(which,event.key==="Home"?0:event.key==="End"?sourceDuration:current+(event.key==="ArrowRight"?step:-step));});
+  }
+  bindTrimHandle(trimStartHandle,"start");bindTrimHandle(trimEndHandle,"end");
+  trimTimeline.addEventListener("pointerdown",event=>{if(event.target===trimStartHandle||event.target===trimEndHandle)return;const rect=trimTimeline.getBoundingClientRect(),ratio=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));videoPreview.currentTime=ratio*sourceDuration;updateTrimUI();});
+  videoPreview.addEventListener("timeupdate",updateTrimUI);
+  async function prepareTrimmedVideo() {
+    if(!selectedFile||!sourceDuration)return;
+    const clipLength=trimEnd-trimStart;
+    if(clipLength<=0||clipLength>maxDurationSeconds+.05){showMessage("Choose a clip between a fraction of a second and two minutes.", "error");return;}
+    if(trimStart<=.05&&Math.abs(trimEnd-sourceDuration)<=.05&&sourceDuration<=maxDurationSeconds){trimPrepared=true;fileStatus.textContent="Video ready to upload";updateTrimUI();return;}
+    const capture=videoPreview.captureStream||videoPreview.mozCaptureStream;
+    if(!capture||typeof MediaRecorder==="undefined"||!trimRenderCanvas.captureStream){showMessage("This browser cannot prepare a trimmed video on this device. Please use a recent Chrome or Safari browser, or choose a video already within the two-minute limit.", "error");return;}
+    trimPrepareButton.disabled=true;replaceButton.disabled=true;clearButton.disabled=true;button.disabled=true;
+    fileStatus.textContent="Preparing trimmed clip…";trimHelp.textContent="Creating your selected video section on this device. Keep this page open.";
+    const ctx=trimRenderCanvas.getContext("2d");
+    const width=1280,height=720;trimRenderCanvas.width=width;trimRenderCanvas.height=height;
+    const source=videoPreview;const scale=Math.min(width/source.videoWidth,height/source.videoHeight);
+    const dw=source.videoWidth*scale,dh=source.videoHeight*scale;
+    const canvasStream=trimRenderCanvas.captureStream(30);
+    let audioStream=null,combined=null,recorder=null,raf=0,stopTimer=null;
+    try {
+      const captured=capture.call(source),audioTracks=captured.getAudioTracks();
+      if(!audioTracks.length)throw new Error("No audio track was detected. Please check that your video has sound.");
+      audioStream=new MediaStream(audioTracks);
+      combined=new MediaStream([...canvasStream.getVideoTracks(),...audioStream.getAudioTracks()]);
+      const mimeChoices=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
+      const mime=mimeChoices.find(type=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(type));
+      recorder=mime?new MediaRecorder(combined,{mimeType:mime,videoBitsPerSecond:2_500_000,audioBitsPerSecond:128_000}):new MediaRecorder(combined);
+      const chunks=[];
+      const recording=new Promise((resolve,reject)=>{recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};recorder.onerror=()=>reject(new Error("Your browser could not prepare this clip. Try another browser."));recorder.onstop=()=>resolve(new Blob(chunks,{type:recorder.mimeType||mime||"video/webm"}));});
+      const draw=()=>{ctx.fillStyle="#050a11";ctx.fillRect(0,0,width,height);const x=(width-dw)/2,y=(height-dh)/2;ctx.drawImage(source,x,y,dw,dh);if(!source.paused&&!source.ended)raf=requestAnimationFrame(draw);};
+      const seekToStart=()=>new Promise((resolve,reject)=>{if(Math.abs(source.currentTime-trimStart)<.05){resolve();return;}const timer=setTimeout(()=>reject(new Error("The video could not seek to the selected start point.")),8000);source.addEventListener("seeked",()=>{clearTimeout(timer);resolve();},{once:true});source.currentTime=trimStart;});
+      source.pause();await seekToStart();draw();recorder.start(500);await source.play();
+      await new Promise((resolve,reject)=>{const tick=()=>{if(source.currentTime>=trimEnd||source.ended){source.pause();source.removeEventListener("timeupdate",tick);resolve();}};source.addEventListener("timeupdate",tick);stopTimer=setTimeout(()=>reject(new Error("The clip preparation timed out. Please try again.")),Math.max(15000,(clipLength+10)*1500));});
+      if(recorder.state!=="inactive")recorder.stop();
+      const blob=await recording;
+      if(blob.size<1000)throw new Error("The trimmed clip could not be created. Please try again.");
+      if(blob.size>maxBytes)throw new Error("The trimmed video is larger than 100 MB. Select a shorter section and try again.");
+      const type=blob.type.toLowerCase().includes("mp4")?"video/mp4":"video/webm";
+      const extension=type==="video/mp4"?"mp4":"webm";
+      selectedFile=new File([blob],"fan-voices-trimmed."+extension,{type,lastModified:Date.now()});
+      trimPrepared=true;fileMeta.textContent="Trimmed video · "+(blob.size/1_000_000).toFixed(1)+" MB · "+trimTime(clipLength);fileStatus.textContent="Trimmed clip ready to upload";
+      const oldUrl=previewUrl;previewUrl=URL.createObjectURL(selectedFile);videoPreview.src=previewUrl;videoPreview.load();
+      showMessage("Your trimmed clip is ready. You can review it above before sending.", "success");
+      updateTrimUI();
+    } catch(error) {
+      showMessage("Could not prepare the trimmed clip. "+(error.message||"Please try again."),"error");
+      fileStatus.textContent="Original video retained";
+    } finally {
+      clearTimeout(stopTimer);cancelAnimationFrame(raf);source.pause();
+      if(recorder&&recorder.state!=="inactive"){try{recorder.stop();}catch(e){}}
+      if(combined)combined.getTracks().forEach(track=>track.stop());
+      else canvasStream.getTracks().forEach(track=>track.stop());
+      if(audioStream)audioStream.getTracks().forEach(track=>track.stop());
+      trimPrepareButton.disabled=false;replaceButton.disabled=false;clearButton.disabled=false;button.disabled=false;
+    }
+  }
+  trimPrepareButton.addEventListener("click",prepareTrimmedVideo);
 
   function readVideoDuration(file) {
     return new Promise((resolve, reject) => {
@@ -568,8 +693,8 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
         const duration = Number(video.duration);
         if (!Number.isFinite(duration) || duration <= 0) {
           finish(new Error("We couldn't read this video's length. Please try a supported video file."));
-        } else if (duration > maxDurationSeconds + 0.05) {
-          finish(new Error("The video is longer than two minutes. Please trim it and choose it again."));
+        } else if (duration > 600) {
+          finish(new Error("This video is longer than 10 minutes. Please choose a shorter recording."));
         } else {
           finish(null, duration);
         }
@@ -627,13 +752,17 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
     try {
       const duration = await readVideoDuration(file);
       if (version !== selectionVersion || selectedFile !== file) return;
+      sourceDuration=duration;trimStart=0;trimEnd=Math.min(duration,maxDurationSeconds);trimPrepared=duration<=maxDurationSeconds;
       const mins = Math.floor(duration / 60);
       const secs = Math.round(duration % 60).toString().padStart(2, "0");
       fileMeta.textContent = file.name + " · " + size + " MB · " + mins + ":" + secs;
-      fileStatus.textContent = "Video ready to upload";
+      fileStatus.textContent = duration>maxDurationSeconds?"Trim your video to 2 minutes":"Video ready to upload";
       previewUrl = URL.createObjectURL(file);
       videoPreview.src = previewUrl;
       videoPreview.hidden = false;
+      trimEditor.hidden=false;
+      videoPreview.addEventListener("loadedmetadata",()=>{sourceDuration=Number(videoPreview.duration)||duration;trimEnd=Math.min(sourceDuration,maxDurationSeconds);updateTrimUI();},{once:true});
+      updateTrimUI();
     } catch (error) {
       if (version !== selectionVersion || selectedFile !== file) return;
       rejectSelectedFile(error.message);
@@ -684,6 +813,7 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
     try {
       const durationSeconds = await readVideoDuration(file);
       if (selectedFile !== file) throw new Error("The selected video changed. Please choose it again.");
+      if (durationSeconds > maxDurationSeconds + 0.05) throw new Error("Please trim your video to two minutes or less using the video editor above before sending.");
       const initPayload = {
         displayName: form.elements.displayName.value,
         country: form.elements.country.value,
