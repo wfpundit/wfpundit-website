@@ -968,8 +968,12 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
   // browser cannot decode its metadata. Read the container's movie header as
   // a fallback; this does not alter the video or bypass the two-minute limit.
   async function readMp4ContainerDuration(file) {
+    // Google Photos and Android document providers can return MP4/MOV files
+    // whose browser metadata event is unavailable (for example, HEVC exports).
+    // Read the container headers directly without decoding the video stream.
     const bytes = new Uint8Array(await file.arrayBuffer());
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+
     const readBox = (start, end, wanted) => {
       let offset = start;
       while (offset + 8 <= end) {
@@ -978,12 +982,14 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
         let header = 8;
         if (size === 1) {
           if (offset + 16 > end) break;
-          const high = view.getUint32(offset+8), low = view.getUint32(offset+12);
-          size = high * 4294967296 + low; header = 16;
+          size = view.getUint32(offset+8) * 4294967296 + view.getUint32(offset+12);
+          header = 16;
         } else if (size === 0) size = end - offset;
         if (!Number.isSafeInteger(size) || size < header || offset + size > end) break;
         if (type === wanted) return { start: offset, end: offset + size, data: offset + header };
-        if (type === "moov" || type === "trak" || type === "mdia" || type === "mvex") {
+        // Walk the standard ISO-BMFF movie containers. Unknown atoms are
+        // skipped by their declared size so vendor-specific metadata is safe.
+        if (["moov","trak","mdia","mvex","moof","traf"].includes(type)) {
           const nested = readBox(offset + header, offset + size, wanted);
           if (nested) return nested;
         }
@@ -991,9 +997,7 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
       }
       return null;
     };
-    // Most MP4 files declare the overall duration in mvhd. Some Android
-    // exports leave that field unset (zero) but retain the media-track duration
-    // in mdhd. Try both headers rather than rejecting an otherwise valid MP4.
+
     const readHeaderDuration = box => {
       if (!box || box.data + 20 > box.end) return null;
       const version = bytes[box.data];
@@ -1004,14 +1008,56 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
       if (durationOffset + durationBytes > box.end) return null;
       const timescale = view.getUint32(timescaleOffset);
       const ticks = version === 1
-        ? view.getBigUint64(durationOffset)
-        : BigInt(view.getUint32(durationOffset));
-      if (!timescale || ticks <= 0n) return null;
-      const seconds = Number(ticks) / timescale;
-      return Number.isFinite(seconds) && seconds > 0 ? seconds : null;
+        ? view.getUint32(durationOffset) * 4294967296 + view.getUint32(durationOffset + 4)
+        : view.getUint32(durationOffset);
+      if (!timescale || !Number.isFinite(ticks) || ticks <= 0) return null;
+      const seconds = ticks / timescale;
+      return Number.isFinite(seconds) && seconds > 0 && seconds <= 86400 ? seconds : null;
     };
-    return readHeaderDuration(readBox(0, bytes.length, "mvhd")) ||
+
+    const structured = readHeaderDuration(readBox(0, bytes.length, "mvhd")) ||
       readHeaderDuration(readBox(0, bytes.length, "mdhd"));
+    if (structured) return structured;
+
+    // Last-resort header scan: some camera/cloud exports contain extra wrapper
+    // atoms that older browser-side parsers do not descend into. Validate the
+    // enclosing atom size, version, timescale and duration before trusting it.
+    const readTaggedHeader = wanted => {
+      for (let tag = 4; tag + 4 <= bytes.length; tag++) {
+        if (bytes[tag] !== wanted.charCodeAt(0) ||
+            bytes[tag+1] !== wanted.charCodeAt(1) ||
+            bytes[tag+2] !== wanted.charCodeAt(2) ||
+            bytes[tag+3] !== wanted.charCodeAt(3)) continue;
+        const boxStart = tag - 4;
+        let header = 8;
+        let boxSize = view.getUint32(boxStart);
+        if (boxSize === 1) {
+          if (boxStart + 16 > bytes.length) continue;
+          boxSize = view.getUint32(boxStart+8) * 4294967296 + view.getUint32(boxStart+12);
+          header = 16;
+        } else if (boxSize === 0) {
+          boxSize = bytes.length - boxStart;
+        }
+        const boxEnd = boxStart + boxSize;
+        const data = boxStart + header;
+        if (!Number.isSafeInteger(boxSize) || boxSize < header + 20 || boxEnd > bytes.length || data + 20 > boxEnd) continue;
+        const version = bytes[data];
+        if (version !== 0 && version !== 1) continue;
+        const scaleOffset = data + (version === 1 ? 20 : 12);
+        const durationOffset = scaleOffset + 4;
+        const durationBytes = version === 1 ? 8 : 4;
+        if (durationOffset + durationBytes > boxEnd) continue;
+        const timescale = view.getUint32(scaleOffset);
+        const ticks = version === 1
+          ? view.getUint32(durationOffset) * 4294967296 + view.getUint32(durationOffset + 4)
+          : view.getUint32(durationOffset);
+        if (!timescale || !Number.isFinite(ticks) || ticks <= 0) continue;
+        const seconds = ticks / timescale;
+        if (Number.isFinite(seconds) && seconds > 0 && seconds <= 86400) return seconds;
+      }
+      return null;
+    };
+    return readTaggedHeader("mvhd") || readTaggedHeader("mdhd");
   }
 
   function readVideoDuration(file) {
