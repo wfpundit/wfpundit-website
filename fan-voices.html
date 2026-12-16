@@ -377,6 +377,9 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
 .tracker-title{margin:5px 0 4px;font-size:clamp(20px,2.7vw,26px);letter-spacing:-.035em}
 .tracker-copy{margin:0;color:#aebdd0;font-size:12px;line-height:1.65}
 .tracker-lock{display:grid;place-items:center;flex:none;width:39px;height:39px;border:1px solid #8e744577;border-radius:12px;background:#dfbd7a12;color:var(--gold2);font-size:18px}
+.tracker-refresh{margin-top:12px;padding:7px 10px;border:1px solid #49627e;border-radius:8px;background:#0b1a2a;color:#dbe7f5;font-size:9px;font-weight:850;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.tracker-refresh:hover{border-color:var(--gold);color:var(--gold2)}
+.tracker-refresh:disabled{opacity:.55;cursor:wait}
 .tracker-account-note{margin-top:15px;padding:11px 12px;border:1px solid #38516d;border-radius:9px;background:#0b1a2a;color:#b9c9dc;font-size:11px;line-height:1.6}
 .tracker-account-note a{color:var(--gold2);text-decoration:underline;text-underline-offset:3px;font-weight:800}
 .tracker-lookup{display:flex;gap:9px;margin-top:14px}
@@ -590,7 +593,10 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
           <h3 class="tracker-title" id="myFanVoiceSubmissionsTitle">Videos You Have Submitted</h3>
           <p class="tracker-copy">Check the progress of your Fan Voices videos. Only you can access your submission list.</p>
         </div>
-        <span class="tracker-lock" aria-hidden="true">⌑</span>
+        <div>
+          <span class="tracker-lock" aria-hidden="true">🔒</span>
+          <button class="tracker-refresh" type="button" id="fanVoicesRefreshButton">Refresh status</button>
+        </div>
       </div>
       <div class="tracker-account-note" id="fanVoicesAccountNote">
         Sign in to your WF Pundit account to see your submissions automatically. Don't have an account? You can still use the private reference from your receipt or email.
@@ -1274,11 +1280,13 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
   const form = document.getElementById("fanVoicesReferenceForm");
   const input = document.getElementById("fanVoicesReferenceInput");
   const button = document.getElementById("fanVoicesReferenceButton");
+  const refreshButton = document.getElementById("fanVoicesRefreshButton");
   const message = document.getElementById("fanVoicesTrackerMessage");
   const list = document.getElementById("fanVoicesTrackerList");
   if (!form || !input || !button || !message || !list) return;
 
   const submissions = new Map();
+  let activeCredential = null;
   const statusText = item => item.statusLabel || "Received";
   function setMessage(text, kind) {
     message.textContent = text;
@@ -1325,6 +1333,7 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
     render();
   }
   async function lookup(payload) {
+    activeCredential = payload;
     button.disabled = true;
     const previous = button.textContent;
     button.textContent = "Checking…";
@@ -1384,6 +1393,18 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
     await lookup({ referenceCode });
   });
   input.addEventListener("input", () => { input.value = input.value.toUpperCase(); });
+  refreshButton.addEventListener("click", async () => {
+    refreshButton.disabled = true;
+    const previous = refreshButton.textContent;
+    refreshButton.textContent = "Refreshing…";
+    try {
+      if (activeCredential) await lookup(activeCredential);
+      else await loadAccountSubmissions();
+    } finally {
+      refreshButton.disabled = false;
+      refreshButton.textContent = previous;
+    }
+  });
   window.addEventListener("wf:fan-voice-submitted", event => {
     const referenceCode = String(event.detail?.referenceCode || "").trim();
     if (referenceCode) {
@@ -1392,13 +1413,14 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
     }
   });
 
-  const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
-  const trackingToken = hashParams.get("track") || "";
-  if (trackingToken) {
-    history.replaceState(null, "", window.location.pathname + window.location.search);
-    lookup({ trackingToken });
+  async function initialiseTracker() {
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const trackingToken = hashParams.get("track") || "";
+    if (trackingToken) history.replaceState(null, "", window.location.pathname + window.location.search);
+    await loadAccountSubmissions();
+    if (trackingToken) await lookup({ trackingToken });
   }
-  loadAccountSubmissions();
+  initialiseTracker();
 })();
 </script>
 <script id="fan-voices-public-collection-loader">
