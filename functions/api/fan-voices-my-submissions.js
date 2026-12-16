@@ -65,6 +65,7 @@ function safeSubmission(row) {
     hidden: "Temporarily unavailable"
   };
   return {
+    id: String(row.id || ""),
     displayName: String(row.display_name || "Your submission").slice(0, 80),
     question: String(row.question || "Fan Voices submission").slice(0, 240),
     fileName: String(row.file_name || "Fan video").slice(0, 160),
@@ -81,7 +82,7 @@ async function findByPrivateCredential(env, value) {
   if (/^[A-Za-z0-9_-]{43}$/.test(credential)) {
     const tokenHash = await sha256(credential);
     return env.DB.prepare(`
-      SELECT display_name, question, file_name, status, reference_code, created_at, reviewed_at
+      SELECT id, display_name, question, file_name, mime_type, object_key, status, reference_code, created_at, reviewed_at
       FROM fan_voice_submissions
       WHERE tracking_token_hash = ?
       LIMIT 1
@@ -91,7 +92,7 @@ async function findByPrivateCredential(env, value) {
   const referenceCode = credential.toUpperCase();
   if (!/^WFV-[0-9]{4}-[A-F0-9]{20}$/.test(referenceCode)) return null;
   return env.DB.prepare(`
-    SELECT display_name, question, file_name, status, reference_code, created_at, reviewed_at
+    SELECT id, display_name, question, file_name, mime_type, object_key, status, reference_code, created_at, reviewed_at
     FROM fan_voice_submissions
     WHERE reference_code = ?
     LIMIT 1
@@ -102,10 +103,45 @@ export async function onRequestGet({ request, env }) {
   if (!env.DB) return json({ success: false, error: "Submission tracking is temporarily unavailable." }, 503);
   try {
     await ensureTrackingColumns(env);
+    const url = new URL(request.url);
+    const requestedVideoId = String(url.searchParams.get("id") || "").trim();
+    if (requestedVideoId) {
+      if (!/^[0-9a-f-]{36}$/i.test(requestedVideoId)) return json({ success: false, error: "Video not found." }, 404);
+      const user = await currentUser(request, env);
+      let submission = null;
+      if (user) {
+        submission = await env.DB.prepare(`
+          SELECT id, object_key, file_name, mime_type
+          FROM fan_voice_submissions
+          WHERE id = ? AND contributor_account_id = ?
+          LIMIT 1
+        `).bind(requestedVideoId, user.id).first();
+      }
+      if (!submission) {
+        const credential = request.headers.get("X-Fan-Voice-Tracking-Token") ||
+          request.headers.get("X-Fan-Voice-Reference") || "";
+        submission = await findByPrivateCredential(env, credential);
+        if (!submission || submission.id !== requestedVideoId) return json({ success: false, error: "Video not found." }, 404);
+      }
+      if (!env.FAN_VOICES_BUCKET) return json({ success: false, error: "Private video storage is temporarily unavailable." }, 503);
+      const object = await env.FAN_VOICES_BUCKET.get(submission.object_key);
+      if (!object) return json({ success: false, error: "Video not found." }, 404);
+      const fileName = String(submission.file_name || "fan-voice-video").replace(/["\\\\\\r\\n]/g, "_");
+      const headers = new Headers();
+      headers.set("Content-Type", submission.mime_type || "application/octet-stream");
+      headers.set("Content-Disposition", "inline; filename=\"" + fileName + "\"");
+      headers.set("Content-Length", String(object.size || 0));
+      headers.set("Cache-Control", "private, no-store");
+      headers.set("X-Content-Type-Options", "nosniff");
+      headers.set("Referrer-Policy", "no-referrer");
+      headers.set("Cross-Origin-Resource-Policy", "same-origin");
+      headers.set("Accept-Ranges", "none");
+      return new Response(object.body, { status: 200, headers });
+    }
     const user = await currentUser(request, env);
     if (!user) return json({ success: true, authenticated: false, submissions: [] });
     const result = await env.DB.prepare(`
-      SELECT display_name, question, file_name, status, reference_code, created_at, reviewed_at
+      SELECT id, display_name, question, file_name, status, reference_code, created_at, reviewed_at
       FROM fan_voice_submissions
       WHERE contributor_account_id = ?
       ORDER BY created_at DESC
