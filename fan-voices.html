@@ -942,6 +942,7 @@ body.light-mode .hp{color:inherit}
   let trimPrepared = false;
   let selectionVersion = 0;
   let uploading = false;
+  let preparingClip = false;
   document.getElementById("year").textContent = new Date().getFullYear();
 
   async function loadWeeklyQuestion() {
@@ -1155,6 +1156,7 @@ body.light-mode .hp{color:inherit}
       trimPrepared = true;
       fileStatus.textContent = "Video ready to upload";
       updateTrimUI();
+      showMessage("Your selected video is ready. Complete the form, agree to the required permissions, then tap Send to WF Pundit.", "success");
       return;
     }
 
@@ -1166,10 +1168,10 @@ body.light-mode .hp{color:inherit}
 
     let canvasStream = null, audioStream = null, combined = null, recorder = null;
     let raf = 0, stopTimer = null;
+    preparingClip = true;
     trimPrepareButton.disabled = true;
     replaceButton.disabled = true;
     clearButton.disabled = true;
-    button.disabled = true;
     fileStatus.textContent = "Preparing trimmed clip…";
     trimHelp.textContent = "Creating your selected video section on this device. Keep this page open.";
 
@@ -1276,10 +1278,11 @@ body.light-mode .hp{color:inherit}
       if (combined) combined.getTracks().forEach(track => track.stop());
       else if (canvasStream) canvasStream.getTracks().forEach(track => track.stop());
       if (audioStream) audioStream.getTracks().forEach(track => track.stop());
+      preparingClip = false;
       trimPrepareButton.disabled = false;
       replaceButton.disabled = false;
       clearButton.disabled = false;
-      button.disabled = false;
+      trimEditor.hidden = false;
     }
   }
   trimPrepareButton.addEventListener("click",prepareTrimmedVideo);
@@ -1680,6 +1683,10 @@ body.light-mode .hp{color:inherit}
       return;
     }
     explicitSendActivation = false;
+    if (preparingClip) {
+      showMessage("Your clip is still being prepared on this device. Please wait for the ready message, then tap Send to WF Pundit.", "neutral");
+      return;
+    }
     message.className = "message";
     progress.classList.remove("visible");
     const file = selectedFile;
