@@ -216,6 +216,19 @@ body.light-mode .hero-play-mark{background:linear-gradient(145deg,#fff5e3,#e8f1f
 body.light-mode .hero-art-caption{color:rgba(126,93,47,.65)}
 body.light-mode .storage-card{box-shadow:0 9px 24px rgba(35,58,82,.07),inset 0 1px #fff}
 
+
+.publish-workflow{display:grid;gap:12px;margin:17px 0 13px;padding:17px;border:1px solid rgba(224,190,127,.38);border-radius:14px;background:linear-gradient(135deg,rgba(224,190,127,.095),rgba(12,27,43,.86));box-shadow:0 10px 25px rgba(0,0,0,.13)}
+.publish-workflow-copy{display:grid;gap:4px}
+.publish-workflow-copy .eyebrow{font-size:9px;letter-spacing:1.6px}
+.publish-workflow-copy strong{color:#fff;font-size:16px;letter-spacing:-.25px}
+.publish-workflow-copy span{color:#b9c9dc;font-size:11px;line-height:1.55}
+.publish-workflow .actions{margin:0}
+.publish-workflow .actions .btn{min-height:42px}
+.publish-workflow .publish-gate{margin:0}
+@media(max-width:800px){.publish-workflow{padding:14px}.publish-workflow .actions .btn{flex:1 1 100%;width:100%}}
+body.light-mode .publish-workflow{background:linear-gradient(135deg,#fff8e9,#f5f8fc);border-color:#e2cda5;box-shadow:0 8px 20px rgba(35,58,82,.07)}
+body.light-mode .publish-workflow-copy strong{color:#20364d}
+body.light-mode .publish-workflow-copy span{color:#667d94}
 </style>
 </head>
 <body>
@@ -245,7 +258,7 @@ body.light-mode .storage-card{box-shadow:0 9px 24px rgba(35,58,82,.07),inset 0 1
       <label class="manual-file-label">VIDEO FILE <input id="manualVideoFile" name="video" type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" required><span>MP4, MOV or WebM · up to 100 MB · maximum 2 minutes</span></label>
       <div class="manual-consents">
         <label><input type="checkbox" name="permission_confirmed" value="true"> I have verified the fan agreed to WF Pundit receiving and privately reviewing this video.</label>
-        <label><input type="checkbox" name="adult_submitter_confirmed" value="true"> I have independently verified that the contributor is 18 or older.</label>
+        <label><input type="checkbox" name="adult_submitter_confirmed" value="true"> An adult editor has verified the contributor is 18 or older, or has recorded parent / legal guardian permission if the contributor is under 18.</label>
         <label><input type="checkbox" name="publication_consent_confirmed" value="true"> I have separate, explicit written permission for public publication.</label>
       </div>
       <label class="manual-permission-text">RECORD THE WRITTEN PUBLICATION PERMISSION (if granted)<textarea name="publication_consent_text" maxlength="1000" rows="2" placeholder="Paste or summarise the written permission and where it was received. Leave blank if publication permission has not been granted."></textarea></label>
@@ -351,9 +364,7 @@ body.light-mode .storage-card{box-shadow:0 9px 24px rgba(35,58,82,.07),inset 0 1
       '<div class="question">'+esc(s.question||"No question supplied")+'</div>'+
       '<div class="question" style="margin-top:12px">'+esc(s.publication_consent_text||"No publication-consent wording was stored for this submission.")+'</div>'+
       (s.edited_object_key?'<div class="edited-flag">Branded edited copy saved · '+esc(size(s.edited_file_size))+'</div>':'')+
-      studioMarkup(s)+
-      '<div class="muted" style="margin-top:13px">Before public use, independently verify publication permission and agreement from everyone identifiable. For contributors under 18, verify parent or legal guardian permission. Only videos marked Published appear on the homepage.</div>'+
-      '<div class="retention-note">Privacy reminder: remove declined or unused videos when they are no longer needed. Contributors can request deletion at support@wfpundit.uk. Use Delete permanently to remove this video and its submission record.</div>'+
+      '<section class="publish-workflow" aria-label="Publication controls"><div class="publish-workflow-copy"><div class="eyebrow">PUBLISHING DESK</div><strong>Publish this fan voice on the WF Pundit homepage</strong><span>The publishing controls are here above the editor. Save the branded copy and complete the permission checks to unlock publishing.</span></div>'+
       '<div class="actions">'+
         '<button class="btn" data-action="reviewed">Mark reviewed</button>'+
         '<button class="btn primary" data-action="approved">Approve for follow-up</button>'+
@@ -362,7 +373,10 @@ body.light-mode .storage-card{box-shadow:0 9px 24px rgba(35,58,82,.07),inset 0 1
         '<button class="btn danger" data-action="delete">Delete permanently</button>'+
       '</div>'+
       (s.status!=="published"&&!publishReady?'<div class="publish-gate"><strong>Publishing is locked until these checks are complete:</strong><ul>'+publishMissing.map(item=>'<li>'+esc(item)+'</li>').join('')+'</ul></div>':'')+
-      '<div class="status" id="actionStatus"></div>';
+      '<div class="status" id="actionStatus"></div></section>'+
+      '<div class="muted" style="margin-top:13px">Before public use, independently verify publication permission and agreement from everyone identifiable. For contributors under 18, an adult editor must verify permission from their parent or legal guardian. Only videos marked Published appear on the homepage.</div>'+
+      '<div class="retention-note">Privacy reminder: remove declined or unused videos when they are no longer needed. Contributors can request deletion at support@wfpundit.uk. Use Delete permanently to remove this video and its submission record.</div>'+
+      studioMarkup(s);
     detail.querySelectorAll("[data-action]").forEach(button=>button.addEventListener("click",()=>update(button.dataset.action)));
     setupStudio(s);
   }
@@ -468,10 +482,10 @@ body.light-mode .storage-card{box-shadow:0 9px 24px rgba(35,58,82,.07),inset 0 1
         '<div class="studio-field"><label for="studioLogo">WF Pundit branding · automatic</label><input id="studioLogo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><small>The WF Pundit wordmark and blue verification mark are applied automatically. Upload a transparent logo only to override the default for this edit.</small></div>'+
         '<div class="studio-field"><label>Audio</label><label class="studio-check"><input id="studioAudio" type="checkbox" checked> Keep the original audio</label><small>Uncheck to create a silent branded video.</small></div>'+
       '</div>'+
-      '<div class="studio-actions"><button class="btn" id="studioPlay" type="button">▶ Preview branded layout</button><button class="btn primary" id="studioRender" type="button">Render edited video</button><button class="btn primary" id="studioSave" type="button" disabled>Save edited copy privately</button></div>'+
+      '<div class="studio-actions"><button class="btn" id="studioPlay" type="button">▶ Preview branded layout</button><button class="btn primary" id="studioRender" type="button">Render edited video</button><button class="btn primary" id="studioSave" type="button" disabled>Save branded copy privately</button><button class="btn primary" id="studioSavePhone" type="button" disabled>Save video to phone / Gallery</button></div>'+
       '<video id="studioOutput" class="studio-output" controls playsinline hidden></video>'+
-      '<a id="studioDownload" class="studio-download" hidden>Download to device (optional) ↧</a>'+
-      '<p class="studio-download-note">Optional device copy: your browser usually saves the video to Downloads. You can move it into Movies or another folder shown by your Gallery app.</p>'+
+      '<a id="studioDownload" class="studio-download" hidden>Download video file instead ↧</a>'+
+      '<p class="studio-download-note">On Android, the phone-save button opens the share panel when supported. Choose Photos or a save-to-device option if it appears. Otherwise use Download video file; move it from Downloads into Movies if you want it listed in Gallery.</p>'+
       '<div id="studioStatus" class="studio-status" role="status" aria-live="polite">Adjust the title, trim points, framing and design, then render your edited copy.</div>'+
       '<div class="studio-permission">Before publishing, confirm the contributor has given permission for the edited presentation and that the edit does not change the meaning of their words. The homepage uses the saved edited copy, not the untouched original.</div>'+
       '</section>';
@@ -484,7 +498,7 @@ body.light-mode .storage-card{box-shadow:0 9px 24px rgba(35,58,82,.07),inset 0 1
     const format=document.getElementById("studioFormat"), style=document.getElementById("studioStyle"), logoInput=document.getElementById("studioLogo");
     const transcribeButton=document.getElementById("studioTranscribe"), vttInput=document.getElementById("studioVtt"), burnSubtitles=document.getElementById("studioBurnSubtitles");
     const aiDisclosure=document.getElementById("studioAiDisclosure");
-    const audioToggle=document.getElementById("studioAudio"), playButton=document.getElementById("studioPlay"), renderButton=document.getElementById("studioRender"), saveButton=document.getElementById("studioSave");
+    const audioToggle=document.getElementById("studioAudio"), playButton=document.getElementById("studioPlay"), renderButton=document.getElementById("studioRender"), saveButton=document.getElementById("studioSave"), phoneSaveButton=document.getElementById("studioSavePhone");
     const output=document.getElementById("studioOutput"), download=document.getElementById("studioDownload"), status=document.getElementById("studioStatus");
     const timeline=document.getElementById("studioTimeline"), track=document.getElementById("studioClipTrack"), selection=document.getElementById("studioClipSelection"), playhead=document.getElementById("studioPlayhead"), startHandle=document.getElementById("studioStartHandle"), endHandle=document.getElementById("studioEndHandle"), trimReadout=document.getElementById("studioTrimReadout"), startReadout=document.getElementById("studioStartReadout"), endReadout=document.getElementById("studioEndReadout");
     const MAX_EXPORT_BYTES=100_000_000;
@@ -668,7 +682,7 @@ body.light-mode .storage-card{box-shadow:0 9px 24px rgba(35,58,82,.07),inset 0 1
       const duration=Number(source.duration),start=Math.max(0,Number(startInput.value)||0),end=Math.min(duration||120,Number(endInput.value)||duration||120);
       if(!Number.isFinite(duration)||end<=start){setStatus("Choose a valid start and end time.",true);return;}
       if(end-start>120.05){setStatus("The edited video must be no longer than two minutes.",true);return;}
-      renderButton.disabled=true;saveButton.disabled=true;download.hidden=true;output.hidden=true;
+      renderButton.disabled=true;saveButton.disabled=true;phoneSaveButton.disabled=true;download.hidden=true;output.hidden=true;
       if(outputUrl){URL.revokeObjectURL(outputUrl);outputUrl="";}
       outputBlob=null;source.pause();source.currentTime=start;
       try{await new Promise(resolve=>{if(Math.abs(source.currentTime-start)<.05)resolve();else source.addEventListener("seeked",resolve,{once:true});});}
@@ -706,7 +720,7 @@ body.light-mode .storage-card{box-shadow:0 9px 24px rgba(35,58,82,.07),inset 0 1
         const ext=type.toLowerCase().includes("mp4")?"mp4":"webm";
         outputUrl=URL.createObjectURL(outputBlob);output.src=outputUrl;output.hidden=false;
         download.href=outputUrl;download.download="wfpundit-fan-voice-"+String(s.id).slice(0,8)+"."+ext;download.textContent="Download to device (optional) · "+size(outputBlob.size)+" ↧";download.hidden=false;
-        saveButton.disabled=false;setStatus("Render ready · "+size(outputBlob.size)+". Preview it, then save the branded copy privately before publishing.");
+        saveButton.disabled=false;phoneSaveButton.disabled=false;setStatus("Render ready · "+size(outputBlob.size)+". Preview it, save the branded copy privately for publishing, or save a separate copy to your phone.");
       };
       recorder.start(1000);startAnimation();
       try{await source.play();}catch(error){recorder.stop();setStatus("The browser blocked video playback. Tap play and retry.",true);return;}
@@ -719,6 +733,25 @@ body.light-mode .storage-card{box-shadow:0 9px 24px rgba(35,58,82,.07),inset 0 1
       source.addEventListener("timeupdate",stopAtEnd);
       setStatus("Rendering the branded video on this device. Keep this page open until the render finishes.");
     });
+    phoneSaveButton.addEventListener("click",async()=>{
+      if(!outputBlob)return;
+      const ext=outputBlob.type.toLowerCase().includes("mp4")?"mp4":"webm";
+      const fileName="wfpundit-fan-voice-"+String(s.id).slice(0,8)+"."+ext;
+      const file=new File([outputBlob],fileName,{type:outputBlob.type||("video/"+ext)});
+      try{
+        if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){
+          await navigator.share({files:[file],title:"WF Pundit Fan Voices video"});
+          setStatus("Phone share panel opened. Choose Photos or a save-to-device option if your phone offers it. Your private WF Pundit copy is separate.");
+        }else{
+          download.click();
+          setStatus("Download started. On Android, open Downloads and move the video into Movies if you want it to appear in Gallery.");
+        }
+      }catch(error){
+        if(error&&error.name==="AbortError"){setStatus("Phone sharing was cancelled. Your rendered video is still ready; use Download video file instead.");return;}
+        download.click();
+        setStatus("The phone-save option was unavailable, so the download has started. Open Downloads and move the video into Movies for Gallery.");
+      }
+    });
     saveButton.addEventListener("click",async()=>{
       if(!outputBlob)return;
       saveButton.disabled=true;setStatus("Saving the edited copy to private WF Pundit storage…");
@@ -728,17 +761,36 @@ body.light-mode .storage-card{box-shadow:0 9px 24px rgba(35,58,82,.07),inset 0 1
         const response=await fetch("/api/admin/fan-voices",{method:"POST",credentials:"same-origin",body:formData});
         const data=await response.json().catch(()=>({}));
         if(!response.ok||!data.success)throw new Error(data.error||"Could not save the edited copy.");
-        setStatus(data.message||"Edited copy saved privately.");
-        await load(s.id);
-        const refreshedStudio=document.querySelector(".studio");
-        if(refreshedStudio&&outputUrl){
-          const savedDownload=document.createElement("a");
-          savedDownload.className="studio-download";
-          savedDownload.href=outputUrl;
-          savedDownload.download="wfpundit-fan-voice-"+String(s.id).slice(0,8)+"."+ext;
-          savedDownload.textContent="Download saved copy to device (optional) ↧";
-          refreshedStudio.append(savedDownload);
+        s.edited_object_key=data.editedObjectKey||"saved";
+        s.edited_file_name=data.fileName||("wfpundit-fan-voice-"+String(s.id).slice(0,8)+"."+ext);
+        s.edited_file_size=Number(data.fileSize||outputBlob.size);
+        const editedFlag=detail.querySelector(".edited-flag");
+        if(editedFlag)editedFlag.textContent="Branded edited copy saved · "+size(s.edited_file_size);
+        else{
+          const workflow=detail.querySelector(".publish-workflow");
+          if(workflow)workflow.insertAdjacentHTML("beforebegin",'<div class="edited-flag">Branded edited copy saved · '+esc(size(s.edited_file_size))+'</div>');
         }
+        const checks=[
+          [!!s.edited_object_key,"Save the branded edited copy"],
+          [Number(s.publication_consent_confirmed)===1,"Recorded publication consent"],
+          [Number(s.permission_confirmed)===1,"Permission from everyone identifiable"],
+          [Number(s.adult_submitter_confirmed)===1,"Adult / parent or guardian confirmation"],
+          [!!s.publication_consent_at,"Recorded consent date"],
+          [!!String(s.publication_consent_text||"").trim(),"Stored consent wording"]
+        ];
+        const missing=checks.filter(([ok])=>!ok).map(([,label])=>label);
+        const publishButton=detail.querySelector('[data-action="published"]');
+        if(publishButton){
+          publishButton.disabled=missing.length>0;
+          if(missing.length)publishButton.title="Complete the requirements listed below before publishing.";
+          else publishButton.removeAttribute("title");
+        }
+        const gate=detail.querySelector(".publish-gate");
+        if(gate){
+          if(missing.length)gate.innerHTML='<strong>Publishing is locked until these checks are complete:</strong><ul>'+missing.map(item=>'<li>'+esc(item)+'</li>').join('')+'</ul>';
+          else gate.remove();
+        }
+        setStatus(data.message||"The branded copy is saved privately. Your rendered preview and phone-save option are still available.");
       }catch(error){saveButton.disabled=false;setStatus(error.message,true);}
     });
     drawFrame();
