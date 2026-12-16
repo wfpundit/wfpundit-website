@@ -3837,6 +3837,7 @@ body.light-mode .wf-fv-empty{border-color:#aebfd1;background:linear-gradient(120
 .wf-fv-video-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(2,8,17,.5),transparent 26%,transparent 68%,rgba(2,8,17,.2))}
 .wf-fv-live-label{position:absolute;top:17px;left:18px;display:inline-flex;align-items:center;gap:9px;padding:9px 12px;border:1px solid rgba(238,215,172,.42);border-radius:6px;background:rgba(5,17,30,.75);backdrop-filter:blur(12px);color:#f4dbab;font-size:9px;font-weight:950;letter-spacing:.15em}
 .wf-fv-live-label span{width:7px;height:7px;border-radius:50%;background:#e2bd7b;box-shadow:0 0 12px #e2bd7b;animation:wfFvPulse 1.8s ease-in-out infinite}
+.wf-fv-fullscreen-toggle{position:absolute;z-index:3;top:17px;right:132px;display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 11px;border:1px solid rgba(239,216,177,.55);border-radius:8px;background:rgba(5,17,30,.78);color:#f4dbab;font-size:9px;font-weight:950;letter-spacing:.08em;cursor:pointer;backdrop-filter:blur(10px)}
 .wf-fv-sound-toggle,.wf-fv-play-toggle{position:absolute;z-index:2;display:inline-flex;align-items:center;justify-content:center;min-height:40px;border:1px solid rgba(239,216,177,.55);border-radius:8px;background:rgba(5,17,30,.78);backdrop-filter:blur(10px);color:#f5e2bd;font-size:10px;font-weight:950;cursor:pointer}
 .wf-fv-sound-toggle{top:15px;right:16px;padding:0 13px;letter-spacing:.08em}
 .wf-fv-play-toggle{right:16px;bottom:16px;width:43px;height:43px;padding:0;font-size:16px}
@@ -3859,7 +3860,7 @@ body.light-mode .wf-fv-swipe-hint{color:#6a8098}
 @media(max-width:760px){
  .wf-fv-video-stage{aspect-ratio:4/5;min-height:300px;max-height:78svh;border-radius:13px}
  .wf-fv-live-label{top:11px;left:10px;padding:8px 9px;font-size:8px}
- .wf-fv-sound-toggle{top:10px;right:10px;min-height:36px;padding:0 10px;font-size:9px}
+ .wf-fv-sound-toggle{top:10px;right:10px;min-height:36px;padding:0 10px;font-size:9px}.wf-fv-fullscreen-toggle{top:10px;right:105px;min-height:36px;padding:0 9px;font-size:8px}
  .wf-fv-play-toggle{right:10px;bottom:10px;width:39px;height:39px}
  .wf-fv-slide-copy{padding:15px 2px 12px}
  .wf-fv-carousel-controls{gap:8px}
@@ -3890,8 +3891,8 @@ body.light-mode .wf-fv-swipe-hint{color:#6a8098}
 .wf-fv-carousel-controls{margin-top:13px;padding:13px 0 2px}
 .wf-fv-video-stage{border-color:rgba(108,153,205,.48);box-shadow:0 18px 42px rgba(0,0,0,.36),inset 0 0 0 2px rgba(222,190,132,.08)}
 .wf-fv-video-stage:focus-within{outline:2px solid #4c91dd;outline-offset:3px}
-.wf-fv-arrow:hover,.wf-fv-rotation-toggle:hover,.wf-fv-sound-toggle:hover,.wf-fv-play-toggle:hover{border-color:#4f91df;background:rgba(34,86,143,.82);color:#fff}
-.wf-fv-brand-lockup:focus-visible,.wf-fv-cta:focus-visible,.wf-fv-arrow:focus-visible,.wf-fv-rotation-toggle:focus-visible,.wf-fv-sound-toggle:focus-visible,.wf-fv-play-toggle:focus-visible,.wf-fv-dot:focus-visible{outline:2px solid #63a9ff;outline-offset:3px}
+.wf-fv-arrow:hover,.wf-fv-rotation-toggle:hover,.wf-fv-sound-toggle:hover,.wf-fv-fullscreen-toggle:hover,.wf-fv-play-toggle:hover{border-color:#4f91df;background:rgba(34,86,143,.82);color:#fff}
+.wf-fv-brand-lockup:focus-visible,.wf-fv-cta:focus-visible,.wf-fv-arrow:focus-visible,.wf-fv-rotation-toggle:focus-visible,.wf-fv-sound-toggle:focus-visible,.wf-fv-fullscreen-toggle:focus-visible,.wf-fv-play-toggle:focus-visible,.wf-fv-dot:focus-visible{outline:2px solid #63a9ff;outline-offset:3px}
 body.light-mode .wf-fv-brand-lockup{color:#17283d}
 body.light-mode .wf-fv-brand-divider{background:rgba(58,82,110,.28)}
 body.light-mode .wf-fv-slide-copy{border-color:#c7d4e2;border-left-color:#c49b58;background:linear-gradient(115deg,#fff,#f1f6fb);box-shadow:0 9px 24px rgba(35,58,82,.08)}
@@ -3952,6 +3953,7 @@ body.light-mode .wf-fv-empty-index{color:#71869c}
         <div class="wf-fv-frame-lowerthird" aria-hidden="true"><span class="wf-fv-frame-mark">wf_pundit <i>✓</i></span><span class="wf-fv-frame-divider"></span><span class="wf-fv-frame-title">FAN VOICES</span><span class="wf-fv-frame-subtitle">THE SUPPORTER’S VOICE</span></div>
         <div class="wf-fv-live-label"><span></span> NOW PLAYING · FAN VOICES</div>
         <button type="button" class="wf-fv-sound-toggle" id="wfFanVoicesSoundButton" aria-pressed="false">♫ SOUND OFF</button>
+        <button type="button" class="wf-fv-fullscreen-toggle" id="wfFanVoicesFullscreenButton" aria-label="Watch Fan Voice full screen" title="Watch full screen">⛶ FULL SCREEN</button>
         <button type="button" class="wf-fv-play-toggle" id="wfFanVoicesPlayButton" aria-label="Pause featured video">Ⅱ</button>
         <div class="wf-fv-video-error" id="wfFanVoicesVideoError" hidden></div>
       </div>
@@ -3983,6 +3985,7 @@ body.light-mode .wf-fv-empty-index{color:#71869c}
   const dots = document.getElementById("wfFanVoicesDots");
   const soundButton = document.getElementById("wfFanVoicesSoundButton");
   const playButton = document.getElementById("wfFanVoicesPlayButton");
+  const fullscreenButton = document.getElementById("wfFanVoicesFullscreenButton");
   const rotationButton = document.getElementById("wfFanVoicesRotationButton");
   const errorBox = document.getElementById("wfFanVoicesVideoError");
   const emptyStudio = document.getElementById("wfFanVoicesEmptyStudio");
@@ -4079,6 +4082,7 @@ body.light-mode .wf-fv-empty-index{color:#71869c}
     rotationButton.disabled = true;
     soundButton.disabled = true;
     playButton.disabled = true;
+    fullscreenButton.disabled = true;
   };
   const loadFeatured = async () => {
     if (requestRunning) return;
@@ -4108,7 +4112,7 @@ body.light-mode .wf-fv-empty-index{color:#71869c}
       if (emptyStudio) emptyStudio.hidden = true;
       carousel.hidden = false;
       stage.hidden = false;
-      [rotationButton, soundButton, playButton].forEach(button => button.disabled = false);
+      [rotationButton, soundButton, playButton, fullscreenButton].forEach(button => button.disabled = false);
       activeIndex = 0;
       renderDots();
       showSlide(0);
@@ -4144,7 +4148,45 @@ body.light-mode .wf-fv-empty-index{color:#71869c}
     }
     updatePlaybackLabels();
   });
-  video.addEventListener("click", () => playButton.click());
+  const enterFanVideoFullscreen = async () => {
+    try {
+      if (document.fullscreenElement === stage) {
+        await document.exitFullscreen();
+        return;
+      }
+      if (typeof video.webkitEnterFullscreen === "function" && /iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+        video.webkitEnterFullscreen();
+        return;
+      }
+      if (stage.requestFullscreen) {
+        await stage.requestFullscreen();
+      } else if (video.requestFullscreen) {
+        await video.requestFullscreen();
+      } else {
+        showError("Full-screen playback is not supported by this browser. Use the video player's expand control if available.");
+      }
+    } catch (error) {
+      showError("Full-screen playback could not be opened. Please use your device's video expand control.");
+    }
+  };
+  const syncFullscreenControls = () => {
+    const isFullscreen = document.fullscreenElement === stage || document.fullscreenElement === video;
+    video.controls = isFullscreen;
+    fullscreenButton.textContent = isFullscreen ? "⛶ EXIT FULL SCREEN" : "⛶ FULL SCREEN";
+    fullscreenButton.setAttribute("aria-label", isFullscreen ? "Exit full screen" : "Watch Fan Voice full screen");
+    fullscreenButton.setAttribute("aria-pressed", String(isFullscreen));
+  };
+  fullscreenButton.addEventListener("click", enterFanVideoFullscreen);
+  document.addEventListener("fullscreenchange", syncFullscreenControls);
+  video.addEventListener("webkitendfullscreen", syncFullscreenControls);
+  video.addEventListener("click", () => {
+    if (document.fullscreenElement === stage || document.fullscreenElement === video) {
+      if (video.paused) video.play().catch(() => {});
+      else video.pause();
+      return;
+    }
+    enterFanVideoFullscreen();
+  });
   video.addEventListener("play", updatePlaybackLabels);
   video.addEventListener("pause", updatePlaybackLabels);
   video.addEventListener("volumechange", updatePlaybackLabels);
