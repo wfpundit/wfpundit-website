@@ -4066,6 +4066,7 @@ body.light-mode .wf-fv-empty-index{color:#71869c}
   };
   const showState = message => {
     if (emptyStudio) emptyStudio.hidden = false;
+    carousel.hidden = true;
     stage.hidden = true;
     video.pause();
     name.textContent = "";
@@ -4096,7 +4097,7 @@ body.light-mode .wf-fv-empty-index{color:#71869c}
       }
       if (!data.videos.length) {
         items = [];
-        showState("No Fan Voices videos have completed publication checks yet. Once a video is published, it will appear here.");
+        showState("");
         return;
       }
       items = data.videos.filter(item => item && item.id);
@@ -4105,6 +4106,7 @@ body.light-mode .wf-fv-empty-index{color:#71869c}
         return;
       }
       if (emptyStudio) emptyStudio.hidden = true;
+      carousel.hidden = false;
       stage.hidden = false;
       [rotationButton, soundButton, playButton].forEach(button => button.disabled = false);
       activeIndex = 0;
