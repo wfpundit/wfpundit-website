@@ -2016,7 +2016,7 @@ body.light-mode .hp{color:inherit}
       deleteButton.className = "tracker-delete-button";
       deleteButton.textContent = "Delete my video";
       deleteButton.addEventListener("click", async () => {
-        const confirmed = window.confirm("Delete this Fan Voices video permanently? It will also be removed from the public showcase if it has been published. This cannot be undone.");
+        const confirmed = window.confirm("Remove this video from your personal submissions list? This will NOT delete it from the published Fan Voices section or the admin section. The editorial team will keep managing the original submission.");
         if (!confirmed) return;
         deleteButton.disabled = true;
         deleteButton.textContent = "Deleting…";
@@ -2035,7 +2035,7 @@ body.light-mode .hp{color:inherit}
           if (item._videoUrl) URL.revokeObjectURL(item._videoUrl);
           submissions.delete(item.referenceCode || [item.fileName, item.createdAt].join("|"));
           render();
-          setMessage("Your video and its stored copies have been deleted.", "success");
+          setMessage("This video has been removed from your personal submissions list. It remains in the admin section and, if published, in the public Fan Voices section.", "success");
         } catch (error) {
           setMessage(error.message || "Your video could not be deleted. Please try again.", "error");
           deleteButton.disabled = false;
