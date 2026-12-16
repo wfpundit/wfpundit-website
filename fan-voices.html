@@ -1076,36 +1076,59 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
       const video = document.createElement("video");
       const objectUrl = URL.createObjectURL(file);
       let finished = false;
-      const timeout = window.setTimeout(() => finish(new Error("metadata")), 12000);
+      // Android's document provider and Google Photos may deliver the same
+      // valid file at different speeds. Give metadata more time before parsing
+      // the MP4/MOV container ourselves.
+      const timeout = window.setTimeout(() => finish(new Error("metadata-timeout")), 30000);
+
       async function finish(error, duration) {
         if (finished) return;
         finished = true;
         window.clearTimeout(timeout);
+        video.onloadedmetadata = null;
+        video.ondurationchange = null;
+        video.onerror = null;
+        video.pause();
         video.removeAttribute("src");
+        try { video.load(); } catch (_) {}
         URL.revokeObjectURL(objectUrl);
+
         if (!error) {
           resolve(duration);
+          return;
+        }
+        if (error.message === "long") {
+          reject(new Error("This video is longer than 10 minutes. Please choose a shorter video."));
           return;
         }
         try {
           const fallback = await readMp4ContainerDuration(file);
           if (fallback && fallback <= 600) resolve(fallback);
+          else if (fallback > 600) reject(new Error("This video is longer than 10 minutes. Please choose a shorter video."));
           else reject(new Error("We couldn't read this video's length. Please choose a standard MP4 or MOV video."));
         } catch (_) {
           reject(new Error("We couldn't read this video's length. Please choose a standard MP4 or MOV video."));
         }
       }
+
+      const acceptDuration = () => {
+        if (finished) return;
+        const duration = Number(video.duration);
+        // Some fragmented/cloud-generated MP4s initially report Infinity or
+        // NaN and publish the real duration in a later durationchange event.
+        if (!Number.isFinite(duration) || duration <= 0) return;
+        if (duration > 600) finish(new Error("long"));
+        else finish(null, duration);
+      };
+
       video.preload = "metadata";
       video.muted = true;
       video.playsInline = true;
-      video.onloadedmetadata = () => {
-        const duration = Number(video.duration);
-        if (!Number.isFinite(duration) || duration <= 0) finish(new Error("metadata"));
-        else if (duration > 600) finish(new Error("long"));
-        else finish(null, duration);
-      };
+      video.onloadedmetadata = acceptDuration;
+      video.ondurationchange = acceptDuration;
       video.onerror = () => finish(new Error("decode"));
       video.src = objectUrl;
+      try { video.load(); } catch (_) {}
     });
   }
 
