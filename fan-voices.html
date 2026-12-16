@@ -764,6 +764,7 @@ body.light-mode .hp{color:inherit}
           <canvas id="trimRenderCanvas" hidden></canvas>
         </section>
         <p class="hint">Original video: up to 100 MB. Choose the section you want and trim it here to a maximum of 2 minutes before sending. Longer original videos are welcome.</p>
+        <div class="message upload-error-message" id="uploadErrorMessage" role="alert" aria-live="assertive"></div>
         
         
       </div>
@@ -909,6 +910,7 @@ body.light-mode .hp{color:inherit}
   const trimRenderCanvas = document.getElementById("trimRenderCanvas");
   const button = document.getElementById("submitButton");
   const message = document.getElementById("formMessage");
+  const uploadErrorMessage = document.getElementById("uploadErrorMessage");
   const submissionReceipt = document.getElementById("submissionReceipt");
   const receiptFileName = document.getElementById("receiptFileName");
   const receiptFileSize = document.getElementById("receiptFileSize");
@@ -1020,6 +1022,17 @@ body.light-mode .hp{color:inherit}
   }
 
   function showMessage(text, kind) {
+    if (kind === "error" && uploadErrorMessage) {
+      uploadErrorMessage.textContent = text;
+      uploadErrorMessage.className = "message visible error upload-error-message";
+      message.className = "message";
+      revealUploadStatus(uploadErrorMessage);
+      return;
+    }
+    if (uploadErrorMessage) {
+      uploadErrorMessage.textContent = "";
+      uploadErrorMessage.className = "message upload-error-message";
+    }
     message.textContent = text;
     message.className = "message visible " + kind;
     revealUploadStatus(message);
@@ -1590,6 +1603,7 @@ body.light-mode .hp{color:inherit}
 
     const version = ++selectionVersion;
     message.className = "message";
+    if (uploadErrorMessage) { uploadErrorMessage.textContent = ""; uploadErrorMessage.className = "message upload-error-message"; }
     progress.classList.remove("visible");
     releasePreview();
     trimEditor.hidden=true;sourceDuration=0;trimStart=0;trimEnd=0;trimPrepared=false;
