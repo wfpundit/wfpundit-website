@@ -260,7 +260,13 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
 .published-submit-link:hover{background:#dfbd7a22;border-color:#dfbd7a}
 .published-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .published-card{min-width:0;overflow:hidden;border:1px solid #344b65;border-radius:15px;background:linear-gradient(155deg,#172a40,#0c1929);box-shadow:0 14px 32px #0003}
-.published-card video{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#03080f}
+.published-card video{display:block;width:100%;height:auto;max-height:min(72vh,620px);aspect-ratio:16/9;object-fit:contain;background:#03080f}
+.published-card.is-portrait video{aspect-ratio:9/16;max-height:min(72vh,620px)}
+.published-card.is-landscape video{aspect-ratio:16/9}
+.published-card.is-square video{aspect-ratio:1/1;max-height:min(72vh,620px)}
+.published-card.is-four-three video{aspect-ratio:4/3;max-height:min(72vh,620px)}
+.published-card video:fullscreen{width:100%;height:100%;max-height:none;aspect-ratio:auto;object-fit:contain;background:#000}
+@media(max-width:560px){.published-card video{max-height:72svh}}
 .published-card-copy{padding:16px 17px 18px}
 .published-card-tag{display:inline-flex;align-items:center;gap:7px;color:#dfbd7a;font-size:8px;font-weight:950;letter-spacing:.16em}
 .published-card-tag:before{content:"";width:6px;height:6px;border-radius:50%;background:#72dfaa;box-shadow:0 0 9px #72dfaa88}
@@ -1153,6 +1159,14 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
     video.controls = true;
     video.playsInline = true;
     video.preload = "metadata";
+    video.addEventListener("loadedmetadata", () => {
+      const ratio = video.videoWidth / Math.max(1, video.videoHeight);
+      card.classList.remove("is-portrait","is-landscape","is-square","is-four-three");
+      if (ratio < 0.78) card.classList.add("is-portrait");
+      else if (ratio > 1.55) card.classList.add("is-landscape");
+      else if (ratio > 0.9 && ratio < 1.1) card.classList.add("is-square");
+      else card.classList.add("is-four-three");
+    }, { once: true });
     video.src = "/api/fan-voices-featured?id=" + encodeURIComponent(item.id);
     video.setAttribute("aria-label", "Published Fan Voice from " + (item.displayName || "a WF Pundit fan"));
     const copy = document.createElement("div");
