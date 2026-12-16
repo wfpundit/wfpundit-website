@@ -1445,8 +1445,7 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
       const data = await response.json();
       if (!response.ok || !data.success) throw new Error(data.error || "Unable to check your account.");
       if (data.authenticated) {
-        accountNote.textContent = "You're signed in. New Fan Voices submissions made while signed in will appear here automatically.";
-        form.hidden = true;
+        accountNote.textContent = "You're signed in. New submissions appear here automatically. For an older guest submission, you can still enter its private reference below.";
         (data.submissions || []).forEach(item => remember(item, { account: true }));
         setMessage(data.submissions?.length ? "Your account-linked submissions are up to date." : "No videos have been submitted from this account yet.", "success");
       } else {
