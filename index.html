@@ -3763,6 +3763,45 @@ body.light-mode .wf-fv-empty{border-color:#aebfd1;background:linear-gradient(120
 @media(max-width:520px){.wf-fv-shell{padding:17px;border-radius:17px}.wf-fv-broadcast-bar{align-items:flex-start;flex-direction:column;gap:7px;margin-bottom:17px}.wf-fv-broadcast-note{text-align:left}.wf-fv-heading h2{font-size:clamp(27px,8vw,34px)}.wf-fv-heading p{font-size:12px}.wf-fv-grid{grid-template-columns:1fr;gap:11px}.wf-fv-card-lead{grid-column:auto}.wf-fv-card-lead .wf-fv-card-copy{padding:15px}.wf-fv-card video{max-height:none}}
 @media(prefers-reduced-motion:reduce){.wf-fv-broadcast-status:before{animation:none}.wf-fv-card,.wf-fv-cta{transition:none}}
 </style>
+<style>
+/* WF Pundit Fan Voices — full-width broadcast carousel */
+.wf-fv-carousel{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-width:0}
+.wf-fv-video-stage{position:relative;isolation:isolate;display:grid;place-items:center;overflow:hidden;width:100%;aspect-ratio:16/9;min-height:300px;max-height:690px;border:1px solid rgba(223,190,128,.48);border-radius:17px;background:#020812;box-shadow:0 18px 42px rgba(0,0,0,.36);touch-action:pan-y;user-select:none}
+.wf-fv-video-stage video{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;background:#020812}
+.wf-fv-video-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(2,8,17,.5),transparent 26%,transparent 68%,rgba(2,8,17,.2))}
+.wf-fv-live-label{position:absolute;top:17px;left:18px;display:inline-flex;align-items:center;gap:9px;padding:9px 12px;border:1px solid rgba(238,215,172,.42);border-radius:6px;background:rgba(5,17,30,.75);backdrop-filter:blur(12px);color:#f4dbab;font-size:9px;font-weight:950;letter-spacing:.15em}
+.wf-fv-live-label span{width:7px;height:7px;border-radius:50%;background:#e2bd7b;box-shadow:0 0 12px #e2bd7b;animation:wfFvPulse 1.8s ease-in-out infinite}
+.wf-fv-sound-toggle,.wf-fv-play-toggle{position:absolute;z-index:2;display:inline-flex;align-items:center;justify-content:center;min-height:40px;border:1px solid rgba(239,216,177,.55);border-radius:8px;background:rgba(5,17,30,.78);backdrop-filter:blur(10px);color:#f5e2bd;font-size:10px;font-weight:950;cursor:pointer}
+.wf-fv-sound-toggle{top:15px;right:16px;padding:0 13px;letter-spacing:.08em}
+.wf-fv-play-toggle{right:16px;bottom:16px;width:43px;height:43px;padding:0;font-size:16px}
+.wf-fv-video-error{position:absolute;inset:auto 16px 16px;padding:11px 13px;border:1px solid #9e6068;border-radius:8px;background:rgba(45,17,24,.92);color:#ffe1e1;font-size:11px}
+.wf-fv-slide-copy{display:grid;gap:6px;padding:18px 3px 13px}
+.wf-fv-slide-kicker{color:#e3c58d;font-size:9px;font-weight:950;letter-spacing:.18em}
+.wf-fv-slide-copy h3{margin:0;color:#fff;font-size:clamp(20px,3vw,29px);font-weight:950;letter-spacing:-.04em}
+.wf-fv-slide-copy p{margin:0;color:#bdccdc;font-size:12px;line-height:1.65}
+.wf-fv-carousel-controls{display:flex;align-items:center;justify-content:center;gap:12px;padding:11px 0 2px;border-top:1px solid rgba(188,205,224,.17)}
+.wf-fv-arrow,.wf-fv-rotation-toggle{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:42px;min-height:40px;padding:0 12px;border:1px solid rgba(221,190,135,.42);border-radius:8px;background:rgba(255,255,255,.055);color:#f0d6a5;font-size:17px;font-weight:900;cursor:pointer}
+.wf-fv-rotation-toggle{min-width:75px;font-size:9px;letter-spacing:.08em}
+.wf-fv-dots{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;flex-wrap:wrap}
+.wf-fv-dot{width:8px;height:8px;min-width:8px;min-height:8px;padding:0;border:0;border-radius:99px;background:#6f8195;cursor:pointer;transition:width .2s,background .2s}
+.wf-fv-dot[aria-current="true"]{width:25px;background:#e4c58d}
+.wf-fv-swipe-hint{margin:9px 0 0;color:#8298b0;font-size:8px;font-weight:900;letter-spacing:.15em;text-align:center}
+body.light-mode .wf-fv-slide-copy h3{color:#17283d}
+body.light-mode .wf-fv-slide-copy p{color:#53677e}
+body.light-mode .wf-fv-swipe-hint{color:#6a8098}
+.wf-fv-arrow:disabled,.wf-fv-rotation-toggle:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:760px){
+ .wf-fv-video-stage{aspect-ratio:4/5;min-height:300px;max-height:78svh;border-radius:13px}
+ .wf-fv-live-label{top:11px;left:10px;padding:8px 9px;font-size:8px}
+ .wf-fv-sound-toggle{top:10px;right:10px;min-height:36px;padding:0 10px;font-size:9px}
+ .wf-fv-play-toggle{right:10px;bottom:10px;width:39px;height:39px}
+ .wf-fv-slide-copy{padding:15px 2px 12px}
+ .wf-fv-carousel-controls{gap:8px}
+ .wf-fv-arrow,.wf-fv-rotation-toggle{min-height:38px;min-width:38px}
+ .wf-fv-rotation-toggle{min-width:68px}
+}
+@media(prefers-reduced-motion:reduce){.wf-fv-live-label span{animation:none}.wf-fv-dot{transition:none}}
+</style>
 <section class="wrap section wf-fan-voices-home" id="fan-voices-home" aria-labelledby="wfFanVoicesTitle">
   <div class="wf-fv-shell">
     <div class="wf-fv-broadcast-bar">
@@ -3777,81 +3816,224 @@ body.light-mode .wf-fv-empty{border-color:#aebfd1;background:linear-gradient(120
       </div>
       <a class="wf-fv-cta" href="/fan-voices">Join the conversation <span aria-hidden="true">↗</span></a>
     </div>
-    <div class="wf-fv-grid" id="wfFanVoicesFeaturedGrid">
-      <div class="wf-fv-empty">Your voice could be featured here. Share a short video about women's football with WF Pundit.</div>
+    <div class="wf-fv-carousel" id="wfFanVoicesFeaturedGrid" aria-roledescription="carousel" aria-label="Featured Fan Voices">
+      <div class="wf-fv-video-stage" id="wfFanVoicesVideoStage">
+        <video id="wfFanVoicesActiveVideo" autoplay muted playsinline loop preload="metadata" aria-label="Featured WF Pundit Fan Voice video"></video>
+        <div class="wf-fv-video-shade" aria-hidden="true"></div>
+        <div class="wf-fv-live-label"><span></span> NOW PLAYING · FAN VOICES</div>
+        <button type="button" class="wf-fv-sound-toggle" id="wfFanVoicesSoundButton" aria-pressed="false">♫ SOUND OFF</button>
+        <button type="button" class="wf-fv-play-toggle" id="wfFanVoicesPlayButton" aria-label="Pause featured video">Ⅱ</button>
+        <div class="wf-fv-video-error" id="wfFanVoicesVideoError" hidden></div>
+      </div>
+      <div class="wf-fv-slide-copy" aria-live="polite">
+        <div class="wf-fv-slide-kicker">THE SUPPORTER'S PERSPECTIVE</div>
+        <h3 id="wfFanVoicesSlideName">Featured Fan Voice</h3>
+        <p id="wfFanVoicesSlideQuestion">Real people. Real perspectives. Celebrating the voices of the women's game.</p>
+      </div>
+      <div class="wf-fv-carousel-controls">
+        <button type="button" class="wf-fv-arrow" id="wfFanVoicesPrevious" aria-label="Previous Fan Voice">←</button>
+        <div class="wf-fv-dots" id="wfFanVoicesDots" aria-label="Choose a featured Fan Voice"></div>
+        <button type="button" class="wf-fv-arrow" id="wfFanVoicesNext" aria-label="Next Fan Voice">→</button>
+        <button type="button" class="wf-fv-rotation-toggle" id="wfFanVoicesRotationButton" aria-pressed="false">Ⅱ AUTO</button>
+      </div>
+      <p class="wf-fv-swipe-hint">SWIPE TO EXPLORE MORE FAN VOICES</p>
     </div>
   </div>
 </section>
 <script>
 (() => {
-  const grid = document.getElementById("wfFanVoicesFeaturedGrid");
-  if (!grid) return;
-  let requestRunning = false;
-  let lastLoadedIds = "";
-  const showState = (message, isError = false) => {
-    const state = document.createElement("div");
-    state.className = "wf-fv-empty" + (isError ? " wf-fv-feed-error" : "");
-    state.textContent = message;
-    grid.replaceChildren(state);
+  const carousel = document.getElementById("wfFanVoicesFeaturedGrid");
+  const stage = document.getElementById("wfFanVoicesVideoStage");
+  const video = document.getElementById("wfFanVoicesActiveVideo");
+  const name = document.getElementById("wfFanVoicesSlideName");
+  const question = document.getElementById("wfFanVoicesSlideQuestion");
+  const dots = document.getElementById("wfFanVoicesDots");
+  const soundButton = document.getElementById("wfFanVoicesSoundButton");
+  const playButton = document.getElementById("wfFanVoicesPlayButton");
+  const rotationButton = document.getElementById("wfFanVoicesRotationButton");
+  const errorBox = document.getElementById("wfFanVoicesVideoError");
+  const previousButton = document.getElementById("wfFanVoicesPrevious");
+  const nextButton = document.getElementById("wfFanVoicesNext");
+  if (!carousel || !stage || !video || !dots) return;
+
+  const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let items = [], activeIndex = 0, rotationPaused = Boolean(reducedMotion);
+  let inView = false, rotationTimer = null, requestRunning = false;
+  let pointerStartX = 0, pointerStartY = 0;
+
+  const setRotationLabel = () => {
+    rotationButton.textContent = rotationPaused ? "▶ AUTO" : "Ⅱ AUTO";
+    rotationButton.setAttribute("aria-pressed", String(rotationPaused));
+    rotationButton.setAttribute("aria-label", rotationPaused ? "Resume automatic carousel" : "Pause automatic carousel");
   };
-  const addFeaturedVideo = item => {
-    const card = document.createElement("article");
-    card.className = "wf-fv-card" + (grid.children.length === 0 ? " wf-fv-card-lead" : "");
-    const video = document.createElement("video");
-    video.controls = true;
-    video.playsInline = true;
-    video.preload = "metadata";
-    video.src = "/api/fan-voices-featured?id=" + encodeURIComponent(item.id);
-    video.setAttribute("aria-label", "Fan Voices video from " + (item.displayName || "a WF Pundit fan"));
-    video.addEventListener("error", () => {
-      const note = document.createElement("p");
-      note.className = "wf-fv-video-error";
-      note.textContent = "This video is temporarily unavailable. Please try again shortly.";
-      if (!card.querySelector(".wf-fv-video-error")) card.querySelector(".wf-fv-card-copy")?.append(note);
-    }, { once: true });
-    const copy = document.createElement("div");
-    copy.className = "wf-fv-card-copy";
-    const tag = document.createElement("span");
-    tag.textContent = "FEATURED FAN VOICE";
-    const name = document.createElement("h3");
+  const updatePlaybackLabels = () => {
+    playButton.textContent = video.paused ? "▶" : "Ⅱ";
+    playButton.setAttribute("aria-label", video.paused ? "Play featured video" : "Pause featured video");
+    soundButton.textContent = video.muted ? "♫ SOUND OFF" : "♫ SOUND ON";
+    soundButton.setAttribute("aria-pressed", String(!video.muted));
+  };
+  const stopRotation = () => {
+    if (rotationTimer) window.clearInterval(rotationTimer);
+    rotationTimer = null;
+  };
+  const startRotation = () => {
+    stopRotation();
+    if (rotationPaused || !inView || document.hidden || items.length < 2 || reducedMotion) return;
+    rotationTimer = window.setInterval(() => showSlide((activeIndex + 1) % items.length), 8500);
+  };
+  const showError = message => {
+    errorBox.textContent = message;
+    errorBox.hidden = false;
+  };
+  const renderDots = () => {
+    const fragment = document.createDocumentFragment();
+    items.forEach((item, index) => {
+      const dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = "wf-fv-dot";
+      dot.setAttribute("aria-label", "Show Fan Voice " + (index + 1) + ": " + (item.displayName || "WF Pundit fan"));
+      dot.setAttribute("aria-current", String(index === activeIndex));
+      dot.addEventListener("click", () => {
+        showSlide(index);
+        rotationPaused = true;
+        setRotationLabel();
+        startRotation();
+      });
+      fragment.appendChild(dot);
+    });
+    dots.replaceChildren(fragment);
+  };
+  const showSlide = index => {
+    if (!items.length) return;
+    activeIndex = (index + items.length) % items.length;
+    const item = items[activeIndex];
+    errorBox.hidden = true;
     name.textContent = item.displayName || "WF Pundit fan";
-    const question = document.createElement("p");
     question.textContent = item.question || "A fan perspective on women's football.";
-    copy.append(tag, name, question);
-    card.append(video, copy);
-    grid.append(card);
+    video.pause();
+    video.muted = true;
+    video.src = "/api/fan-voices-featured?id=" + encodeURIComponent(item.id);
+    video.load();
+    const playPromise = video.play();
+    if (playPromise && typeof playPromise.catch === "function") {
+      playPromise.catch(() => showError("Video playback is not available automatically on this device. Tap play to start the featured Fan Voice."));
+    }
+    updatePlaybackLabels();
+    [...dots.children].forEach((dot, dotIndex) => dot.setAttribute("aria-current", String(dotIndex === activeIndex)));
+    previousButton.disabled = items.length < 2;
+    nextButton.disabled = items.length < 2;
+    startRotation();
+  };
+  const showState = message => {
+    name.textContent = "The Fan Room";
+    question.textContent = message;
+    video.removeAttribute("src");
+    video.load();
+    dots.replaceChildren();
+    previousButton.disabled = true;
+    nextButton.disabled = true;
+    rotationButton.disabled = true;
+    soundButton.disabled = true;
+    playButton.disabled = true;
   };
   const loadFeatured = async () => {
     if (requestRunning) return;
     requestRunning = true;
     try {
-      const response = await fetch("/api/fan-voices-featured", { credentials: "same-origin", cache: "no-store" });
+      const response = await fetch("/api/fan-voices-featured?all=1", { credentials: "same-origin", cache: "no-store" });
       const data = await response.json().catch(() => null);
       if (!response.ok || !data || !data.success || !Array.isArray(data.videos)) {
         throw new Error(data?.error || "The Fan Voices feed could not be reached.");
       }
       if (!data.videos.length) {
-        lastLoadedIds = "";
+        items = [];
         showState("No Fan Voices videos have completed publication checks yet. Once a video is published, it will appear here.");
         return;
       }
-      const ids = data.videos.map(item => item.id).join("|");
-      if (ids === lastLoadedIds) return;
-      lastLoadedIds = ids;
-      grid.replaceChildren();
-      data.videos.forEach(addFeaturedVideo);
+      items = data.videos.filter(item => item && item.id);
+      if (!items.length) {
+        showState("New Fan Voices videos will appear here after editorial review.");
+        return;
+      }
+      [rotationButton, soundButton, playButton].forEach(button => button.disabled = false);
+      activeIndex = 0;
+      renderDots();
+      showSlide(0);
     } catch (error) {
       console.warn("WF Pundit featured Fan Voices are unavailable:", error);
-      showState("The Fan Voices video feed is temporarily unavailable. Please try again shortly.", true);
+      showState("The Fan Voices video feed is temporarily unavailable. Please try again shortly.");
     } finally {
       requestRunning = false;
     }
   };
-  loadFeatured();
-  window.addEventListener("pageshow", loadFeatured);
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) loadFeatured();
+
+  previousButton.addEventListener("click", () => showSlide(activeIndex - 1));
+  nextButton.addEventListener("click", () => showSlide(activeIndex + 1));
+  rotationButton.addEventListener("click", () => {
+    rotationPaused = !rotationPaused;
+    setRotationLabel();
+    startRotation();
   });
+  soundButton.addEventListener("click", () => {
+    video.muted = !video.muted;
+    if (!video.muted) {
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === "function") playPromise.catch(() => {});
+    }
+    updatePlaybackLabels();
+  });
+  playButton.addEventListener("click", () => {
+    if (video.paused) {
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === "function") playPromise.catch(() => showError("Tap the video again to play it."));
+    } else {
+      video.pause();
+    }
+    updatePlaybackLabels();
+  });
+  video.addEventListener("click", () => playButton.click());
+  video.addEventListener("play", updatePlaybackLabels);
+  video.addEventListener("pause", updatePlaybackLabels);
+  video.addEventListener("volumechange", updatePlaybackLabels);
+  video.addEventListener("error", () => {
+    if (items.length) showError("This Fan Voice video could not be loaded. Use the arrows to view another supporter video.");
+  });
+  stage.addEventListener("pointerdown", event => {
+    pointerStartX = event.clientX;
+    pointerStartY = event.clientY;
+  }, { passive: true });
+  stage.addEventListener("pointerup", event => {
+    const dx = event.clientX - pointerStartX, dy = event.clientY - pointerStartY;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.25) showSlide(activeIndex + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      video.pause();
+      stopRotation();
+    } else if (inView && items.length) {
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === "function") playPromise.catch(() => {});
+      startRotation();
+    }
+  });
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(entries => {
+      inView = Boolean(entries[0] && entries[0].isIntersecting);
+      if (!inView) {
+        video.pause();
+        stopRotation();
+      } else if (items.length && !document.hidden) {
+        const playPromise = video.play();
+        if (playPromise && typeof playPromise.catch === "function") playPromise.catch(() => {});
+        startRotation();
+      }
+    }, { threshold: 0.25 });
+    observer.observe(carousel);
+  } else {
+    inView = true;
+  }
+  setRotationLabel();
+  loadFeatured();
 })();
 </script>
 
