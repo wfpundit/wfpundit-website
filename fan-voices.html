@@ -514,6 +514,34 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
 @media(prefers-reduced-motion:reduce){.fv-auth-greeting .fv-wave,.fv-sign-in-alert{animation:none}}
 
 </style>
+
+<style id="fan-voices-light-theme">
+body.light-mode{--bg:#f1f4f8;--panel:#fff;--panel2:#f7f9fc;--line:#dce3ec;--text:#1c2939;--muted:#66758a;background:#f1f4f8;color:#1c2939;color-scheme:light}
+body.light-mode .fv-top-header{background:rgba(247,249,252,.96);border-bottom-color:#d5dfeb}
+body.light-mode .fv-top-brand{color:#17283d}
+body.light-mode .fv-top-links{color:#334a64}
+body.light-mode .fv-top-theme,body.light-mode .fv-top-menu{background:#fff;color:#263e58;border-color:#bdcddd}
+body.light-mode .fv-top-links.open{background:#f7f9fc;border-bottom-color:#d5dfeb}
+body.light-mode .fv-top-links .fv-auth-logout{color:#245d9d}
+body.light-mode .fv-menu-divider{background:#d5dfeb}
+body.light-mode .hero-copy,body.light-mode .hero-note p,body.light-mode .side-card p,body.light-mode .intro,body.light-mode .hint,body.light-mode .foot{color:#66758a}
+body.light-mode .hero-note,body.light-mode .card,body.light-mode .side-card{background:linear-gradient(145deg,#fff,#f5f8fc);border-color:#dce3ec;color:#1c2939;box-shadow:0 12px 32px #18395b12}
+body.light-mode .hero h1,body.light-mode .form-card h2,body.light-mode .side-card h3,body.light-mode .step strong{color:#1c2939}
+body.light-mode label.field{color:#26384d}
+body.light-mode .field-control{background:#fff;color:#1c2939;border-color:#cbd5e1}
+body.light-mode .upload-box{background:linear-gradient(145deg,#f8fbff,#edf4fc);border-color:#91aac5;color:#1c2939}
+body.light-mode .upload-box span,body.light-mode .step small{color:#66758a}
+body.light-mode .consent,body.light-mode .file-meta,body.light-mode .file-tools,body.light-mode .whatsapp,body.light-mode .contact-preview,body.light-mode .contact-preview-item{background:#f7f9fc;color:#52647b;border-color:#dce3ec}
+body.light-mode .consent strong,body.light-mode .contact-preview-item strong,body.light-mode .whatsapp strong{color:#1c2939}
+body.light-mode .submission-methods,body.light-mode .method-card,body.light-mode .trim-editor,body.light-mode .whatsapp-field-card{background:linear-gradient(145deg,#fff,#f1f6fc);border-color:#d4dfeb;box-shadow:0 10px 26px #18395b12}
+body.light-mode .methods-heading-copy h3,body.light-mode .method-copy strong,body.light-mode .trim-editor-head strong,body.light-mode .whatsapp-card-heading strong{color:#1c2939}
+body.light-mode .methods-heading-copy p,body.light-mode .method-copy small,body.light-mode .trim-editor-head small,body.light-mode .trim-help,body.light-mode .whatsapp-card-heading small{color:#66758a}
+body.light-mode .method-note,body.light-mode .trim-editor-bottom,body.light-mode .upload-progress{background:#f7f9fc;color:#52647b;border-color:#dce3ec}
+body.light-mode .method-action,body.light-mode .method-overline{color:#8b6428}
+body.light-mode footer{border-color:#dce3ec;color:#66758a}
+body.light-mode footer a{color:#245d9d}
+body.light-mode .fv-auth-greeting{color:#17283d}
+</style>
 </head>
 <body>
 <header id="fanVoicesTopHeader" class="fv-top-header">
@@ -2024,7 +2052,7 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
  if(logout)logout.addEventListener("click",async()=>{logout.disabled=true;logout.textContent="Logging out…";try{const response=await fetch("/api/logout",{method:"POST",credentials:"same-origin"});const result=await response.json();if(!response.ok||!result.success)throw new Error(result.error||"Unable to log out.");currentUser=null;updateAuth();if(links)links.classList.remove("open");if(menu){menu.setAttribute("aria-expanded","false");menu.textContent="☰";}}catch(error){alert(error.message||"Unable to log out. Please try again.");}finally{logout.disabled=false;logout.textContent="Log out";}});
  if(menu&&links){menu.addEventListener("click",()=>{const open=links.classList.toggle("open");menu.setAttribute("aria-expanded",String(open));menu.setAttribute("aria-label",open?"Close navigation menu":"Open navigation menu");menu.textContent=open?"✕":"☰";});links.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{links.classList.remove("open");menu.setAttribute("aria-expanded","false");menu.setAttribute("aria-label","Open navigation menu");menu.textContent="☰";}));}
  const theme=document.getElementById("fvThemeToggle"),icon=document.getElementById("fvThemeIcon");
- if(theme){theme.addEventListener("click",()=>{const light=document.body.classList.toggle("light-mode");theme.setAttribute("aria-pressed",String(light));theme.setAttribute("aria-label",light?"Switch to dark mode":"Switch to light mode");if(icon)icon.textContent=light?"☾":"☀";try{localStorage.setItem("wfFanVoicesTheme",light?"light":"dark");}catch(_){}});try{const light=localStorage.getItem("wfFanVoicesTheme")==="light";document.body.classList.toggle("light-mode",light);theme.setAttribute("aria-pressed",String(light));theme.setAttribute("aria-label",light?"Switch to dark mode":"Switch to light mode");if(icon)icon.textContent=light?"☾":"☀";}catch(_){}}
+ if(theme){theme.addEventListener("click",()=>{const light=document.body.classList.toggle("light-mode");theme.setAttribute("aria-pressed",String(light));theme.setAttribute("aria-label",light?"Switch to dark mode":"Switch to light mode");if(icon)icon.textContent=light?"☾":"☀";try{localStorage.setItem("wf-theme",light?"light":"dark");}catch(_){}});try{const light=localStorage.getItem("wf-theme")==="light";document.body.classList.toggle("light-mode",light);theme.setAttribute("aria-pressed",String(light));theme.setAttribute("aria-label",light?"Switch to dark mode":"Switch to light mode");if(icon)icon.textContent=light?"☾":"☀";}catch(_){}}
 })();
 </script>
 <script src="/language-translate.js?v=2" defer></script>
