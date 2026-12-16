@@ -903,34 +903,82 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
   }
   trimPrepareButton.addEventListener("click",prepareTrimmedVideo);
 
+  // Some Android document providers expose a valid MP4/MOV file but the
+  // browser cannot decode its metadata. Read the container's movie header as
+  // a fallback; this does not alter the video or bypass the two-minute limit.
+  async function readMp4ContainerDuration(file) {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const readBox = (start, end, wanted) => {
+      let offset = start;
+      while (offset + 8 <= end) {
+        let size = view.getUint32(offset);
+        const type = String.fromCharCode(bytes[offset+4],bytes[offset+5],bytes[offset+6],bytes[offset+7]);
+        let header = 8;
+        if (size === 1) {
+          if (offset + 16 > end) break;
+          const high = view.getUint32(offset+8), low = view.getUint32(offset+12);
+          size = high * 4294967296 + low; header = 16;
+        } else if (size === 0) size = end - offset;
+        if (!Number.isSafeInteger(size) || size < header || offset + size > end) break;
+        if (type === wanted) return { start: offset, end: offset + size, data: offset + header };
+        if (type === "moov" || type === "trak" || type === "mdia") {
+          const nested = readBox(offset + header, offset + size, wanted);
+          if (nested) return nested;
+        }
+        offset += size;
+      }
+      return null;
+    };
+    const mvhd = readBox(0, bytes.length, "mvhd");
+    if (!mvhd || mvhd.data + 20 > mvhd.end) return null;
+    const version = bytes[mvhd.data];
+    const timescaleOffset = mvhd.data + (version === 1 ? 20 : 12);
+    const durationOffset = timescaleOffset + 4;
+    if (durationOffset + (version === 1 ? 8 : 4) > mvhd.end) return null;
+    const timescale = view.getUint32(timescaleOffset);
+    const ticks = version === 1
+      ? view.getBigUint64(durationOffset)
+      : BigInt(view.getUint32(durationOffset));
+    if (!timescale || ticks <= 0n) return null;
+    const seconds = Number(ticks) / timescale;
+    return Number.isFinite(seconds) && seconds > 0 ? seconds : null;
+  }
+
   function readVideoDuration(file) {
     return new Promise((resolve, reject) => {
       const video = document.createElement("video");
       const objectUrl = URL.createObjectURL(file);
       let finished = false;
-      const timeout = window.setTimeout(() => finish(new Error("We couldn't read this video's length. Please try an MP4, MOV or WebM video.")), 15000);
-      function finish(error, duration) {
+      const timeout = window.setTimeout(() => finish(new Error("metadata")), 12000);
+      async function finish(error, duration) {
         if (finished) return;
         finished = true;
         window.clearTimeout(timeout);
         video.removeAttribute("src");
         URL.revokeObjectURL(objectUrl);
-        error ? reject(error) : resolve(duration);
+        if (!error) {
+          resolve(duration);
+          return;
+        }
+        try {
+          const fallback = await readMp4ContainerDuration(file);
+          if (fallback && fallback <= 600) resolve(fallback);
+          else reject(new Error("We couldn't read this video's length. Please choose a standard MP4 or MOV video."));
+        } catch (_) {
+          reject(new Error("We couldn't read this video's length. Please choose a standard MP4 or MOV video."));
+        }
       }
       video.preload = "metadata";
       video.muted = true;
       video.playsInline = true;
       video.onloadedmetadata = () => {
         const duration = Number(video.duration);
-        if (!Number.isFinite(duration) || duration <= 0) {
-          finish(new Error("We couldn't read this video's length. Please try a supported video file."));
-        } else if (duration > 600) {
-          finish(new Error("This video is longer than 10 minutes. Please choose a shorter recording."));
-        } else {
-          finish(null, duration);
-        }
+        if (!Number.isFinite(duration) || duration <= 0) finish(new Error("metadata"));
+        else if (duration > 600) finish(new Error("long"));
+        else finish(null, duration);
       };
-      video.onerror = () => finish(new Error("We couldn't read this video's length. Please choose a supported video file."));
+      video.onerror = () => finish(new Error("decode"));
       video.src = objectUrl;
     });
   }
