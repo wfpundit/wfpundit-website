@@ -229,6 +229,25 @@ body.light-mode .storage-card{box-shadow:0 9px 24px rgba(35,58,82,.07),inset 0 1
 body.light-mode .publish-workflow{background:linear-gradient(135deg,#fff8e9,#f5f8fc);border-color:#e2cda5;box-shadow:0 8px 20px rgba(35,58,82,.07)}
 body.light-mode .publish-workflow-copy strong{color:#20364d}
 body.light-mode .publish-workflow-copy span{color:#667d94}
+.permission-editor{display:grid;gap:11px;margin:17px 0;padding:16px;border:1px solid rgba(126,169,214,.32);border-radius:13px;background:linear-gradient(145deg,rgba(28,55,82,.56),rgba(8,21,35,.8))}
+.permission-editor-head{display:grid;gap:4px}.permission-editor-head strong{color:#f4f7fb;font-size:14px}.permission-editor-head p{margin:0;color:#aebdd0;font-size:11px;line-height:1.6}
+.permission-editor-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.permission-editor label{display:flex;align-items:flex-start;gap:9px;padding:10px;border:1px solid #3b526d;border-radius:9px;background:rgba(2,12,23,.3);color:#dbe6f2;font-size:11px;line-height:1.5}
+.permission-editor input[type=checkbox]{flex:none;width:17px;height:17px;margin:1px 0 0;accent-color:#d9b879}
+.permission-editor .permission-field{display:grid;gap:5px;padding:0;border:0;background:transparent;color:#e0c99f;font-size:9px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+.permission-editor input[type=text],.permission-editor textarea{width:100%;min-width:0;border:1px solid #405875;border-radius:9px;background:#091725;color:#f4f7fb;padding:10px;font:inherit;font-size:12px;letter-spacing:normal;text-transform:none}
+.permission-editor textarea{min-height:80px;resize:vertical}
+.permission-editor-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.permission-editor-actions button{border:1px solid #dfbd7a;border-radius:9px;background:linear-gradient(135deg,#e5c58b,#c7994e);color:#16263a;padding:11px 15px;font-size:11px;font-weight:900;cursor:pointer}
+.permission-editor-actions button:disabled{opacity:.5}.permission-editor-status{color:#c5d7e9;font-size:11px;line-height:1.55}.permission-editor-note{color:#e6d1a7;font-size:10px;line-height:1.6}
+.publish-workflow .actions [data-action=published]{min-width:190px}
+@media(max-width:620px){.permission-editor{padding:13px}.permission-editor-grid{grid-template-columns:1fr}.permission-editor-actions button{width:100%}.publish-workflow .actions [data-action=published]{width:100%}}
+body.light-mode .permission-editor{background:linear-gradient(145deg,#f1f6fb,#fff9eb);border-color:#d4dfeb}
+body.light-mode .permission-editor-head strong{color:#20364d}body.light-mode .permission-editor-head p{color:#62778e}
+body.light-mode .permission-editor label{background:#fff;border-color:#dce5ee;color:#40566f}
+body.light-mode .permission-editor .permission-field{color:#725b36}
+body.light-mode .permission-editor input[type=text],body.light-mode .permission-editor textarea{background:#fff;color:#20364d;border-color:#d2dce7}
+body.light-mode .permission-editor-status{color:#526a82}
 </style>
 </head>
 <body>
@@ -338,7 +357,8 @@ body.light-mode .publish-workflow-copy span{color:#667d94}
       [Number(s.permission_confirmed)===1,"Permission from everyone identifiable"],
       [Number(s.adult_submitter_confirmed)===1,"Adult / parent or guardian confirmation"],
       [!!s.publication_consent_at,"Recorded consent date"],
-      [!!String(s.publication_consent_text||"").trim(),"Stored consent wording"]
+      [!!String(s.publication_consent_text||"").trim(),"Stored consent wording"],
+      [!["WhatsApp","Gmail"].includes(String(s.source_channel||""))||!!String(s.permission_verified_by||"").trim(),"Adult editor permission verification"]
     ];
     const publishReady=publishChecks.every(([ok])=>ok);
     const publishMissing=publishChecks.filter(([ok])=>!ok).map(([,label])=>label);
@@ -364,27 +384,61 @@ body.light-mode .publish-workflow-copy span{color:#667d94}
       '<div class="question">'+esc(s.question||"No question supplied")+'</div>'+
       '<div class="question" style="margin-top:12px">'+esc(s.publication_consent_text||"No publication-consent wording was stored for this submission.")+'</div>'+
       (s.edited_object_key?'<div class="edited-flag">Branded edited copy saved · '+esc(size(s.edited_file_size))+'</div>':'')+
-      '<section class="publish-workflow" aria-label="Publication controls"><div class="publish-workflow-copy"><div class="eyebrow">PUBLISHING DESK</div><strong>Publish this fan voice on the WF Pundit homepage</strong><span>The publishing controls are here above the editor. Save the branded copy and complete the permission checks to unlock publishing.</span></div>'+
+      (s.status==="published"?'':'<section class="permission-editor" aria-label="Record verified publication permissions"><div class="permission-editor-head"><div class="eyebrow">PERMISSION RECORD</div><strong>Complete the permission record</strong><p>Only complete this after the evidence has actually been received and checked. An adult editor must verify the age/guardian step. For anyone under 18, explicit parent or legal guardian permission is required before publication.</p></div>'+
+      '<div class="permission-editor-grid">'+
+        '<label><input id="permissionPublication" type="checkbox" '+(Number(s.publication_consent_confirmed)===1?'checked':'')+'> Written permission to publish this video has been received.</label>'+
+        '<label><input id="permissionEveryone" type="checkbox" '+(Number(s.permission_confirmed)===1?'checked':'')+'> Everyone identifiable has agreed, or no other person is identifiable.</label>'+
+        '<label><input id="permissionAdultGuardian" type="checkbox" '+(Number(s.adult_submitter_confirmed)===1?'checked':'')+'> An adult editor has verified the contributor is 18+, or checked parent/legal guardian permission for a contributor under 18.</label>'+
+        '<label class="permission-field">ADULT EDITOR WHO VERIFIED THE EVIDENCE<input id="permissionVerifiedBy" type="text" maxlength="100" value="'+esc(s.permission_verified_by||"")+'" placeholder="Adult editor’s name"></label>'+
+      '</div>'+
+      '<label class="permission-field">WRITTEN PERMISSION / EVIDENCE<textarea id="permissionEvidence" maxlength="1000" rows="3" placeholder="Paste the written permission, or record where the original message/email is securely held."'+'>'+esc(s.publication_consent_text||"")+'</textarea></label>'+
+      '<div class="permission-editor-note">Do not tick a box based on assumption. Keep the original WhatsApp message or email as evidence. This record does not contact the contributor or create consent on their behalf.</div>'+
+      '<div class="permission-editor-actions"><button type="button" id="savePermissionRecord">Save verified permission record</button><span id="permissionRecordStatus" class="permission-editor-status" role="status" aria-live="polite"></span></div></section>')+
+      '<section class="publish-workflow" aria-label="Publication controls"><div class="publish-workflow-copy"><div class="eyebrow">PUBLISHING DESK</div><strong>Publish this fan voice on the WF Pundit homepage</strong><span>The button is active. Tapping it checks the saved edit and permission record, then tells you exactly what is still missing.</span></div>'+
       '<div class="actions">'+
         '<button class="btn" data-action="reviewed">Mark reviewed</button>'+
         '<button class="btn primary" data-action="approved">Approve for follow-up</button>'+
-        (s.status==="published"?'<button class="btn" data-action="unpublish">Remove from homepage</button>':'<button class="btn primary" data-action="published" '+(publishReady?'':'disabled title="Complete the requirements listed below before publishing."')+'>Publish on homepage</button>')+
+        (s.status==="published"?'<button class="btn" data-action="unpublish">Remove from homepage</button>':'<button class="btn primary" data-action="published">Publish on homepage</button>')+
         '<button class="btn danger" data-action="declined">Decline</button>'+
         '<button class="btn danger" data-action="delete">Delete permanently</button>'+
       '</div>'+
-      (s.status!=="published"&&!publishReady?'<div class="publish-gate"><strong>Publishing is locked until these checks are complete:</strong><ul>'+publishMissing.map(item=>'<li>'+esc(item)+'</li>').join('')+'</ul></div>':'')+
+      (s.status!=="published"&&!publishReady?'<div class="publish-gate"><strong>Publishing requirements still outstanding:</strong><ul>'+publishMissing.map(item=>'<li>'+esc(item)+'</li>').join('')+'</ul></div>':'')+
       '<div class="status" id="actionStatus"></div></section>'+
       '<div class="muted" style="margin-top:13px">Before public use, independently verify publication permission and agreement from everyone identifiable. For contributors under 18, an adult editor must verify permission from their parent or legal guardian. Only videos marked Published appear on the homepage.</div>'+
       '<div class="retention-note">Privacy reminder: remove declined or unused videos when they are no longer needed. Contributors can request deletion at support@wfpundit.uk. Use Delete permanently to remove this video and its submission record.</div>'+
       studioMarkup(s);
+    const permissionSaveButton=document.getElementById("savePermissionRecord");
+    if(permissionSaveButton)permissionSaveButton.addEventListener("click",()=>savePermissionRecord(s));
     detail.querySelectorAll("[data-action]").forEach(button=>button.addEventListener("click",()=>update(button.dataset.action)));
     setupStudio(s);
+  }
+  async function savePermissionRecord(s){
+    const button=document.getElementById("savePermissionRecord");
+    const status=document.getElementById("permissionRecordStatus");
+    const publication=document.getElementById("permissionPublication")?.checked===true;
+    const everyone=document.getElementById("permissionEveryone")?.checked===true;
+    const adultGuardian=document.getElementById("permissionAdultGuardian")?.checked===true;
+    const verifiedBy=String(document.getElementById("permissionVerifiedBy")?.value||"").trim();
+    const consentEvidence=String(document.getElementById("permissionEvidence")?.value||"").trim();
+    if(!publication||!everyone||!adultGuardian){status.textContent="Check each item only after it has been independently verified. All three checks are required.";return;}
+    if(verifiedBy.length<2){status.textContent="Enter the name of the adult editor who checked the evidence.";return;}
+    if(consentEvidence.length<12){status.textContent="Add the written permission or a clear note showing where the original written evidence is held.";return;}
+    button.disabled=true;status.textContent="Saving verified permission record…";
+    try{
+      const response=await fetch("/api/admin/fan-voices",{method:"PATCH",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:s.id,status:"record_permissions",publicationConsentConfirmed:publication,permissionConfirmed:everyone,adultGuardianConfirmed:adultGuardian,verifiedBy,consentEvidence})});
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok||!data.success)throw new Error(data.error||"Permission record could not be saved.");
+      s.publication_consent_confirmed=1;s.permission_confirmed=1;s.adult_submitter_confirmed=1;
+      s.publication_consent_text=consentEvidence;s.publication_consent_at=data.verifiedAt||new Date().toISOString();
+      s.permission_verified_by=verifiedBy;s.permission_verified_at=data.verifiedAt||new Date().toISOString();
+      await load(s.id);
+    }catch(error){status.textContent=error.message;button.disabled=false;}
   }
   async function update(action){
     const s=submissions.find(item=>item.id===selectedId);if(!s)return;
     const status=document.getElementById("actionStatus");
     if(action==="delete"&&!confirm("Permanently delete this submission and its stored video? This cannot be undone."))return;
-    if(action==="published"&&!confirm("Publish this video on the public WF Pundit homepage? Confirm you have independently checked publication permission and permission from everyone identifiable. It will be publicly viewable."))return;
+    if(action==="published"&&!confirm("Publish this video publicly on the WF Pundit homepage? Confirm the saved edit is accurate and publication, identifiable-person and age/guardian permissions have all been checked. This will make the video viewable by the public."))return;
     const buttons=detail.querySelectorAll("button[data-action]");buttons.forEach(b=>b.disabled=true);
     try{
       const method=action==="delete"?"DELETE":"PATCH";
@@ -393,7 +447,7 @@ body.light-mode .publish-workflow-copy span{color:#667d94}
       if(!response.ok||!data.success)throw new Error(data.error||"The action could not be completed.");
       if(action==="delete"){selectedId="";detail.innerHTML='<div class="empty">Submission deleted.</div>';await load();}
       else{status.textContent=data.message||"Updated.";await load(s.id);}
-    }catch(error){status.textContent=error.message;buttons.forEach(b=>b.disabled=false);}
+    }catch(error){if(status){status.textContent=error.message;status.classList.add("error");status.scrollIntoView({behavior:"smooth",block:"nearest"});}buttons.forEach(b=>b.disabled=false);}
   }
   document.getElementById("refreshButton").addEventListener("click",()=>load());
   const manualForm=document.getElementById("manualUploadForm");
