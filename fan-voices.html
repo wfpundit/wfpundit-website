@@ -922,7 +922,7 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
         } else if (size === 0) size = end - offset;
         if (!Number.isSafeInteger(size) || size < header || offset + size > end) break;
         if (type === wanted) return { start: offset, end: offset + size, data: offset + header };
-        if (type === "moov" || type === "trak" || type === "mdia") {
+        if (type === "moov" || type === "trak" || type === "mdia" || type === "mvex") {
           const nested = readBox(offset + header, offset + size, wanted);
           if (nested) return nested;
         }
@@ -930,19 +930,27 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
       }
       return null;
     };
-    const mvhd = readBox(0, bytes.length, "mvhd");
-    if (!mvhd || mvhd.data + 20 > mvhd.end) return null;
-    const version = bytes[mvhd.data];
-    const timescaleOffset = mvhd.data + (version === 1 ? 20 : 12);
-    const durationOffset = timescaleOffset + 4;
-    if (durationOffset + (version === 1 ? 8 : 4) > mvhd.end) return null;
-    const timescale = view.getUint32(timescaleOffset);
-    const ticks = version === 1
-      ? view.getBigUint64(durationOffset)
-      : BigInt(view.getUint32(durationOffset));
-    if (!timescale || ticks <= 0n) return null;
-    const seconds = Number(ticks) / timescale;
-    return Number.isFinite(seconds) && seconds > 0 ? seconds : null;
+    // Most MP4 files declare the overall duration in mvhd. Some Android
+    // exports leave that field unset (zero) but retain the media-track duration
+    // in mdhd. Try both headers rather than rejecting an otherwise valid MP4.
+    const readHeaderDuration = box => {
+      if (!box || box.data + 20 > box.end) return null;
+      const version = bytes[box.data];
+      if (version !== 0 && version !== 1) return null;
+      const timescaleOffset = box.data + (version === 1 ? 20 : 12);
+      const durationOffset = timescaleOffset + 4;
+      const durationBytes = version === 1 ? 8 : 4;
+      if (durationOffset + durationBytes > box.end) return null;
+      const timescale = view.getUint32(timescaleOffset);
+      const ticks = version === 1
+        ? view.getBigUint64(durationOffset)
+        : BigInt(view.getUint32(durationOffset));
+      if (!timescale || ticks <= 0n) return null;
+      const seconds = Number(ticks) / timescale;
+      return Number.isFinite(seconds) && seconds > 0 ? seconds : null;
+    };
+    return readHeaderDuration(readBox(0, bytes.length, "mvhd")) ||
+      readHeaderDuration(readBox(0, bytes.length, "mdhd"));
   }
 
   function readVideoDuration(file) {
