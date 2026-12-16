@@ -576,7 +576,7 @@ body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#
       '<div class="studio-field wide"><label for="studioFanText">Editorial caption · optional</label><textarea id="studioFanText" maxlength="180" rows="2" placeholder="Add a short caption only when needed…"></textarea><small>Only text you enter is shown. Leave this blank and the caption section is removed from the design.</small></div>'+
         '<div class="studio-field wide studio-subtitles"><label>SUBTITLES STUDIO</label><div class="studio-subtitle-actions"><button class="btn primary" id="studioTranscribe" type="button">✦ Generate subtitles automatically</button><label class="studio-subtitle-toggle"><input id="studioBurnSubtitles" type="checkbox" checked> Burn subtitles into video</label><label class="studio-subtitle-toggle"><input id="studioAiDisclosure" type="checkbox"> I have confirmed the contributor was informed about AI transcription</label></div><textarea id="studioVtt" class="studio-vtt" rows="7" spellcheck="true" placeholder="Generated timed subtitles will appear here. You can edit the words and timings before rendering."></textarea><small class="studio-subtitle-note">Generate subtitles from the selected clip, correct names and wording, then preview. Subtitles are included in the rendered video when the checkbox is selected. Automatic transcription may make mistakes, so check it before publishing.</small></div>'+'<div class="studio-field"><label>Precise trim values · seconds</label><div class="studio-trim"><input id="studioStart" type="number" min="0" step="0.1" value="0" aria-label="Start time in seconds"><input id="studioEnd" type="number" min="0.1" step="0.1" value="120" aria-label="End time in seconds"></div><small>These values stay synced with the draggable timeline. Final edit: maximum 2 minutes.</small></div>'+
         '<div class="studio-field"><label for="studioFormat">Video framing</label><select id="studioFormat"><option value="landscape">Landscape · 16:9</option><option value="portrait">Portrait · 9:16</option><option value="square">Square · 1:1</option><option value="original">Original aspect ratio</option></select></div>'+
-        '<div class="studio-field"><label>Selected visual treatment</label><div class="studio-style-selected"><strong>WF Pundit Signature · Premium lower-third</strong><small>Contributor name-led, with a refined question panel and only the details supplied for this video.</small></div></div>'+
+        '<div class="studio-field"><label for="studioStyle">Video design</label><select id="studioStyle"><option value="lower">01 · WF Pundit Signature — Premium lower-third</option><option value="cinematic">02 · Cinematic — Title panel</option><option value="minimal">03 · Clean — Editorial</option></select><small>Choose a look and watch the branded preview update. The WF Pundit wordmark and verification mark stay in the same position in every design.</small></div>'+
         '<div class="studio-field"><label for="studioLogo">WF Pundit branding · automatic</label><input id="studioLogo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><small>The WF Pundit wordmark and blue verification mark are applied automatically. Upload a transparent logo only to override the default for this edit.</small></div>'+
         '<div class="studio-field"><label>Audio</label><label class="studio-check"><input id="studioAudio" type="checkbox" checked> Keep the original audio</label><small>Uncheck to create a silent branded video.</small></div>'+
       '</div>'+
@@ -584,7 +584,7 @@ body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#
       '<video id="studioOutput" class="studio-output" controls playsinline hidden></video>'+
       '<a id="studioDownload" class="studio-download" hidden>Download video file instead ↧</a>'+
       '<p class="studio-download-note">On Android, the phone-save button opens the share panel when supported. Choose Photos or a save-to-device option if it appears. Otherwise use Download video file; move it from Downloads into Movies if you want it listed in Gallery.</p>'+
-      '<div id="studioStatus" class="studio-status" role="status" aria-live="polite">Adjust the optional on-screen details, trim points and framing, then preview your signature lower-third.</div>'+
+      '<div id="studioStatus" class="studio-status" role="status" aria-live="polite">Choose one of the three WF Pundit designs, adjust the optional on-screen details, then preview before rendering.</div>'+
       '<div class="studio-permission">Before publishing, confirm the contributor has given permission for the edited presentation and that the edit does not change the meaning of their words. The homepage uses the saved edited copy, not the untouched original.</div>'+
       '</section>';
   }
@@ -593,7 +593,7 @@ body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#
     if(!source||!canvas)return;
     const ctx=canvas.getContext("2d");
     const question=document.getElementById("studioQuestion"), fanText=document.getElementById("studioFanText"), startInput=document.getElementById("studioStart"), endInput=document.getElementById("studioEnd");
-    const format=document.getElementById("studioFormat"), logoInput=document.getElementById("studioLogo");
+    const format=document.getElementById("studioFormat"), style=document.getElementById("studioStyle"), logoInput=document.getElementById("studioLogo");
     const transcribeButton=document.getElementById("studioTranscribe"), vttInput=document.getElementById("studioVtt"), burnSubtitles=document.getElementById("studioBurnSubtitles");
     const aiDisclosure=document.getElementById("studioAiDisclosure");
     const audioToggle=document.getElementById("studioAudio"), playButton=document.getElementById("studioPlay"), renderButton=document.getElementById("studioRender"), saveButton=document.getElementById("studioSave"), phoneSaveButton=document.getElementById("studioSavePhone");
@@ -723,8 +723,8 @@ body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#
       ctx.moveTo(markX-3.5*scale,markY);ctx.lineTo(markX-1*scale,markY+2.5*scale);ctx.lineTo(markX+4*scale,markY-3.5*scale);ctx.stroke();
       ctx.restore();
 
-      // WF Pundit signature lower-third. Optional sections are measured only
-      // when they contain real text, so no blank labels or empty placeholders appear.
+      // Shared content model for all three treatments. Missing optional
+      // values create no label, placeholder, or empty section.
       const questionFs=Math.max(10,13*scale),questionLineH=Math.max(21,30*scale);
       const captionFs=Math.max(14,20*scale),captionLineH=Math.max(18,25*scale);
       const nameFs=Math.max(19,31*scale),nameLineH=Math.max(24,37*scale);
@@ -733,11 +733,113 @@ body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#
       const captionLines=caption?wrap(caption,width*.78,"700 "+captionFs+"px Arial"):[];
       const nameLines=fanName?wrap(fanName,width*.76,"900 "+nameFs+"px Arial"):[];
       const countryLines=fanCountry?wrap(fanCountry.toUpperCase(),width*.76,"800 "+countryFs+"px Arial"):[];
-      const questionHeight=questionLines.length?questionFs*1.35+7*scale+questionLines.length*questionLineH:0;
-      const captionHeight=captionLines.length?captionLines.length*captionLineH:0;
-      const identityHeight=(nameLines.length?nameLines.length*nameLineH:0)+(countryLines.length?countryLines.length*countryLineH+(nameLines.length?4*scale:0):0);
-      const sections=[questionHeight,captionHeight,identityHeight].filter(value=>value>0);
-      if(sections.length){
+      const hasQuestion=questionLines.length>0,hasCaption=captionLines.length>0;
+      const hasIdentity=nameLines.length>0||countryLines.length>0;
+      const hasOverlay=hasQuestion||hasCaption||hasIdentity;
+
+      if(hasOverlay&&style.value==="cinematic"){
+        // Cinematic title panel: expansive glass-dark title plate, fine gold
+        // rule and generous type. Same logo/header anchor as the other styles.
+        const panelX=pad*.38,panelW=width-pad*.76,padX=Math.max(19,34*scale),padY=Math.max(16,27*scale);
+        const qFs=Math.max(18,29*scale),qLine=Math.max(25,38*scale);
+        const cFs=Math.max(14,20*scale),cLine=Math.max(19,27*scale);
+        const nFs=Math.max(21,36*scale),nLine=Math.max(27,43*scale);
+        const coFs=Math.max(11,15*scale),coLine=Math.max(15,20*scale);
+        const qH=hasQuestion?qFs*1.25+10*scale+questionLines.length*qLine:0;
+        const cH=hasCaption?captionLines.length*cLine:0;
+        const idH=(nameLines.length?nameLines.length*nLine:0)+(countryLines.length?countryLines.length*coLine+(nameLines.length?4*scale:0):0);
+        const gap=Math.max(10,17*scale),sectionCount=[qH,cH,idH].filter(v=>v>0).length;
+        const panelH=padY*2+qH+cH+idH+Math.max(0,sectionCount-1)*gap;
+        const panelY=height-panelH-pad*.28;
+        ctx.save();ctx.globalAlpha=fade;
+        ctx.shadowColor="rgba(0,0,0,.42)";ctx.shadowBlur=28*scale;ctx.shadowOffsetY=8*scale;
+        const bg=ctx.createLinearGradient(panelX,panelY,panelX+panelW,panelY+panelH);
+        bg.addColorStop(0,"rgba(4,14,27,.97)");bg.addColorStop(.52,"rgba(7,20,35,.94)");bg.addColorStop(1,"rgba(13,30,48,.96)");
+        ctx.fillStyle=bg;roundRect(panelX,panelY,panelW,panelH,17*scale);ctx.fill();
+        ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+        ctx.strokeStyle="rgba(229,202,155,.32)";ctx.lineWidth=Math.max(1,scale);roundRect(panelX,panelY,panelW,panelH,17*scale);ctx.stroke();
+        const gold=ctx.createLinearGradient(panelX,panelY,panelX+panelW,panelY);
+        gold.addColorStop(0,"#e5c58d");gold.addColorStop(.55,"#a87e45");gold.addColorStop(1,"rgba(229,197,141,.18)");
+        ctx.fillStyle=gold;roundRect(panelX+padX,panelY+padY*.45,Math.min(panelW*.34,190*scale),3*scale,2*scale);ctx.fill();
+        const tx=panelX+padX, maxText=panelW-padX*2;let y=panelY+padY;
+        if(hasQuestion){
+          y+=qFs;
+          ctx.textAlign="left";ctx.fillStyle="#e6c78f";ctx.font="900 "+Math.max(10,12*scale)+"px Arial";
+          ctx.fillText("THE QUESTION",tx,y);
+          y+=10*scale;
+          ctx.fillStyle="#fff";ctx.font="850 "+qFs+"px Arial";
+          questionLines.forEach(line=>{y+=qLine;ctx.fillText(line,tx,y);});
+        }
+        if(hasCaption){
+          if(hasQuestion)y+=gap;
+          ctx.textAlign="left";ctx.fillStyle="rgba(232,240,248,.88)";ctx.font="650 "+cFs+"px Arial";
+          captionLines.forEach(line=>{y+=cLine;ctx.fillText(line,tx,y);});
+        }
+        if(hasIdentity){
+          if(hasQuestion||hasCaption)y+=gap;
+          if(nameLines.length){
+            ctx.textAlign="left";ctx.fillStyle="#fff";ctx.font="900 "+nFs+"px Arial";
+            nameLines.forEach(line=>{y+=nLine;ctx.fillText(line,tx,y);});
+          }
+          if(countryLines.length){
+            if(nameLines.length)y+=4*scale;
+            ctx.textAlign="left";ctx.fillStyle="#e2c28a";ctx.font="800 "+coFs+"px Arial";
+            countryLines.forEach(line=>{y+=coLine;ctx.fillText(line,tx,y);});
+          }
+        }
+        ctx.restore();
+      } else if(hasOverlay&&style.value==="minimal"){
+        // Clean editorial: no enclosing card, just a soft full-width fade,
+        // hairline divider and restrained typographic hierarchy.
+        const padX=pad*1.18,topPad=Math.max(14,21*scale);
+        const qFs=Math.max(17,27*scale),qLine=Math.max(23,35*scale);
+        const cFs=Math.max(13,18*scale),cLine=Math.max(18,24*scale);
+        const nFs=Math.max(16,24*scale),nLine=Math.max(21,29*scale);
+        const coFs=Math.max(10,13*scale),coLine=Math.max(14,18*scale);
+        const qH=hasQuestion?Math.max(12,12*scale)+8*scale+questionLines.length*qLine:0;
+        const cH=hasCaption?captionLines.length*cLine:0;
+        const idH=(nameLines.length?nameLines.length*nLine:0)+(countryLines.length?countryLines.length*coLine+(nameLines.length?3*scale:0):0);
+        const gap=Math.max(7,11*scale),sections=[qH,cH,idH].filter(v=>v>0);
+        const contentH=topPad*2+sections.reduce((a,b)=>a+b,0)+Math.max(0,sections.length-1)*gap;
+        const top=height-contentH-pad*.22;
+        ctx.save();ctx.globalAlpha=fade;
+        const fadeBg=ctx.createLinearGradient(0,top-pad*.7,0,height);
+        fadeBg.addColorStop(0,"rgba(3,10,18,0)");fadeBg.addColorStop(.24,"rgba(3,10,18,.64)");fadeBg.addColorStop(1,"rgba(3,10,18,.94)");
+        ctx.fillStyle=fadeBg;ctx.fillRect(0,top-pad*.7,width,height-top+pad*.7);
+        ctx.fillStyle="#d9b879";ctx.fillRect(padX,top,Math.min(width*.16,105*scale),2*scale);
+        let y=top+topPad;
+        if(hasQuestion){
+          y+=Math.max(12,12*scale);
+          ctx.textAlign="left";ctx.fillStyle="#e5c58a";ctx.font="900 "+Math.max(10,11*scale)+"px Arial";
+          ctx.fillText("THE QUESTION",padX,y);
+          y+=8*scale;
+          ctx.fillStyle="#fff";ctx.font="850 "+qFs+"px Arial";
+          questionLines.forEach(line=>{y+=qLine;ctx.fillText(line,padX,y);});
+        }
+        if(hasCaption){
+          if(hasQuestion)y+=gap;
+          ctx.textAlign="left";ctx.fillStyle="rgba(239,245,252,.88)";ctx.font="650 "+cFs+"px Arial";
+          captionLines.forEach(line=>{y+=cLine;ctx.fillText(line,padX,y);});
+        }
+        if(hasIdentity){
+          if(hasQuestion||hasCaption)y+=gap;
+          if(nameLines.length){
+            ctx.textAlign="left";ctx.fillStyle="#fff";ctx.font="850 "+nFs+"px Arial";
+            nameLines.forEach(line=>{y+=nLine;ctx.fillText(line,padX,y);});
+          }
+          if(countryLines.length){
+            if(nameLines.length)y+=3*scale;
+            ctx.textAlign="left";ctx.fillStyle="#d9b879";ctx.font="800 "+coFs+"px Arial";
+            countryLines.forEach(line=>{y+=coLine;ctx.fillText(line,padX,y);});
+          }
+        }
+        ctx.restore();
+      } else if(hasOverlay){
+        // Signature lower-third (the original chosen treatment).
+        const questionHeight=questionLines.length?questionFs*1.35+7*scale+questionLines.length*questionLineH:0;
+        const captionHeight=captionLines.length?captionLines.length*captionLineH:0;
+        const identityHeight=(nameLines.length?nameLines.length*nameLineH:0)+(countryLines.length?countryLines.length*countryLineH+(nameLines.length?4*scale:0):0);
+        const sections=[questionHeight,captionHeight,identityHeight].filter(value=>value>0);
         const panelX=pad*.55,panelW=width-pad*1.1,padX=Math.max(16,25*scale),padY=Math.max(13,20*scale);
         const sectionGap=Math.max(8,13*scale);
         const panelH=padY*2+sections.reduce((total,value)=>total+value,0)+Math.max(0,sections.length-1)*sectionGap;
@@ -752,23 +854,21 @@ body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#
         const accent=ctx.createLinearGradient(panelX,panelY,panelX,panelY+panelH);
         accent.addColorStop(0,"#5ab5ff");accent.addColorStop(.5,"#d9b879");accent.addColorStop(1,"#5ab5ff");
         ctx.fillStyle=accent;roundRect(panelX,panelY,4*scale,panelH,2*scale);ctx.fill();
-        ctx.fillStyle="rgba(255,255,255,.07)";ctx.fillRect(panelX+padX,panelY+padY*.58,Math.min(panelW*.22,74*scale),1*scale);
-        const textX=panelX+padX+5*scale;
-        let y=panelY+padY;
-        if(questionLines.length){
+        const textX=panelX+padX+5*scale;let y=panelY+padY;
+        if(hasQuestion){
           ctx.textAlign="left";ctx.fillStyle="#e5c58a";ctx.font="900 "+questionFs+"px Arial";
           ctx.fillText("THE QUESTION",textX,y+questionFs);
           y+=questionFs*1.35+7*scale;
-          ctx.fillStyle="#fff";ctx.font="800 "+(Math.max(17,25*scale))+"px Arial";
+          ctx.fillStyle="#fff";ctx.font="800 "+Math.max(17,25*scale)+"px Arial";
           questionLines.forEach(line=>{ctx.fillText(line,textX,y+questionLineH*.78);y+=questionLineH;});
         }
-        if(captionLines.length){
-          if(questionLines.length)y+=sectionGap;
+        if(hasCaption){
+          if(hasQuestion)y+=sectionGap;
           ctx.fillStyle="rgba(239,245,252,.92)";ctx.font="700 "+captionFs+"px Arial";
           captionLines.forEach(line=>{ctx.fillText(line,textX,y+captionLineH*.78);y+=captionLineH;});
         }
-        if(nameLines.length||countryLines.length){
-          if(questionLines.length||captionLines.length)y+=sectionGap;
+        if(hasIdentity){
+          if(hasQuestion||hasCaption)y+=sectionGap;
           if(nameLines.length){
             ctx.fillStyle="#fff";ctx.font="900 "+nameFs+"px Arial";
             nameLines.forEach(line=>{ctx.fillText(line,textX,y+nameLineH*.78);y+=nameLineH;});
