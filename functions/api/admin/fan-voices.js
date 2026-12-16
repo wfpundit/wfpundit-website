@@ -269,7 +269,12 @@ export async function onRequestPatch({ request, env }) {
       if (!result.meta?.changes) return json({ success: false, error: "Submission not found." }, 404);
       return json({ success: true, message: "Permission record saved. The publishing checks have been refreshed.", verifiedBy: verifier, verifiedAt: now });
     }
-    if (!["reviewed", "approved", "declined", "published"].includes(status)) return json({ success: false, error: "Choose a valid submission action." }, 400);
+    if (!["reviewed", "approved", "declined", "published", "hidden"].includes(status)) return json({ success: false, error: "Choose a valid submission action." }, 400);
+    if (status === "hidden") {
+      const candidate = await loadSubmission(env, id);
+      if (!candidate) return json({ success: false, error: "Submission not found." }, 404);
+      if (candidate.status !== "published") return json({ success: false, error: "Only a published Fan Voice can be hidden from the homepage." }, 409);
+    }
     if (status === "published") {
       if (data.confirmPublicationPermission !== true) return json({ success: false, error: "Confirm that publication permission has been independently checked before publishing." }, 400);
       const candidate = await loadSubmission(env, id);
@@ -287,7 +292,7 @@ export async function onRequestPatch({ request, env }) {
     const now = new Date().toISOString();
     const result = await env.DB.prepare("UPDATE fan_voice_submissions SET status = ?, updated_at = ?, reviewed_at = ? WHERE id = ?").bind(status, now, now, id).run();
     if (!result.meta?.changes) return json({ success: false, error: "Submission not found." }, 404);
-    const message = status === "published" ? "Published successfully. This Fan Voice is now available in the public Fan Voices collection and homepage feature." : status === "approved" ? "Submission approved for follow-up." : status === "reviewed" ? "Submission marked as reviewed." : "Submission declined.";
+    const message = status === "published" ? "Published successfully. This Fan Voice is now available in the public Fan Voices collection and homepage feature." : status === "hidden" ? "Hidden from the public website. The original and edited video remain safely stored in your private inbox; you can restore it later." : status === "approved" ? "Submission approved for follow-up." : status === "reviewed" ? "Submission marked as reviewed." : "Submission declined.";
     return json({ success: true, message, status });
   } catch (error) {
     console.error("WF Pundit Fan Voices status update failed:", error);
