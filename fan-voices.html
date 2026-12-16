@@ -100,6 +100,11 @@ footer{border-top:1px solid #263b54;padding:23px 0 30px;color:#8fa0b5;font-size:
 @media(max-width:600px){.upload-box{min-height:205px;padding:24px 14px}.contact-preview{grid-template-columns:1fr}.contact-preview-title,.contact-preview-note{grid-column:auto}}
 
 
+.account-email-options{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.account-email-options[hidden]{display:none}
+.account-email-button{min-height:36px;padding:8px 12px;border:1px solid #55708d;border-radius:8px;background:#142a41;color:#e6eef8;font-size:10px;font-weight:850;cursor:pointer}
+.account-email-button.primary{border-color:#b99a62;background:linear-gradient(110deg,#d8b46e,#f0d9a8);color:#172235}
+.account-email-button:focus-visible{outline:3px solid #dfbd7a66;outline-offset:2px}
 .contact-validation{display:block;min-height:17px;margin:5px 1px 0;font-size:10px;line-height:1.5}
 .contact-validation:empty{display:none}
 .contact-validation.valid{color:#80e2b3}
@@ -782,6 +787,10 @@ body.light-mode .hp{color:inherit}
       <div class="field-wrap">
         <label class="field" for="email">Email address <span class="required-mark" aria-hidden="true">*</span></label>
         <input class="field-control" id="email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="name@example.com" aria-describedby="emailValidation" required>
+        <div class="account-email-options" id="accountEmailOptions" hidden>
+          <button class="account-email-button primary" id="useAccountEmailButton" type="button">Use my account email</button>
+          <button class="account-email-button" id="useDifferentEmailButton" type="button">Use a different email</button>
+        </div>
         <p class="contact-validation neutral" id="emailValidation" aria-live="polite"></p>
       </div>
       <div class="contact-preview" id="contactPreview" aria-live="polite">
@@ -979,6 +988,31 @@ body.light-mode .hp{color:inherit}
     });
 
   const emailInput = document.getElementById("email");
+  const accountEmailOptions = document.getElementById("accountEmailOptions");
+  const useAccountEmailButton = document.getElementById("useAccountEmailButton");
+  const useDifferentEmailButton = document.getElementById("useDifferentEmailButton");
+  let signedInAccountEmail = "";
+  fetch("/api/me", { credentials: "same-origin", cache: "no-store" })
+    .then(response => response.json())
+    .then(data => {
+      const accountEmail = data && data.loggedIn && data.user
+        ? String(data.user.email || "").trim()
+        : "";
+      if (!accountEmail) return;
+      signedInAccountEmail = accountEmail;
+      accountEmailOptions.hidden = false;
+      useAccountEmailButton.addEventListener("click", () => {
+        emailInput.value = signedInAccountEmail;
+        emailInput.dispatchEvent(new Event("input", { bubbles: true }));
+        emailInput.focus();
+      });
+      useDifferentEmailButton.addEventListener("click", () => {
+        emailInput.focus();
+        emailInput.select();
+      });
+    })
+    .catch(error => console.warn("Could not load the signed-in email for Fan Voices:", error));
+
   function setContactValidation(input, messageId, state, text) {
     const node = document.getElementById(messageId);
     node.textContent = text;
