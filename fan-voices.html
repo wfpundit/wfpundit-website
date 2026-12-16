@@ -369,13 +369,41 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
 @media(prefers-reduced-motion:reduce){
   .hero h1.fan-voices-mega-title span{animation:none}
 }
+
+/* Private contributor submission tracker */
+.contributor-tracker{margin-top:22px;padding:22px;border:1px solid #3d5876;border-radius:15px;background:linear-gradient(145deg,#122840,#0c1929);box-shadow:0 14px 34px #0003}
+.tracker-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.tracker-kicker{color:var(--gold2);font-size:9px;font-weight:950;letter-spacing:.16em}
+.tracker-title{margin:5px 0 4px;font-size:clamp(20px,2.7vw,26px);letter-spacing:-.035em}
+.tracker-copy{margin:0;color:#aebdd0;font-size:12px;line-height:1.65}
+.tracker-lock{display:grid;place-items:center;flex:none;width:39px;height:39px;border:1px solid #8e744577;border-radius:12px;background:#dfbd7a12;color:var(--gold2);font-size:18px}
+.tracker-account-note{margin-top:15px;padding:11px 12px;border:1px solid #38516d;border-radius:9px;background:#0b1a2a;color:#b9c9dc;font-size:11px;line-height:1.6}
+.tracker-account-note a{color:var(--gold2);text-decoration:underline;text-underline-offset:3px;font-weight:800}
+.tracker-lookup{display:flex;gap:9px;margin-top:14px}
+.tracker-lookup[hidden]{display:none}
+.tracker-lookup input{flex:1;min-width:0;min-height:45px;padding:10px 12px;border:1px solid #405875;border-radius:8px;background:#091726;color:#fff;outline:none;text-transform:uppercase;font-size:12px}
+.tracker-lookup input:focus{border-color:#82b8ec;box-shadow:0 0 0 3px #3978c82a}
+.tracker-lookup button{flex:none;min-height:45px;padding:0 15px;border:0;border-radius:8px;background:linear-gradient(110deg,#d8b46e,#f0d9a8);color:#172235;font-size:10px;font-weight:950;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.tracker-lookup button:disabled{opacity:.6;cursor:wait}
+.tracker-message{margin-top:12px;color:#aebdd0;font-size:11px;line-height:1.6}
+.tracker-list{display:grid;gap:10px;margin-top:16px}
+.tracker-empty{padding:15px;border:1px dashed #405875;border-radius:10px;color:#aebdd0;font-size:12px;line-height:1.6}
+.tracker-item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:12px;padding:14px;border:1px solid #344e6a;border-radius:10px;background:#0b1a2a}
+.tracker-item h4{margin:0;color:#f4f7fc;font-size:13px;line-height:1.4}
+.tracker-item p{margin:5px 0 0;color:#aebdd0;font-size:11px;line-height:1.6;overflow-wrap:anywhere}
+.tracker-item small{display:block;margin-top:7px;color:#8296ad;font-size:9px}
+.tracker-status{display:inline-flex;align-items:center;justify-content:center;padding:6px 8px;border:1px solid #49647f;border-radius:99px;background:#18304a;color:#dceaf8;font-size:8px;font-weight:950;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap}
+.tracker-status[data-status="approved"],.tracker-status[data-status="published"]{border-color:#267d5a;background:#103427;color:#baf4d7}
+.tracker-status[data-status="declined"]{border-color:#805050;background:#351c24;color:#ffd5d5}
+.tracker-reference{margin-top:9px;color:#d6c08f;font-size:9px;letter-spacing:.05em}
+@media(max-width:520px){.contributor-tracker{padding:17px}.tracker-lookup{flex-direction:column}.tracker-lookup button{width:100%}.tracker-item{grid-template-columns:1fr;gap:8px}.tracker-status{justify-self:start}}
 </style>
 
 </head>
 <body>
 <header><div class="wrap nav">
   <a class="brand" href="/" aria-label="WF Pundit home">WF <span>PUNDIT</span><i class="verified" aria-hidden="true">✓</i></a>
-  <nav class="navlinks" aria-label="Main navigation"><a href="/">Home</a><a href="#published">Watch videos</a><a href="/#latest">Latest news</a><a href="/about">About</a></nav>
+  <nav class="navlinks" aria-label="Main navigation"><a href="/">Home</a><a href="#published">Watch videos</a><a href="/#latest">Latest news</a><a href="/about">About</a><a href="/account.html?returnTo=%2Ffan-voices">Sign in</a></nav>
 </div></header>
 
 <section class="hero"><div class="wrap">
@@ -554,6 +582,27 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
       </div>
       <div class="message" id="formMessage" role="status" aria-live="polite"></div>
     </form>
+
+    <section class="contributor-tracker" id="myFanVoiceSubmissions" aria-labelledby="myFanVoiceSubmissionsTitle">
+      <div class="tracker-top">
+        <div>
+          <div class="tracker-kicker">YOUR PRIVATE SUBMISSION SPACE</div>
+          <h3 class="tracker-title" id="myFanVoiceSubmissionsTitle">Videos You Have Submitted</h3>
+          <p class="tracker-copy">Check the progress of your Fan Voices videos. Only you can access your submission list.</p>
+        </div>
+        <span class="tracker-lock" aria-hidden="true">⌑</span>
+      </div>
+      <div class="tracker-account-note" id="fanVoicesAccountNote">
+        Sign in to your WF Pundit account to see your submissions automatically. Don't have an account? You can still use the private reference from your receipt or email.
+        <a href="/account.html?returnTo=%2Ffan-voices">Sign in / create account</a>
+      </div>
+      <form class="tracker-lookup" id="fanVoicesReferenceForm" autocomplete="off">
+        <input id="fanVoicesReferenceInput" type="text" maxlength="29" spellcheck="false" autocapitalize="characters" placeholder="Enter your private reference code" aria-label="Private Fan Voices reference code">
+        <button type="submit" id="fanVoicesReferenceButton">Find my video</button>
+      </form>
+      <div class="tracker-message" id="fanVoicesTrackerMessage" role="status" aria-live="polite">Checking your account…</div>
+      <div class="tracker-list" id="fanVoicesTrackerList" aria-live="polite"></div>
+    </section>
   </section>
 
   <aside class="side">
@@ -756,11 +805,11 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
     }).format(new Date());
 
     if (result.contributorAcknowledgementSent === true) {
-      receiptEmailStatus.textContent = "A confirmation email has also been sent to the address you provided.";
+      receiptEmailStatus.textContent = "A confirmation email with your private tracking link has been sent to the address you provided.";
     } else if (result.contributorAcknowledgementSent === false) {
-      receiptEmailStatus.textContent = "The email receipt could not be sent. Please keep the submission reference shown above.";
+      receiptEmailStatus.textContent = "The email receipt could not be sent. Please keep the private reference shown above to check your status.";
     } else {
-      receiptEmailStatus.textContent = "No email receipt was requested. Please keep the submission reference shown above.";
+      receiptEmailStatus.textContent = "No email was provided. Keep the private reference shown above to check your status.";
     }
 
     submissionReceipt.hidden = false;
@@ -1184,6 +1233,7 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
       const result = await readJsonResponse(completeResponse);
       uploadSession = null;
       showSubmissionReceipt(result, file);
+      window.dispatchEvent(new CustomEvent("wf:fan-voice-submitted", { detail: { referenceCode: result.referenceCode || "" } }));
       setProgress(100, "Upload complete");
       clearSelectedVideo(false);
       form.reset();
@@ -1217,6 +1267,140 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
 </script>
 <script src="/visitor-analytics.js" defer></script>
 
+
+<script id="fan-voices-contributor-tracker">
+(() => {
+  const accountNote = document.getElementById("fanVoicesAccountNote");
+  const form = document.getElementById("fanVoicesReferenceForm");
+  const input = document.getElementById("fanVoicesReferenceInput");
+  const button = document.getElementById("fanVoicesReferenceButton");
+  const message = document.getElementById("fanVoicesTrackerMessage");
+  const list = document.getElementById("fanVoicesTrackerList");
+  if (!form || !input || !button || !message || !list) return;
+
+  const submissions = new Map();
+  const statusText = item => item.statusLabel || "Received";
+  function setMessage(text, kind) {
+    message.textContent = text;
+    message.dataset.kind = kind || "neutral";
+  }
+  function render() {
+    list.replaceChildren();
+    if (!submissions.size) {
+      const empty = document.createElement("div");
+      empty.className = "tracker-empty";
+      empty.textContent = "No submissions are linked to this view yet. Once you submit a video, it will appear here.";
+      list.append(empty);
+      return;
+    }
+    for (const item of submissions.values()) {
+      const card = document.createElement("article");
+      card.className = "tracker-item";
+      const copy = document.createElement("div");
+      const title = document.createElement("h4");
+      title.textContent = item.fileName || "Fan Voices video";
+      const question = document.createElement("p");
+      question.textContent = item.question || "Your Fan Voices submission";
+      const date = document.createElement("small");
+      date.textContent = item.createdAt ? "Submitted " + new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(item.createdAt)) : "Submission received";
+      copy.append(title, question, date);
+      if (item.referenceCode) {
+        const reference = document.createElement("div");
+        reference.className = "tracker-reference";
+        reference.textContent = "REFERENCE · " + item.referenceCode;
+        copy.append(reference);
+      }
+      const status = document.createElement("span");
+      status.className = "tracker-status";
+      status.dataset.status = item.status || "new";
+      status.textContent = statusText(item);
+      card.append(copy, status);
+      list.append(card);
+    }
+  }
+  function remember(item) {
+    if (!item) return;
+    const key = item.referenceCode || [item.fileName, item.createdAt].join("|");
+    submissions.set(key, item);
+    render();
+  }
+  async function lookup(payload) {
+    button.disabled = true;
+    const previous = button.textContent;
+    button.textContent = "Checking…";
+    try {
+      const response = await fetch("/api/fan-voices-my-submissions", {
+        method: "POST",
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success || !data.submission) throw new Error(data.error || "That submission could not be found.");
+      remember(data.submission);
+      setMessage("Your submission has been found. Its latest editorial status is shown below.", "success");
+      return data.submission;
+    } catch (error) {
+      setMessage(error.message || "We couldn't check that submission. Please try again.", "error");
+      return null;
+    } finally {
+      button.disabled = false;
+      button.textContent = previous;
+    }
+  }
+  async function loadAccountSubmissions() {
+    try {
+      const response = await fetch("/api/fan-voices-my-submissions", {
+        credentials: "same-origin",
+        cache: "no-store"
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) throw new Error(data.error || "Unable to check your account.");
+      if (data.authenticated) {
+        accountNote.textContent = "You're signed in. New Fan Voices submissions made while signed in will appear here automatically.";
+        form.hidden = true;
+        (data.submissions || []).forEach(remember);
+        setMessage(data.submissions?.length ? "Your account-linked submissions are up to date." : "No videos have been submitted from this account yet.", "success");
+      } else {
+        accountNote.innerHTML = 'Sign in to your WF Pundit account to see future submissions automatically. For a video already submitted as a guest, use the private reference from your receipt or the tracking link sent to your email. <a href="/account.html?returnTo=%2Ffan-voices">Sign in / create account</a>';
+        setMessage("Use your private reference code or open the tracking link sent to your email.", "neutral");
+      }
+      render();
+    } catch (error) {
+      accountNote.textContent = "Automatic account tracking is temporarily unavailable. You can still check a submission using its private reference code.";
+      setMessage(error.message || "Account tracking is temporarily unavailable.", "error");
+      render();
+    }
+  }
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const referenceCode = input.value.trim().toUpperCase();
+    if (!referenceCode) {
+      setMessage("Enter the private reference shown on your submission receipt.", "error");
+      return;
+    }
+    await lookup({ referenceCode });
+  });
+  input.addEventListener("input", () => { input.value = input.value.toUpperCase(); });
+  window.addEventListener("wf:fan-voice-submitted", event => {
+    const referenceCode = String(event.detail?.referenceCode || "").trim();
+    if (referenceCode) {
+      input.value = referenceCode;
+      lookup({ referenceCode });
+    }
+  });
+
+  const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+  const trackingToken = hashParams.get("track") || "";
+  if (trackingToken) {
+    history.replaceState(null, "", window.location.pathname + window.location.search);
+    lookup({ trackingToken });
+  }
+  loadAccountSubmissions();
+})();
+</script>
 <script id="fan-voices-public-collection-loader">
 (() => {
   const grid = document.getElementById("wfFanVoicesArchiveGrid");
