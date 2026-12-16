@@ -410,6 +410,7 @@ body.light-mode .permission-editor-status{color:#526a82}
       '</div>'+
       '<div class="question">'+esc(s.question||"No question supplied")+'</div>'+
       '<div class="question" style="margin-top:12px">'+esc(s.publication_consent_text||"No publication-consent wording was stored for this submission.")+'</div>'+
+      studioMarkup(s)+
       (s.edited_object_key?'<div class="edited-flag">Branded edited copy saved · '+esc(size(s.edited_file_size))+'</div>':'')+
       (s.status==="published"||!publishMissing.some(item=>item!=="Save the branded edited copy")?'':'<section class="permission-editor" aria-label="Record verified publication permissions"><div class="permission-editor-head"><div class="eyebrow">PERMISSION RECORD</div><strong>Complete the permission record</strong><p>Only complete this after the evidence has actually been received and checked. An adult editor must verify the age/guardian step. For anyone under 18, explicit parent or legal guardian permission is required before publication.</p></div>'+
       '<div class="permission-editor-grid">'+
@@ -433,7 +434,7 @@ body.light-mode .permission-editor-status{color:#526a82}
       '<div class="status" id="actionStatus"></div></section>'+
       '<div class="muted" style="margin-top:13px">Before public use, independently verify publication permission and agreement from everyone identifiable. For contributors under 18, an adult editor must verify permission from their parent or legal guardian. Only videos marked Published appear on the homepage.</div>'+
       '<div class="retention-note">Privacy reminder: remove declined or unused videos when they are no longer needed. Contributors can request deletion at support@wfpundit.uk. Use Delete permanently to remove this video and its submission record.</div>'+
-      studioMarkup(s);
+      ;
     const permissionSaveButton=document.getElementById("savePermissionRecord");
     if(permissionSaveButton)permissionSaveButton.addEventListener("click",()=>savePermissionRecord(s));
     detail.querySelectorAll("[data-action]").forEach(button=>button.addEventListener("click",()=>update(button.dataset.action)));
