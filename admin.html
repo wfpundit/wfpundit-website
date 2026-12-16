@@ -2224,6 +2224,7 @@ body.light .admin-topbar .admin-theme-icon{
   <a href="#newsletterPanel">✉ <span>Newsletter</span></a>
   <a href="#weeklyRoundupPanel">◷ <span>Weekly Roundup</span></a>
   <a href="#manageArticlesPanel">▣ <span>Manage Articles</span></a>
+  <a href="#manageFanVoicesPanel">▶ <span>Manage Fan Voices</span></a>
   <a href="/fan-voices-review">◉ <span>Fan Voices Studio</span></a>
   <a href="/#latest" target="_blank" rel="noopener noreferrer">↗ <span>Article Page</span></a>
 </nav>
@@ -2245,6 +2246,7 @@ body.light .admin-topbar .admin-theme-icon{
     <a href="#newsletterPanel"><span class="shortcut-icon" aria-hidden="true">✉</span><span class="shortcut-copy"><strong>Newsletter</strong><small>Keep readers informed</small></span></a>
     <a href="#weeklyRoundupPanel"><span class="shortcut-icon" aria-hidden="true">◷</span><span class="shortcut-copy"><strong>Weekly Roundup</strong><small>Review the weekly digest</small></span></a>
     <a href="#manageArticlesPanel"><span class="shortcut-icon" aria-hidden="true">▣</span><span class="shortcut-copy"><strong>Manage Articles</strong><small>Update published stories</small></span></a>
+    <a href="#manageFanVoicesPanel"><span class="shortcut-icon" aria-hidden="true">▶</span><span class="shortcut-copy"><strong>Manage Fan Voices</strong><small>Edit or delete received videos</small></span></a>
     <a class="fan-voices-shortcut" href="/fan-voices-review"><span class="shortcut-icon" aria-hidden="true">▶</span><span class="shortcut-copy"><strong>Fan Voices</strong><small>Review fan videos and edit submissions</small></span></a>
     <a class="article-page-shortcut" href="/#latest" target="_blank" rel="noopener noreferrer" aria-label="Open the latest articles section on WF Pundit"><span class="shortcut-icon" aria-hidden="true">↗</span><span class="shortcut-copy"><strong>Article Page</strong><small>Jump to the latest articles</small></span></a>
   </nav>
@@ -2302,6 +2304,7 @@ body.light .admin-topbar .admin-theme-icon{
   <a href="#newsletterPanel" data-admin-nav="newsletterPanel"><span aria-hidden="true">✉</span> Newsletter</a>
   <a href="#weeklyRoundupPanel" data-admin-nav="weeklyRoundupPanel"><span aria-hidden="true">◷</span> Weekly Roundup</a>
   <a href="#manageArticlesPanel" data-admin-nav="manageArticlesPanel"><span aria-hidden="true">▣</span> Manage Articles</a>
+  <a href="#manageFanVoicesPanel" data-admin-nav="manageFanVoicesPanel"><span aria-hidden="true">▶</span> Manage Fan Voices</a>
   <a href="/#latest" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">↗</span> Article Page</a>
 </nav>
 
@@ -3035,6 +3038,28 @@ Official Club Website — https://example.com"></textarea>
   <h2>Manage Articles</h2>
   <p class="muted">Published articles and drafts will appear here.</p>
   <div id="articleList">Your articles will load automatically when administrator access is verified.</div>
+</section>
+
+<style>
+.fan-voices-admin-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:12px}
+.fan-voices-admin-heading>div{min-width:0}
+.fan-voices-admin-heading p{max-width:760px}
+.fan-voice-admin-card{margin-top:12px;border:1px solid var(--border)}
+.fan-voice-admin-card h3{margin:0 0 7px}
+.fan-voice-admin-flags{margin:9px 0 0;color:var(--muted);font-size:11px;line-height:1.6}
+.fan-voice-admin-card .actions{display:flex;flex-wrap:wrap;margin-top:12px}
+@media(max-width:620px){.fan-voices-admin-heading{flex-direction:column}.fan-voices-admin-heading #refreshFanVoicesButton{width:100%}.fan-voice-admin-card .actions{display:grid;grid-template-columns:1fr 1fr}.fan-voice-admin-card .actions button{width:100%}}
+</style>
+<section class="panel" id="manageFanVoicesPanel" aria-labelledby="manageFanVoicesHeading">
+  <div class="fan-voices-admin-heading">
+    <div>
+      <h2 id="manageFanVoicesHeading">Manage Fan Voices</h2>
+      <p class="muted">All videos received through WhatsApp, Gmail or private manual upload appear here. Open any submission in the Fan Voices Studio to edit it, or delete it and its stored files.</p>
+    </div>
+    <button type="button" class="secondary" id="refreshFanVoicesButton">Refresh inbox</button>
+  </div>
+  <p class="muted" id="fanVoicesAdminStatus" role="status" aria-live="polite">Fan Voices submissions will load when administrator access is verified.</p>
+  <div id="fanVoicesAdminList">Your received videos will appear here.</div>
 </section>
 
 </div>
@@ -4484,6 +4509,7 @@ async function checkAdminSession() {
     // inline-link options prevents Android's native select opening before the
     // first network request has completed.
     loadArticles();
+    loadFanVoices();
     loadPreviousArticleLinkOptions();
   } catch (error) {
     status.textContent = error.message || "Unable to verify administrator access.";
@@ -5473,6 +5499,111 @@ async function deleteArticle(id, title) {
     showMessage(error.message, true);
   }
 }
+
+
+/* FAN VOICES — PRIVATE SUBMISSION MANAGEMENT */
+async function loadFanVoices() {
+  if (!adminSessionReady) return;
+  const list = $("fanVoicesAdminList");
+  const status = $("fanVoicesAdminStatus");
+  if (!list) return;
+  list.textContent = "Loading Fan Voices submissions…";
+  if (status) status.textContent = "Connecting to the private Fan Voices inbox…";
+  try {
+    const response = await fetch("/api/admin/fan-voices", {
+      method: "GET", credentials: "same-origin", cache: "no-store"
+    });
+    const result = await response.json();
+    if (!response.ok || !result.success) throw new Error(result.error || "Unable to load Fan Voices submissions.");
+    displayFanVoices(result.submissions || []);
+    if (status) {
+      const total = (result.submissions || []).length;
+      status.textContent = total + " submission" + (total === 1 ? "" : "s") +
+        " in the private inbox. Videos stay private until approved publication.";
+    }
+  } catch (error) {
+    list.textContent = error.message || "Unable to load Fan Voices submissions.";
+    if (status) status.textContent = "The private Fan Voices inbox could not be loaded.";
+  }
+}
+function displayFanVoices(submissions) {
+  const list = $("fanVoicesAdminList");
+  if (!list) return;
+  const fragment = document.createDocumentFragment();
+  if (!submissions.length) {
+    const empty = document.createElement("p");
+    empty.className = "muted";
+    empty.textContent = "No Fan Voices submissions have been received yet.";
+    fragment.appendChild(empty);
+    list.replaceChildren(fragment);
+    return;
+  }
+  submissions.forEach(submission => {
+    const card = document.createElement("div");
+    card.className = "article fan-voice-admin-card";
+    const title = document.createElement("h3");
+    title.textContent = submission.display_name || "Fan Voice submission";
+    const meta = document.createElement("div");
+    meta.className = "article-meta";
+    const date = submission.created_at ? new Date(submission.created_at) : null;
+    const dateLabel = date && !Number.isNaN(date.getTime())
+      ? date.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/London" }) + " UK time"
+      : "Date unavailable";
+    meta.textContent = [
+      "SOURCE: " + (submission.source_channel || "Website"),
+      "STATUS: " + (submission.status || "new"),
+      dateLabel,
+      submission.file_name || "Video file"
+    ].join(" · ");
+    const flags = document.createElement("p");
+    flags.className = "fan-voice-admin-flags";
+    const checksComplete = Number(submission.publication_consent_confirmed) === 1 &&
+      Number(submission.permission_confirmed) === 1 &&
+      Number(submission.adult_submitter_confirmed) === 1 &&
+      Boolean(submission.publication_consent_at) &&
+      Boolean(String(submission.publication_consent_text || "").trim());
+    flags.textContent = (submission.edited_object_key ? "Edited copy saved" : "Original received — editing required") +
+      (checksComplete ? " · Permission checks recorded" : " · Publication checks still required");
+    const actions = document.createElement("div");
+    actions.className = "actions";
+    const editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.className = "small";
+    editButton.textContent = "Open for edit";
+    editButton.addEventListener("click", () => {
+      window.location.href = "/fan-voices-review?submission=" + encodeURIComponent(submission.id);
+    });
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.className = "small danger";
+    deleteButton.textContent = "Delete";
+    deleteButton.addEventListener("click", () => deleteFanVoice(submission.id, submission.display_name || "this submission"));
+    actions.append(editButton, deleteButton);
+    card.append(title, meta, flags, actions);
+    fragment.appendChild(card);
+  });
+  list.replaceChildren(fragment);
+}
+async function deleteFanVoice(id, displayName) {
+  if (!confirm('Delete the Fan Voice from "' + displayName +
+    '" and permanently remove its original and edited video files? This cannot be undone.')) return;
+  try {
+    const response = await fetch("/api/admin/fan-voices", {
+      method: "DELETE", credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id })
+    });
+    const result = await response.json();
+    if (!response.ok || !result.success) throw new Error(result.error || "Unable to delete this Fan Voice.");
+    const status = $("fanVoicesAdminStatus");
+    if (status) status.textContent = result.message || "Fan Voice submission deleted.";
+    await loadFanVoices();
+  } catch (error) {
+    const status = $("fanVoicesAdminStatus");
+    if (status) status.textContent = error.message || "Unable to delete this Fan Voice.";
+  }
+}
+$("refreshFanVoicesButton")?.addEventListener("click", loadFanVoices);
 
 /* NEWSLETTER COMPOSER */
 
