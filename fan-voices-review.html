@@ -379,6 +379,8 @@ body.light-mode .permission-editor-status{color:#526a82}
         '<div><small>Consent recorded</small><strong>'+esc(s.publication_consent_at?date(s.publication_consent_at):"Not recorded")+'</strong></div>'+
         '<div><small>Other people agreed</small><strong>'+(Number(s.permission_confirmed)===1?'Confirmed':'Not recorded')+'</strong></div>'+
         '<div><small>Adult / guardian confirmation</small><strong>'+(Number(s.adult_submitter_confirmed)===1?'Confirmed':'Not recorded')+'</strong></div>'+
+        '<div><small>Permission verified by adult editor</small><strong>'+esc(s.permission_verified_by||"Not separately recorded")+'</strong></div>'+
+        '<div><small>Permission verification date</small><strong>'+esc(s.permission_verified_at?date(s.permission_verified_at):"Not recorded")+'</strong></div>'+
         '<div><small>Review date</small><strong>'+esc(s.reviewed_at?date(s.reviewed_at):"Not reviewed")+'</strong></div>'+
       '</div>'+
       '<div class="question">'+esc(s.question||"No question supplied")+'</div>'+
@@ -432,6 +434,8 @@ body.light-mode .permission-editor-status{color:#526a82}
       s.publication_consent_text=consentEvidence;s.publication_consent_at=data.verifiedAt||new Date().toISOString();
       s.permission_verified_by=verifiedBy;s.permission_verified_at=data.verifiedAt||new Date().toISOString();
       await load(s.id);
+      const refreshedStatus=document.getElementById("actionStatus");
+      if(refreshedStatus)refreshedStatus.textContent=data.message||"Permission record saved.";
     }catch(error){status.textContent=error.message;button.disabled=false;}
   }
   async function update(action){
@@ -446,8 +450,8 @@ body.light-mode .permission-editor-status{color:#526a82}
       const data=await response.json().catch(()=>({}));
       if(!response.ok||!data.success)throw new Error(data.error||"The action could not be completed.");
       if(action==="delete"){selectedId="";detail.innerHTML='<div class="empty">Submission deleted.</div>';await load();}
-      else{status.textContent=data.message||"Updated.";await load(s.id);}
-    }catch(error){if(status){status.textContent=error.message;status.classList.add("error");status.scrollIntoView({behavior:"smooth",block:"nearest"});}buttons.forEach(b=>b.disabled=false);}
+      else{await load(s.id);const refreshedStatus=document.getElementById("actionStatus");if(refreshedStatus){refreshedStatus.textContent=data.message||"Updated.";refreshedStatus.classList.remove("error");}}
+    }catch(error){const currentStatus=document.getElementById("actionStatus");if(currentStatus){currentStatus.textContent=error.message;currentStatus.classList.add("error");currentStatus.scrollIntoView({behavior:"smooth",block:"nearest"});}else if(errorBox){errorBox.textContent=error.message;errorBox.classList.remove("hidden");}buttons.forEach(b=>b.disabled=false);}
   }
   document.getElementById("refreshButton").addEventListener("click",()=>load());
   const manualForm=document.getElementById("manualUploadForm");
