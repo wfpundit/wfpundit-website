@@ -979,11 +979,41 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
   // Some Android document providers expose a valid MP4/MOV file but the
   // browser cannot decode its metadata. Read the container's movie header as
   // a fallback; this does not alter the video or bypass the two-minute limit.
+  // Android's Google Photos/document-provider picker can expose a Blob whose
+  // arrayBuffer() implementation is unavailable or intermittently rejects.
+  // FileReader is a second browser-native read path for the same selected file.
+  // Cache the result so MP4 and WebM readers do not read a large video twice.
+  const videoBytesCache = new WeakMap();
+  function readVideoFileBytes(file) {
+    if (videoBytesCache.has(file)) return videoBytesCache.get(file);
+    const pending = (async () => {
+      if (typeof file.arrayBuffer === "function") {
+        try {
+          return await file.arrayBuffer();
+        } catch (arrayBufferError) {
+          console.warn("WF Fan Voices: Blob.arrayBuffer() failed; trying FileReader", arrayBufferError);
+        }
+      }
+      if (typeof FileReader !== "function") throw new Error("This browser cannot read the selected video file.");
+      return await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => reader.result instanceof ArrayBuffer
+          ? resolve(reader.result)
+          : reject(new Error("The selected video could not be read as binary data."));
+        reader.onerror = () => reject(reader.error || new Error("The phone could not read this video from its selected location."));
+        reader.onabort = () => reject(new Error("Reading the selected video was cancelled."));
+        reader.readAsArrayBuffer(file);
+      });
+    })();
+    videoBytesCache.set(file, pending);
+    return pending;
+  }
+
   async function readMp4ContainerDuration(file) {
     // Google Photos and Android document providers can return MP4/MOV files
     // whose browser metadata event is unavailable (for example, HEVC exports).
     // Read the container headers directly without decoding the video stream.
-    const bytes = new Uint8Array(await file.arrayBuffer());
+    const bytes = new Uint8Array(await readVideoFileBytes(file));
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 
     const readBox = (start, end, wanted) => {
@@ -1087,7 +1117,7 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
   // Read its Duration and TimecodeScale elements directly when browser metadata
   // decoding is unavailable (for example, on some Android document-provider files).
   async function readWebMContainerDuration(file) {
-    const bytes = new Uint8Array(await file.arrayBuffer());
+    const bytes = new Uint8Array(await readVideoFileBytes(file));
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 
     function findElement(idBytes) {
@@ -1206,7 +1236,7 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
             browserError: error && error.message,
             readerErrors: diagnostic || "No container duration metadata found"
           });
-          reject(new Error("We couldn't read this video's length. The phone or video provider isn't exposing usable duration information. Download the video fully to your device, then select it again."));
+          reject(new Error("We couldn't read this video's length from Google Photos. Make sure the video is fully downloaded to your phone, then choose it again from Gallery or Files. If it still fails, export it as a standard MP4 or MOV and retry."));
         }
       }
 
