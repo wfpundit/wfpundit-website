@@ -248,6 +248,31 @@ body.light-mode .permission-editor label{background:#fff;border-color:#dce5ee;co
 body.light-mode .permission-editor .permission-field{color:#725b36}
 body.light-mode .permission-editor input[type=text],body.light-mode .permission-editor textarea{background:#fff;color:#20364d;border-color:#d2dce7}
 body.light-mode .permission-editor-status{color:#526a82}
+
+/* Fan Voices workspace: keep secondary tools tucked away until needed. */
+.workspace-accordion{margin:0 0 14px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(145deg,#11243a,#0b1725);overflow:hidden}
+.workspace-accordion>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 17px;cursor:pointer;list-style:none;color:var(--text);font-size:12px;font-weight:900}
+.workspace-accordion>summary::-webkit-details-marker{display:none}
+.workspace-accordion>summary:after{content:"+";color:var(--gold);font-size:20px;line-height:1}
+.workspace-accordion[open]>summary:after{content:"−"}
+.workspace-accordion>summary small{margin-left:auto;color:var(--muted);font-size:10px;font-weight:600}
+.workspace-accordion[open]>summary{border-bottom:1px solid var(--line)}
+.workspace-accordion>.weekly-panel,.workspace-accordion>.manual-upload,.workspace-accordion>.storage-grid{margin:0;border:0;border-radius:0;box-shadow:none}
+.workspace-accordion>.storage-grid{padding:12px}
+.workspace-accordion .storage-note{padding:0 8px}
+.studio{margin:18px 0 22px}
+.studio-header{align-items:center}
+.studio-actions{position:sticky;bottom:8px;z-index:3;padding:9px;border:1px solid #405875;border-radius:11px;background:#0b1726ed;backdrop-filter:blur(12px)}
+.studio-actions .btn.primary{border-color:#dfbd7a}
+.publish-workflow{margin-top:18px}
+.publish-workflow .actions{gap:8px}
+.publish-workflow [data-action=hidden]{border-color:#d8b36e;color:#f1d8a7}
+.publish-workflow [data-action=delete]{border-color:#a65f68}
+.detail>video#studioSource{max-height:340px;object-fit:contain}
+.detail .meta{margin:12px 0;gap:8px}
+.detail .meta div{padding:10px}
+.detail .question{font-size:12px}
+@media(max-width:620px){.workspace-accordion>summary{align-items:flex-start;flex-wrap:wrap}.workspace-accordion>summary small{width:100%;margin-left:0}.studio-actions{position:static}.studio-actions .btn{flex:1 1 100%;width:100%}}
 </style>
 </head>
 <body>
@@ -259,11 +284,11 @@ body.light-mode .permission-editor-status{color:#526a82}
 <main class="wrap">
   <section class="workspace-hero" aria-label="Fan Voices editorial workspace"><div class="workspace-hero-copy"><div class="workspace-kicker"><span class="workspace-kicker-dot"></span> EDITORIAL CONTROL ROOM</div><div class="heading"><div><h1>Fan Voices <span>Studio</span></h1><div class="muted">A dedicated space to review fan submissions, shape the weekly conversation and prepare standout videos for publication.</div></div><div class="toolbar"><button id="refreshButton" type="button"><span aria-hidden="true">↻</span> Refresh inbox</button></div></div><div class="workspace-hero-foot"><span>LISTEN TO THE FANS</span><span class="workspace-hero-rule"></span><span>REVIEW · EDIT · PUBLISH</span></div></div><div class="workspace-hero-art" aria-hidden="true"><div class="hero-orbit hero-orbit-one"></div><div class="hero-orbit hero-orbit-two"></div><div class="hero-play-mark">▶</div><div class="hero-art-caption">THE<br>FAN<br>VOICE</div></div></section>
   <div id="errorBox" class="error hidden"></div>
-  <section class="weekly-panel" aria-label="Weekly Fan Voices question editor">
+  <details class="workspace-accordion"><summary><span>Weekly question</span><small>Open settings</small></summary><section class="weekly-panel" aria-label="Weekly Fan Voices question editor">
     <div class="question-intro"><div class="question-mark" aria-hidden="true">“</div><div class="eyebrow">THE FAN VOICES QUESTION</div><h2>Give the conversation a voice.</h2><p>Set the question fans will respond to this week. It will appear on the public submission page, while previous submissions keep the exact prompt they answered.</p></div>
     <div class="weekly-editor question-editor"><label class="question-label" for="weeklyQuestionField">THIS WEEK’S EDITORIAL PROMPT</label><div class="question-input-wrap"><span class="question-input-quote" aria-hidden="true">“</span><textarea id="weeklyQuestionField" maxlength="240" aria-label="Current weekly Fan Voices question" placeholder="What would you like to ask the fans?"></textarea><span class="question-input-count" id="weeklyQuestionCount">0 / 240</span></div><div class="question-editor-bottom"><div class="weekly-actions"><button id="saveWeeklyQuestion" type="button"><span>Publish question</span><span aria-hidden="true">↗</span></button><span class="weekly-status" id="weeklyQuestionStatus" aria-live="polite">Loading current question…</span></div><span class="question-editor-note"><span class="question-live-dot"></span> Appears on the fan submission page</span></div></div>
-  </section>
-  <section class="manual-upload" aria-labelledby="manualUploadTitle">
+  </section></details>
+  <details class="workspace-accordion"><summary><span>Add a video received by WhatsApp or email</span><small>Open settings</small></summary><section class="manual-upload" aria-labelledby="manualUploadTitle">
     <div class="manual-upload-heading"><div><div class="eyebrow">PRIVATE EDITORIAL INTAKE</div><h2 id="manualUploadTitle">Received a video privately?</h2><p>Add videos fans sent through WhatsApp or Gmail. They go straight into the same private review inbox.</p></div><span class="manual-lock">PRIVATE · NOT PUBLISHED</span></div>
     <form id="manualUploadForm" class="manual-upload-form">
       <div class="manual-fields">
@@ -284,10 +309,10 @@ body.light-mode .permission-editor-status{color:#526a82}
       <div class="manual-upload-footer"><p>Only tick permission boxes when you have evidence. Uploading never grants publication permission. Videos remain private until reviewed; existing publication safeguards still apply.</p><button class="manual-upload-button" id="manualUploadButton" type="submit">Add to private inbox <span aria-hidden="true">↗</span></button></div>
       <div id="manualUploadStatus" class="manual-upload-status" role="status" aria-live="polite"></div>
     </form>
-  </section>
-  <section class="storage-grid" aria-label="Fan Voices storage usage"><div class="storage-card"><small>Private storage used</small><strong id="storageUsed">Calculating…</strong></div><div class="storage-card"><small>Videos stored</small><strong id="storageFiles">—</strong></div><div class="storage-note" id="storageNote">Totals include all stored Fan Voices videos. The 100 MB limit applies to each video, not the whole bucket.</div></section>
+  </section></details>
+  <details class="workspace-accordion"><summary><span>Private storage overview</span><small>Open settings</small></summary><section class="storage-grid" aria-label="Fan Voices storage usage"><div class="storage-card"><small>Private storage used</small><strong id="storageUsed">Calculating…</strong></div><div class="storage-card"><small>Videos stored</small><strong id="storageFiles">—</strong></div><div class="storage-note" id="storageNote">Totals include all stored Fan Voices videos. The 100 MB limit applies to each video, not the whole bucket.</div></section></details>
   <div class="layout">
-    <section class="panel"><div class="list-head"><strong>Recent submissions</strong><span class="muted" id="count">—</span></div><div class="list-tools"><input id="searchSubmissions" type="search" placeholder="Search name, email, country or reference" aria-label="Search submissions"><select id="statusFilter" aria-label="Filter submissions by status"><option value="all">All statuses</option><option value="new">New</option><option value="reviewed">Reviewed</option><option value="approved">Approved for follow-up</option><option value="published">Published on homepage</option><option value="declined">Declined</option></select></div><div class="list" id="submissionList"><div class="empty">Loading private submissions…</div></div></section>
+    <section class="panel"><div class="list-head"><strong>Recent submissions</strong><span class="muted" id="count">—</span></div><div class="list-tools"><input id="searchSubmissions" type="search" placeholder="Search name, email, country or reference" aria-label="Search submissions"><select id="statusFilter" aria-label="Filter submissions by status"><option value="all">All statuses</option><option value="new">New</option><option value="reviewed">Reviewed</option><option value="approved">Approved for follow-up</option><option value="published">Published on homepage</option><option value="hidden">Hidden from homepage</option><option value="declined">Declined</option></select></div><div class="list" id="submissionList"><div class="empty">Loading private submissions…</div></div></section>
     <section class="panel"><div class="detail" id="detail"><div class="empty">Choose a submission to review its details and video.</div></div></section>
   </div>
 </main>
@@ -400,7 +425,7 @@ body.light-mode .permission-editor-status{color:#526a82}
       '<div class="actions">'+
         '<button class="btn" data-action="reviewed">Mark reviewed</button>'+
         '<button class="btn primary" data-action="approved">Approve for follow-up</button>'+
-        (s.status==="published"?'<button class="btn" data-action="unpublish">Remove from homepage</button>':'<button class="btn primary" data-action="published">Publish on homepage</button>')+
+        (s.status==="published"?'<button class="btn" data-action="hidden">Hide from homepage</button>':s.status==="hidden"?'<button class="btn primary" data-action="published">Restore to homepage</button>':'<button class="btn primary" data-action="published">Publish on homepage</button>')+
         '<button class="btn danger" data-action="declined">Decline</button>'+
         '<button class="btn danger" data-action="delete">Delete permanently</button>'+
       '</div>'+
@@ -443,10 +468,11 @@ body.light-mode .permission-editor-status{color:#526a82}
     const status=document.getElementById("actionStatus");
     if(action==="delete"&&!confirm("Permanently delete this submission and its stored video? This cannot be undone."))return;
     if(action==="published"&&!confirm("Publish this video publicly on the WF Pundit homepage? Confirm the saved edit is accurate and publication, identifiable-person and age/guardian permissions have all been checked. This will make the video viewable by the public."))return;
+    if(action==="hidden"&&!confirm("Hide this video from the public website? It will remain in your private inbox and can be restored later."))return;
     const buttons=detail.querySelectorAll("button[data-action]");buttons.forEach(b=>b.disabled=true);
     try{
       const method=action==="delete"?"DELETE":"PATCH";
-      const response=await fetch("/api/admin/fan-voices",{method,credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(action==="delete"?{id:s.id}:{id:s.id,status:action==="unpublish"?"approved":action,confirmPublicationPermission:action==="published"})});
+      const response=await fetch("/api/admin/fan-voices",{method,credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(action==="delete"?{id:s.id}:{id:s.id,status:action,confirmPublicationPermission:action==="published"})});
       const data=await response.json().catch(()=>({}));
       if(!response.ok||!data.success)throw new Error(data.error||"The action could not be completed.");
       if(action==="delete"){selectedId="";detail.innerHTML='<div class="empty">Submission deleted.</div>';await load();}
