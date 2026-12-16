@@ -542,6 +542,20 @@ body.light-mode footer{border-color:#dce3ec;color:#66758a}
 body.light-mode footer a{color:#245d9d}
 body.light-mode .fv-auth-greeting{color:#17283d}
 
+/* Make the signed-in account pill readable in light mode */
+body.light-mode .fv-auth-stack{overflow:visible}
+body.light-mode .fv-signed-in{
+  color:#125c40;
+  background:#e2f4e9;
+  border:1px solid #168457;
+  font-size:9px;
+  font-weight:950;
+  letter-spacing:.045em;
+  box-shadow:0 1px 3px #123d2b18;
+}
+body.light-mode .fv-signed-in span{background:#168457;color:#fff}
+body.light-mode .fv-auth-greeting{color:#17283d;font-weight:850}
+
 /* Light-mode contrast completion: published collection, tracker, receipts and helper UI */
 body.light-mode .hero h1.fan-voices-mega-title span{color:#20344b}
 body.light-mode .hero h1.fan-voices-mega-title .fan-voices-line--gold{color:#805b20;text-shadow:none}
