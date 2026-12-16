@@ -430,7 +430,8 @@ body.light-mode .storage-card{box-shadow:0 9px 24px rgba(35,58,82,.07),inset 0 1
     const ctx=canvas.getContext("2d");
     const question=document.getElementById("studioQuestion"), fanText=document.getElementById("studioFanText"), startInput=document.getElementById("studioStart"), endInput=document.getElementById("studioEnd");
     const format=document.getElementById("studioFormat"), style=document.getElementById("studioStyle"), logoInput=document.getElementById("studioLogo");
-    const transcribeButton=document.getElementById("studioTranscribe"), vttInput=document.getElementById("studioVtt"), burnSubtitles=document.getElementById("studioBurnSubtitles");\n    const aiDisclosure=document.getElementById("studioAiDisclosure");
+    const transcribeButton=document.getElementById("studioTranscribe"), vttInput=document.getElementById("studioVtt"), burnSubtitles=document.getElementById("studioBurnSubtitles");
+    const aiDisclosure=document.getElementById("studioAiDisclosure");
     const audioToggle=document.getElementById("studioAudio"), playButton=document.getElementById("studioPlay"), renderButton=document.getElementById("studioRender"), saveButton=document.getElementById("studioSave");
     const output=document.getElementById("studioOutput"), download=document.getElementById("studioDownload"), status=document.getElementById("studioStatus");
     const timeline=document.getElementById("studioTimeline"), track=document.getElementById("studioClipTrack"), selection=document.getElementById("studioClipSelection"), playhead=document.getElementById("studioPlayhead"), startHandle=document.getElementById("studioStartHandle"), endHandle=document.getElementById("studioEndHandle"), trimReadout=document.getElementById("studioTrimReadout"), startReadout=document.getElementById("studioStartReadout"), endReadout=document.getElementById("studioEndReadout");
@@ -573,6 +574,7 @@ body.light-mode .storage-card{box-shadow:0 9px 24px rgba(35,58,82,.07),inset 0 1
           ctx.textAlign="left";ctx.restore();
         }
       }
+    }
     function animate(){drawFrame();if(!source.paused&&!source.ended)raf=requestAnimationFrame(animate);}
     function startAnimation(){cancelAnimationFrame(raf);animate();}
     source.addEventListener("loadedmetadata",()=>{
@@ -587,7 +589,8 @@ body.light-mode .storage-card{box-shadow:0 9px 24px rgba(35,58,82,.07),inset 0 1
     transcribeButton.addEventListener("click",async()=>{
       const capture=source.captureStream||source.mozCaptureStream;if(typeof MediaRecorder==="undefined"||!capture){setStatus("Automatic subtitles need a recent browser that supports video audio capture. Try the latest Chrome or Safari.",true);return;}
       const start=Math.max(0,Number(startInput.value)||0),end=Math.min(Number(source.duration)||120,Number(endInput.value)||120);if(end<=start||end-start>120.05){setStatus("Choose a valid clip of up to two minutes before generating subtitles.",true);return;}
-      if(!aiDisclosure.checked){setStatus("Before sending audio for transcription, confirm the contributor was informed and the submission permission covers AI-assisted subtitles.",true);return;}\n      transcribeButton.disabled=true;renderButton.disabled=true;setStatus("Preparing the selected clip for automatic transcription…");let audioStream=null;
+      if(!aiDisclosure.checked){setStatus("Before sending audio for transcription, confirm the contributor was informed and the submission permission covers AI-assisted subtitles.",true);return;}
+      transcribeButton.disabled=true;renderButton.disabled=true;setStatus("Preparing the selected clip for automatic transcription…");let audioStream=null;
       try{source.pause();if(Math.abs(source.currentTime-start)>.05)await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error("The video could not seek to the selected start time.")),8000);source.addEventListener("seeked",()=>{clearTimeout(timer);resolve();},{once:true});source.currentTime=start;});
         const captured=capture.call(source),tracks=captured.getAudioTracks();if(!tracks.length)throw new Error("No audio track was found in this video. Check that the original video contains sound.");audioStream=new MediaStream(tracks);
         const mime=["audio/webm;codecs=opus","audio/webm","audio/mp4"].find(type=>MediaRecorder.isTypeSupported(type));const rec=mime?new MediaRecorder(audioStream,{mimeType:mime}):new MediaRecorder(audioStream);const chunks=[];
