@@ -42,7 +42,7 @@ function buildArticleSeoTitle(value, maxLength = 60) {
   return shortened.trimEnd() + "…" + suffix;
 }
 
-async function addVisitorAnalyticsScript(response) {
+async function addVisitorAnalyticsScript(response, cacheControl = "public, max-age=0, s-maxage=300") {
   const contentType = response.headers.get("content-type") || "";
   if (response.status !== 200 || !contentType.includes("text/html")) return response;
 
@@ -63,7 +63,7 @@ async function addVisitorAnalyticsScript(response) {
   headers.delete("content-range");
   headers.delete("etag");
   headers.set("content-type", "text/html; charset=utf-8");
-  headers.set("cache-control", "public, max-age=0, s-maxage=300");
+  headers.set("cache-control", cacheControl);
   return new Response(document, {
     status: response.status,
     statusText: response.statusText,
@@ -383,7 +383,7 @@ ${image ? `<meta property="og:image" content="${safeImage}">\n<meta property="og
               status: response.status,
               statusText: response.statusText,
               headers
-            }));
+            }), "no-store");
           }
 
           return response;
