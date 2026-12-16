@@ -436,7 +436,7 @@ body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#
       '<label class="permission-field">WRITTEN PERMISSION / EVIDENCE<textarea id="permissionEvidence" maxlength="1000" rows="3" placeholder="Paste the written permission, or record where the original message/email is securely held.">'+esc(s.publication_consent_text||"")+'</textarea></label>'+
       '<div class="permission-editor-note">Do not tick a box based on assumption. Keep the original WhatsApp message or email as evidence. This record does not contact the contributor or create consent on their behalf.</div>'+
       '<div class="permission-editor-actions"><button type="button" id="savePermissionRecord">Save verified permission record</button><span id="permissionRecordStatus" class="permission-editor-status" role="status" aria-live="polite"></span></div></section>')+
-      '<section class="publish-workflow" aria-label="Publication controls"><div class="publish-workflow-copy"><div class="eyebrow">PUBLISHING DESK</div><strong>Publish this fan voice on the WF Pundit homepage</strong><span>The button is active. Tapping it checks the saved edit and permission record, then tells you exactly what is still missing.</span></div>'+
+      '<section class="publish-workflow" aria-label="Publication controls"><div class="publish-workflow-copy"><div class="eyebrow">PUBLISHING DESK</div><strong>Ready to publish?</strong><span>Upload the video, trim or crop it, check the preview, then publish it here when you are happy. WF Pundit saves the finished edit automatically.</span></div>'+
       '<div class="actions">'+
         '<button class="btn" data-action="reviewed">Mark reviewed</button>'+
         '<button class="btn primary" data-action="approved">Approve for follow-up</button>'+
@@ -580,11 +580,11 @@ body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#
         '<div class="studio-field"><label for="studioLogo">WF Pundit branding · automatic</label><input id="studioLogo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><small>The WF Pundit wordmark and blue verification mark are applied automatically. Upload a transparent logo only to override the default for this edit.</small></div>'+
         '<div class="studio-field"><label>Audio</label><label class="studio-check"><input id="studioAudio" type="checkbox" checked> Keep the original audio</label><small>Uncheck to create a silent branded video.</small></div>'+
       '</div>'+
-      '<div class="studio-actions"><button class="btn" id="studioPlay" type="button">▶ Preview branded layout</button><button class="btn primary" id="studioRender" type="button">Render edited video</button><button class="btn primary" id="studioSave" type="button" disabled>Save branded copy privately</button><button class="btn primary" id="studioSavePhone" type="button" disabled>Save video to phone / Gallery</button></div>'+
+      '<div class="studio-actions"><button class="btn" id="studioPlay" type="button">▶ Preview branded layout</button><button class="btn primary" id="studioRender" type="button">Create preview & save edit</button><button class="btn primary" id="studioSave" type="button" disabled hidden>Save branded copy privately</button><button class="btn primary" id="studioSavePhone" type="button" disabled>Save video to phone / Gallery</button></div>'+
       '<video id="studioOutput" class="studio-output" controls playsinline hidden></video>'+
       '<a id="studioDownload" class="studio-download" hidden>Download video file instead ↧</a>'+
       '<p class="studio-download-note">On Android, the phone-save button opens the share panel when supported. Choose Photos or a save-to-device option if it appears. Otherwise use Download video file; move it from Downloads into Movies if you want it listed in Gallery.</p>'+
-      '<div id="studioStatus" class="studio-status" role="status" aria-live="polite">Choose one of the three WF Pundit designs, adjust the optional on-screen details, then preview before rendering.</div>'+
+      '<div id="studioStatus" class="studio-status" role="status" aria-live="polite">1. Upload or open the video. 2. Trim or crop it. 3. Create and check your preview. 4. Publish when you are happy.</div>'+
       '<div class="studio-permission">Before publishing, confirm the contributor has given permission for the edited presentation and that the edit does not change the meaning of their words. The homepage uses the saved edited copy, not the untouched original.</div>'+
       '</section>';
   }
@@ -1069,7 +1069,7 @@ body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#
           download.href=outputUrl;download.download="wfpundit-fan-voice-"+String(s.id).slice(0,8)+"."+ext;
           download.textContent="Download video file · "+size(outputBlob.size)+" ↧";download.hidden=false;
           saveButton.disabled=false;phoneSaveButton.disabled=false;
-          setStatus("Render complete · "+size(outputBlob.size)+". Preview it, then save the branded copy privately before publishing.");
+          setStatus("Your edited video is ready to preview. Saving the branded copy securely in the background…");saveButton.click();
         };
         recorder.start(500);
         startAnimation();
