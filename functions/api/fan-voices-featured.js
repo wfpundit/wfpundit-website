@@ -24,7 +24,7 @@ function referenceCode(id, createdAt) {
 }
 
 export async function onRequestGet({ request, env }) {
-  if (!env.DB || !env.FAN_VOICES_BUCKET) return json({ success: true, videos: [] });
+  if (!env.DB || !env.FAN_VOICES_BUCKET) return json({ success: false, error: "The Fan Voices public feed is not connected to its database or video storage." }, 503);
   try {
     const url = new URL(request.url);
     const id = String(url.searchParams.get("id") || "").trim();
