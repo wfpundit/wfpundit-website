@@ -407,6 +407,11 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
 .tracker-play-button{margin-top:12px;padding:8px 11px;border:1px solid #537495;border-radius:8px;background:#142c44;color:#f1dbaa;font-size:9px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
 .tracker-play-button:hover{border-color:var(--gold);background:#1a3854}
 .tracker-play-button:disabled{opacity:.6;cursor:wait}
+ .tracker-delete-button{margin:12px 0 0 7px;padding:8px 11px;border:1px solid #9b5360;border-radius:8px;background:#351d29;color:#ffdce1;font-size:9px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+ .tracker-delete-button:hover{background:#512633;border-color:#e58b98}
+ .tracker-delete-button:disabled{opacity:.6;cursor:wait}
+ body.light-mode .tracker-delete-button{background:#fff1f2;color:#9f273b;border-color:#e8b9c1}
+ body.light-mode .tracker-delete-button:hover{background:#ffe4e8}
 .tracker-video-area{grid-column:1/-1;margin-top:7px}
 .tracker-video-area[hidden]{display:none}
 .tracker-video-area video{display:block;width:100%;max-height:320px;border-radius:10px;background:#000;object-fit:contain}
@@ -2006,6 +2011,38 @@ body.light-mode .hp{color:inherit}
         }
       });
       copy.append(playButton);
+      const deleteButton = document.createElement("button");
+      deleteButton.type = "button";
+      deleteButton.className = "tracker-delete-button";
+      deleteButton.textContent = "Delete my video";
+      deleteButton.addEventListener("click", async () => {
+        const confirmed = window.confirm("Delete this Fan Voices video permanently? It will also be removed from the public showcase if it has been published. This cannot be undone.");
+        if (!confirmed) return;
+        deleteButton.disabled = true;
+        deleteButton.textContent = "Deleting…";
+        try {
+          const headers = {};
+          if (item._trackingToken) headers["X-Fan-Voice-Tracking-Token"] = item._trackingToken;
+          if (item._referenceCode) headers["X-Fan-Voice-Reference"] = item._referenceCode;
+          const response = await fetch("/api/fan-voices-my-submissions?id=" + encodeURIComponent(item.id), {
+            method: "DELETE",
+            credentials: "same-origin",
+            cache: "no-store",
+            headers
+          });
+          const result = await response.json();
+          if (!response.ok || !result.success) throw new Error(result.error || "Your video could not be deleted.");
+          if (item._videoUrl) URL.revokeObjectURL(item._videoUrl);
+          submissions.delete(item.referenceCode || [item.fileName, item.createdAt].join("|"));
+          render();
+          setMessage("Your video and its stored copies have been deleted.", "success");
+        } catch (error) {
+          setMessage(error.message || "Your video could not be deleted. Please try again.", "error");
+          deleteButton.disabled = false;
+          deleteButton.textContent = "Delete my video";
+        }
+      });
+      copy.append(deleteButton);
       card.append(copy, status, videoArea);
       list.append(card);
     }
@@ -2018,6 +2055,7 @@ body.light-mode .hp{color:inherit}
     const trackedItem = { ...item };
     if (credential?.trackingToken) trackedItem._trackingToken = credential.trackingToken;
     if (credential?.referenceCode) trackedItem._referenceCode = credential.referenceCode;
+    if (credential?.account) trackedItem._accountOwned = true;
     submissions.set(key, trackedItem);
     render();
   }
