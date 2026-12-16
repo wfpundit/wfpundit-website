@@ -631,6 +631,7 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
     return byExtension[extension] || "";
   }
   let selectedFile = null;
+  let lastHandledFile = null;
   let previewUrl = null;
   let sourceDuration = 0;
   let trimStart = 0;
@@ -942,9 +943,10 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
     return result;
   }
 
-  fileInput.addEventListener("change", async () => {
+  async function handleVideoSelection() {
     const file = fileInput.files && fileInput.files[0];
-    if (!file) return;
+    if (!file || file === lastHandledFile) return;
+    lastHandledFile = file;
 
     const version = ++selectionVersion;
     message.className = "message";
@@ -998,6 +1000,17 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
       if (version !== selectionVersion || selectedFile !== file) return;
       rejectSelectedFile(error.message);
     }
+  }
+
+  // Android browsers and some document-provider pickers dispatch different
+  // file-selection events. Listen to both, and deduplicate the same File.
+  fileInput.addEventListener("input", handleVideoSelection);
+  fileInput.addEventListener("change", handleVideoSelection);
+  fileInput.addEventListener("click", () => {
+    // Clearing the native input lets a user select the same video again.
+    // The current File remains safely held in selectedFile until replaced.
+    lastHandledFile = null;
+    fileInput.value = "";
   });
 
   replaceButton.addEventListener("click", () => {
