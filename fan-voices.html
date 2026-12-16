@@ -764,43 +764,8 @@ body.light-mode .hp{color:inherit}
           <canvas id="trimRenderCanvas" hidden></canvas>
         </section>
         <p class="hint">Original video: up to 100 MB. Choose the section you want and trim it here to a maximum of 2 minutes before sending. Longer original videos are welcome.</p>
-        <section class="submission-receipt" id="submissionReceipt" role="status" aria-live="polite" aria-atomic="true" aria-labelledby="receiptTitle" tabindex="-1" hidden>
-          <div class="receipt-top">
-            <span class="receipt-check" aria-hidden="true">✓</span>
-            <div class="receipt-heading">
-              <span class="receipt-kicker">WF PUNDIT · SUBMISSION RECEIPT</span>
-              <h3 id="receiptTitle">Your video has been submitted.</h3>
-              <p>We have safely received your video in our private editorial inbox.</p>
-            </div>
-            <span class="receipt-status"><span aria-hidden="true">✓</span> SUBMITTED</span>
-          </div>
-          <div class="receipt-details">
-            <div class="receipt-detail receipt-file">
-              <small>VIDEO FILE</small>
-              <strong id="receiptFileName">—</strong>
-              <span id="receiptFileSize"></span>
-            </div>
-            <div class="receipt-detail">
-              <small>SUBMISSION REFERENCE</small>
-              <strong id="receiptReference">—</strong>
-            </div>
-            <div class="receipt-detail">
-              <small>RECEIVED</small>
-              <strong id="receiptSubmittedAt">—</strong>
-            </div>
-          </div>
-          <div class="receipt-stage">
-            <span class="receipt-stage-dot" aria-hidden="true"></span>
-            <div><strong>AWAITING EDITORIAL REVIEW</strong><small>Our team will review your video and contact you if needed.</small></div>
-          </div>
-          <p class="receipt-privacy">This confirms receipt only. Your video remains private and is not published automatically. Submission does not guarantee publication.</p>
-          <p class="receipt-email" id="receiptEmailStatus"></p>
-        </section>
-        <div class="upload-progress" id="uploadProgress" aria-live="polite">
-          <div class="progress-top"><span id="progressLabel">Preparing secure upload…</span><span id="progressPercent">0%</span></div>
-          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-        </div>
-        <div class="message" id="formMessage" role="status" aria-live="polite"></div>
+        
+        
       </div>
 
       <div class="field-wrap">
@@ -832,6 +797,44 @@ body.light-mode .hp{color:inherit}
       <label class="consent"><input type="checkbox" name="adultSubmitterConfirmed" value="yes" required><span><strong>Age and guardian confirmation:</strong> I am 18 or older, or I am the parent/legal guardian submitting and giving permission on behalf of a contributor under 18.</span></label>
 
       <button class="submit" id="submitButton" type="submit">Send to WF Pundit <span aria-hidden="true">→</span></button>
+
+      <section class="submission-receipt" id="submissionReceipt" role="status" aria-live="polite" aria-atomic="true" aria-labelledby="receiptTitle" tabindex="-1" hidden>
+          <div class="receipt-top">
+            <span class="receipt-check" aria-hidden="true">✓</span>
+            <div class="receipt-heading">
+              <span class="receipt-kicker">WF PUNDIT · SUBMISSION RECEIPT</span>
+              <h3 id="receiptTitle">Your video has been submitted.</h3>
+              <p>We have safely received your video in our private editorial inbox.</p>
+            </div>
+            <span class="receipt-status"><span aria-hidden="true">✓</span> SUBMITTED</span>
+          </div>
+          <div class="receipt-details">
+            <div class="receipt-detail receipt-file">
+              <small>VIDEO FILE</small>
+              <strong id="receiptFileName">—</strong>
+              <span id="receiptFileSize"></span>
+            </div>
+            <div class="receipt-detail">
+              <small>SUBMISSION REFERENCE</small>
+              <strong id="receiptReference">—</strong>
+            </div>
+            <div class="receipt-detail">
+              <small>RECEIVED</small>
+              <strong id="receiptSubmittedAt">—</strong>
+            </div>
+          </div>
+          <div class="receipt-stage">
+            <span class="receipt-stage-dot" aria-hidden="true"></span>
+            <div><strong>AWAITING EDITORIAL REVIEW</strong><small>Our team will review your video and contact you if needed.</small></div>
+          </div>
+          <p class="receipt-privacy">This confirms receipt only. Your video remains private and is not published automatically. Submission does not guarantee publication.</p>
+          <p class="receipt-email" id="receiptEmailStatus"></p>
+        </section>
+      <div class="upload-progress" id="uploadProgress" aria-live="polite">
+          <div class="progress-top"><span id="progressLabel">Preparing secure upload…</span><span id="progressPercent">0%</span></div>
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        </div>
+        <div class="message" id="formMessage" role="status" aria-live="polite"></div>
     </form>
 
     <section class="contributor-tracker" id="myFanVoiceSubmissions" aria-labelledby="myFanVoiceSubmissionsTitle">
