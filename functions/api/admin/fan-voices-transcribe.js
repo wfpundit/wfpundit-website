@@ -73,6 +73,9 @@ export async function onRequestPost({ request, env }) {
     const id = String(form.get("id") || "").trim();
     const audio = form.get("audio");
     const duration = Math.max(0, Math.min(120, Number(form.get("duration")) || 0));
+    if (String(form.get("aiDisclosureConfirmed") || "") !== "true") {
+      return json({ success: false, error: "Confirm that the contributor was informed about AI-assisted transcription before processing this audio." }, 400);
+    }
     if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ success: false, error: "Choose a valid Fan Voices submission." }, 400);
     if (!audio || typeof audio.arrayBuffer !== "function" || audio.size < 1000) {
       return json({ success: false, error: "The selected video did not provide a usable audio track." }, 400);
