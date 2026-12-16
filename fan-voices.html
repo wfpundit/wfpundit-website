@@ -1083,6 +1083,65 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
     return readTaggedHeader("mvhd") || readTaggedHeader("mdhd");
   }
 
+  // WebM stores duration in EBML metadata rather than MP4 mvhd/mdhd atoms.
+  // Read its Duration and TimecodeScale elements directly when browser metadata
+  // decoding is unavailable (for example, on some Android document-provider files).
+  async function readWebMContainerDuration(file) {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+
+    function findElement(idBytes) {
+      const first = idBytes[0];
+      let at = 0;
+      while (at < bytes.length) {
+        at = bytes.indexOf(first, at);
+        if (at < 0) return null;
+        let matches = at + idBytes.length <= bytes.length;
+        for (let j = 0; matches && j < idBytes.length; j++) {
+          if (bytes[at + j] !== idBytes[j]) matches = false;
+        }
+        if (!matches) { at++; continue; }
+        const sizeAt = at + idBytes.length;
+        if (sizeAt >= bytes.length) return null;
+        const firstSizeByte = bytes[sizeAt];
+        let sizeLength = 1;
+        let marker = 0x80;
+        while (sizeLength <= 8 && !(firstSizeByte & marker)) {
+          marker >>= 1;
+          sizeLength++;
+        }
+        if (sizeLength > 8 || sizeAt + sizeLength > bytes.length) { at++; continue; }
+        let elementSize = firstSizeByte & (marker - 1);
+        for (let j = 1; j < sizeLength; j++) {
+          elementSize = elementSize * 256 + bytes[sizeAt + j];
+        }
+        const dataAt = sizeAt + sizeLength;
+        if (!Number.isSafeInteger(elementSize) || dataAt + elementSize > bytes.length) { at++; continue; }
+        return { dataAt, size: elementSize };
+      }
+      return null;
+    }
+
+    const durationElement = findElement([0x44, 0x89]);
+    if (!durationElement || (durationElement.size !== 4 && durationElement.size !== 8)) return null;
+    const durationUnits = durationElement.size === 4
+      ? view.getFloat32(durationElement.dataAt)
+      : view.getFloat64(durationElement.dataAt);
+    if (!Number.isFinite(durationUnits) || durationUnits <= 0) return null;
+
+    const scaleElement = findElement([0x2A, 0xD7, 0xB1]);
+    let timecodeScale = 1000000;
+    if (scaleElement && scaleElement.size >= 1 && scaleElement.size <= 8) {
+      timecodeScale = 0;
+      for (let j = 0; j < scaleElement.size; j++) {
+        timecodeScale = timecodeScale * 256 + bytes[scaleElement.dataAt + j];
+      }
+    }
+    if (!Number.isFinite(timecodeScale) || timecodeScale <= 0) return null;
+    const seconds = durationUnits * timecodeScale / 1000000000;
+    return Number.isFinite(seconds) && seconds > 0 && seconds <= 86400 ? seconds : null;
+  }
+
   function readVideoDuration(file) {
     return new Promise((resolve, reject) => {
       const video = document.createElement("video");
@@ -1114,10 +1173,10 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
           return;
         }
         try {
-          const fallback = await readMp4ContainerDuration(file);
+          const fallback = await readMp4ContainerDuration(file) || await readWebMContainerDuration(file);
           if (fallback && fallback <= 600) resolve(fallback);
           else if (fallback > 600) reject(new Error("This video is longer than 10 minutes. Please choose a shorter video."));
-          else reject(new Error("We couldn't read this video's length. Please choose a standard MP4 or MOV video."));
+          else reject(new Error("We couldn't read this video's length. The selected file's duration metadata is unavailable. Try choosing a fully downloaded copy of the video."));
         } catch (_) {
           reject(new Error("We couldn't read this video's length. Please choose a standard MP4 or MOV video."));
         }
