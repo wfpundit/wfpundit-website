@@ -284,11 +284,11 @@ body.light-mode .permission-editor-status{color:#526a82}
 <main class="wrap">
   <section class="workspace-hero" aria-label="Fan Voices editorial workspace"><div class="workspace-hero-copy"><div class="workspace-kicker"><span class="workspace-kicker-dot"></span> EDITORIAL CONTROL ROOM</div><div class="heading"><div><h1>Fan Voices <span>Studio</span></h1><div class="muted">A dedicated space to review fan submissions, shape the weekly conversation and prepare standout videos for publication.</div></div><div class="toolbar"><button id="refreshButton" type="button"><span aria-hidden="true">↻</span> Refresh inbox</button></div></div><div class="workspace-hero-foot"><span>LISTEN TO THE FANS</span><span class="workspace-hero-rule"></span><span>REVIEW · EDIT · PUBLISH</span></div></div><div class="workspace-hero-art" aria-hidden="true"><div class="hero-orbit hero-orbit-one"></div><div class="hero-orbit hero-orbit-two"></div><div class="hero-play-mark">▶</div><div class="hero-art-caption">THE<br>FAN<br>VOICE</div></div></section>
   <div id="errorBox" class="error hidden"></div>
-  <details class="workspace-accordion"><summary><span>Weekly question</span><small>Open settings</small></summary><section class="weekly-panel" aria-label="Weekly Fan Voices question editor">
+  <details class="workspace-accordion"><summary><span>Weekly question</span><small>Edit the prompt shown to fans</small></summary><section class="weekly-panel" aria-label="Weekly Fan Voices question editor">
     <div class="question-intro"><div class="question-mark" aria-hidden="true">“</div><div class="eyebrow">THE FAN VOICES QUESTION</div><h2>Give the conversation a voice.</h2><p>Set the question fans will respond to this week. It will appear on the public submission page, while previous submissions keep the exact prompt they answered.</p></div>
     <div class="weekly-editor question-editor"><label class="question-label" for="weeklyQuestionField">THIS WEEK’S EDITORIAL PROMPT</label><div class="question-input-wrap"><span class="question-input-quote" aria-hidden="true">“</span><textarea id="weeklyQuestionField" maxlength="240" aria-label="Current weekly Fan Voices question" placeholder="What would you like to ask the fans?"></textarea><span class="question-input-count" id="weeklyQuestionCount">0 / 240</span></div><div class="question-editor-bottom"><div class="weekly-actions"><button id="saveWeeklyQuestion" type="button"><span>Publish question</span><span aria-hidden="true">↗</span></button><span class="weekly-status" id="weeklyQuestionStatus" aria-live="polite">Loading current question…</span></div><span class="question-editor-note"><span class="question-live-dot"></span> Appears on the fan submission page</span></div></div>
   </section></details>
-  <details class="workspace-accordion"><summary><span>Add a video received by WhatsApp or email</span><small>Open settings</small></summary><section class="manual-upload" aria-labelledby="manualUploadTitle">
+  <details class="workspace-accordion"><summary><span>Add a video received by WhatsApp or email</span><small>Private manual upload</small></summary><section class="manual-upload" aria-labelledby="manualUploadTitle">
     <div class="manual-upload-heading"><div><div class="eyebrow">PRIVATE EDITORIAL INTAKE</div><h2 id="manualUploadTitle">Received a video privately?</h2><p>Add videos fans sent through WhatsApp or Gmail. They go straight into the same private review inbox.</p></div><span class="manual-lock">PRIVATE · NOT PUBLISHED</span></div>
     <form id="manualUploadForm" class="manual-upload-form">
       <div class="manual-fields">
@@ -310,7 +310,7 @@ body.light-mode .permission-editor-status{color:#526a82}
       <div id="manualUploadStatus" class="manual-upload-status" role="status" aria-live="polite"></div>
     </form>
   </section></details>
-  <details class="workspace-accordion"><summary><span>Private storage overview</span><small>Open settings</small></summary><section class="storage-grid" aria-label="Fan Voices storage usage"><div class="storage-card"><small>Private storage used</small><strong id="storageUsed">Calculating…</strong></div><div class="storage-card"><small>Videos stored</small><strong id="storageFiles">—</strong></div><div class="storage-note" id="storageNote">Totals include all stored Fan Voices videos. The 100 MB limit applies to each video, not the whole bucket.</div></section></details>
+  <details class="workspace-accordion"><summary><span>Private storage overview</span><small>View usage and stored files</small></summary><section class="storage-grid" aria-label="Fan Voices storage usage"><div class="storage-card"><small>Private storage used</small><strong id="storageUsed">Calculating…</strong></div><div class="storage-card"><small>Videos stored</small><strong id="storageFiles">—</strong></div><div class="storage-note" id="storageNote">Totals include all stored Fan Voices videos. The 100 MB limit applies to each video, not the whole bucket.</div></section></details>
   <div class="layout">
     <section class="panel"><div class="list-head"><strong>Recent submissions</strong><span class="muted" id="count">—</span></div><div class="list-tools"><input id="searchSubmissions" type="search" placeholder="Search name, email, country or reference" aria-label="Search submissions"><select id="statusFilter" aria-label="Filter submissions by status"><option value="all">All statuses</option><option value="new">New</option><option value="reviewed">Reviewed</option><option value="approved">Approved for follow-up</option><option value="published">Published on homepage</option><option value="hidden">Hidden from homepage</option><option value="declined">Declined</option></select></div><div class="list" id="submissionList"><div class="empty">Loading private submissions…</div></div></section>
     <section class="panel"><div class="detail" id="detail"><div class="empty">Choose a submission to review its details and video.</div></div></section>
@@ -767,13 +767,20 @@ body.light-mode .permission-editor-status{color:#526a82}
     }
     function animate(){drawFrame();if(!source.paused&&!source.ended)raf=requestAnimationFrame(animate);}
     function startAnimation(){cancelAnimationFrame(raf);animate();}
-    source.addEventListener("loadedmetadata",()=>{
+    function sourceReady(){
       const duration=Math.min(120,Number(source.duration)||120);
-      endInput.value=duration.toFixed(1);endInput.max=duration;
-      startInput.max=duration;setCanvasSize();updateTimeline();
+      endInput.value=duration.toFixed(1);endInput.max=duration;startInput.max=duration;
+      setCanvasSize();updateTimeline();
+      renderButton.disabled=false;transcribeButton.disabled=false;playButton.disabled=false;
       setStatus("Original loaded · "+duration.toFixed(1)+" seconds. Drag the gold timeline handles to trim your clip.");
+    }
+    renderButton.disabled=true;transcribeButton.disabled=true;playButton.disabled=true;
+    source.addEventListener("loadedmetadata",sourceReady,{once:true});
+    source.addEventListener("error",()=>{
+      renderButton.disabled=true;transcribeButton.disabled=true;playButton.disabled=true;
+      setStatus("The original video could not be loaded from private storage. Refresh the inbox and check the video-storage connection.",true);
     },{once:true});
-    if(source.readyState>=1){const d=Math.min(120,Number(source.duration)||120);endInput.value=d.toFixed(1);endInput.max=d;startInput.max=d;setCanvasSize();updateTimeline();}
+    if(source.readyState>=1)sourceReady();
     source.addEventListener("timeupdate",()=>{drawFrame();updateTimeline();});source.addEventListener("seeked",()=>{drawFrame();updateTimeline();});source.addEventListener("play",startAnimation);source.addEventListener("pause",()=>{cancelAnimationFrame(raf);drawFrame();});
     format.addEventListener("change",setCanvasSize);style.addEventListener("change",drawFrame);question.addEventListener("input",drawFrame);fanText.addEventListener("input",drawFrame);
     transcribeButton.addEventListener("click",async()=>{
