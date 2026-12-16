@@ -3803,6 +3803,14 @@ body.light-mode .wf-fv-swipe-hint{color:#6a8098}
 @media(prefers-reduced-motion:reduce){.wf-fv-live-label span{animation:none}.wf-fv-dot{transition:none}}
 </style>
 <style>
+/* WF Pundit in-frame Fan Voices lower-third */
+.wf-fv-frame-lowerthird{position:absolute;z-index:2;left:18px;bottom:17px;display:flex;align-items:center;gap:12px;max-width:calc(100% - 36px);padding:10px 14px;border:1px solid rgba(222,190,132,.38);border-left:3px solid #4b91df;border-radius:7px;background:linear-gradient(105deg,rgba(5,17,30,.92),rgba(5,17,30,.68));box-shadow:0 8px 24px rgba(0,0,0,.22);backdrop-filter:blur(10px);color:#fff;pointer-events:none}
+.wf-fv-frame-mark{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:1000;letter-spacing:-.07em;white-space:nowrap}
+.wf-fv-frame-mark i{display:inline-grid;place-items:center;width:13px;height:13px;border-radius:50%;background:#2879df;color:#fff;font-size:8px;font-style:normal;letter-spacing:0}
+.wf-fv-frame-divider{width:1px;height:24px;background:rgba(222,190,132,.48)}
+.wf-fv-frame-title{color:#f2d7a6;font-size:12px;font-weight:1000;letter-spacing:.16em;white-space:nowrap}
+.wf-fv-frame-subtitle{color:#c1d0df;font-size:8px;font-weight:850;letter-spacing:.13em;white-space:nowrap}
+@media(max-width:520px){.wf-fv-frame-lowerthird{left:9px;bottom:9px;gap:8px;max-width:calc(100% - 18px);padding:8px 9px}.wf-fv-frame-mark{font-size:10px}.wf-fv-frame-title{font-size:10px;letter-spacing:.12em}.wf-fv-frame-subtitle{font-size:7px;letter-spacing:.08em}.wf-fv-frame-divider{height:19px}}
 /* WF Pundit brand treatment for the Fan Voices broadcast section */
 .wf-fv-brandline{display:flex;align-items:center;gap:13px;min-width:0}
 .wf-fv-brand-lockup{display:inline-flex;align-items:center;gap:6px;color:#fff;text-decoration:none;white-space:nowrap}
@@ -3843,6 +3851,7 @@ body.light-mode .wf-fv-video-stage{border-color:#9db6d1;box-shadow:0 16px 36px r
       <div class="wf-fv-video-stage" id="wfFanVoicesVideoStage">
         <video id="wfFanVoicesActiveVideo" autoplay muted playsinline loop preload="metadata" aria-label="Featured WF Pundit Fan Voice video"></video>
         <div class="wf-fv-video-shade" aria-hidden="true"></div>
+        <div class="wf-fv-frame-lowerthird" aria-hidden="true"><span class="wf-fv-frame-mark">wf_pundit <i>✓</i></span><span class="wf-fv-frame-divider"></span><span class="wf-fv-frame-title">FAN VOICES</span><span class="wf-fv-frame-subtitle">THE SUPPORTER’S VOICE</span></div>
         <div class="wf-fv-live-label"><span></span> NOW PLAYING · FAN VOICES</div>
         <button type="button" class="wf-fv-sound-toggle" id="wfFanVoicesSoundButton" aria-pressed="false">♫ SOUND OFF</button>
         <button type="button" class="wf-fv-play-toggle" id="wfFanVoicesPlayButton" aria-label="Pause featured video">Ⅱ</button>
