@@ -430,7 +430,7 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
     <aside class="hero-note">
       <div class="number" id="weeklyQuestionLabel">FAN VOICES · THIS WEEK'S QUESTION</div>
       <h2 id="weeklyQuestionText">If you could change one thing about women's football, what would it be and why?</h2>
-      <p>Tell us what matters to you. Keep it genuine, respectful and no longer than two minutes.</p>
+      <p>Tell us what matters to you. Keep it genuine and respectful. You can trim your video to two minutes before sending.</p>
     </aside>
   </div>
 </div></section>
@@ -484,7 +484,7 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
         <div class="upload-box" id="videoUploadBox">
           <span class="upload-icon" aria-hidden="true">↑</span>
           <strong>Tap to choose your video</strong>
-          <span>MP4, MOV or WebM · Up to 100 MB · Maximum 2 minutes</span>
+          <span>MP4, MOV or WebM · Up to 100 MB · Trim your video to 2 minutes</span>
           <input id="video" name="video" type="file" accept="video/*,.mp4,.m4v,.mov,.webm">
           <div class="file-meta" id="fileMeta" aria-live="polite"></div>
         </div>
@@ -508,7 +508,7 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
           <p class="trim-help" id="trimHelp">Your original video stays on your device. We'll prepare only the selected section for submission.</p>
           <canvas id="trimRenderCanvas" hidden></canvas>
         </section>
-        <p class="hint">Maximum submitted length: 2 minutes. Maximum file size: 100 MB. Trim your clip here before sending, or submit a video that is already within the limit.</p>
+        <p class="hint">Original video: up to 100 MB. Choose the section you want and trim it here to a maximum of 2 minutes before sending. Longer original videos are welcome.</p>
         <section class="submission-receipt" id="submissionReceipt" role="status" aria-live="polite" aria-atomic="true" aria-labelledby="receiptTitle" tabindex="-1" hidden>
           <div class="receipt-top">
             <span class="receipt-check" aria-hidden="true">✓</span>
@@ -622,7 +622,7 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
       <div class="section-kicker">How it works</div>
       <h3>Three simple steps.</h3>
       <div class="steps">
-        <div class="step"><span class="step-num">1</span><div><strong>Record your take</strong><small>Share one clear opinion in a video of up to two minutes.</small></div></div>
+        <div class="step"><span class="step-num">1</span><div><strong>Record your take</strong><small>Share your opinion in a video, then trim your chosen section to two minutes.</small></div></div>
         <div class="step"><span class="step-num">2</span><div><strong>Send it securely</strong><small>Upload your video through this form. We'll keep it in a private editorial inbox.</small></div></div>
         <div class="step"><span class="step-num">3</span><div><strong>Our team reviews it</strong><small>We may contact you about publication. Nothing goes live automatically.</small></div></div>
       </div>
@@ -1169,7 +1169,7 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
           return;
         }
         if (error.message === "long") {
-          reject(new Error("This video is longer than 10 minutes. Please choose a shorter video."));
+          reject(new Error("This video is longer than 24 hours. Please choose a shorter original video."));
           return;
         }
         // Keep the container readers independent: a malformed or unusual MP4
@@ -1193,8 +1193,8 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
         }
         if (fallback && fallback <= 600) {
           resolve(fallback);
-        } else if (fallback > 600) {
-          reject(new Error("This video is longer than 10 minutes. Please choose a shorter video."));
+        } else if (fallback > 86400) {
+          reject(new Error("This video is longer than 24 hours. Please choose a shorter original video."));
         } else {
           const fileType = String(file.type || "unknown file type");
           const extension = String(file.name || "").split(".").pop().toLowerCase();
@@ -1216,7 +1216,7 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
         // Some fragmented/cloud-generated MP4s initially report Infinity or
         // NaN and publish the real duration in a later durationchange event.
         if (!Number.isFinite(duration) || duration <= 0) return;
-        if (duration > 600) finish(new Error("long"));
+        if (duration > 86400) finish(new Error("long"));
         else finish(null, duration);
       };
 
@@ -1364,7 +1364,7 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
       if (selectedFile !== file) throw new Error("The selected video changed. Please choose it again.");
       if (!trimPrepared) throw new Error("Please tap 'Use this clip' to prepare your selected trim before sending.");
       const durationSeconds = Number(sourceDuration);
-      if (!Number.isFinite(durationSeconds) || durationSeconds <= 0 || durationSeconds > 600) {
+      if (!Number.isFinite(durationSeconds) || durationSeconds <= 0 || durationSeconds > 86400) {
         throw new Error("We couldn't confirm this video's length. Please select the video again.");
       }
       if (durationSeconds > maxDurationSeconds + 0.05) throw new Error("Please trim your video to two minutes or less using the video editor above before sending.");
