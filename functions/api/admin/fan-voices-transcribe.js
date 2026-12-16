@@ -25,10 +25,12 @@ function timestamp(value) {
 
 function makeVtt(result, duration) {
   if (typeof result?.vtt === "string" && result.vtt.trim()) {
-    return result.vtt.trim().startsWith("WEBVTT") ? result.vtt.trim() : "WEBVTT\\n\\n" + result.vtt.trim();
+    return result.vtt.trim().startsWith("WEBVTT") ? result.vtt.trim() : "WEBVTT\n\n" + result.vtt.trim();
   }
 
   const segments = Array.isArray(result?.segments) ? result.segments : [];
+  const segmentVtt = segments.map(segment => String(segment?.vtt || "").trim()).filter(Boolean).join("\n\n");
+  if (segmentVtt) return segmentVtt.startsWith("WEBVTT") ? segmentVtt : "WEBVTT\n\n" + segmentVtt;
   const timed = segments.map(segment => {
     const text = String(segment?.text || segment?.transcription || "").trim();
     const start = Number(segment?.start ?? segment?.start_time);
@@ -38,24 +40,24 @@ function makeVtt(result, duration) {
   }).filter(Boolean);
 
   if (timed.length) {
-    return "WEBVTT\\n\\n" + timed.map((cue, index) =>
-      (index + 1) + "\\n" + timestamp(cue.start) + " --> " + timestamp(cue.end) + "\\n" + cue.text
-    ).join("\\n\\n");
+    return "WEBVTT\n\n" + timed.map((cue, index) =>
+      (index + 1) + "\n" + timestamp(cue.start) + " --> " + timestamp(cue.end) + "\n" + cue.text
+    ).join("\n\n");
   }
 
   const fullText = String(result?.text || result?.transcription_info?.text || "").trim();
   if (!fullText) return "";
   const sentences = fullText.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [fullText];
   const parts = sentences.map(part => part.trim()).filter(Boolean);
-  const totalWords = parts.reduce((sum, part) => sum + part.split(/\\s+/).length, 0) || 1;
+  const totalWords = parts.reduce((sum, part) => sum + part.split(/\s+/).length, 0) || 1;
   let elapsed = 0;
   const cues = parts.map((part, index) => {
-    const share = (part.split(/\\s+/).length / totalWords) * duration;
+    const share = (part.split(/\s+/).length / totalWords) * duration;
     const start = elapsed;
     elapsed += share;
-    return (index + 1) + "\\n" + timestamp(start) + " --> " + timestamp(index === parts.length - 1 ? duration : elapsed) + "\\n" + part;
+    return (index + 1) + "\n" + timestamp(start) + " --> " + timestamp(index === parts.length - 1 ? duration : elapsed) + "\n" + part;
   });
-  return "WEBVTT\\n\\n" + cues.join("\\n\\n");
+  return "WEBVTT\n\n" + cues.join("\n\n");
 }
 
 export async function onRequestPost({ request, env }) {
