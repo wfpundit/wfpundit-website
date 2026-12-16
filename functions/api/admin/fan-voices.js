@@ -236,7 +236,7 @@ export async function onRequestPost({ request, env }) {
         console.error("Previous edited Fan Voices copy could not be removed:", error);
       });
     }
-    return json({ success: true, message: "The edited video has been saved privately. The original submission remains unchanged.", fileName });
+    return json({ success: true, message: "The branded video has been saved privately. The original submission remains unchanged.", fileName, editedObjectKey: objectKey, fileSize: file.size });
   } catch (error) {
     console.error("WF Pundit Fan Voices edited video save failed:", error);
     return json({ success: false, error: "Could not save the edited video. Please try again." }, 500);
