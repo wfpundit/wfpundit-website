@@ -232,6 +232,99 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
 @media(max-width:560px){.published-section{padding:28px 0 38px}.published-heading{align-items:flex-start;flex-direction:column;gap:14px}.published-grid{grid-template-columns:1fr}.published-card-copy{padding:14px 15px}.published-submit-link{width:100%;justify-content:center}}
 @media(prefers-reduced-motion:reduce){.published-submit-link{transition:none}}
 </style>
+
+<style id="wf-fan-voices-studio-typography">
+/* Oversized broadcast typography for the public Fan Voices studio. */
+.hero h1.fan-voices-mega-title{
+  max-width:780px;
+  margin:5px 0 0;
+  font-size:clamp(54px,6.9vw,91px);
+  font-weight:1000;
+  line-height:.88;
+  letter-spacing:-.075em;
+  text-wrap:balance;
+  text-shadow:0 8px 34px rgba(0,0,0,.28);
+}
+.hero h1.fan-voices-mega-title span{
+  display:block;
+  color:#f4f7fc;
+  animation:fanVoicesHeadlineIn .68s cubic-bezier(.2,.75,.25,1) both;
+}
+.hero h1.fan-voices-mega-title .fan-voices-line--small{
+  font-size:.66em;
+  line-height:1.05;
+  letter-spacing:-.045em;
+}
+.hero h1.fan-voices-mega-title .fan-voices-line--gold{
+  color:#f0d9a8;
+  text-shadow:0 0 26px rgba(223,189,122,.12);
+  animation-delay:.12s;
+}
+.hero h1.fan-voices-mega-title .fan-voices-line--blue{
+  color:#9bcaff;
+  animation-delay:.2s;
+}
+.hero h1.fan-voices-mega-title span:nth-child(2){animation-delay:.06s}
+.fan-voices-headline-meta{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px 17px;
+  margin-top:19px;
+  color:#91bde9;
+  font-size:9px;
+  font-weight:950;
+  letter-spacing:.15em;
+}
+.fan-voices-headline-meta span{display:inline-flex;align-items:center;gap:8px}
+.fan-voices-headline-meta span+span:before{
+  content:"";
+  width:18px;
+  height:1px;
+  background:#d9b774;
+}
+.form-card h2#formTitle{
+  max-width:650px;
+  margin:9px 0 10px;
+  color:#fff;
+  font-size:clamp(34px,4.8vw,53px);
+  font-weight:1000;
+  line-height:.96;
+  letter-spacing:-.06em;
+  text-transform:uppercase;
+  text-wrap:balance;
+}
+.form-card h2#formTitle:after{
+  content:"";
+  display:block;
+  width:76px;
+  height:4px;
+  margin-top:15px;
+  border-radius:4px;
+  background:linear-gradient(90deg,#4b91d8,#dfbd7a);
+}
+@keyframes fanVoicesHeadlineIn{
+  from{opacity:0;transform:translateY(17px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(max-width:850px){
+  .hero h1.fan-voices-mega-title{font-size:clamp(54px,10vw,78px)}
+}
+@media(max-width:600px){
+  .hero h1.fan-voices-mega-title{
+    max-width:100%;
+    font-size:clamp(39px,11.6vw,54px);
+    line-height:.9;
+    letter-spacing:-.07em;
+  }
+  .fan-voices-headline-meta{margin-top:15px;font-size:8px;letter-spacing:.11em}
+  .form-card h2#formTitle{font-size:clamp(34px,9vw,43px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero h1.fan-voices-mega-title span{animation:none}
+}
+</style>
+
 </head>
 <body>
 <header><div class="wrap nav">
@@ -240,10 +333,15 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
 </div></header>
 
 <section class="hero"><div class="wrap">
-  <div class="eyebrow">The fans' voice matters</div>
+  <div class="eyebrow">WF PUNDIT · COMMUNITY STUDIO</div>
   <div class="hero-grid">
     <div>
-      <h1>Your voice.<span>Your game.</span></h1>
+      <h1 class="fan-voices-mega-title">
+        <span class="fan-voices-line--small">THIS IS</span>
+        <span>YOUR GAME.</span>
+        <span class="fan-voices-line--gold">YOUR VOICE.</span>
+        <span class="fan-voices-line--small fan-voices-line--blue">MAKE IT HEARD.</span>
+      </h1>
       <p class="hero-copy">Women's football is shaped by the people who love it. Share your perspective in a short video and become part of the conversation with fans around the world.</p>
     </div>
     <aside class="hero-note">
@@ -273,7 +371,7 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
 <main class="main"><div class="wrap layout">
   <section class="card form-card" aria-labelledby="formTitle">
     <div class="section-kicker">Submit your video</div>
-    <h2 id="formTitle">Have your say.</h2>
+    <h2 id="formTitle">MAKE YOURSELF HEARD.</h2>
     <p class="intro">Choose your video, add a little context and send it securely to our editorial team. It takes just a few steps.</p>
 
     <div class="submission-methods" aria-label="Ways to send your Fan Voices video">
