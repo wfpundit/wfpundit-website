@@ -41,7 +41,8 @@ async function ensureTrackingColumns(env) {
     ["reference_code", "ALTER TABLE fan_voice_submissions ADD COLUMN reference_code TEXT"],
     ["tracking_token_hash", "ALTER TABLE fan_voice_submissions ADD COLUMN tracking_token_hash TEXT"],
     ["reviewed_email_sent_at", "ALTER TABLE fan_voice_submissions ADD COLUMN reviewed_email_sent_at TEXT"],
-    ["approved_email_sent_at", "ALTER TABLE fan_voice_submissions ADD COLUMN approved_email_sent_at TEXT"]
+    ["approved_email_sent_at", "ALTER TABLE fan_voice_submissions ADD COLUMN approved_email_sent_at TEXT"],
+    ["edited_object_key", "ALTER TABLE fan_voice_submissions ADD COLUMN edited_object_key TEXT"]
   ]) {
     if (!columns.has(name)) {
       try { await env.DB.prepare(statement).run(); }
@@ -82,7 +83,7 @@ async function findByPrivateCredential(env, value) {
   if (/^[A-Za-z0-9_-]{43}$/.test(credential)) {
     const tokenHash = await sha256(credential);
     return env.DB.prepare(`
-      SELECT id, display_name, question, file_name, mime_type, object_key, status, reference_code, created_at, reviewed_at
+      SELECT id, display_name, question, file_name, mime_type, object_key, edited_object_key, status, reference_code, created_at, reviewed_at
       FROM fan_voice_submissions
       WHERE tracking_token_hash = ?
       LIMIT 1
@@ -171,5 +172,66 @@ export async function onRequestPost({ request, env }) {
   } catch (error) {
     console.error("WF Pundit private Fan Voices tracking failed:", error);
     return json({ success: false, error: "We couldn't check that submission right now. Please try again." }, 500);
+  }
+}
+
+
+export async function onRequestDelete({ request, env }) {
+  if (!validOrigin(request)) return json({ success: false, error: "This request must come from the WF Pundit website." }, 403);
+  if (!env.DB || !env.FAN_VOICES_BUCKET) return json({ success: false, error: "Private video storage is temporarily unavailable." }, 503);
+  try {
+    await ensureTrackingColumns(env);
+    const url = new URL(request.url);
+    const id = String(url.searchParams.get("id") || "").trim();
+    if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ success: false, error: "Video not found." }, 404);
+
+    const user = await currentUser(request, env);
+    let submission = null;
+    if (user) {
+      submission = await env.DB.prepare(`
+        SELECT id, object_key, edited_object_key
+        FROM fan_voice_submissions
+        WHERE id = ? AND contributor_account_id = ?
+        LIMIT 1
+      `).bind(id, user.id).first();
+    } else {
+      const credential = request.headers.get("X-Fan-Voice-Tracking-Token") ||
+        request.headers.get("X-Fan-Voice-Reference") || "";
+      const owned = await findByPrivateCredential(env, credential);
+      if (owned && owned.id === id) submission = owned;
+    }
+    if (!submission) return json({ success: false, error: "This video could not be found in your own submissions." }, 404);
+
+    const objectKeys = [...new Set([submission.object_key, submission.edited_object_key].filter(Boolean))];
+    try {
+      for (const key of objectKeys) await env.FAN_VOICES_BUCKET.delete(key);
+    } catch (storageError) {
+      console.error("WF Pundit contributor video deletion from private storage failed:", storageError);
+      return json({ success: false, error: "The video could not be removed from private storage. Please try again." }, 503);
+    }
+
+    let result;
+    if (user) {
+      result = await env.DB.prepare(
+        "DELETE FROM fan_voice_submissions WHERE id = ? AND contributor_account_id = ?"
+      ).bind(id, user.id).run();
+    } else {
+      const credential = request.headers.get("X-Fan-Voice-Tracking-Token") ||
+        request.headers.get("X-Fan-Voice-Reference") || "";
+      if (/^[A-Za-z0-9_-]{43}$/.test(String(credential).trim())) {
+        result = await env.DB.prepare(
+          "DELETE FROM fan_voice_submissions WHERE id = ? AND tracking_token_hash = ?"
+        ).bind(id, await sha256(String(credential).trim())).run();
+      } else {
+        result = await env.DB.prepare(
+          "DELETE FROM fan_voice_submissions WHERE id = ? AND reference_code = ?"
+        ).bind(id, String(credential).trim().toUpperCase()).run();
+      }
+    }
+    if (!result?.meta?.changes) return json({ success: false, error: "The submission could not be removed. Refresh and try again." }, 409);
+    return json({ success: true, deleted: true });
+  } catch (error) {
+    console.error("WF Pundit contributor Fan Voices deletion failed:", error);
+    return json({ success: false, error: "Your video could not be deleted right now. Please try again." }, 500);
   }
 }
