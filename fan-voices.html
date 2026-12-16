@@ -399,6 +399,12 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
 .tracker-status[data-status="approved"],.tracker-status[data-status="published"]{border-color:#267d5a;background:#103427;color:#baf4d7}
 .tracker-status[data-status="declined"]{border-color:#805050;background:#351c24;color:#ffd5d5}
 .tracker-reference{margin-top:9px;color:#d6c08f;font-size:9px;letter-spacing:.05em}
+.tracker-play-button{margin-top:12px;padding:8px 11px;border:1px solid #537495;border-radius:8px;background:#142c44;color:#f1dbaa;font-size:9px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.tracker-play-button:hover{border-color:var(--gold);background:#1a3854}
+.tracker-play-button:disabled{opacity:.6;cursor:wait}
+.tracker-video-area{grid-column:1/-1;margin-top:7px}
+.tracker-video-area[hidden]{display:none}
+.tracker-video-area video{display:block;width:100%;max-height:320px;border-radius:10px;background:#000;object-fit:contain}
 @media(max-width:520px){.contributor-tracker{padding:17px}.tracker-lookup{flex-direction:column}.tracker-lookup button{width:100%}.tracker-item{grid-template-columns:1fr;gap:8px}.tracker-status{justify-self:start}}
 </style>
 
@@ -1322,14 +1328,86 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
       status.className = "tracker-status";
       status.dataset.status = item.status || "new";
       status.textContent = statusText(item);
-      card.append(copy, status);
+
+      const playButton = document.createElement("button");
+      playButton.type = "button";
+      playButton.className = "tracker-play-button";
+      playButton.textContent = item._videoOpen ? "Hide your video" : "Watch your video";
+      const videoArea = document.createElement("div");
+      videoArea.className = "tracker-video-area";
+      videoArea.hidden = !item._videoOpen;
+      if (item._videoOpen && item._videoUrl) {
+        const video = document.createElement("video");
+        video.controls = true;
+        video.playsInline = true;
+        video.preload = "metadata";
+        video.src = item._videoUrl;
+        video.setAttribute("aria-label", "Your private Fan Voices submission");
+        videoArea.append(video);
+      }
+      playButton.addEventListener("click", async () => {
+        if (item._videoOpen) {
+          if (item._videoUrl) URL.revokeObjectURL(item._videoUrl);
+          item._videoUrl = "";
+          item._videoOpen = false;
+          videoArea.replaceChildren();
+          videoArea.hidden = true;
+          playButton.textContent = "Watch your video";
+          return;
+        }
+        playButton.disabled = true;
+        playButton.textContent = "Loading video…";
+        try {
+          const headers = {};
+          if (item._trackingToken) headers["X-Fan-Voice-Tracking-Token"] = item._trackingToken;
+          if (item._referenceCode) headers["X-Fan-Voice-Reference"] = item._referenceCode;
+          const response = await fetch("/api/fan-voices-my-submissions?id=" + encodeURIComponent(item.id), {
+            credentials: "same-origin",
+            cache: "no-store",
+            headers
+          });
+          if (!response.ok) {
+            let detail = "Your private video could not be opened.";
+            try { const result = await response.json(); detail = result.error || detail; } catch (error) {}
+            throw new Error(detail);
+          }
+          const blob = await response.blob();
+          if (!blob.size || !String(blob.type || "").toLowerCase().startsWith("video/")) {
+            throw new Error("The private video file is unavailable or is not a playable video.");
+          }
+          item._videoUrl = URL.createObjectURL(blob);
+          item._videoOpen = true;
+          const video = document.createElement("video");
+          video.controls = true;
+          video.playsInline = true;
+          video.preload = "metadata";
+          video.src = item._videoUrl;
+          video.setAttribute("aria-label", "Your private Fan Voices submission");
+          videoArea.replaceChildren(video);
+          videoArea.hidden = false;
+          playButton.textContent = "Hide your video";
+          video.load();
+        } catch (error) {
+          setMessage(error.message || "Your video could not be opened.", "error");
+          playButton.textContent = "Try video again";
+        } finally {
+          playButton.disabled = false;
+        }
+      });
+      copy.append(playButton);
+      card.append(copy, status, videoArea);
       list.append(card);
     }
   }
-  function remember(item) {
+  function remember(item, credential) {
     if (!item) return;
     const key = item.referenceCode || [item.fileName, item.createdAt].join("|");
-    submissions.set(key, item);
+    const previous = submissions.get(key);
+    if (previous?._videoUrl) URL.revokeObjectURL(previous._videoUrl);
+    const trackedItem = { ...item };
+    if (credential?.trackingToken) trackedItem._trackingToken = credential.trackingToken;
+    if (credential?.referenceCode) trackedItem._referenceCode = credential.referenceCode;
+    submissions.set(key, trackedItem);
     render();
   }
   async function lookup(payload) {
@@ -1347,7 +1425,7 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
       });
       const data = await response.json();
       if (!response.ok || !data.success || !data.submission) throw new Error(data.error || "That submission could not be found.");
-      remember(data.submission);
+      remember(data.submission, payload);
       setMessage("Your submission has been found. Its latest editorial status is shown below.", "success");
       return data.submission;
     } catch (error) {
@@ -1369,7 +1447,7 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
       if (data.authenticated) {
         accountNote.textContent = "You're signed in. New Fan Voices submissions made while signed in will appear here automatically.";
         form.hidden = true;
-        (data.submissions || []).forEach(remember);
+        (data.submissions || []).forEach(item => remember(item, { account: true }));
         setMessage(data.submissions?.length ? "Your account-linked submissions are up to date." : "No videos have been submitted from this account yet.", "success");
       } else {
         accountNote.innerHTML = 'Sign in to your WF Pundit account to see future submissions automatically. For a video already submitted as a guest, use the private reference from your receipt or the tracking link sent to your email. <a href="/account.html?returnTo=%2Ffan-voices">Sign in / create account</a>';
