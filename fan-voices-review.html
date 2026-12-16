@@ -576,7 +576,7 @@ body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#
       '<div class="studio-field wide"><label for="studioFanText">Editorial caption · optional</label><textarea id="studioFanText" maxlength="180" rows="2" placeholder="Add a short caption only when needed…"></textarea><small>Only text you enter is shown. Leave this blank and the caption section is removed from the design.</small></div>'+
         '<div class="studio-field wide studio-subtitles"><label>SUBTITLES STUDIO</label><div class="studio-subtitle-actions"><button class="btn primary" id="studioTranscribe" type="button">✦ Generate subtitles automatically</button><label class="studio-subtitle-toggle"><input id="studioBurnSubtitles" type="checkbox" checked> Burn subtitles into video</label><label class="studio-subtitle-toggle"><input id="studioAiDisclosure" type="checkbox"> I have confirmed the contributor was informed about AI transcription</label></div><textarea id="studioVtt" class="studio-vtt" rows="7" spellcheck="true" placeholder="Generated timed subtitles will appear here. You can edit the words and timings before rendering."></textarea><small class="studio-subtitle-note">Generate subtitles from the selected clip, correct names and wording, then preview. Subtitles are included in the rendered video when the checkbox is selected. Automatic transcription may make mistakes, so check it before publishing.</small></div>'+'<div class="studio-field"><label>Precise trim values · seconds</label><div class="studio-trim"><input id="studioStart" type="number" min="0" step="0.1" value="0" aria-label="Start time in seconds"><input id="studioEnd" type="number" min="0.1" step="0.1" value="120" aria-label="End time in seconds"></div><small>These values stay synced with the draggable timeline. Final edit: maximum 2 minutes.</small></div>'+
         '<div class="studio-field"><label for="studioFormat">Video framing</label><select id="studioFormat"><option value="landscape">Landscape · 16:9</option><option value="portrait">Portrait · 9:16</option><option value="square">Square · 1:1</option><option value="original">Original aspect ratio</option></select></div>'+
-        '<div class="studio-field"><label for="studioStyle">Video design</label><select id="studioStyle"><option value="lower">01 · WF Pundit Signature — Premium lower-third</option><option value="cinematic">02 · Cinematic — Title panel</option><option value="minimal">03 · Clean — Editorial</option></select><small>Choose a look and watch the branded preview update. The wf_pundit wordmark, blue verification mark and original Fan Voices programme strap stay consistent in all three designs.</small></div>'+
+        '<div class="studio-field"><label for="studioStyle">Video design</label><select id="studioStyle"><option value="lower">01 · WF Pundit Signature — Premium lower-third</option><option value="cinematic" selected>02 · Broadcast — Clean TV lower-third</option><option value="minimal">03 · Clean — Editorial</option></select><small>Choose a look and watch the branded preview update. The wf_pundit wordmark and original Fan Voices programme strap stay consistent. Broadcast is the default, with clean typography over the fan's real footage.</small></div>'+
         '<div class="studio-field"><label for="studioLogo">WF Pundit branding · automatic</label><input id="studioLogo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><small>The WF Pundit wordmark and blue verification mark are applied automatically. Upload a transparent logo only to override the default for this edit.</small></div>'+
         '<div class="studio-field"><label>Audio</label><label class="studio-check"><input id="studioAudio" type="checkbox" checked> Keep the original audio</label><small>Uncheck to create a silent branded video.</small></div>'+
       '</div>'+
@@ -751,57 +751,51 @@ body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#
       const hasOverlay=hasQuestion||hasCaption||hasIdentity;
 
       if(hasOverlay&&style.value==="cinematic"){
-        // Cinematic title panel: expansive glass-dark title plate, fine gold
-        // rule and generous type. Same logo/header anchor as the other styles.
-        const panelX=pad*.38,panelW=width-pad*.76,padX=Math.max(19,34*scale),padY=Math.max(16,27*scale);
-        const qFs=Math.max(18,29*scale),qLine=Math.max(25,38*scale);
-        const cFs=Math.max(14,20*scale),cLine=Math.max(19,27*scale);
-        const nFs=Math.max(21,36*scale),nLine=Math.max(27,43*scale);
-        const coFs=Math.max(11,15*scale),coLine=Math.max(15,20*scale);
-        const qH=hasQuestion?qFs*1.25+10*scale+questionLines.length*qLine:0;
-        const cH=hasCaption?captionLines.length*cLine:0;
-        const idH=(nameLines.length?nameLines.length*nLine:0)+(countryLines.length?countryLines.length*coLine+(nameLines.length?4*scale:0):0);
-        const gap=Math.max(10,17*scale),sectionCount=[qH,cH,idH].filter(v=>v>0).length;
-        const panelH=padY*2+qH+cH+idH+Math.max(0,sectionCount-1)*gap;
-        const panelY=height-panelH-pad*.28;
+        // Broadcast treatment: a restrained, real-TV lower third over the
+        // contributor's own footage. No synthetic stadium art, lens flares,
+        // heavy glow, or decorative glass effects.
+        const left=pad*.38,right=width-pad*.38,panelW=right-left;
+        const inset=Math.max(18,30*scale),gap=Math.max(7,11*scale);
+        const qFs=Math.max(15,24*scale),qLine=Math.max(21,31*scale);
+        const cFs=Math.max(13,18*scale),cLine=Math.max(18,24*scale);
+        const nFs=Math.max(20,34*scale),nLine=Math.max(25,40*scale);
+        const coFs=Math.max(11,14*scale),coLine=Math.max(15,19*scale);
+        const identityH=(nameLines.length?nLine*nameLines.length:0)+(countryLines.length?coLine*countryLines.length+(nameLines.length?3*scale:0):0);
+        const captionH=hasCaption?captionLines.length*cLine:0;
+        const questionH=hasQuestion?questionLines.length*qLine:0;
+        const sections=[identityH,captionH,questionH].filter(v=>v>0);
+        const panelH=Math.max(76*scale,inset*1.45+sections.reduce((a,b)=>a+b,0)+Math.max(0,sections.length-1)*gap);
+        const top=height-panelH;
         ctx.save();ctx.globalAlpha=fade;
-        ctx.shadowColor="rgba(0,0,0,.42)";ctx.shadowBlur=28*scale;ctx.shadowOffsetY=8*scale;
-        const bg=ctx.createLinearGradient(panelX,panelY,panelX+panelW,panelY+panelH);
-        bg.addColorStop(0,"rgba(4,14,27,.97)");bg.addColorStop(.52,"rgba(7,20,35,.94)");bg.addColorStop(1,"rgba(13,30,48,.96)");
-        ctx.fillStyle=bg;roundRect(panelX,panelY,panelW,panelH,17*scale);ctx.fill();
-        ctx.shadowBlur=0;ctx.shadowOffsetY=0;
-        ctx.strokeStyle="rgba(229,202,155,.32)";ctx.lineWidth=Math.max(1,scale);roundRect(panelX,panelY,panelW,panelH,17*scale);ctx.stroke();
-        const gold=ctx.createLinearGradient(panelX,panelY,panelX+panelW,panelY);
-        gold.addColorStop(0,"#e5c58d");gold.addColorStop(.55,"#a87e45");gold.addColorStop(1,"rgba(229,197,141,.18)");
-        ctx.fillStyle=gold;roundRect(panelX+padX,panelY+padY*.45,Math.min(panelW*.34,190*scale),3*scale,2*scale);ctx.fill();
-        const tx=panelX+padX, maxText=panelW-padX*2;let y=panelY+padY;
-        if(hasQuestion){
-          y+=qFs;
-          ctx.textAlign="left";ctx.fillStyle="#e6c78f";ctx.font="900 "+Math.max(10,12*scale)+"px Arial";
-          ctx.fillText("THE QUESTION",tx,y);
-          y+=10*scale;
-          ctx.fillStyle="#fff";ctx.font="850 "+qFs+"px Arial";
-          questionLines.forEach(line=>{y+=qLine;ctx.fillText(line,tx,y);});
+        ctx.fillStyle="rgba(5,16,30,.91)";
+        ctx.fillRect(0,top,width,panelH);
+        ctx.fillStyle="#1677d2";ctx.fillRect(0,top,width,Math.max(2,3*scale));
+        ctx.fillStyle="#d9b879";ctx.fillRect(0,top,Math.max(54,90*scale),Math.max(2,3*scale));
+        ctx.fillStyle="rgba(255,255,255,.16)";
+        ctx.fillRect(left,top+inset*.72,Math.max(1,scale),panelH-inset*1.05);
+        let y=top+inset;
+        const tx=left+inset;
+        if(nameLines.length){
+          ctx.textAlign="left";ctx.fillStyle="#fff";ctx.font="800 "+nFs+"px Arial";
+          nameLines.forEach(line=>{y+=nLine;ctx.fillText(line,tx,y);});
+        }
+        if(countryLines.length){
+          if(nameLines.length)y+=3*scale;
+          ctx.textAlign="left";ctx.fillStyle="#d9b879";ctx.font="700 "+coFs+"px Arial";
+          countryLines.forEach(line=>{y+=coLine;ctx.fillText(line,tx,y);});
         }
         if(hasCaption){
-          if(hasQuestion)y+=gap;
-          ctx.textAlign="left";ctx.fillStyle="rgba(232,240,248,.88)";ctx.font="650 "+cFs+"px Arial";
+          if(hasIdentity)y+=gap;
+          ctx.textAlign="left";ctx.fillStyle="rgba(244,248,252,.9)";ctx.font="650 "+cFs+"px Arial";
           captionLines.forEach(line=>{y+=cLine;ctx.fillText(line,tx,y);});
         }
-        if(hasIdentity){
-          if(hasQuestion||hasCaption)y+=gap;
-          if(nameLines.length){
-            ctx.textAlign="left";ctx.fillStyle="#fff";ctx.font="900 "+nFs+"px Arial";
-            nameLines.forEach(line=>{y+=nLine;ctx.fillText(line,tx,y);});
-          }
-          if(countryLines.length){
-            if(nameLines.length)y+=4*scale;
-            ctx.textAlign="left";ctx.fillStyle="#e2c28a";ctx.font="800 "+coFs+"px Arial";
-            countryLines.forEach(line=>{y+=coLine;ctx.fillText(line,tx,y);});
-          }
+        if(hasQuestion){
+          if(hasIdentity||hasCaption)y+=gap;
+          ctx.textAlign="left";ctx.fillStyle="#e5c58a";ctx.font="750 "+qFs+"px Arial";
+          questionLines.forEach(line=>{y+=qLine;ctx.fillText(line,tx,y);});
         }
         ctx.restore();
-      } else if(hasOverlay&&style.value==="minimal"){
+      }      } else if(hasOverlay&&style.value==="minimal"){
         // Clean editorial: no enclosing card, just a soft full-width fade,
         // hairline divider and restrained typographic hierarchy.
         const padX=pad*1.18,topPad=Math.max(14,21*scale);
