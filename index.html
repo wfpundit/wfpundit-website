@@ -3802,10 +3802,33 @@ body.light-mode .wf-fv-swipe-hint{color:#6a8098}
 }
 @media(prefers-reduced-motion:reduce){.wf-fv-live-label span{animation:none}.wf-fv-dot{transition:none}}
 </style>
+<style>
+/* WF Pundit brand treatment for the Fan Voices broadcast section */
+.wf-fv-brandline{display:flex;align-items:center;gap:13px;min-width:0}
+.wf-fv-brand-lockup{display:inline-flex;align-items:center;gap:6px;color:#fff;text-decoration:none;white-space:nowrap}
+.wf-fv-brand-wordmark{font-size:17px;font-weight:1000;letter-spacing:-.075em;line-height:1}
+.wf-fv-brand-check{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#2879df;color:#fff;font-size:10px;font-weight:1000;line-height:1;box-shadow:0 0 0 2px rgba(40,121,223,.17)}
+.wf-fv-brand-divider{width:1px;height:19px;background:rgba(196,211,229,.28)}
+.wf-fv-brandline .wf-fv-broadcast-status{font-size:8px;letter-spacing:.16em}
+.wf-fv-slide-copy{position:relative;margin-top:12px;padding:16px 18px 17px;border:1px solid rgba(154,180,208,.2);border-left:3px solid #d9b979;border-radius:12px;background:linear-gradient(115deg,rgba(20,43,66,.92),rgba(7,19,32,.96));box-shadow:0 10px 24px rgba(0,0,0,.12)}
+.wf-fv-slide-kicker{display:flex;align-items:center;gap:8px}
+.wf-fv-slide-kicker:before{content:"";display:inline-block;width:18px;height:2px;background:#4b91df;border-radius:2px}
+.wf-fv-carousel-controls{margin-top:13px;padding:13px 0 2px}
+.wf-fv-video-stage{border-color:rgba(108,153,205,.48);box-shadow:0 18px 42px rgba(0,0,0,.36),inset 0 0 0 2px rgba(222,190,132,.08)}
+.wf-fv-video-stage:focus-within{outline:2px solid #4c91dd;outline-offset:3px}
+.wf-fv-arrow:hover,.wf-fv-rotation-toggle:hover,.wf-fv-sound-toggle:hover,.wf-fv-play-toggle:hover{border-color:#4f91df;background:rgba(34,86,143,.82);color:#fff}
+.wf-fv-brand-lockup:focus-visible,.wf-fv-cta:focus-visible,.wf-fv-arrow:focus-visible,.wf-fv-rotation-toggle:focus-visible,.wf-fv-sound-toggle:focus-visible,.wf-fv-play-toggle:focus-visible,.wf-fv-dot:focus-visible{outline:2px solid #63a9ff;outline-offset:3px}
+body.light-mode .wf-fv-brand-lockup{color:#17283d}
+body.light-mode .wf-fv-brand-divider{background:rgba(58,82,110,.28)}
+body.light-mode .wf-fv-slide-copy{border-color:#c7d4e2;border-left-color:#c49b58;background:linear-gradient(115deg,#fff,#f1f6fb);box-shadow:0 9px 24px rgba(35,58,82,.08)}
+body.light-mode .wf-fv-video-stage{border-color:#9db6d1;box-shadow:0 16px 36px rgba(35,58,82,.14),inset 0 0 0 2px rgba(196,155,88,.12)}
+@media(max-width:760px){.wf-fv-brand-wordmark{font-size:16px}.wf-fv-slide-copy{padding:14px 15px}}
+@media(max-width:520px){.wf-fv-brandline{gap:9px;flex-wrap:wrap}.wf-fv-brandline .wf-fv-broadcast-status{font-size:7px;letter-spacing:.12em}.wf-fv-brand-divider{height:15px}.wf-fv-slide-copy{margin-top:10px;padding:13px 13px 14px}.wf-fv-carousel-controls{gap:8px}}
+</style>
 <section class="wrap section wf-fan-voices-home" id="fan-voices-home" aria-labelledby="wfFanVoicesTitle">
   <div class="wf-fv-shell">
     <div class="wf-fv-broadcast-bar">
-      <span class="wf-fv-broadcast-status">WF PUNDIT · COMMUNITY BROADCAST</span>
+      <div class="wf-fv-brandline"><a class="wf-fv-brand-lockup" href="#home" aria-label="WF Pundit home"><span class="wf-fv-brand-wordmark">wf_pundit</span><span class="wf-fv-brand-check" aria-label="Verified">✓</span></a><span class="wf-fv-brand-divider" aria-hidden="true"></span><span class="wf-fv-broadcast-status">COMMUNITY BROADCAST</span></div>
       <span class="wf-fv-broadcast-note">VOICES FROM THE WOMEN'S GAME · WORLDWIDE</span>
     </div>
     <div class="wf-fv-heading">
