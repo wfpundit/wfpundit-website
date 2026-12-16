@@ -1003,8 +1003,11 @@ body.light-mode .hp{color:inherit}
       accountEmailOptions.hidden = false;
       useAccountEmailButton.addEventListener("click", () => {
         emailInput.value = signedInAccountEmail;
+        emailInput.readOnly = true;
+        emailInput.setAttribute("aria-readonly", "true");
+        emailInput.classList.add("account-email-locked");
+        accountEmailOptions.hidden = true;
         emailInput.dispatchEvent(new Event("input", { bubbles: true }));
-        emailInput.focus();
       });
       useDifferentEmailButton.addEventListener("click", () => {
         emailInput.focus();
@@ -1031,7 +1034,7 @@ body.light-mode .hp{color:inherit}
     const domainValid=labels.length>=2&&labels.every(label=>/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label))&&/^[a-z]{2,63}$/.test(labels[labels.length-1]||"");
     const valid=parts.length===2&&parts[0].length>0&&parts[0].length<=64&&!/^[.]/.test(parts[0])&&!/[.]$/.test(parts[0])&&!/\.\./.test(parts[0])&&domainValid&&value.length<=254&&!/\s/.test(value);
     setContactValidation(emailInput, "emailValidation", valid ? "valid" : "invalid",
-      valid ? "Email address format looks good. Gmail and other providers are accepted; mailbox ownership is not verified here." : "Enter a complete email such as name@gmail.com, name@outlook.com or name@yahoo.com. Check the spelling.");
+      valid ? "" : "Enter a complete email such as name@gmail.com, name@outlook.com or name@yahoo.com. Check the spelling.");
     return valid;
   }
   function updateContactPreview() {
