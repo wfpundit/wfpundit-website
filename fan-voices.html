@@ -655,8 +655,10 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
       const extension=type==="video/mp4"?"mp4":"webm";
       selectedFile=new File([blob],"fan-voices-trimmed."+extension,{type,lastModified:Date.now()});
       trimPrepared=true;fileMeta.textContent="Trimmed video · "+(blob.size/1_000_000).toFixed(1)+" MB · "+trimTime(clipLength);fileStatus.textContent="Trimmed clip ready to upload";
-      const oldUrl=previewUrl;previewUrl=URL.createObjectURL(selectedFile);videoPreview.src=previewUrl;videoPreview.load();if(oldUrl)URL.revokeObjectURL(oldUrl);
-      showMessage("Your trimmed clip is ready. You can review it above before sending.", "success");
+      const oldUrl=previewUrl;previewUrl=URL.createObjectURL(selectedFile);videoPreview.src=previewUrl;videoPreview.load();
+      videoPreview.addEventListener("loadedmetadata",()=>{if(oldUrl)URL.revokeObjectURL(oldUrl);},{once:true});
+      sourceDuration=clipLength;trimStart=0;trimEnd=clipLength;
+      showMessage("Your trimmed clip is ready. Review it above before sending.", "success");
       updateTrimUI();
     } catch(error) {
       showMessage("Could not prepare the trimmed clip. "+(error.message||"Please try again."),"error");
@@ -814,6 +816,7 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
     try {
       const durationSeconds = await readVideoDuration(file);
       if (selectedFile !== file) throw new Error("The selected video changed. Please choose it again.");
+      if (!trimPrepared) throw new Error("Please tap 'Use this clip' to prepare your selected trim before sending.");
       if (durationSeconds > maxDurationSeconds + 0.05) throw new Error("Please trim your video to two minutes or less using the video editor above before sending.");
       const initPayload = {
         displayName: form.elements.displayName.value,
