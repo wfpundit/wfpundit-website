@@ -422,6 +422,58 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
 @media(max-width:760px){.fan-flow-guide{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.fan-flow-guide{gap:7px}.fan-flow-guide li{padding:10px 8px;gap:7px}.fan-flow-guide strong{font-size:11px}.fan-flow-guide small{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.fan-flow-guide *{transition:none!important}}
+
+/* Submission flow: make the secure upload the clear primary action. */
+.submission-methods{margin:0 0 22px;padding:17px;border-color:#344c66;background:linear-gradient(145deg,#101f31,#0c1928);box-shadow:none}
+.submission-methods:before{height:2px;opacity:.7}
+.submission-methods:after{display:none}
+.methods-heading{margin-bottom:12px}
+.methods-heading-copy>span{font-size:8px;letter-spacing:.13em}
+.methods-heading-copy h3{font-size:17px}
+.methods-heading-copy p{max-width:620px;font-size:11px}
+.methods-badge{font-size:8px}
+.method-card{min-height:0;padding:12px;background:#0d1b2b;box-shadow:none}
+.method-card:hover,.method-card:focus-visible{transform:translateY(-1px);box-shadow:0 8px 18px #0003}
+.method-icon{width:38px;height:38px;border-radius:10px}
+.method-copy strong{font-size:13px}
+.method-copy small{font-size:10px}
+.method-note{margin-top:10px;padding:9px 10px;font-size:10px}
+#fanVoiceForm>.field-wrap:first-child{padding:18px;border:1px solid #526b88;border-radius:15px;background:linear-gradient(145deg,#142b43,#0c1a2a);box-shadow:inset 0 1px #ffffff0b,0 12px 28px #0003}
+#fanVoiceForm>.field-wrap:first-child>label.field{display:flex;align-items:center;gap:8px;margin-bottom:12px;color:#f3dfb8;font-size:13px}
+#fanVoiceForm>.field-wrap:first-child>label.field:after{content:"REQUIRED";margin-left:auto;padding:4px 7px;border:1px solid #59728d;border-radius:99px;color:#b8c9dc;font-size:8px;letter-spacing:.1em}
+.upload-box{min-height:220px;border-width:2px;border-style:dashed}
+.upload-box:focus-within{outline:3px solid #dfbd7a44;outline-offset:3px}
+.file-meta{font-size:12px;line-height:1.55}
+.file-tools{align-items:center}
+.file-actions .file-action{min-height:40px;padding:9px 13px}
+.video-preview{max-height:min(62vw,420px);object-fit:contain}
+.trim-timeline{min-height:58px}
+.trim-handle{width:32px}
+.trim-time-row{font-size:10px}
+.trim-prepare{min-height:46px;font-size:11px}
+.field-control{min-height:50px;font-size:16px}
+.consent{min-height:54px;padding:14px;gap:12px}
+.consent input{width:20px;height:20px}
+.submit{min-height:58px;font-size:13px}
+.submit:focus-visible,.file-action:focus-visible,.trim-prepare:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.message{font-size:13px}
+@media(max-width:600px){
+  .submission-methods{padding:14px}
+  .methods-heading{gap:8px}
+  .methods-badge{display:none}
+  #fanVoiceForm>.field-wrap:first-child{padding:13px}
+  .upload-box{min-height:190px;padding:20px 12px}
+  .file-tools{align-items:stretch}
+  .file-actions{width:100%}
+  .file-actions .file-action{flex:1;min-height:44px}
+  .video-preview{max-height:56vh}
+  .trim-timeline{height:62px;margin-right:4px;margin-left:4px}
+  .trim-handle{width:36px}
+  .trim-time-row{gap:5px;font-size:9px}
+  .trim-time-row span{font-size:8px}
+  .consent{font-size:12px}
+}
+
 </style>
 
 </head>
@@ -482,9 +534,9 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
     <div class="submission-methods" aria-label="Ways to send your Fan Voices video">
       <div class="methods-heading">
         <div class="methods-heading-copy">
-          <span>CHOOSE HOW TO REACH US</span>
-          <h3>Send your video your way.</h3>
-          <p>Two direct ways to contact the WF Pundit team.</p>
+          <span>ALTERNATIVE CONTACT OPTIONS</span>
+          <h3>Need help sending your video?</h3>
+          <p>The secure upload form below is the simplest way to submit your clip. Email and WhatsApp are available if you need to arrange permission first.</p>
         </div>
         <span class="methods-badge">2 EASY OPTIONS</span>
       </div>
@@ -498,11 +550,11 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
           <span class="method-copy"><span class="method-overline">WHATSAPP</span><strong>Send by WhatsApp</strong><small>Open a direct chat with WF Pundit. Your publication-permission message is ready to send.</small><em class="method-action">Open WhatsApp <b aria-hidden="true">↗</b></em></span>
         </a>
       </div>
-      <p class="method-note">Please send your written permission first and wait for our team to acknowledge it. Then send your video as a separate message. Email attachments may have size limits, so use the secure upload form for videos up to 100 MB.</p>
+      <p class="method-note">Email and WhatsApp open a permission message only; they do not upload your video. For the smoothest submission, use the secure video upload form below after the required permissions are in place.</p>
     </div>
     <form id="fanVoiceForm" enctype="multipart/form-data" novalidate>
       <div class="field-wrap">
-        <label class="field" for="video">Your video</label>
+        <label class="field" for="video">1. Choose your video</label>
         <div class="upload-box" id="videoUploadBox">
           <span class="upload-icon" aria-hidden="true">↑</span>
           <strong>Tap to choose your video</strong>
