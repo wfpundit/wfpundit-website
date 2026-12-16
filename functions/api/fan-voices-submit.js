@@ -84,9 +84,6 @@ async function ensureTable(env) {
   `).run();
   await env.DB.prepare("CREATE INDEX IF NOT EXISTS fan_voice_submissions_created_idx ON fan_voice_submissions(created_at DESC)").run();
   await env.DB.prepare("CREATE INDEX IF NOT EXISTS fan_voice_submissions_status_idx ON fan_voice_submissions(status)").run();
-  await env.DB.prepare("CREATE INDEX IF NOT EXISTS fan_voice_submissions_contributor_idx ON fan_voice_submissions(contributor_account_id, created_at DESC)").run();
-  await env.DB.prepare("CREATE INDEX IF NOT EXISTS fan_voice_submissions_tracking_idx ON fan_voice_submissions(tracking_token_hash)").run();
-  await env.DB.prepare("CREATE INDEX IF NOT EXISTS fan_voice_submissions_reference_idx ON fan_voice_submissions(reference_code)").run();
   const schema = await env.DB.prepare("PRAGMA table_info(fan_voice_submissions)").all();
   const existingColumns = new Set((schema.results || []).map(column => column.name));
   for (const [name, statement] of [
@@ -112,6 +109,9 @@ async function ensureTable(env) {
       }
     }
   }
+  await env.DB.prepare("CREATE INDEX IF NOT EXISTS fan_voice_submissions_contributor_idx ON fan_voice_submissions(contributor_account_id, created_at DESC)").run();
+  await env.DB.prepare("CREATE INDEX IF NOT EXISTS fan_voice_submissions_tracking_idx ON fan_voice_submissions(tracking_token_hash)").run();
+  await env.DB.prepare("CREATE INDEX IF NOT EXISTS fan_voice_submissions_reference_idx ON fan_voice_submissions(reference_code)").run();
   await env.DB.prepare(`
     CREATE TABLE IF NOT EXISTS fan_voice_settings (
       setting_key TEXT PRIMARY KEY,
