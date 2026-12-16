@@ -1056,7 +1056,7 @@ body.light-mode .article-top-links.open{background:#f7f9fc;border-bottom-color:#
           <ol id="articleTocList"></ol>
         </details>
         <div class="article-content" id="articleBody"></div>
-        <aside class="article-support-callout article-support-callout--bottom" id="articleBottomSupport" aria-label="Support WF Pundit">
+        <aside class="article-support-callout article-support-callout--bottom" id="articleBottomSupport" aria-label="Support WF Pundit" hidden>
           <p class="article-support-callout-kicker">Back the beautiful game</p>
           <p class="article-support-callout-title"><strong>Enjoying our coverage?</strong></p>
           <p class="article-support-callout-copy">Your $5 tip or more helps us keep women’s-football news, match reports and live updates free, grow our coverage, and give players and clubs greater visibility worldwide.</p>
@@ -2783,6 +2783,8 @@ async function loadArticle() {
     renderArticleSource(article);
     setArticleShareLinks(article);
     renderArticleText(articleBody, article.content || "", article);
+    const bottomSupportCallout = document.getElementById("articleBottomSupport");
+    if (bottomSupportCallout) bottomSupportCallout.hidden = false;
     addMidArticleSupportCallout(articleBody);
     updateArticleReadingTools();
     renderArticleMedia(article);
