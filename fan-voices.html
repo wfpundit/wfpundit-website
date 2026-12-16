@@ -655,14 +655,14 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
       const extension=type==="video/mp4"?"mp4":"webm";
       selectedFile=new File([blob],"fan-voices-trimmed."+extension,{type,lastModified:Date.now()});
       trimPrepared=true;fileMeta.textContent="Trimmed video · "+(blob.size/1_000_000).toFixed(1)+" MB · "+trimTime(clipLength);fileStatus.textContent="Trimmed clip ready to upload";
-      const oldUrl=previewUrl;previewUrl=URL.createObjectURL(selectedFile);videoPreview.src=previewUrl;videoPreview.load();
+      const oldUrl=previewUrl;previewUrl=URL.createObjectURL(selectedFile);videoPreview.src=previewUrl;videoPreview.load();if(oldUrl)URL.revokeObjectURL(oldUrl);
       showMessage("Your trimmed clip is ready. You can review it above before sending.", "success");
       updateTrimUI();
     } catch(error) {
       showMessage("Could not prepare the trimmed clip. "+(error.message||"Please try again."),"error");
       fileStatus.textContent="Original video retained";
     } finally {
-      clearTimeout(stopTimer);cancelAnimationFrame(raf);source.pause();
+      clearTimeout(stopTimer);cancelAnimationFrame(raf);videoPreview.pause();
       if(recorder&&recorder.state!=="inactive"){try{recorder.stop();}catch(e){}}
       if(combined)combined.getTracks().forEach(track=>track.stop());
       else canvasStream.getTracks().forEach(track=>track.stop());
@@ -720,6 +720,7 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
     message.className = "message";
     progress.classList.remove("visible");
     releasePreview();
+    trimEditor.hidden=true;sourceDuration=0;trimStart=0;trimEnd=0;trimPrepared=false;
     selectedFile = file;
 
     if (file.size < 1) {
