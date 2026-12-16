@@ -46,7 +46,8 @@ async function ensureTable(env) {
     ["edited_file_name", "ALTER TABLE fan_voice_submissions ADD COLUMN edited_file_name TEXT"],
     ["edited_mime_type", "ALTER TABLE fan_voice_submissions ADD COLUMN edited_mime_type TEXT"],
     ["edited_file_size", "ALTER TABLE fan_voice_submissions ADD COLUMN edited_file_size INTEGER NOT NULL DEFAULT 0"],
-    ["contact_whatsapp", "ALTER TABLE fan_voice_submissions ADD COLUMN contact_whatsapp TEXT NOT NULL DEFAULT ''"]
+    ["contact_whatsapp", "ALTER TABLE fan_voice_submissions ADD COLUMN contact_whatsapp TEXT NOT NULL DEFAULT ''"],
+    ["source_channel", "ALTER TABLE fan_voice_submissions ADD COLUMN source_channel TEXT NOT NULL DEFAULT 'Website'"]
   ]) {
     if (!existingColumns.has(name)) {
       try { await env.DB.prepare(statement).run(); }
@@ -120,7 +121,7 @@ export async function onRequestGet({ request, env }) {
              mime_type, file_size, status, notification_status, created_at, reviewed_at,
              edited_object_key, edited_file_name, edited_mime_type, edited_file_size,
              permission_confirmed, adult_submitter_confirmed, contributor_ack_status,
-             publication_consent_confirmed, publication_consent_text, publication_consent_at
+             publication_consent_confirmed, publication_consent_text, publication_consent_at, source_channel
       FROM fan_voice_submissions
       ORDER BY created_at DESC
       LIMIT 100
@@ -162,6 +163,41 @@ export async function onRequestPost({ request, env }) {
     const form = await request.formData();
     const id = String(form.get("id") || "").trim();
     const file = form.get("video");
+    if (!id) {
+      const source = String(form.get("source_channel") || "").trim();
+      const displayName = String(form.get("display_name") || "").trim().slice(0, 100);
+      const country = String(form.get("country") || "").trim().slice(0, 100);
+      const email = String(form.get("contact_email") || "").trim().slice(0, 254);
+      const whatsapp = String(form.get("contact_whatsapp") || "").trim().slice(0, 40);
+      const question = String(form.get("question") || "").trim().slice(0, 240);
+      const permission = form.get("permission_confirmed") === "true";
+      const adult = form.get("adult_submitter_confirmed") === "true";
+      const publication = form.get("publication_consent_confirmed") === "true";
+      const permissionText = String(form.get("publication_consent_text") || "").trim().slice(0, 1000);
+      if (!["WhatsApp", "Gmail"].includes(source)) return json({ success: false, error: "Choose WhatsApp or Gmail as the source." }, 400);
+      if (displayName.length < 2) return json({ success: false, error: "Enter the fan name or agreed display name." }, 400);
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ success: false, error: "Enter a valid email address." }, 400);
+      if (!file || typeof file.arrayBuffer !== "function") return json({ success: false, error: "Choose a video file to upload." }, 400);
+      const mimeType = String(file.type || "").toLowerCase().split(";")[0].trim();
+      const extension = mimeType === "video/mp4" ? "mp4" : mimeType === "video/quicktime" ? "mov" : mimeType === "video/webm" ? "webm" : "";
+      if (!extension) return json({ success: false, error: "Choose an MP4, MOV or WebM video." }, 400);
+      if (!Number.isSafeInteger(file.size) || file.size < 1 || file.size > 100_000_000) return json({ success: false, error: "The video must be under 100 MB." }, 413);
+      const manualId = crypto.randomUUID();
+      const now = new Date().toISOString();
+      const objectKey = "fan-voices-originals/manual/" + new Date().getUTCFullYear() + "/" + manualId + "." + extension;
+      const fileName = String(file.name || ("fan-voice-" + manualId.slice(0, 8) + "." + extension)).replace(/[^a-zA-Z0-9._ -]/g, "_").slice(0, 160);
+      try {
+        await env.FAN_VOICES_BUCKET.put(objectKey, await file.arrayBuffer(), {
+          httpMetadata: { contentType: mimeType, contentDisposition: "inline", cacheControl: "private, no-store" },
+          customMetadata: { purpose: "WF Pundit Fan Voices private manual intake", submissionId: manualId, sourceChannel: source }
+        });
+        await env.DB.prepare("INSERT INTO fan_voice_submissions (id, display_name, country, contact_email, contact_whatsapp, question, object_key, file_name, mime_type, file_size, status, permission_confirmed, adult_submitter_confirmed, notification_status, created_at, updated_at, publication_consent_confirmed, publication_consent_text, publication_consent_at, source_channel) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', ?, ?, 'manual', ?, ?, ?, ?, ?, ?)").bind(manualId, displayName, country, email, whatsapp, question, objectKey, fileName, mimeType, file.size, permission ? 1 : 0, adult ? 1 : 0, now, now, publication && permission && adult && permissionText ? 1 : 0, publication && permission && adult ? permissionText : "", publication && permission && adult && permissionText ? now : null, source).run();
+      } catch (error) {
+        await env.FAN_VOICES_BUCKET.delete(objectKey).catch(() => {});
+        throw error;
+      }
+      return json({ success: true, id: manualId, message: "Video added to the private review inbox. It has not been published." });
+    }
     if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ success: false, error: "Choose a valid submission." }, 400);
     if (!file || typeof file.arrayBuffer !== "function") return json({ success: false, error: "Render the edited video before saving it." }, 400);
     const mimeType = String(file.type || "").toLowerCase().split(";")[0].trim();
