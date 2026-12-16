@@ -485,6 +485,8 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
 .fv-top-links{display:flex;align-items:center;justify-content:flex-end;gap:clamp(13px,2vw,25px);font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#cbd7e5}
 .fv-top-links a{padding:9px 0}.fv-top-links a:hover,.fv-top-links .fv-auth-logout:hover{color:#a9d3ff}
 .fv-top-links .fv-auth-logout{padding:9px 0;border:0;background:transparent;color:inherit;font:inherit;font-size:inherit;font-weight:950;letter-spacing:inherit;text-align:left;text-transform:uppercase;cursor:pointer}
+/* The mobile menu assigns display:block to auth links; preserve the hidden state. */
+.fv-top-links #fvAuthLink[hidden],.fv-top-links #fvAuthLogout[hidden]{display:none!important}
 .fv-menu-divider,.fv-top-links .fv-section-link,.fv-top-links .fv-auth-link,.fv-top-links .fv-auth-logout{display:none}
 .fv-top-tools{display:flex;align-items:center;gap:10px;flex:0 0 auto}
 .fv-auth-stack{display:flex;flex:0 0 78px;width:78px;max-width:78px;min-width:78px;box-sizing:border-box;flex-direction:column;align-items:flex-end;justify-content:flex-start;gap:2px;overflow:hidden}
