@@ -1023,11 +1023,21 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
     // atoms that older browser-side parsers do not descend into. Validate the
     // enclosing atom size, version, timescale and duration before trusting it.
     const readTaggedHeader = wanted => {
-      for (let tag = 4; tag + 4 <= bytes.length; tag += 4) {
-        if (bytes[tag] !== wanted.charCodeAt(0) ||
-            bytes[tag+1] !== wanted.charCodeAt(1) ||
+      // Atom headers are normally four-byte aligned, but cloud-exported and
+      // edited files can contain wrapper/padding bytes that shift the header.
+      // Uint8Array.indexOf performs the byte search efficiently without
+      // skipping valid headers between four-byte boundaries.
+      const firstByte = wanted.charCodeAt(0);
+      let tag = 4;
+      while (tag + 4 <= bytes.length) {
+        tag = bytes.indexOf(firstByte, tag);
+        if (tag < 0 || tag + 4 > bytes.length) break;
+        if (bytes[tag+1] !== wanted.charCodeAt(1) ||
             bytes[tag+2] !== wanted.charCodeAt(2) ||
-            bytes[tag+3] !== wanted.charCodeAt(3)) continue;
+            bytes[tag+3] !== wanted.charCodeAt(3)) {
+          tag++;
+          continue;
+        }
         const boxStart = tag - 4;
         let header = 8;
         let boxSize = view.getUint32(boxStart);
@@ -1054,6 +1064,7 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
         if (!timescale || !Number.isFinite(ticks) || ticks <= 0) continue;
         const seconds = ticks / timescale;
         if (Number.isFinite(seconds) && seconds > 0 && seconds <= 86400) return seconds;
+        tag++;
       }
       return null;
     };
