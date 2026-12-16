@@ -1172,13 +1172,41 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
           reject(new Error("This video is longer than 10 minutes. Please choose a shorter video."));
           return;
         }
+        // Keep the container readers independent: a malformed or unusual MP4
+        // header must not prevent the WebM reader from examining the same file.
+        let fallback = null;
+        let mp4Failure = null;
+        let webmFailure = null;
         try {
-          const fallback = await readMp4ContainerDuration(file) || await readWebMContainerDuration(file);
-          if (fallback && fallback <= 600) resolve(fallback);
-          else if (fallback > 600) reject(new Error("This video is longer than 10 minutes. Please choose a shorter video."));
-          else reject(new Error("We couldn't read this video's length. The selected file's duration metadata is unavailable. Try choosing a fully downloaded copy of the video."));
-        } catch (_) {
-          reject(new Error("We couldn't read this video's length. Please choose a standard MP4 or MOV video."));
+          fallback = await readMp4ContainerDuration(file);
+        } catch (readerError) {
+          mp4Failure = readerError;
+          console.warn("WF Fan Voices: MP4 duration reader failed", readerError);
+        }
+        if (!fallback) {
+          try {
+            fallback = await readWebMContainerDuration(file);
+          } catch (readerError) {
+            webmFailure = readerError;
+            console.warn("WF Fan Voices: WebM duration reader failed", readerError);
+          }
+        }
+        if (fallback && fallback <= 600) {
+          resolve(fallback);
+        } else if (fallback > 600) {
+          reject(new Error("This video is longer than 10 minutes. Please choose a shorter video."));
+        } else {
+          const fileType = String(file.type || "unknown file type");
+          const extension = String(file.name || "").split(".").pop().toLowerCase();
+          const diagnostic = [mp4Failure, webmFailure].filter(Boolean).map(error => String(error.message || error)).join("; ");
+          console.warn("WF Fan Voices: duration could not be determined", {
+            fileType,
+            extension,
+            size: file.size,
+            browserError: error && error.message,
+            readerErrors: diagnostic || "No container duration metadata found"
+          });
+          reject(new Error("We couldn't read this video's length. The phone or video provider isn't exposing usable duration information. Download the video fully to your device, then select it again."));
         }
       }
 
