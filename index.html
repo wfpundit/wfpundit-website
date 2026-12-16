@@ -3786,6 +3786,14 @@ body.light-mode .wf-fv-empty{border-color:#aebfd1;background:linear-gradient(120
 (() => {
   const grid = document.getElementById("wfFanVoicesFeaturedGrid");
   if (!grid) return;
+  let requestRunning = false;
+  let lastLoadedIds = "";
+  const showState = (message, isError = false) => {
+    const state = document.createElement("div");
+    state.className = "wf-fv-empty" + (isError ? " wf-fv-feed-error" : "");
+    state.textContent = message;
+    grid.replaceChildren(state);
+  };
   const addFeaturedVideo = item => {
     const card = document.createElement("article");
     card.className = "wf-fv-card" + (grid.children.length === 0 ? " wf-fv-card-lead" : "");
@@ -3795,6 +3803,12 @@ body.light-mode .wf-fv-empty{border-color:#aebfd1;background:linear-gradient(120
     video.preload = "metadata";
     video.src = "/api/fan-voices-featured?id=" + encodeURIComponent(item.id);
     video.setAttribute("aria-label", "Fan Voices video from " + (item.displayName || "a WF Pundit fan"));
+    video.addEventListener("error", () => {
+      const note = document.createElement("p");
+      note.className = "wf-fv-video-error";
+      note.textContent = "This video is temporarily unavailable. Please try again shortly.";
+      if (!card.querySelector(".wf-fv-video-error")) card.querySelector(".wf-fv-card-copy")?.append(note);
+    }, { once: true });
     const copy = document.createElement("div");
     copy.className = "wf-fv-card-copy";
     const tag = document.createElement("span");
@@ -3807,14 +3821,37 @@ body.light-mode .wf-fv-empty{border-color:#aebfd1;background:linear-gradient(120
     card.append(video, copy);
     grid.append(card);
   };
-  fetch("/api/fan-voices-featured", { credentials: "same-origin", cache: "no-store" })
-    .then(response => response.ok ? response.json() : null)
-    .then(data => {
-      if (!data || !data.success || !Array.isArray(data.videos) || !data.videos.length) return;
+  const loadFeatured = async () => {
+    if (requestRunning) return;
+    requestRunning = true;
+    try {
+      const response = await fetch("/api/fan-voices-featured", { credentials: "same-origin", cache: "no-store" });
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !data || !data.success || !Array.isArray(data.videos)) {
+        throw new Error(data?.error || "The Fan Voices feed could not be reached.");
+      }
+      if (!data.videos.length) {
+        lastLoadedIds = "";
+        showState("No Fan Voices videos have completed publication checks yet. Once a video is published, it will appear here.");
+        return;
+      }
+      const ids = data.videos.map(item => item.id).join("|");
+      if (ids === lastLoadedIds) return;
+      lastLoadedIds = ids;
       grid.replaceChildren();
       data.videos.forEach(addFeaturedVideo);
-    })
-    .catch(error => console.warn("WF Pundit featured Fan Voices are unavailable:", error));
+    } catch (error) {
+      console.warn("WF Pundit featured Fan Voices are unavailable:", error);
+      showState("The Fan Voices video feed is temporarily unavailable. Please try again shortly.", true);
+    } finally {
+      requestRunning = false;
+    }
+  };
+  loadFeatured();
+  window.addEventListener("pageshow", loadFeatured);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) loadFeatured();
+  });
 })();
 </script>
 
