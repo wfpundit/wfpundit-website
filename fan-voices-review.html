@@ -1144,7 +1144,7 @@ body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#
       const duration=Number(source.duration),start=Math.max(0,Number(startInput.value)||0),end=Math.min(duration||120,Number(endInput.value)||duration||120);
       if(!Number.isFinite(duration)||end<=start){setStatus("The original video is not ready yet. Wait for its preview to finish loading, then try again.",true);return;}
       if(end-start>120.05){setStatus("The edited video must be no longer than two minutes.",true);return;}
-      renderButton.disabled=true;saveButton.disabled=true;phoneSaveButton.disabled=true;download.hidden=true;output.hidden=true;
+      renderButton.disabled=true;saveButton.disabled=true;saveButton.textContent="Save branded copy privately";phoneSaveButton.disabled=true;download.hidden=true;output.hidden=true;
       if(outputUrl){URL.revokeObjectURL(outputUrl);outputUrl="";}
       outputBlob=null;source.pause();
       let canvasStream=null,audioCapture=null,renderError="",watchdog=0;
@@ -1257,14 +1257,15 @@ body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#
     });
     saveButton.addEventListener("click",async()=>{
       if(!outputBlob)return;
-      saveButton.disabled=true;setStatus("Saving the edited copy to private WF Pundit storage…");
+      saveButton.disabled=true;saveButton.textContent="Saving branded copy…";setStatus("Saving the edited copy to private WF Pundit storage…");
       try{
         const ext=outputBlob.type.toLowerCase().includes("mp4")?"mp4":"webm";
         const formData=new FormData();formData.append("id",s.id);formData.append("video",outputBlob,"wfpundit-fan-voice-"+String(s.id).slice(0,8)+"."+ext);
         const response=await fetch("/api/admin/fan-voices",{method:"POST",credentials:"same-origin",body:formData});
         const data=await response.json().catch(()=>({}));
         if(!response.ok||!data.success)throw new Error(data.error||"Could not save the edited copy.");
-        s.edited_object_key=data.editedObjectKey||"saved";
+        if(!data.editedObjectKey)throw new Error("The upload finished but the server did not return a saved-copy reference. Refresh the inbox before publishing.");
+        s.edited_object_key=data.editedObjectKey;
         s.edited_file_name=data.fileName||("wfpundit-fan-voice-"+String(s.id).slice(0,8)+"."+ext);
         s.edited_file_size=Number(data.fileSize||outputBlob.size);
         const editedFlag=detail.querySelector(".edited-flag");
@@ -1273,8 +1274,6 @@ body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#
           const workflow=detail.querySelector(".publish-workflow");
           if(workflow)workflow.insertAdjacentHTML("beforebegin",'<div class="edited-flag">Branded edited copy saved · '+esc(size(s.edited_file_size))+'</div>');
         }
-        if(!data.editedObjectKey)throw new Error("The upload finished but the server did not return a saved-copy reference. Refresh the inbox before publishing.");
-        s.edited_object_key=data.editedObjectKey;
         const checks=[
           [!!s.edited_object_key,"Save the branded edited copy"],
           [Number(s.publication_consent_confirmed)===1,"Recorded publication consent"],
