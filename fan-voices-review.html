@@ -1035,7 +1035,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         const nFs=Math.max(16,24*scale),nLine=Math.max(21,29*scale);
         const coFs=Math.max(10,13*scale),coLine=Math.max(14,18*scale);
         const qH=hasQuestion?Math.max(12,12*scale)+8*scale+questionLines.length*qLine:0;
-        const cH=hasCaption?captionLines.length*cLine:0;
+        const cH=hasCaption?Math.max(12,12*scale)+7*scale+captionLines.length*cLine:0;
         const idH=(nameLines.length?nameLines.length*nLine:0)+(countryLines.length?countryLines.length*coLine+(nameLines.length?3*scale:0):0);
         const gap=Math.max(7,11*scale),sections=[qH,cH,idH].filter(v=>v>0);
         const contentH=topPad*2+sections.reduce((a,b)=>a+b,0)+Math.max(0,sections.length-1)*gap;
@@ -1056,7 +1056,9 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         }
         if(hasCaption){
           if(hasQuestion)y+=gap;
-          ctx.textAlign="left";ctx.fillStyle="rgba(239,245,252,.88)";ctx.font="650 "+cFs+"px Arial";
+          ctx.textAlign="left";ctx.fillStyle="#e4545f";ctx.font="900 "+Math.max(10,11*scale)+"px Arial";
+          y+=Math.max(12,12*scale);ctx.fillText("FAN RESPONSE",padX,y);
+          y+=7*scale;ctx.fillStyle="rgba(239,245,252,.94)";ctx.font="650 "+cFs+"px Arial";
           captionLines.forEach(line=>{y+=cLine;ctx.fillText(line,padX,y);});
         }
         if(hasIdentity){
@@ -1075,7 +1077,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       } else if(hasOverlay){
         // Signature lower-third (the original chosen treatment).
         const questionHeight=questionLines.length?questionFs*1.35+7*scale+questionLines.length*questionLineH:0;
-        const captionHeight=captionLines.length?captionLines.length*captionLineH:0;
+        const captionHeight=captionLines.length?Math.max(12,12*scale)+7*scale+captionLines.length*captionLineH:0;
         const identityHeight=(nameLines.length?nameLines.length*nameLineH:0)+(countryLines.length?countryLines.length*countryLineH+(nameLines.length?4*scale:0):0);
         const sections=[questionHeight,captionHeight,identityHeight].filter(value=>value>0);
         const panelX=pad*.55,panelW=width-pad*1.1,padX=Math.max(16,25*scale),padY=Math.max(13,20*scale);
@@ -1102,7 +1104,10 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         }
         if(hasCaption){
           if(hasQuestion)y+=sectionGap;
-          ctx.fillStyle="rgba(239,245,252,.92)";ctx.font="700 "+captionFs+"px Arial";
+          ctx.fillStyle="#e4545f";ctx.font="900 "+Math.max(10,12*scale)+"px Arial";
+          ctx.fillText("FAN RESPONSE",textX,y+Math.max(12,12*scale));
+          y+=Math.max(12,12*scale)+7*scale;
+          ctx.fillStyle="rgba(239,245,252,.96)";ctx.font="700 "+captionFs+"px Arial";
           captionLines.forEach(line=>{ctx.fillText(line,textX,y+captionLineH*.78);y+=captionLineH;});
         }
         if(hasIdentity){
