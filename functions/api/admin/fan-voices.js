@@ -52,6 +52,8 @@ async function ensureTable(env) {
     ["tracking_token_hash", "ALTER TABLE fan_voice_submissions ADD COLUMN tracking_token_hash TEXT"],
     ["reviewed_email_sent_at", "ALTER TABLE fan_voice_submissions ADD COLUMN reviewed_email_sent_at TEXT"],
     ["approved_email_sent_at", "ALTER TABLE fan_voice_submissions ADD COLUMN approved_email_sent_at TEXT"],
+    ["published_email_sent_at", "ALTER TABLE fan_voice_submissions ADD COLUMN published_email_sent_at TEXT"],
+    ["declined_email_sent_at", "ALTER TABLE fan_voice_submissions ADD COLUMN declined_email_sent_at TEXT"],
     ["source_channel", "ALTER TABLE fan_voice_submissions ADD COLUMN source_channel TEXT NOT NULL DEFAULT 'Website'"],
     ["permission_verified_by", "ALTER TABLE fan_voice_submissions ADD COLUMN permission_verified_by TEXT"],
     ["permission_verified_at", "ALTER TABLE fan_voice_submissions ADD COLUMN permission_verified_at TEXT"],
@@ -180,22 +182,28 @@ function submissionReference(submission) {
 async function sendContributorStatusEmail(env, submission, status) {
   const email = String(submission.contact_email || "").trim();
   if (!email || !env.RESEND_API_KEY) return false;
-  const inReview = status === "reviewed";
-  const statusLabel = inReview ? "In Review" : "Approved";
-  const explanation = inReview
-    ? "Your video has moved into the WF Pundit editorial review stage. It remains private and has not been published."
-    : "Your video has been approved for the next stage of our editorial process. Approval is not publication: it will only appear publicly after the final checks and an editor explicitly publishes it.";
+  const statusCopy = {
+    reviewed: { label: "In Review", heading: "Your video is in review.", explanation: "Your video has moved into the WF Pundit editorial review stage. It remains private and has not been published." },
+    approved: { label: "Approved", heading: "Your video has been approved for follow-up.", explanation: "Your video has been approved for the next stage of our editorial process. Approval is not publication: it will only appear publicly after the final checks and an editor explicitly publishes it." },
+    published: { label: "Published", heading: "Your Fan Voice is now published.", explanation: "Great news — your video has passed the final editorial checks and has been published in the WF Pundit Fan Voices collection. Thank you for sharing your voice with our community." },
+    declined: { label: "Not selected", heading: "An update about your Fan Voices submission.", explanation: "Thank you for sending your video to WF Pundit. After editorial review, we’re sorry to let you know that this submission will not be published. We appreciate the time you took to contribute and your interest in women’s football." }
+  };
+  const copy = statusCopy[status];
+  if (!copy) return false;
+  const statusLabel = copy.label;
+  const explanation = copy.explanation;
   const from = String(env.RESEND_NO_REPLY_FROM_EMAIL || env.RESEND_FROM_EMAIL || "WF Pundit <noreply@wfpundit.uk>").trim();
   const name = escapeHtml(submission.display_name || "there");
   const reference = escapeHtml(submissionReference(submission));
   const html = '<div style="margin:0;background:#f2f5f9;padding:28px 12px;font-family:Arial,sans-serif;color:#16263b">' +
     '<div style="max-width:620px;margin:0 auto;background:#fff;border:1px solid #dfe7f0;border-radius:14px;overflow:hidden">' +
     '<div style="padding:24px 28px;background:#0b1b2d;color:#fff;border-bottom:4px solid #d9ad62"><div style="font-size:23px;font-weight:900;letter-spacing:1px">WF PUNDIT</div><div style="margin-top:7px;color:#c2d2e5;font-size:10px;letter-spacing:1.6px">FAN VOICES · STATUS UPDATE</div></div>' +
-    '<div style="padding:28px"><h1 style="margin:0 0 14px;font-size:23px;color:#14253d">Your video is ' + statusLabel + '.</h1>' +
+    '<div style="padding:28px"><h1 style="margin:0 0 14px;font-size:23px;color:#14253d">' + copy.heading + '</h1>' +
     '<p style="color:#5b6b7f;line-height:1.7">Hello ' + name + ',</p>' +
     '<p style="color:#5b6b7f;line-height:1.7">' + explanation + '</p>' +
     '<div style="padding:16px;border:1px solid #dfe7f0;border-radius:10px;background:#f7f9fc"><div style="font-size:10px;color:#718198;font-weight:800;letter-spacing:1px">YOUR SUBMISSION REFERENCE</div><div style="margin-top:6px;font-size:18px;font-weight:900;color:#173451">' + reference + '</div></div>' +
-    '<p style="margin:20px 0 0;color:#718198;font-size:12px;line-height:1.7">Thank you for contributing to the women’s-football conversation. For help, contact <a href="mailto:support@wfpundit.uk" style="color:#1e65a5">WF Pundit Support</a>.</p></div></div></div>';
+    '<p style="margin:20px 0 0;color:#718198;font-size:12px;line-height:1.7">Thank you for contributing to the women’s-football conversation. For help, contact <a href="mailto:support@wfpundit.uk" style="color:#1e65a5">WF Pundit Support</a>.</p></div>' +
+    '<div style="padding:22px 28px;background:#f7f9fc;border-top:1px solid #e5ebf2"><div style="font-size:13px;font-weight:800;color:#173451;margin-bottom:8px">Help us make WF Pundit better.</div><p style="margin:0 0 8px;color:#5b6b7f;font-size:12px;line-height:1.7">Have a suggestion, spotted something we could improve, or have an idea for a story you’d like us to cover? We’d love to hear from you.</p><p style="margin:0 0 8px;color:#5b6b7f;font-size:12px;line-height:1.7">Share your thoughts with us at <a href="mailto:support@wfpundit.uk" style="color:#1e65a5;font-weight:700">support@wfpundit.uk</a>.</p><p style="margin:0;color:#718198;font-size:12px;line-height:1.7">Your feedback helps us deliver better women’s football coverage</p></div></div></div>';
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { "Authorization": "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" },
@@ -210,6 +218,12 @@ async function sendContributorStatusEmail(env, submission, status) {
         "Your Fan Voices video is " + statusLabel + ".",
         explanation,
         "Reference: " + submissionReference(submission),
+        "",
+        "Help us make WF Pundit better.",
+        "Have a suggestion, spotted something we could improve, or have an idea for a story you’d like us to cover? We’d love to hear from you.",
+        "Share your thoughts with us at support@wfpundit.uk.",
+        "Your feedback helps us deliver better women’s football coverage",
+        "",
         "WF Pundit Support: support@wfpundit.uk"
       ].join("\\n")
     })
@@ -252,7 +266,7 @@ export async function onRequestGet({ request, env }) {
       SELECT id, display_name, country, contact_email, contact_whatsapp, question, file_name,
              mime_type, file_size, status, notification_status, created_at, reviewed_at,
              edited_object_key, edited_file_name, edited_mime_type, edited_file_size,
-             permission_confirmed, adult_submitter_confirmed, contributor_ack_status, reviewed_email_sent_at, approved_email_sent_at,
+             permission_confirmed, adult_submitter_confirmed, contributor_ack_status, reviewed_email_sent_at, approved_email_sent_at, published_email_sent_at, declined_email_sent_at,
              publication_consent_confirmed, publication_consent_text, publication_consent_at, source_channel, permission_verified_by, permission_verified_at, stream_uid, stream_status, stream_error
       FROM fan_voice_submissions
       ORDER BY created_at DESC
@@ -435,13 +449,13 @@ export async function onRequestPatch({ request, env }) {
     const result = await env.DB.prepare("UPDATE fan_voice_submissions SET status = ?, updated_at = ?, reviewed_at = ? WHERE id = ?").bind(status, now, now, id).run();
     if (!result.meta?.changes) return json({ success: false, error: "Submission not found." }, 404);
     let contributorEmailSent = null;
-    if ((status === "reviewed" || status === "approved") && candidate.contact_email) {
-      const sentAt = status === "reviewed" ? candidate.reviewed_email_sent_at : candidate.approved_email_sent_at;
+    if (["reviewed", "approved", "published", "declined"].includes(status) && candidate.contact_email) {
+      const emailColumn = status === "reviewed" ? "reviewed_email_sent_at" : status === "approved" ? "approved_email_sent_at" : status === "published" ? "published_email_sent_at" : "declined_email_sent_at";
+      const sentAt = candidate[emailColumn];
       if (!sentAt) {
         try {
           contributorEmailSent = await sendContributorStatusEmail(env, candidate, status);
           if (contributorEmailSent) {
-            const emailColumn = status === "reviewed" ? "reviewed_email_sent_at" : "approved_email_sent_at";
             await env.DB.prepare("UPDATE fan_voice_submissions SET " + emailColumn + " = ? WHERE id = ?")
               .bind(new Date().toISOString(), id).run();
           }
