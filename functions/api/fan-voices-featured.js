@@ -38,19 +38,47 @@ export async function onRequestGet({ request, env }) {
         return json({ success: false, error: "Video not found." }, 404);
       }
       if (!submission.edited_object_key) return json({ success: false, error: "Video not found." }, 404);
-      const object = await env.FAN_VOICES_BUCKET.get(submission.edited_object_key);
+      const objectSize = Number(submission.edited_file_size || submission.file_size || 0);
+      const rangeHeader = request.headers.get("Range");
+      let range = null;
+      if (rangeHeader) {
+        const match = /^bytes=(\\d*)-(\\d*)$/.exec(rangeHeader.trim());
+        if (!match || (!match[1] && !match[2]) || !objectSize) {
+          return new Response(null, { status: 416, headers: { "Content-Range": "bytes */" + objectSize, "Accept-Ranges": "bytes" } });
+        }
+        let start, end;
+        if (!match[1]) {
+          const suffixLength = Number(match[2]);
+          if (!Number.isSafeInteger(suffixLength) || suffixLength <= 0) {
+            return new Response(null, { status: 416, headers: { "Content-Range": "bytes */" + objectSize, "Accept-Ranges": "bytes" } });
+          }
+          start = Math.max(0, objectSize - suffixLength);
+          end = objectSize - 1;
+        } else {
+          start = Number(match[1]);
+          end = match[2] ? Number(match[2]) : objectSize - 1;
+          if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || end < start || start >= objectSize) {
+            return new Response(null, { status: 416, headers: { "Content-Range": "bytes */" + objectSize, "Accept-Ranges": "bytes" } });
+          }
+          end = Math.min(end, objectSize - 1);
+        }
+        range = { offset: start, length: end - start + 1 };
+      }
+      const object = await env.FAN_VOICES_BUCKET.get(submission.edited_object_key, range ? { range } : undefined);
       if (!object) return json({ success: false, error: "Video not found." }, 404);
       const fileName = String(submission.edited_file_name || submission.file_name || "fan-voice-video").replaceAll("\\", "_").replaceAll("/", "_").replaceAll("\r", "_").replaceAll("\n", "_").replaceAll('"', "_");
       const headers = new Headers();
       headers.set("Content-Type", submission.edited_mime_type || submission.mime_type || "application/octet-stream");
       headers.set("Content-Disposition", "inline; filename=\"" + fileName + "\"");
-      headers.set("Content-Length", String(object.size || submission.edited_file_size || submission.file_size || 0));
-      headers.set("Cache-Control", "no-store");
+      headers.set("Content-Length", String(range ? range.length : object.size || objectSize));
+      headers.set("Cache-Control", "public, max-age=3600, s-maxage=86400");
       headers.set("X-Content-Type-Options", "nosniff");
       headers.set("Referrer-Policy", "no-referrer");
-      headers.set("Accept-Ranges", "none");
+      headers.set("Accept-Ranges", "bytes");
       headers.set("Cross-Origin-Resource-Policy", "same-origin");
-      return new Response(object.body, { status: 200, headers });
+      if (object.httpEtag) headers.set("ETag", object.httpEtag);
+      if (range) headers.set("Content-Range", "bytes " + range.offset + "-" + (range.offset + range.length - 1) + "/" + objectSize);
+      return new Response(object.body, { status: range ? 206 : 200, headers });
     }
 
     const requestedAll = url.searchParams.get("all") === "1";
