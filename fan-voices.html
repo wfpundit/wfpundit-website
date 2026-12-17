@@ -666,6 +666,12 @@ body.light-mode .published-playlist-button--next{border-color:#c9a96e;background
 @media(max-width:520px){.published-playlist-controls{gap:7px;padding:9px}.published-playlist-button{min-height:38px;padding:0 9px;font-size:10px}.published-playlist-position{font-size:9px;letter-spacing:.06em}}
 </style>
 
+<style id="fan-voices-adaptive-quality">
+.published-playlist-quality{max-width:130px;min-height:38px;padding:0 9px;border:1px solid #7c91a9;border-radius:8px;background:#10243a;color:#f0d6a5;font-size:10px;font-weight:850}
+.published-playlist-quality[hidden]{display:none!important}
+body.light-mode .published-playlist-quality{background:#fff;color:#29415d;border-color:#b6c7d9}
+@media(max-width:520px){.published-playlist-quality{max-width:120px;font-size:9px}}
+</style>
 </head>
 <body>
 <header id="fanVoicesTopHeader" class="fv-top-header">
@@ -720,7 +726,7 @@ body.light-mode .published-playlist-button--next{border-color:#c9a96e;background
       </div>
       <a class="published-submit-link" href="#formTitle">Share your voice <span aria-hidden="true">↗</span></a>
     </div>
-    <div class="published-playlist-controls" id="wfFanVoicesPlaylistControls" hidden aria-label="Fan Voices video navigation"><button type="button" class="published-playlist-button" id="wfFanVoicesPlaylistPrevious" aria-label="Play previous Fan Voice">← Previous</button><span class="published-playlist-position" id="wfFanVoicesPlaylistPosition" aria-live="polite">VIDEO 1 OF 1</span><button type="button" class="published-playlist-button published-playlist-button--next" id="wfFanVoicesPlaylistNext" aria-label="Play next Fan Voice">Next →</button></div>
+    <div class="published-playlist-controls" id="wfFanVoicesPlaylistControls" hidden aria-label="Fan Voices video navigation"><button type="button" class="published-playlist-button" id="wfFanVoicesPlaylistPrevious" aria-label="Play previous Fan Voice">← Previous</button><span class="published-playlist-position" id="wfFanVoicesPlaylistPosition" aria-live="polite">VIDEO 1 OF 1</span><select class="published-playlist-quality" id="wfFanVoicesPlaylistQuality" aria-label="Video quality" hidden><option value="-1">Auto quality</option></select><button type="button" class="published-playlist-button published-playlist-button--next" id="wfFanVoicesPlaylistNext" aria-label="Play next Fan Voice">Next →</button></div>
      <div class="published-grid" id="wfFanVoicesArchiveGrid" aria-live="polite">
       <div class="published-state">Loading published fan videos…</div>
     </div>
@@ -2166,6 +2172,8 @@ body.light-mode .published-playlist-button--next{border-color:#c9a96e;background
   initialiseTracker();
 })();
 </script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.7.5/dist/hls.min.js"></script>
+<script src="/fan-voices-hls.js?v=1"></script>
 <script id="fan-voices-public-collection-loader">
 (() => {
   const grid = document.getElementById("wfFanVoicesArchiveGrid");
@@ -2173,32 +2181,24 @@ body.light-mode .published-playlist-button--next{border-color:#c9a96e;background
   const previousButton = document.getElementById("wfFanVoicesPlaylistPrevious");
   const nextButton = document.getElementById("wfFanVoicesPlaylistNext");
   const position = document.getElementById("wfFanVoicesPlaylistPosition");
+  const qualitySelect = document.getElementById("wfFanVoicesPlaylistQuality");
   if (!grid) return;
 
   let videos = [];
   let cards = [];
+  let controllers = [];
   let activeIndex = 0;
   const videoObserver = "IntersectionObserver" in window
     ? new IntersectionObserver(entries => {
         entries.forEach(entry => {
           if (!entry.isIntersecting) return;
           const video = entry.target;
-          if (!video.src && video.dataset.videoSrc) {
-            video.preload = "metadata";
-            video.src = video.dataset.videoSrc;
-            video.load();
-          }
+          const index = videos.indexOf(video);
+          if (index >= 0) ensureVideoLoaded(video, index);
           videoObserver.unobserve(video);
         });
-      }, { rootMargin: "500px 0px", threshold: 0.01 })
+      }, { rootMargin: "320px 0px", threshold: 0.01 })
     : null;
-
-  const ensureVideoLoaded = video => {
-    if (video.src || !video.dataset.videoSrc) return;
-    video.preload = "metadata";
-    video.src = video.dataset.videoSrc;
-    video.load();
-  };
 
   const showState = message => {
     const node = document.createElement("div");
@@ -2218,38 +2218,64 @@ body.light-mode .published-playlist-button--next{border-color:#c9a96e;background
     if (nextButton) nextButton.disabled = videos.length < 2;
   };
 
+  const ensureVideoLoaded = (video, index) => {
+    if (controllers[index] || !video) return controllers[index] || null;
+    const id = video.dataset.videoId;
+    if (!id) return null;
+    if (window.WFAdaptiveVideo) {
+      controllers[index] = window.WFAdaptiveVideo.attach(video, id, {
+        deferLoad: true,
+        qualitySelect
+      });
+    } else {
+      video.src = "/api/fan-voices-featured?id=" + encodeURIComponent(id);
+      video.load();
+      controllers[index] = { ready: Promise.resolve(), start() {}, destroy() {}, destroyed: false };
+    }
+    return controllers[index];
+  };
+
   const markActive = index => {
+    const previousIndex = activeIndex;
     activeIndex = index;
     cards.forEach((card, cardIndex) => {
       const active = cardIndex === activeIndex;
       card.classList.toggle("is-current", active);
       card.setAttribute("aria-current", String(active));
     });
+    if (previousIndex !== index && controllers[previousIndex]) {
+      controllers[previousIndex].destroy();
+      controllers[previousIndex] = null;
+    }
     updatePlaylistControls();
   };
 
   const playAt = (requestedIndex, options = {}) => {
-    if (videos.length < 2) return;
+    if (!videos.length) return;
     const index = (requestedIndex + videos.length) % videos.length;
     const video = videos[index];
     if (!video) return;
 
-    ensureVideoLoaded(video);
+    const controller = ensureVideoLoaded(video, index);
     markActive(index);
     videos.forEach((otherVideo, otherIndex) => {
       if (otherIndex !== index && !otherVideo.paused) otherVideo.pause();
     });
-
     try { video.currentTime = 0; } catch (_) {}
     if (options.scroll !== false) {
       cards[index].scrollIntoView({ behavior: "smooth", block: "center" });
     }
-
-    const playRequest = video.play();
-    if (playRequest && typeof playRequest.catch === "function") {
-      playRequest.catch(() => {
-        updatePlaylistControls("VIDEO " + (index + 1) + " OF " + videos.length + " · TAP PLAY TO CONTINUE");
+    if (controller) {
+      controller.start();
+      controller.ready.then(() => {
+        if (controller.destroyed || activeIndex !== index) return;
+        const playRequest = video.play();
+        if (playRequest && typeof playRequest.catch === "function") {
+          playRequest.catch(() => updatePlaylistControls("VIDEO " + (index + 1) + " OF " + videos.length + " · TAP PLAY"));
+        }
       });
+    } else {
+      video.play().catch(() => updatePlaylistControls("VIDEO " + (index + 1) + " OF " + videos.length + " · TAP PLAY"));
     }
   };
 
@@ -2261,7 +2287,9 @@ body.light-mode .published-playlist-button--next{border-color:#c9a96e;background
     const video = document.createElement("video");
     video.controls = true;
     video.playsInline = true;
-    video.preload = "metadata";
+    video.preload = "none";
+    video.dataset.videoId = item.id;
+    video.setAttribute("aria-label", "Published Fan Voice from " + (item.displayName || "a WF Pundit fan"));
     video.addEventListener("loadedmetadata", () => {
       const ratio = video.videoWidth / Math.max(1, video.videoHeight);
       card.classList.remove("is-portrait", "is-landscape", "is-square", "is-four-three");
@@ -2270,9 +2298,6 @@ body.light-mode .published-playlist-button--next{border-color:#c9a96e;background
       else if (ratio > 0.9 && ratio < 1.1) card.classList.add("is-square");
       else card.classList.add("is-four-three");
     }, { once: true });
-
-    video.dataset.videoSrc = "/api/fan-voices-featured?id=" + encodeURIComponent(item.id);
-    video.setAttribute("aria-label", "Published Fan Voice from " + (item.displayName || "a WF Pundit fan"));
 
     const copy = document.createElement("div");
     copy.className = "published-card-copy";
@@ -2290,11 +2315,19 @@ body.light-mode .published-playlist-button--next{border-color:#c9a96e;background
     const index = videos.length;
     videos.push(video);
     cards.push(card);
+    controllers.push(null);
     if (videoObserver) videoObserver.observe(video);
-    else ensureVideoLoaded(video);
 
     video.addEventListener("play", () => {
-      markActive(index);
+      if (activeIndex !== index) markActive(index);
+      const controller = ensureVideoLoaded(video, index);
+      if (controller) {
+        controller.start();
+        controller.ready.then(() => {
+          if (controller.destroyed || activeIndex !== index || !video.paused) return;
+          video.play().catch(() => {});
+        });
+      }
       videos.forEach((otherVideo, otherIndex) => {
         if (otherIndex !== index && !otherVideo.paused) otherVideo.pause();
       });
