@@ -1,7 +1,7 @@
 import { currentUser, sha256, validOrigin } from "./_auth.js";
 
 const SUPPORT_EMAIL = "support@wfpundit.uk";
-const PUBLICATION_CONSENT_TEXT = "I (or, if the contributor is under 18, I as their parent or legal guardian) give WF Pundit permission to publish this video on its website and official social media channels if selected. I understand it may be edited for length, captions or presentation without changing its meaning, and that submission does not guarantee publication.";
+const PUBLICATION_CONSENT_TEXT = "I (or, if the contributor is under 18, I as their parent or legal guardian) give WF Pundit permission to publish this video on its website and official social media channels if selected. I understand it may be edited for length, captions or presentation without changing its meaning, and that audio may be processed using AI-assisted speech-to-text to create subtitles. Submission does not guarantee publication.";
 const MAX_VIDEO_BYTES = 100_000_000; // 100 MB (decimal); the page uploads in 8 MiB R2 multipart chunks.
 const UPLOAD_PART_SIZE = 8 * 1024 * 1024;
 const ALLOWED_TYPES = new Map([
