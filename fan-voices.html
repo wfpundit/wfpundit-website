@@ -2172,8 +2172,8 @@ body.light-mode .published-playlist-quality{background:#fff;color:#29415d;border
   initialiseTracker();
 })();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.7.5/dist/hls.min.js"></script>
-<script src="/fan-voices-hls.js?v=1"></script>
+<!-- Fan Voices uses native R2 MP4 range playback; no HLS library is needed. -->
+<script src="/fan-voices-hls.js?v=2" defer></script>
 <script id="fan-voices-public-collection-loader">
 (() => {
   const grid = document.getElementById("wfFanVoicesArchiveGrid");
