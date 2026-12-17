@@ -479,7 +479,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       '<div class="eyebrow">SUBMISSION · '+esc(s.status||"new")+'</div>'+
       '<h2 style="margin:6px 0 0;font-size:24px">'+esc(s.display_name||"Fan submission")+'</h2>'+
       '<div class="reference">REFERENCE · '+esc(reference(s))+'</div>'+
-      (storageErrorMessage&&/R2 binding.*missing/i.test(storageErrorMessage)?'<div class="error">This submission is listed securely, but its video cannot be opened until the private FAN_VOICES_BUCKET R2 binding is restored.</div>':'<video id="studioSource" controls playsinline preload="metadata" src="/api/admin/fan-voices?id='+encodeURIComponent(s.id)+'"></video>')+
+      (storageErrorMessage&&/R2 binding.*missing/i.test(storageErrorMessage)?'<div class="error">This submission is listed securely, but its video cannot be opened until the private FAN_VOICES_BUCKET R2 binding is restored.</div>':'<video id="studioSource" controls playsinline preload="metadata" autoplay src="/api/admin/fan-voices?id='+encodeURIComponent(s.id)+'"></video><div id="sourcePreviewStatus" class="muted" role="status" aria-live="polite">Opening the original upload preview…</div>')+
       '<details class="submission-details"><summary>View submission details</summary><div class="submission-details-body"><div class="meta">'+
         '<div><small>Country</small><strong>'+esc(s.country||"Not provided")+'</strong></div>'+
         '<div><small>Contact email</small><strong>'+(s.contact_email?'<a href="mailto:'+esc(s.contact_email)+'">'+esc(s.contact_email)+'</a>':"Not provided")+'</strong></div>'+
@@ -526,6 +526,23 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     if(permissionSaveButton)permissionSaveButton.addEventListener("click",()=>savePermissionRecord(s));
     detail.querySelectorAll("[data-action]").forEach(button=>button.addEventListener("click",()=>update(button.dataset.action)));
     setupStudio(s);
+    const sourcePreview=document.getElementById("studioSource");
+    const sourcePreviewStatus=document.getElementById("sourcePreviewStatus");
+    if(sourcePreview){
+      sourcePreview.muted=false;
+      const attemptSourcePreview=()=>{
+        const playAttempt=sourcePreview.play();
+        if(playAttempt&&typeof playAttempt.then==="function"){
+          playAttempt.then(()=>{
+            if(sourcePreviewStatus)sourcePreviewStatus.textContent="Playing the original uploaded video.";
+          }).catch(()=>{
+            if(sourcePreviewStatus)sourcePreviewStatus.textContent="Your browser blocked automatic playback with sound. Tap Play on the video to start it.";
+          });
+        }
+      };
+      sourcePreview.addEventListener("canplay",attemptSourcePreview,{once:true});
+      sourcePreview.load();
+    }
   }
   async function savePermissionRecord(s){
     const button=document.getElementById("savePermissionRecord");
