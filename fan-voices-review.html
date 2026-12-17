@@ -710,11 +710,12 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     const adaptiveStatus=document.getElementById("studioAdaptiveStatus");
     const timeline=document.getElementById("studioTimeline"), track=document.getElementById("studioClipTrack"), selection=document.getElementById("studioClipSelection"), playhead=document.getElementById("studioPlayhead"), startHandle=document.getElementById("studioStartHandle"), endHandle=document.getElementById("studioEndHandle"), trimReadout=document.getElementById("studioTrimReadout"), startReadout=document.getElementById("studioStartReadout"), endReadout=document.getElementById("studioEndReadout");
     const MAX_EXPORT_BYTES=100_000_000;
-    let logoImage=null, logoUrl="", outputBlob=null, outputUrl="", recorder=null, raf=0, currentStream=null, subtitleCues=[];
+    let logoImage=null, logoUrl="", outputBlob=null, outputUrl="", recorder=null, raf=0, frameCallbackId=0, currentStream=null, subtitleCues=[];
+    let exportFrameTrack=null, exportRendering=false, lastExportFrameAt=0;
     let studioAudioContext=null, studioAudioSourceNode=null;
     function renderAdaptiveStatus() {
       adaptiveStatus.className="studio-adaptive-status is-ready";
-      adaptiveStatus.textContent="R2 VIDEO DELIVERY ACTIVE · Public playback uses MP4 byte-range delivery. New branded exports target 1 Mbps video and 96 kbps audio while preserving the selected aspect ratio. Older saved edits keep their existing encoding until you open this submission, render again and save the new branded copy; the original remains unchanged. Paid Cloudflare Stream is not used.";
+      adaptiveStatus.textContent="R2 VIDEO DELIVERY ACTIVE · New branded exports follow the source video frame clock, target up to 30 FPS, and prefer resolution-aware MP4/H.264 when supported by this browser. Older saved edits keep their existing encoding until you render and save a new branded copy; the original remains unchanged. Paid Cloudflare Stream is not used.";
     }
     renderAdaptiveStatus(s.stream_status, s.stream_error);
     async function createAudioCapture(){
@@ -1106,8 +1107,53 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         }
       }
     }
-    function animate(){drawFrame();if(!source.paused&&!source.ended)raf=requestAnimationFrame(animate);}
-    function startAnimation(){cancelAnimationFrame(raf);animate();}
+    const EXPORT_FRAME_INTERVAL=1000/30;
+    function cancelAnimationLoop(){
+      if(raf){cancelAnimationFrame(raf);raf=0;}
+      if(frameCallbackId&&typeof source.cancelVideoFrameCallback==="function"){
+        try{source.cancelVideoFrameCallback(frameCallbackId);}catch(error){}
+      }
+      frameCallbackId=0;
+    }
+    function scheduleAnimation(){
+      if(source.paused||source.ended)return;
+      if(typeof source.requestVideoFrameCallback==="function"){
+        frameCallbackId=source.requestVideoFrameCallback((now,metadata)=>{
+          frameCallbackId=0;
+          if(source.paused||source.ended)return;
+          const timestamp=Number(metadata&&metadata.expectedDisplayTime)||now||performance.now();
+          if(!exportRendering||timestamp-lastExportFrameAt>=EXPORT_FRAME_INTERVAL-1){
+            drawFrame();
+            if(exportFrameTrack){
+              try{exportFrameTrack.requestFrame();}catch(error){}
+            }
+            lastExportFrameAt=timestamp;
+          }
+          scheduleAnimation();
+        });
+        return;
+      }
+      raf=requestAnimationFrame(timestamp=>{
+        raf=0;
+        if(source.paused||source.ended)return;
+        if(!exportRendering||timestamp-lastExportFrameAt>=EXPORT_FRAME_INTERVAL-1){
+          drawFrame();
+          if(exportFrameTrack){
+            try{exportFrameTrack.requestFrame();}catch(error){}
+          }
+          lastExportFrameAt=timestamp;
+        }
+        scheduleAnimation();
+      });
+    }
+    function animate(){
+      cancelAnimationLoop();
+      lastExportFrameAt=0;
+      drawFrame();
+      scheduleAnimation();
+    }
+    function startAnimation(){animate();}
+    function stopAnimation(){cancelAnimationLoop();drawFrame();}
     function sourceReady(){
       const duration=Math.min(120,Number(source.duration)||120);
       endInput.value=duration.toFixed(1);endInput.max=duration;startInput.max=duration;
@@ -1122,7 +1168,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       setStatus("The original video could not be loaded from private storage. Refresh the inbox and check the video-storage connection.",true);
     },{once:true});
     if(source.readyState>=1)sourceReady();
-    source.addEventListener("timeupdate",()=>{drawFrame();updateTimeline();});source.addEventListener("seeked",()=>{drawFrame();updateTimeline();});source.addEventListener("play",startAnimation);source.addEventListener("pause",()=>{cancelAnimationFrame(raf);drawFrame();});
+    source.addEventListener("timeupdate",()=>{drawFrame();updateTimeline();});source.addEventListener("seeked",()=>{drawFrame();updateTimeline();});source.addEventListener("play",startAnimation);source.addEventListener("pause",stopAnimation);
     format.addEventListener("change",setCanvasSize);style.addEventListener("change",drawFrame);question.addEventListener("input",drawFrame);fanText.addEventListener("input",drawFrame);
     // Direct-manipulation crop: one pointer pans; two pointers pinch-zoom and pan.
     const cropPointers=new Map();let cropGesture=null;
@@ -1247,7 +1293,21 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       let canvasStream=null,audioCapture=null,renderError="",watchdog=0;
       try{
         await seekSourceTo(start);
-        canvasStream=canvas.captureStream(24);
+        exportRendering=true;lastExportFrameAt=0;exportFrameTrack=null;
+        try{
+          canvasStream=canvas.captureStream(0);
+          const manualTrack=canvasStream.getVideoTracks()[0];
+          if(manualTrack&&typeof manualTrack.requestFrame==="function"){
+            exportFrameTrack=manualTrack;
+          }else{
+            canvasStream.getTracks().forEach(track=>track.stop());
+            canvasStream=canvas.captureStream(30);
+          }
+        }catch(error){
+          if(canvasStream)canvasStream.getTracks().forEach(track=>track.stop());
+          canvasStream=canvas.captureStream(30);
+          exportFrameTrack=null;
+        }
         const tracks=[...canvasStream.getVideoTracks()];
         if(!tracks.length)throw new Error("The browser did not create a video track. Update Chrome and retry.");
         if(audioToggle.checked){
@@ -1260,9 +1320,17 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
           }
         }
         currentStream=new MediaStream(tracks);
-        const mimeChoices=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
-        const mimeType=mimeChoices.find(type=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(type));
-        recorder=mimeType?new MediaRecorder(currentStream,{mimeType,videoBitsPerSecond:1000000,audioBitsPerSecond:96000}):new MediaRecorder(currentStream);
+        const mimeChoices=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4;codecs=avc1.4D401E,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
+        const targetVideoBitrate=Math.max(3000000,Math.min(5500000,Math.round(width*height*30*.12)));
+        const recorderOptions={videoBitsPerSecond:targetVideoBitrate,audioBitsPerSecond:128000};
+        let mimeType="";
+        recorder=null;
+        for(const candidate of mimeChoices){
+          if(typeof MediaRecorder.isTypeSupported==="function"&&!MediaRecorder.isTypeSupported(candidate))continue;
+          try{recorder=new MediaRecorder(currentStream,{...recorderOptions,mimeType:candidate});mimeType=candidate;break;}
+          catch(error){}
+        }
+        if(!recorder)recorder=new MediaRecorder(currentStream,recorderOptions);
         const chunks=[];
         let finished=false;
         const cleanup=()=>{
@@ -1270,6 +1338,8 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
           source.removeEventListener("timeupdate",checkEnd);
           source.removeEventListener("ended",checkEnd);
           source.removeEventListener("error",playbackFailed);
+          exportRendering=false;exportFrameTrack=null;lastExportFrameAt=0;
+          cancelAnimationLoop();source.pause();drawFrame();
           if(currentStream)currentStream.getTracks().forEach(track=>track.stop());
           currentStream=null;
           if(canvasStream)canvasStream.getTracks().forEach(track=>track.stop());
@@ -1313,7 +1383,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
           saveButton.disabled=false;phoneSaveButton.disabled=false;
           setStatus("Your video preview is ready. Check the playback, then tap “Save branded copy privately” when you are satisfied. Saving to your phone is optional.");
         };
-        recorder.start(500);
+        recorder.start(1000);
         startAnimation();
         source.addEventListener("timeupdate",checkEnd);
         source.addEventListener("ended",checkEnd);
