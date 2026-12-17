@@ -3988,8 +3988,8 @@ body.light-mode .wf-fv-empty-index{color:#71869c}
     </div>
   </div>
 </section>
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.7.5/dist/hls.min.js"></script>
-<script src="/fan-voices-hls.js?v=1"></script>
+<!-- Fan Voices uses native R2 MP4 range playback; no HLS library is needed. -->
+<script src="/fan-voices-hls.js?v=2" defer></script>
 <script>
 (() => {
   const carousel = document.getElementById("wfFanVoicesFeaturedGrid");
