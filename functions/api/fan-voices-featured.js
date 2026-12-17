@@ -17,11 +17,79 @@ function hasPublicationPermission(submission) {
     Boolean(String(submission.publication_consent_text || "").trim());
 }
 
+async function streamApi(env, uid, suffix, options = {}) {
+  const accountId = String(env.CLOUDFLARE_STREAM_ACCOUNT_ID || "").trim();
+  const apiToken = String(env.CLOUDFLARE_STREAM_API_TOKEN || "").trim();
+  if (!accountId || !apiToken) throw new Error("Adaptive streaming is not configured.");
+  const response = await fetch("https://api.cloudflare.com/client/v4/accounts/" +
+    encodeURIComponent(accountId) + "/stream/" + encodeURIComponent(uid) + (suffix || ""), {
+      method: options.method || "GET",
+      headers: {
+        "Authorization": "Bearer " + apiToken,
+        ...(options.body ? { "Content-Type": "application/json" } : {})
+      },
+      ...(options.body ? { body: JSON.stringify(options.body) } : {})
+    });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok || payload.success === false) {
+    const details = (payload.errors || []).map(error => error.message).filter(Boolean).join("; ");
+    throw new Error(details || "Cloudflare Stream returned HTTP " + response.status + ".");
+  }
+  return payload.result || {};
+}
+
 export async function onRequestGet({ request, env }) {
   if (!env.DB || !env.FAN_VOICES_BUCKET) return json({ success: false, error: "The Fan Voices public feed is not connected to its database or video storage." }, 503);
   try {
     const url = new URL(request.url);
     const id = String(url.searchParams.get("id") || "").trim();
+    const action = String(url.searchParams.get("action") || "").trim();
+
+    if (action === "playback") {
+      if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ success: false, error: "Video not found." }, 404);
+      const submission = await env.DB.prepare(`
+        SELECT id, stream_uid, stream_status,
+               publication_consent_confirmed, publication_consent_text,
+               publication_consent_at, permission_confirmed, adult_submitter_confirmed
+        FROM fan_voice_submissions
+        WHERE id = ? AND status = 'published'
+        LIMIT 1
+      `).bind(id).first();
+      if (!submission || !hasPublicationPermission(submission)) {
+        return json({ success: false, error: "Video not found." }, 404);
+      }
+      if (!submission.stream_uid || !String(env.CLOUDFLARE_STREAM_ACCOUNT_ID || "").trim() ||
+          !String(env.CLOUDFLARE_STREAM_API_TOKEN || "").trim()) {
+        return json({ success: true, adaptive: false, ready: false, fallbackUrl: "/api/fan-voices-featured?id=" + encodeURIComponent(id) });
+      }
+      try {
+        const details = await streamApi(env, submission.stream_uid, "");
+        if (!details.readyToStream || !details.playback?.hls) {
+          await env.DB.prepare("UPDATE fan_voice_submissions SET stream_status = ? WHERE id = ?")
+            .bind("processing", id).run();
+          return json({ success: true, adaptive: false, ready: false, fallbackUrl: "/api/fan-voices-featured?id=" + encodeURIComponent(id) });
+        }
+        if (details.requireSignedURLs !== true) {
+          await streamApi(env, submission.stream_uid, "", {
+            method: "POST",
+            body: { requireSignedURLs: true, allowedOrigins: ["www.wfpundit.uk", "wfpundit.uk"] }
+          });
+        }
+        const tokenResult = await streamApi(env, submission.stream_uid, "/token", { method: "POST" });
+        const token = String(tokenResult.token || "");
+        if (!token) throw new Error("Cloudflare Stream did not return a playback token.");
+        const hlsUrl = String(details.playback.hls).replace(
+          "/" + encodeURIComponent(submission.stream_uid) + "/manifest/",
+          "/" + encodeURIComponent(token) + "/manifest/"
+        );
+        if (!hlsUrl.includes("/manifest/video.m3u8")) throw new Error("The adaptive HLS manifest URL could not be prepared.");
+        await env.DB.prepare("UPDATE fan_voice_submissions SET stream_status = 'ready', stream_error = '' WHERE id = ?").bind(id).run();
+        return json({ success: true, adaptive: true, ready: true, hlsUrl, expiresIn: 3600 });
+      } catch (error) {
+        console.error("WF Pundit Fan Voices adaptive playback token failed:", id, error);
+        return json({ success: true, adaptive: false, ready: false, fallbackUrl: "/api/fan-voices-featured?id=" + encodeURIComponent(id) });
+      }
+    }
 
     if (id) {
       if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ success: false, error: "Video not found." }, 404);
