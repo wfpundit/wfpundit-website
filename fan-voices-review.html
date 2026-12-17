@@ -933,19 +933,38 @@ body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#
         ctx.restore();
       }
 
-      // Subtitles sit above the lower edge with a clear contrast plate.
+      // Premium burned-in subtitles: soft fade transitions, crisp type and a
+      // restrained WF Pundit gold accent. Timing remains tied to each VTT cue.
       if(burnSubtitles.checked&&subtitleCues.length){
         const clipTime=now-Math.max(0,Number(startInput.value)||0);
         const cue=subtitleCues.find(item=>clipTime>=item.start&&clipTime<=item.end);
         if(cue){
+          const fadeWindow=.16;
+          const fadeIn=Math.max(0,Math.min(1,(clipTime-cue.start)/fadeWindow));
+          const fadeOut=Math.max(0,Math.min(1,(cue.end-clipTime)/fadeWindow));
+          const fade=Math.min(fadeIn,fadeOut);
+          const ease=value=>value*value*(3-2*value);
+          const alpha=ease(fade);
           const fs=Math.max(18,26*scale),lines=wrap(cue.text,width*.82,"800 "+fs+"px Arial"),lh=fs*1.25;
           ctx.font="800 "+fs+"px Arial";
-          const bw=Math.min(width*.9,Math.max(...lines.map(line=>ctx.measureText(line).width))+width*.055);
-          const bh=lines.length*lh+height*.035,bx=(width-bw)/2,by=height*(height>width?.57:.76)-bh/2;
-          ctx.save();ctx.globalAlpha=.96;ctx.fillStyle="rgba(3,10,19,.86)";
-          roundRect(bx,by,bw,bh,10*scale);ctx.fill();ctx.fillStyle="#fff";
-          ctx.font="800 "+fs+"px Arial";ctx.textAlign="center";
-          lines.forEach((line,index)=>ctx.fillText(line,width/2,by+height*.025+fs+index*lh));
+          const textWidth=Math.max(...lines.map(line=>ctx.measureText(line).width));
+          const bw=Math.min(width*.9,textWidth+width*.055);
+          const accentH=Math.max(2,3*scale);
+          const bh=lines.length*lh+height*.035+accentH*2,bx=(width-bw)/2,by=height*(height>width?.57:.76)-bh/2;
+          ctx.save();
+          ctx.globalAlpha=.97*alpha;
+          ctx.shadowColor="rgba(0,0,0,.48)";ctx.shadowBlur=18*scale;ctx.shadowOffsetY=4*scale;
+          ctx.fillStyle="rgba(3,10,19,.88)";
+          roundRect(bx,by,bw,bh,12*scale);ctx.fill();
+          ctx.shadowColor="transparent";ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+          const accent=ctx.createLinearGradient(bx,0,bx+bw,0);
+          accent.addColorStop(0,"rgba(223,189,122,.25)");
+          accent.addColorStop(.5,"#dfbd7a");
+          accent.addColorStop(1,"rgba(223,189,122,.25)");
+          ctx.fillStyle=accent;roundRect(bx+width*.025,by+height*.009,bw-width*.05,accentH,accentH/2);ctx.fill();
+          ctx.fillStyle="#fff";ctx.font="800 "+fs+"px Arial";ctx.textAlign="center";
+          ctx.shadowColor="rgba(0,0,0,.55)";ctx.shadowBlur=3*scale;
+          lines.forEach((line,index)=>ctx.fillText(line,width/2,by+height*.025+accentH+fs+index*lh));
           ctx.textAlign="left";ctx.restore();
         }
       }
