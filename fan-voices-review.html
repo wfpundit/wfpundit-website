@@ -704,7 +704,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     let studioAudioContext=null, studioAudioSourceNode=null;
     function renderAdaptiveStatus() {
       adaptiveStatus.className="studio-adaptive-status is-ready";
-      adaptiveStatus.textContent="R2 VIDEO DELIVERY ACTIVE · Fan Voices uses optimized MP4 files with byte-range playback. New branded exports target a lighter 1 Mbps video bitrate while preserving the selected aspect ratio. Paid Cloudflare Stream is not used.";
+      adaptiveStatus.textContent="R2 VIDEO DELIVERY ACTIVE · Public playback uses MP4 byte-range delivery. New branded exports target 1 Mbps video and 96 kbps audio while preserving the selected aspect ratio. Older saved edits keep their existing encoding until you open this submission, render again and save the new branded copy; the original remains unchanged. Paid Cloudflare Stream is not used.";
     }
     renderAdaptiveStatus(s.stream_status, s.stream_error);
     async function createAudioCapture(){
