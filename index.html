@@ -4217,6 +4217,7 @@ body.light-mode .wf-fv-empty-index{color:#71869c}
       stage.style.aspectRatio = video.videoWidth + " / " + video.videoHeight;
     }
   };
+  syncFullscreenControls();
   fullscreenButton.addEventListener("click", enterFanVideoFullscreen);
   document.addEventListener("fullscreenchange", syncFullscreenControls);
   video.addEventListener("webkitendfullscreen", syncFullscreenControls);
