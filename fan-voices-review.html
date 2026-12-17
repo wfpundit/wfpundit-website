@@ -317,6 +317,15 @@ body.light-mode .studio-adaptive-status{background:#f4f7fb;border-color:#cbd8e6;
 body.light-mode .studio-adaptive-status.is-ready{background:#eaf7ef;border-color:#aad4bc;color:#236544}
 body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-adaptive-status.is-warning{background:#fff7e8;border-color:#e5d0a6;color:#795d2d}
 </style>
+
+<style id="studio-compact-actions">
+/* Keep the three editor actions short, clear and compact on touch screens. */
+.studio-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:11px;padding:7px;border-radius:10px}
+.studio-actions .btn{display:flex;align-items:center;justify-content:center;min-width:0;min-height:38px;padding:7px 8px;border-radius:7px;font-size:10px;line-height:1.25;text-align:center;white-space:normal;overflow-wrap:anywhere}
+.studio-actions .btn.primary{font-weight:850}
+@media(max-width:420px){.studio-actions{gap:5px;padding:6px}.studio-actions .btn{min-height:40px;padding:6px 5px;font-size:9px;letter-spacing:-.1px}}
+@media(max-width:340px){.studio-actions{grid-template-columns:1fr}.studio-actions .btn{min-height:36px;font-size:10px}}
+</style>
 </head>
 <body>
 
@@ -679,7 +688,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         '<div class="studio-field"><label for="studioLogo">WF Pundit branding · automatic</label><input id="studioLogo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><small>The WF Pundit wordmark and blue verification mark appear by default. A transparent logo upload replaces the default and scales to each format.</small></div>'+
         '<div class="studio-field"><label>Audio</label><label class="studio-check"><input id="studioAudio" type="checkbox" checked> Keep the original audio</label><small>Uncheck to create a silent branded video.</small></div>'+
       '</div>'+
-      '<div class="studio-actions"><button class="btn" id="studioPlay" type="button" hidden aria-hidden="true" tabindex="-1">Preview branded layout</button><button class="btn primary" id="studioRender" type="button">Create video preview</button><button class="btn primary" id="studioSave" type="button" disabled>Save branded copy privately</button><button class="btn" id="studioSavePhone" type="button" disabled>Optional: Save to phone / Gallery</button></div>'+
+      '<div class="studio-actions"><button class="btn" id="studioPlay" type="button" hidden aria-hidden="true" tabindex="-1">Preview branded layout</button><button class="btn primary" id="studioRender" type="button">Create preview</button><button class="btn primary" id="studioSave" type="button" disabled>Save privately</button><button class="btn" id="studioSavePhone" type="button" disabled>Phone save (optional)</button></div>'+
       '<video id="studioOutput" class="studio-output" controls playsinline hidden></video>'+
       '<a id="studioDownload" class="studio-download" hidden>Download video file instead ↧</a>'+
       '<p class="studio-download-note">Saving to your phone is optional. First create the video preview, then save the branded copy privately to WF Pundit. You can separately download it to your phone or Gallery if you want.</p>'+
