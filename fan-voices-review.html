@@ -697,7 +697,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       '</div>'+
       '<div class="studio-controls">'+
         '<div class="studio-field wide"><label for="studioQuestion">Question / prompt · optional</label><textarea id="studioQuestion" maxlength="180" rows="2">'+esc(prompt)+'</textarea><small>The saved question loads here when available. Leave it blank to omit this section entirely from the finished video.</small></div>'+
-      '<div class="studio-field wide"><label for="studioFanText">Editorial caption · optional</label><textarea id="studioFanText" maxlength="180" rows="2" placeholder="Add a short caption only when needed…"></textarea><small>Only text you enter is shown. Leave this blank and the caption section is removed from the design.</small></div>'+
+      '<div class="studio-field wide"><label for="studioFanText">Fan answer / response · optional</label><textarea id="studioFanText" maxlength="180" rows="2" placeholder="Add the fan’s answer or a concise response…"></textarea><small>This becomes the fan response beneath the question. Leave it blank to omit the answer section.</small></div>'+
         '<div class="studio-field wide studio-subtitles"><label>SUBTITLES STUDIO</label><div id="studioSubtitleStatus" class="studio-status" role="status" aria-live="polite">Ready · Tap Generate subtitles automatically to begin.</div><div class="studio-subtitle-actions"><button class="btn primary" id="studioTranscribe" type="button">✦ Generate subtitles automatically</button><label class="studio-subtitle-toggle"><input id="studioBurnSubtitles" type="checkbox" checked> Burn subtitles into video</label></div><textarea id="studioVtt" class="studio-vtt" rows="7" spellcheck="true" placeholder="Generated timed subtitles will appear here. You can edit the words and timings before rendering."></textarea><small class="studio-subtitle-note">The contributor gives permission for AI-assisted speech-to-text on the website before submitting. If that permission is missing from an older submission, ask for approval before generating subtitles. Correct names and wording, then preview; automatic transcription can make mistakes.</small></div>'+'<div class="studio-field"><label>Precise trim values · seconds</label><div class="studio-trim"><input id="studioStart" type="number" min="0" step="0.1" value="0" aria-label="Start time in seconds"><input id="studioEnd" type="number" min="0.1" step="0.1" value="120" aria-label="End time in seconds"></div><small>These values stay synced with the draggable timeline. Final edit: maximum 2 minutes.</small></div>'+
         '<div class="studio-field"><label for="studioFormat">Video framing</label><select id="studioFormat"><option value="original" selected>Original aspect ratio · Recommended</option><option value="landscape">Landscape · 16:9</option><option value="portrait">Portrait · 9:16</option><option value="square">Square · 1:1</option></select><small>The whole finished design — footage, logo, headlines, lower-third and subtitles — adapts to this shape.</small></div>'+
         '<div class="studio-field wide crop-gesture-help"><label>Touch the video to adjust the frame</label><small>Tap the video preview to pause or resume. Drag with one finger to move the footage; pinch with two fingers to zoom. Your framing is applied to the saved video.</small><input id="studioCropX" type="hidden" value="0"><input id="studioCropY" type="hidden" value="0"><input id="studioCropZoom" type="hidden" value="1"></div>'+
@@ -818,10 +818,27 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       const radius=Math.max(0,Math.min(r,w/2,h/2));
       ctx.beginPath();ctx.moveTo(x+radius,y);ctx.arcTo(x+w,y,x+w,y+h,radius);ctx.arcTo(x+w,y+h,x,y+h,radius);ctx.arcTo(x,y+h,x,y,radius);ctx.arcTo(x,y,x+w,y,radius);ctx.closePath();
     }
-    function wrap(text,maxWidth,font){
-      ctx.font=font;const words=String(text||"").split(/\s+/);const lines=[];let line="";
-      words.forEach(word=>{const trial=line?line+" "+word:word;if(ctx.measureText(trial).width>maxWidth&&line){lines.push(line);line=word;}else line=trial;});
-      if(line)lines.push(line);return lines.slice(0,2);
+    function wrap(text,maxWidth,font,maxLines=5){
+      ctx.font=font;const words=String(text||"").trim().split(/\s+/).filter(Boolean);const lines=[];let line="";
+      const pushWord=word=>{
+        let part="";
+        for(const char of word){
+          const trial=part+char;
+          if(part&&ctx.measureText(trial).width>maxWidth){if(line){lines.push(line);line="";}lines.push(part);part=char;}
+          else part=trial;
+        }
+        return part;
+      };
+      words.forEach(word=>{
+        if(lines.length>=maxLines)return;
+        const candidate=line?line+" "+word:word;
+        if(ctx.measureText(candidate).width<=maxWidth){line=candidate;return;}
+        if(line){lines.push(line);line="";}
+        const part=pushWord(word);
+        if(part&&lines.length<maxLines)line=part;
+      });
+      if(line&&lines.length<maxLines)lines.push(line);
+      return lines.slice(0,maxLines);
     }
     function drawFrame(){
       if(!ctx)return;
@@ -838,9 +855,13 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       const scale=Math.min(width/1280,height/720),pad=width*.052;
       const overlayCenter=height*(isPortrait?.66:isSquare?.72:.82);
       const now=Number(source.currentTime)||0,duration=Number(source.duration)||120;
-      const fadeIn=Math.min(1,Math.max(0,now/.65));
-      const fadeOut=Math.min(1,Math.max(0,(duration-now)/.75));
+      const clipElapsed=Math.max(0,now-Math.max(0,Number(startInput.value)||0));
+      const selectedEnd=Math.min(duration,Number(endInput.value)||duration);
+      const easeMotion=value=>{const t=Math.max(0,Math.min(1,value));return t*t*(3-2*t);};
+      const fadeIn=easeMotion(clipElapsed/.42);
+      const fadeOut=Math.max(0,Math.min(1,(selectedEnd-now)/.45));
       const fade=Math.min(fadeIn,fadeOut);
+      const entranceY=(1-fadeIn)*height*.014;
 
       // Responsive brand lock-up: an uploaded transparent logo replaces the
       // text mark, and both are scaled to the selected output format.
@@ -862,13 +883,21 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       }
       ctx.restore();
 
-      // Keep the programme strap legible without competing with the logo
-      // in narrow portrait exports.
+      // Compact broadcast header badge with a restrained red marker.
+      // It stays inside the same safe margins in landscape, square and portrait.
       ctx.save();
-      ctx.globalAlpha=.96;ctx.textAlign="right";
-      ctx.shadowColor="rgba(0,0,0,.58)";ctx.shadowBlur=10*scale;
-      ctx.fillStyle="#fff";ctx.font="800 "+Math.max(10,12*scale)+"px Arial";
-      ctx.fillText(height>width?"FAN VOICES":"WOMEN'S FOOTBALL  /  FAN VOICES",width-pad,pad+20*scale);
+      const badgeFont=Math.max(10,13*scale),badgeText="FAN VOICE";
+      ctx.font="900 "+badgeFont+"px Arial";
+      const badgeH=Math.max(23,30*scale),badgeW=ctx.measureText(badgeText).width+Math.max(28,38*scale);
+      const badgeX=width-pad-badgeW,badgeY=pad*.55;
+      ctx.fillStyle="rgba(5,16,30,.82)";roundRect(badgeX,badgeY,badgeW,badgeH,badgeH/2);ctx.fill();
+      ctx.strokeStyle="rgba(255,255,255,.22)";ctx.lineWidth=Math.max(1,scale);roundRect(badgeX,badgeY,badgeW,badgeH,badgeH/2);ctx.stroke();
+      ctx.fillStyle="#e4545f";ctx.beginPath();ctx.arc(badgeX+Math.max(12,16*scale),badgeY+badgeH/2,Math.max(3,4*scale),0,Math.PI*2);ctx.fill();
+      ctx.textAlign="right";ctx.shadowColor="rgba(0,0,0,.45)";ctx.shadowBlur=7*scale;
+      ctx.fillStyle="#fff";ctx.font="900 "+badgeFont+"px Arial";ctx.fillText(badgeText,badgeX+badgeW-Math.max(12,16*scale),badgeY+badgeH*.67);
+      ctx.shadowBlur=0;ctx.fillStyle="rgba(239,245,252,.82)";
+      ctx.font="700 "+Math.max(8,10*scale)+"px Arial";
+      ctx.fillText(height>width?"COMMUNITY STORIES":"WOMEN'S FOOTBALL  /  COMMUNITY",width-pad,badgeY+badgeH+Math.max(12,17*scale));
       ctx.restore();
 
       const fanName=String(s.display_name||"").trim();
@@ -891,48 +920,110 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       const hasOverlay=hasQuestion||hasCaption||hasIdentity;
 
       if(hasOverlay&&style.value==="cinematic"){
-        // Broadcast treatment: a restrained, real-TV lower third over the
-        // contributor's own footage. No synthetic stadium art, lens flares,
-        // heavy glow, or decorative glass effects.
-        const left=pad*.38,right=width-pad*.38,panelW=right-left;
-        const inset=Math.max(18,30*scale),gap=Math.max(7,11*scale);
-        const qFs=Math.max(15,24*scale),qLine=Math.max(21,31*scale);
-        const cFs=Math.max(13,18*scale),cLine=Math.max(18,24*scale);
-        const nFs=Math.max(20,34*scale),nLine=Math.max(25,40*scale);
-        const coFs=Math.max(11,14*scale),coLine=Math.max(15,19*scale);
-        const identityH=(nameLines.length?nLine*nameLines.length:0)+(countryLines.length?coLine*countryLines.length+(nameLines.length?3*scale:0):0);
-        const captionH=hasCaption?captionLines.length*cLine:0;
-        const questionH=hasQuestion?questionLines.length*qLine:0;
-        const sections=[identityH,captionH,questionH].filter(v=>v>0);
-        const panelH=Math.max(76*scale,inset*1.45+sections.reduce((a,b)=>a+b,0)+Math.max(0,sections.length-1)*gap);
-        const top=Math.max(height*.34,Math.min(height-panelH-pad*.22,overlayCenter-panelH*.5));
-        ctx.save();ctx.globalAlpha=fade;
-        ctx.fillStyle="rgba(5,16,30,.91)";
-        ctx.fillRect(0,top,width,panelH);
-        ctx.fillStyle="#1677d2";ctx.fillRect(0,top,width,Math.max(2,3*scale));
-        ctx.fillStyle="#d9b879";ctx.fillRect(0,top,Math.max(54,90*scale),Math.max(2,3*scale));
-        ctx.fillStyle="rgba(255,255,255,.16)";
-        ctx.fillRect(left,top+inset*.72,Math.max(1,scale),panelH-inset*1.05);
-        let y=top+inset;
-        const tx=left+inset;
-        if(nameLines.length){
-          ctx.textAlign="left";ctx.fillStyle="#fff";ctx.font="800 "+nFs+"px Arial";
-          nameLines.forEach(line=>{y+=nLine;ctx.fillText(line,tx,y);});
-        }
-        if(countryLines.length){
-          if(nameLines.length)y+=3*scale;
-          ctx.textAlign="left";ctx.fillStyle="#d9b879";ctx.font="700 "+coFs+"px Arial";
-          countryLines.forEach(line=>{y+=coLine;ctx.fillText(line,tx,y);});
-        }
-        if(hasCaption){
-          if(hasIdentity)y+=gap;
-          ctx.textAlign="left";ctx.fillStyle="rgba(244,248,252,.9)";ctx.font="650 "+cFs+"px Arial";
-          captionLines.forEach(line=>{y+=cLine;ctx.fillText(line,tx,y);});
-        }
-        if(hasQuestion){
-          if(hasIdentity||hasCaption)y+=gap;
-          ctx.textAlign="left";ctx.fillStyle="#e5c58a";ctx.font="750 "+qFs+"px Arial";
-          questionLines.forEach(line=>{y+=qLine;ctx.fillText(line,tx,y);});
+        // Broadcast Editorial is deliberately composed for each delivery shape:
+        // a two-column TV lower third in 16:9, a compact editorial card in 1:1,
+        // and a vertically stacked safe-area card in 9:16.
+        const portraitInset=Math.max(16,width*.055),panelX=isPortrait?width*.055:width*(isSquare?.055:.05);
+        const panelW=width-panelX*2,padX=Math.max(16,24*scale),padY=Math.max(14,21*scale);
+        const gap=Math.max(8,12*scale),labelFs=Math.max(9,12*scale);
+        const accentH=Math.max(3,4*scale),radius=Math.max(10,16*scale);
+        let panelH=0,panelY=0;
+        ctx.save();ctx.globalAlpha=fade;ctx.translate(0,entranceY);
+        const panelGradient=ctx.createLinearGradient(panelX,0,panelX+panelW,0);
+        panelGradient.addColorStop(0,"rgba(5,16,30,.96)");panelGradient.addColorStop(.55,"rgba(7,21,38,.93)");panelGradient.addColorStop(1,"rgba(5,16,30,.96)");
+        ctx.shadowColor="rgba(0,0,0,.34)";ctx.shadowBlur=18*scale;ctx.shadowOffsetY=5*scale;
+        ctx.fillStyle=panelGradient;
+
+        if(!isPortrait&&!isSquare){
+          // Landscape: fan identity on the left, question and answer on the right.
+          const dividerX=panelX+panelW*.285,rightX=dividerX+padX*.8,rightW=panelX+panelW-padX-rightX;
+          const nFs=Math.max(20,31*scale),nLine=Math.max(25,36*scale),coFs=Math.max(11,14*scale),coLine=Math.max(15,19*scale);
+          const qFs=Math.max(15,22*scale),qLine=Math.max(21,28*scale),aFs=Math.max(14,18*scale),aLine=Math.max(19,24*scale);
+          const identityName=wrap(fanName,panelW*.23,"900 "+nFs+"px Arial",2),identityTag=wrap(fanCountry.toUpperCase(),panelW*.23,"800 "+coFs+"px Arial",2);
+          const qRows=promptText?wrap(promptText,rightW,"800 "+qFs+"px Arial",3):[];
+          const aRows=caption?wrap(caption,rightW,"650 "+aFs+"px Arial",3):[];
+          const identityH=(identityName.length?nLine*identityName.length:0)+(identityTag.length?coLine*identityTag.length+5*scale:0);
+          const questionH=qRows.length?labelFs*1.5+qRows.length*qLine:0;
+          const answerH=aRows.length?labelFs*1.5+aRows.length*aLine:0;
+          const contentH=questionH+answerH+(questionH&&answerH?gap:0);
+          panelH=padY*2+Math.max(identityH,contentH,Math.max(40,30*scale));
+          panelY=Math.max(height*.42,height-panelH-height*.055);
+          ctx.shadowBlur=18*scale;roundRect(panelX,panelY,panelW,panelH,radius);ctx.fill();
+          ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+          ctx.strokeStyle="rgba(255,255,255,.18)";ctx.lineWidth=Math.max(1,scale);roundRect(panelX,panelY,panelW,panelH,radius);ctx.stroke();
+          ctx.fillStyle="#1677d2";roundRect(panelX,panelY,panelW,accentH,radius);ctx.fill();
+          ctx.fillStyle="#e4545f";ctx.fillRect(panelX,panelY,Math.max(58,92*scale),accentH);
+          ctx.fillStyle="rgba(255,255,255,.18)";ctx.fillRect(dividerX,panelY+padY*.8,Math.max(1,scale),panelH-padY*1.6);
+          let iy=panelY+padY;
+          ctx.textAlign="left";ctx.fillStyle="#fff";ctx.font="900 "+nFs+"px Arial";
+          identityName.forEach(line=>{iy+=nLine;ctx.fillText(line,panelX+padX,iy);});
+          if(identityTag.length){
+            iy+=identityName.length?5*scale:coLine;
+            ctx.fillStyle="#e5c58a";ctx.font="800 "+coFs+"px Arial";
+            identityTag.forEach(line=>{iy+=coLine;ctx.fillText(line,panelX+padX,iy);});
+          }
+          let ry=panelY+padY;
+          if(qRows.length){
+            ctx.fillStyle="#e5c58a";ctx.font="900 "+labelFs+"px Arial";ctx.fillText("Q  /  THE QUESTION",rightX,ry+labelFs);ry+=labelFs*1.65;
+            ctx.fillStyle="#fff";ctx.font="800 "+qFs+"px Arial";
+            qRows.forEach(line=>{ry+=qLine;ctx.fillText(line,rightX,ry);});
+            ry+=gap*.8;
+          }
+          if(aRows.length){
+            ctx.fillStyle="#e4545f";ctx.font="900 "+labelFs+"px Arial";ctx.fillText("FAN RESPONSE",rightX,ry+labelFs);ry+=labelFs*1.65;
+            ctx.fillStyle="rgba(245,248,252,.96)";ctx.font="650 "+aFs+"px Arial";
+            aRows.forEach(line=>{ry+=aLine;ctx.fillText(line,rightX,ry);});
+          }
+        } else {
+          // Square and portrait: stacked hierarchy with generous edge-safe padding.
+          const compact=isSquare,nFs=Math.max(19,(compact?29:27)*scale),nLine=Math.max(24,(compact?34:31)*scale);
+          const coFs=Math.max(10,13*scale),coLine=Math.max(14,18*scale);
+          const qFs=Math.max(15,(compact?21:20)*scale),qLine=Math.max(20,(compact?28:26)*scale);
+          const aFs=Math.max(14,(compact?18:17)*scale),aLine=Math.max(18,(compact?24:22)*scale);
+          const innerW=panelW-padX*2;
+          const nRows=wrap(fanName,innerW*.72,"900 "+nFs+"px Arial",2);
+          const countryRows=wrap(fanCountry.toUpperCase(),innerW*.72,"800 "+coFs+"px Arial",2);
+          const qRows=promptText?wrap(promptText,innerW,"800 "+qFs+"px Arial",5):[];
+          const aRows=caption?wrap(caption,innerW,"650 "+aFs+"px Arial",5):[];
+          const identityH=(nRows.length?nRows.length*nLine:0)+(countryRows.length?countryRows.length*coLine+4*scale:0);
+          const questionH=qRows.length?labelFs*1.55+qRows.length*qLine:0;
+          const answerH=aRows.length?labelFs*1.55+aRows.length*aLine:0;
+          panelH=padY*2+identityH+(identityH&&questionH?gap:0)+questionH+(questionH&&answerH?gap:0)+answerH;
+          panelY=Math.max(height*.35,height-panelH-height*(isPortrait?.065:.055));
+          ctx.shadowBlur=18*scale;roundRect(panelX,panelY,panelW,panelH,radius);ctx.fill();
+          ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+          ctx.strokeStyle="rgba(255,255,255,.18)";ctx.lineWidth=Math.max(1,scale);roundRect(panelX,panelY,panelW,panelH,radius);ctx.stroke();
+          ctx.fillStyle="#1677d2";roundRect(panelX,panelY,panelW,accentH,radius);ctx.fill();
+          ctx.fillStyle="#e4545f";roundRect(panelX,panelY,Math.min(panelW*.2,118*scale),accentH,accentH/2);ctx.fill();
+          let y=panelY+padY;
+          if(nRows.length){
+            ctx.textAlign="left";ctx.fillStyle="#fff";ctx.font="900 "+nFs+"px Arial";
+            nRows.forEach(line=>{y+=nLine;ctx.fillText(line,panelX+padX,y);});
+          }
+          if(countryRows.length){
+            y+=nRows.length?4*scale:coLine;
+            const tagW=Math.min(innerW,Math.max(70,ctx.measureText(fanCountry.toUpperCase()).width+padX*.7));
+            ctx.fillStyle="rgba(223,189,122,.13)";roundRect(panelX+padX,y-coLine*.83,tagW,coLine*1.12,coLine*.45);ctx.fill();
+            ctx.fillStyle="#e5c58a";ctx.font="800 "+coFs+"px Arial";
+            countryRows.forEach(line=>{ctx.fillText(line,panelX+padX,y);y+=coLine;});
+          }
+          if(qRows.length){
+            if(nRows.length||countryRows.length)y+=gap;
+            ctx.fillStyle="rgba(255,255,255,.2)";ctx.fillRect(panelX+padX,y,innerW,Math.max(1,scale));
+            y+=gap+labelFs;
+            ctx.textAlign="left";ctx.fillStyle="#e5c58a";ctx.font="900 "+labelFs+"px Arial";ctx.fillText("Q  /  THE QUESTION",panelX+padX,y);
+            y+=labelFs*.65;
+            ctx.fillStyle="#fff";ctx.font="800 "+qFs+"px Arial";
+            qRows.forEach(line=>{y+=qLine;ctx.fillText(line,panelX+padX,y);});
+          }
+          if(aRows.length){
+            if(qRows.length)y+=gap;
+            else if(nRows.length||countryRows.length)y+=gap;
+            ctx.textAlign="left";ctx.fillStyle="#e4545f";ctx.font="900 "+labelFs+"px Arial";ctx.fillText("FAN RESPONSE",panelX+padX,y+labelFs);
+            y+=labelFs*1.65;
+            ctx.fillStyle="rgba(245,248,252,.96)";ctx.font="650 "+aFs+"px Arial";
+            aRows.forEach(line=>{y+=aLine;ctx.fillText(line,panelX+padX,y);});
+          }
         }
         ctx.restore();
       } else if(hasOverlay&&style.value==="minimal"){
@@ -1066,62 +1157,8 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         }
       }
 
-      // Animated WF Pundit opening sting: a diagonal reveal exposes the fan's
-      // original footage while the wordmark and programme title sweep away.
-      // It is drawn into the canvas, so it is included in the saved export.
-      const clipElapsed=Math.max(0,now-Math.max(0,Number(startInput.value)||0));
-      const introDuration=1.45;
-      if(clipElapsed<introDuration){
-        const clamp01=value=>Math.max(0,Math.min(1,value));
-        const smooth=value=>{const t=clamp01(value);return t*t*(3-2*t);};
-        const reveal=smooth((clipElapsed-.08)/1.28);
-        const edge=width*reveal;
-        const scaleIntro=Math.min(width/1280,height/720);
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(Math.max(0,edge-height*.24),height);
-        ctx.lineTo(edge,0);
-        ctx.lineTo(width,0);
-        ctx.lineTo(width,height);
-        ctx.closePath();
-        ctx.clip();
-        const introBg=ctx.createLinearGradient(0,0,width,height);
-        introBg.addColorStop(0,"#142f4c");
-        introBg.addColorStop(.56,"#0b1b2d");
-        introBg.addColorStop(1,"#06101c");
-        ctx.globalAlpha=1-reveal*.12;
-        ctx.fillStyle=introBg;ctx.fillRect(0,0,width,height);
-        ctx.fillStyle="#dfbd7a";ctx.fillRect(0,height*.72,width,Math.max(2,3*scaleIntro));
-        ctx.fillStyle="rgba(255,255,255,.07)";
-        ctx.fillRect(width*.07,height*.17,width*.86,Math.max(1,scaleIntro));
-        ctx.restore();
-
-        if(reveal<.995){
-          ctx.save();
-          ctx.strokeStyle="#e6c98e";ctx.lineWidth=Math.max(2,4*scaleIntro);
-          ctx.shadowColor="rgba(223,189,122,.7)";ctx.shadowBlur=20*scaleIntro;
-          ctx.beginPath();ctx.moveTo(edge,0);ctx.lineTo(Math.max(0,edge-height*.24),height);ctx.stroke();
-          ctx.restore();
-        }
-        const titleAlpha=1-smooth((clipElapsed-.42)/.68);
-        if(titleAlpha>.01){
-          ctx.save();ctx.globalAlpha=titleAlpha;ctx.textAlign="center";
-          ctx.shadowColor="rgba(0,0,0,.42)";ctx.shadowBlur=18*scaleIntro;
-          ctx.fillStyle="#fff";ctx.font="900 "+Math.max(20,31*scaleIntro)+"px Arial";
-          ctx.fillText("wf_pundit",width/2,height*.34);
-          const wordW=ctx.measureText("wf_pundit").width;
-          const badgeX=width/2+wordW/2+13*scaleIntro,badgeY=height*.34-9*scaleIntro;
-          ctx.shadowBlur=0;ctx.fillStyle="#1689ff";ctx.beginPath();ctx.arc(badgeX,badgeY,9*scaleIntro,0,Math.PI*2);ctx.fill();
-          ctx.strokeStyle="#fff";ctx.lineWidth=2.3*scaleIntro;ctx.lineCap="round";
-          ctx.beginPath();ctx.moveTo(badgeX-4*scaleIntro,badgeY);ctx.lineTo(badgeX-1*scaleIntro,badgeY+3*scaleIntro);ctx.lineTo(badgeX+4*scaleIntro,badgeY-4*scaleIntro);ctx.stroke();
-          ctx.fillStyle="#dfbd7a";ctx.font="900 "+Math.max(12,15*scaleIntro)+"px Arial";
-          ctx.fillText("WOMEN'S FOOTBALL · COMMUNITY STORIES",width/2,height*.445);
-          ctx.fillStyle="#fff";ctx.font="1000 "+Math.max(37,77*scaleIntro)+"px Arial";
-          ctx.fillText("FAN VOICES",width/2,height*.57);
-          ctx.fillStyle="#e1c28b";ctx.font="800 "+Math.max(10,13*scaleIntro)+"px Arial";
-          ctx.fillText("REAL FANS. REAL STORIES.",width/2,height*.64);
-          ctx.restore();
-        }
+      // The branded export begins on the contributor's selected source frame.
+      // No thumbnail-like title splash or separate opening sting is inserted.
       }
     }
     const EXPORT_FPS=24;
