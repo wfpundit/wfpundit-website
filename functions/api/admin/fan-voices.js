@@ -356,19 +356,11 @@ export async function onRequestPost({ request, env }) {
       }
     });
     const previousEditedKey = submission.edited_object_key;
-    let streamUid = "";
-    let streamStatus = streamConfig(env) ? "failed" : "not_configured";
-    let streamError = "";
-    if (streamConfig(env)) {
-      try {
-        const adaptive = await createAdaptiveStream(env, file, id, fileName);
-        streamUid = adaptive.uid;
-        streamStatus = adaptive.status;
-      } catch (error) {
-        streamError = String(error?.message || error).slice(0, 500);
-        console.error("WF Pundit adaptive Fan Voices processing failed:", id, error);
-      }
-    }
+    // Fan Voices remains on R2 progressive MP4 delivery. Do not upload to
+    // the paid Cloudflare Stream service, even if Stream credentials exist.
+    const streamUid = "";
+    const streamStatus = "r2_only";
+    const streamError = "";
     await env.DB.prepare(`
       UPDATE fan_voice_submissions
       SET edited_object_key = ?, edited_file_name = ?, edited_mime_type = ?,
@@ -385,11 +377,7 @@ export async function onRequestPost({ request, env }) {
     if (submission.stream_uid && submission.stream_uid !== streamUid) {
       await removeAdaptiveStream(env, submission.stream_uid);
     }
-    const streamMessage = streamStatus === "processing"
-      ? " Adaptive video qualities are being prepared."
-      : streamStatus === "not_configured"
-        ? " Adaptive streaming is not active yet; the saved video remains available through standard playback."
-        : " Adaptive streaming could not be prepared; the saved video remains available through standard playback.";
+    const streamMessage = " Fan Voices playback is using the optimized R2 MP4 copy; paid Cloudflare Stream is not used.";
     return json({ success: true, message: "The branded video has been saved privately. The original submission remains unchanged." + streamMessage, fileName, editedObjectKey: objectKey, fileSize: file.size, streamStatus, streamError });
   } catch (error) {
     console.error("WF Pundit Fan Voices edited video save failed:", error);
