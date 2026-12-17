@@ -1,3 +1,5 @@
+import { buildFeedbackSection } from "../functions/api/_email-feedback.js";
+
 const BRAND = "WF Pundit";
 const SUPPORT_EMAIL = "support@wfpundit.uk";
 const SITE_URL = "https://wfpundit.uk";
@@ -80,6 +82,7 @@ function buildEmail(firstName) {
         <div style="margin-top:5px;font-size:13px;color:#65748a">Reader Support Team</div>
         <p style="margin:15px 0 0;font-size:13px;line-height:1.8"><a href="mailto:support@wfpundit.uk" style="color:#2463b5;text-decoration:none">support@wfpundit.uk</a><br><a href="${SITE_URL}" style="color:#2463b5;text-decoration:none">wfpundit.uk</a></p>
       </td></tr>
+      <tr><td style="padding:0 32px 24px">${buildFeedbackSection()}</td></tr>
       <tr><td style="padding:18px 24px;text-align:center;background:#101d35;color:#d6e5f8;font-size:11px;line-height:1.6">Independent coverage. A stronger voice for women's football.</td></tr>
     </table>
   </body></html>`;
@@ -97,6 +100,11 @@ Thank you for being part of our growing women's football community.
 WF PUNDIT
 Reader Support Team
 support@wfpundit.uk
+
+Help us make WF Pundit better.
+Have a suggestion, spotted something we could improve, or have an idea for a story you'd like us to cover? We'd love to hear from you.
+Share your thoughts with us at support@wfpundit.uk.
+Your feedback helps us deliver better women's football coverage.
 https://wfpundit.uk
 
 Independent coverage. A stronger voice for women's football.`;
