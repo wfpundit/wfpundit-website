@@ -55,7 +55,7 @@ body.light-mode .clip-timeline-top strong{color:#20364d}body.light-mode .clip-ti
 
 .studio-check{padding:9px 10px;border:1px solid rgba(142,169,198,.18);border-radius:9px;background:rgba(255,255,255,.025)}
 .studio-check input{accent-color:#d9b879}
-.studio-actions{gap:10px;margin-top:17px}
+.studio-actions{gap:10px;margin-top:17px;position:relative;z-index:5;pointer-events:auto}.studio-actions .btn{position:relative;z-index:6;pointer-events:auto;touch-action:manipulation;cursor:pointer}.studio-actions .btn:disabled{opacity:.48;cursor:not-allowed;filter:saturate(.55)}.studio-actions #studioPlay[hidden]{display:none!important}
 .studio-actions .btn{min-height:43px;border-radius:10px;box-shadow:0 5px 14px rgba(0,0,0,.18);transition:transform .18s,filter .18s}
 .studio-actions .btn:hover{transform:translateY(-1px);filter:brightness(1.08)}
 .studio-output{border:1px solid rgba(193,211,230,.22);box-shadow:0 10px 26px rgba(0,0,0,.22)}
@@ -679,10 +679,10 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         '<div class="studio-field"><label for="studioLogo">WF Pundit branding · automatic</label><input id="studioLogo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><small>The WF Pundit wordmark and blue verification mark appear by default. A transparent logo upload replaces the default and scales to each format.</small></div>'+
         '<div class="studio-field"><label>Audio</label><label class="studio-check"><input id="studioAudio" type="checkbox" checked> Keep the original audio</label><small>Uncheck to create a silent branded video.</small></div>'+
       '</div>'+
-      '<div class="studio-actions"><button class="btn" id="studioPlay" type="button">▶ Preview branded layout</button><button class="btn primary" id="studioRender" type="button">Create preview & save edit</button><button class="btn primary" id="studioSave" type="button" disabled>Save branded copy privately</button><button class="btn primary" id="studioSavePhone" type="button" disabled>Save video to phone / Gallery</button></div>'+
+      '<div class="studio-actions"><button class="btn" id="studioPlay" type="button" hidden aria-hidden="true" tabindex="-1">Preview branded layout</button><button class="btn primary" id="studioRender" type="button">Create video preview</button><button class="btn primary" id="studioSave" type="button" disabled>Save branded copy privately</button><button class="btn" id="studioSavePhone" type="button" disabled>Optional: Save to phone / Gallery</button></div>'+
       '<video id="studioOutput" class="studio-output" controls playsinline hidden></video>'+
       '<a id="studioDownload" class="studio-download" hidden>Download video file instead ↧</a>'+
-      '<p class="studio-download-note">On Android, the phone-save button opens the share panel when supported. Choose Photos or a save-to-device option if it appears. Otherwise use Download video file; move it from Downloads into Movies if you want it listed in Gallery.</p>'+
+      '<p class="studio-download-note">Saving to your phone is optional. First create the video preview, then save the branded copy privately to WF Pundit. You can separately download it to your phone or Gallery if you want.</p>'+
       '<div id="studioStatus" class="studio-status" role="status" aria-live="polite">1. Upload or open the video. 2. Trim or crop it. 3. Create and check your preview. 4. Publish when you are happy.</div>'+
       '<div id="studioAdaptiveStatus" class="studio-adaptive-status" role="status" aria-live="polite"></div>'+
       '<div class="studio-permission">Before publishing, confirm that the contributor has agreed to public use of the video and that the subtitles and edits accurately preserve the meaning of their words. The homepage displays the saved WF Pundit edited copy.</div>'+
@@ -1302,7 +1302,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
           download.href=outputUrl;download.download="wfpundit-fan-voice-"+String(s.id).slice(0,8)+"."+ext;
           download.textContent="Download video file · "+size(outputBlob.size)+" ↧";download.hidden=false;
           saveButton.disabled=false;phoneSaveButton.disabled=false;
-          setStatus("Your edited video is ready. It has been exported with a lighter mobile-friendly bitrate for smoother loading on slower connections. Saving the branded copy securely…");saveButton.click();
+          setStatus("Your video preview is ready. Check the playback, then tap “Save branded copy privately” when you are satisfied. Saving to your phone is optional.");
         };
         recorder.start(500);
         startAnimation();
