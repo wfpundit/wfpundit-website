@@ -26,7 +26,8 @@ async function deleteStreamAsset(env, uid) {
       headers: { "Authorization": "Bearer " + config.apiToken }
     });
   const payload = await response.json().catch(() => ({}));
-  if (response.status === 404) return; // The exact Stream asset is already absent; clear its stale database reference.\n  if (!response.ok || payload.success === false) {
+  if (response.status === 404) return; // The exact Stream asset is already absent; clear its stale database reference.
+  if (!response.ok || payload.success === false) {
     const details = (payload.errors || []).map(error => error.message).filter(Boolean).join("; ");
     throw new Error(details || "Cloudflare Stream returned HTTP " + response.status + ".");
   }
