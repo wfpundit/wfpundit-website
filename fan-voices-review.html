@@ -806,7 +806,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         const grad=ctx.createLinearGradient(0,0,width,height);grad.addColorStop(0,"#1a3655");grad.addColorStop(1,"#071321");ctx.fillStyle=grad;ctx.fillRect(0,0,width,height);
         ctx.fillStyle="#d9b879";ctx.font="900 25px Arial";ctx.fillText("FAN VOICES",width*.07,height*.48);
       }
-      const scale=Math.min(width/1280,height/720),pad=width*.052;
+      const isPortrait=height>width*1.08,isSquare=!isPortrait&&Math.abs(width-height)<Math.min(width,height)*.08;\n      const scale=Math.min(width/1280,height/720),pad=width*.052;\n      const overlayCenter=height*(isPortrait?.66:isSquare?.72:.82);
       const now=Number(source.currentTime)||0,duration=Number(source.duration)||120;
       const fadeIn=Math.min(1,Math.max(0,now/.65));
       const fadeOut=Math.min(1,Math.max(0,(duration-now)/.75));
@@ -874,7 +874,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         const questionH=hasQuestion?questionLines.length*qLine:0;
         const sections=[identityH,captionH,questionH].filter(v=>v>0);
         const panelH=Math.max(76*scale,inset*1.45+sections.reduce((a,b)=>a+b,0)+Math.max(0,sections.length-1)*gap);
-        const top=height-panelH;
+        const top=Math.max(height*.34,Math.min(height-panelH-pad*.22,overlayCenter-panelH*.5));
         ctx.save();ctx.globalAlpha=fade;
         ctx.fillStyle="rgba(5,16,30,.91)";
         ctx.fillRect(0,top,width,panelH);
@@ -917,7 +917,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         const idH=(nameLines.length?nameLines.length*nLine:0)+(countryLines.length?countryLines.length*coLine+(nameLines.length?3*scale:0):0);
         const gap=Math.max(7,11*scale),sections=[qH,cH,idH].filter(v=>v>0);
         const contentH=topPad*2+sections.reduce((a,b)=>a+b,0)+Math.max(0,sections.length-1)*gap;
-        const top=height-contentH-pad*.22;
+        const top=Math.max(height*.34,Math.min(height-contentH-pad*.22,overlayCenter-contentH*.5));
         ctx.save();ctx.globalAlpha=fade;
         const fadeBg=ctx.createLinearGradient(0,top-pad*.7,0,height);
         fadeBg.addColorStop(0,"rgba(3,10,18,0)");fadeBg.addColorStop(.24,"rgba(3,10,18,.64)");fadeBg.addColorStop(1,"rgba(3,10,18,.94)");
@@ -959,7 +959,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         const panelX=pad*.55,panelW=width-pad*1.1,padX=Math.max(16,25*scale),padY=Math.max(13,20*scale);
         const sectionGap=Math.max(8,13*scale);
         const panelH=padY*2+sections.reduce((total,value)=>total+value,0)+Math.max(0,sections.length-1)*sectionGap;
-        const panelY=height-panelH-pad*.42;
+        const panelY=Math.max(height*.34,Math.min(height-panelH-pad*.22,overlayCenter-panelH*.5));
         ctx.save();ctx.globalAlpha=fade;
         ctx.shadowColor="rgba(0,0,0,.38)";ctx.shadowBlur=24*scale;ctx.shadowOffsetY=7*scale;
         const panel=ctx.createLinearGradient(panelX,panelY,panelX+panelW,panelY+panelH);
@@ -1010,12 +1010,12 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
           const fade=Math.min(fadeIn,fadeOut);
           const ease=value=>value*value*(3-2*value);
           const alpha=ease(fade);
-          const fs=Math.max(18,26*scale),lines=wrap(cue.text,width*.82,"800 "+fs+"px Arial"),lh=fs*1.25;
+          const fs=Math.max(18,26*scale),lines=wrap(cue.text,width*(isPortrait?.88:.82),"800 "+fs+"px Arial"),lh=fs*1.25;
           ctx.font="800 "+fs+"px Arial";
           const textWidth=Math.max(...lines.map(line=>ctx.measureText(line).width));
           const bw=Math.min(width*.9,textWidth+width*.055);
           const accentH=Math.max(2,3*scale);
-          const bh=lines.length*lh+height*.035+accentH*2,bx=(width-bw)/2,by=height*(height>width?.57:.76)-bh/2;
+          const bh=lines.length*lh+height*.035+accentH*2,bx=(width-bw)/2;\n          const subtitleCenter=height*(isPortrait?.47:isSquare?.57:.70),by=Math.max(height*.12,Math.min(height-bh-height*.08,subtitleCenter-bh/2));
           ctx.save();
           ctx.globalAlpha=.97*alpha;
           ctx.shadowColor="rgba(0,0,0,.48)";ctx.shadowBlur=18*scale;ctx.shadowOffsetY=4*scale;
