@@ -511,8 +511,8 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       '<div class="permission-editor-actions"><button type="button" id="savePermissionRecord">Save verified permission record</button><span id="permissionRecordStatus" class="permission-editor-status" role="status" aria-live="polite"></span></div></section>')+
       '<section class="publish-workflow" aria-label="Publication controls"><div class="publish-workflow-copy"><div class="eyebrow">PUBLISHING DESK</div><strong>Ready to publish?</strong><span>Upload the video, trim or crop it, check the preview, then publish it here when you are happy. WF Pundit saves the finished edit automatically.</span></div>'+
       '<div class="actions">'+
-        '<button class="btn" data-action="reviewed">Mark reviewed</button>'+
-        '<button class="btn primary" data-action="approved">Approve for follow-up</button>'+
+        '<button class="btn" data-action="reviewed"'+(s.reviewed_email_sent_at?' disabled aria-disabled="true" title="The review email has already been sent"':'')+'>'+(s.reviewed_email_sent_at?'Review email sent ✓':'Mark reviewed')+'</button>'+
+        '<button class="btn primary" data-action="approved"'+(s.approved_email_sent_at?' disabled aria-disabled="true" title="The follow-up email has already been sent"':'')+'>'+(s.approved_email_sent_at?'Follow-up email sent ✓':'Approve for follow-up')+'</button>'+
         (s.status==="published"?'<button class="btn" data-action="hidden">Unpublish · Remove from homepage</button>':s.status==="hidden"?'<button class="btn primary" data-action="published">Republish · Restore to homepage</button>':'<button class="btn primary" data-action="published">Publish on homepage</button>')+
         '<button class="btn danger" data-action="declined">Decline</button>'+
         '<button class="btn danger" data-action="delete">Delete permanently</button>'+
