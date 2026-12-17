@@ -2198,7 +2198,7 @@ body.light-mode .published-playlist-quality{background:#fff;color:#29415d;border
             const controller = ensureVideoLoaded(video, index);
             if (index === 0 && activeIndex === 0 && !video.dataset.autoPreviewAttempted) {
               video.dataset.autoPreviewAttempted = "true";
-              video.muted = true;
+              video.muted = false;
               video.playsInline = true;
               const startPreview = () => {
                 if (activeIndex !== 0 || !video.isConnected || !video.paused) return;
@@ -2309,7 +2309,7 @@ body.light-mode .published-playlist-quality{background:#fff;color:#29415d;border
     const video = document.createElement("video");
     video.controls = true;
     video.playsInline = true;
-    video.muted = true;
+    video.muted = false;
     video.preload = "none";
     video.dataset.videoId = item.id;
     video.setAttribute("aria-label", "Published Fan Voice from " + (item.displayName || "a WF Pundit fan"));
