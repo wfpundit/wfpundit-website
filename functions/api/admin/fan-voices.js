@@ -54,7 +54,10 @@ async function ensureTable(env) {
     ["approved_email_sent_at", "ALTER TABLE fan_voice_submissions ADD COLUMN approved_email_sent_at TEXT"],
     ["source_channel", "ALTER TABLE fan_voice_submissions ADD COLUMN source_channel TEXT NOT NULL DEFAULT 'Website'"],
     ["permission_verified_by", "ALTER TABLE fan_voice_submissions ADD COLUMN permission_verified_by TEXT"],
-    ["permission_verified_at", "ALTER TABLE fan_voice_submissions ADD COLUMN permission_verified_at TEXT"]
+    ["permission_verified_at", "ALTER TABLE fan_voice_submissions ADD COLUMN permission_verified_at TEXT"],
+    ["stream_uid", "ALTER TABLE fan_voice_submissions ADD COLUMN stream_uid TEXT"],
+    ["stream_status", "ALTER TABLE fan_voice_submissions ADD COLUMN stream_status TEXT NOT NULL DEFAULT 'not_configured'"],
+    ["stream_error", "ALTER TABLE fan_voice_submissions ADD COLUMN stream_error TEXT NOT NULL DEFAULT ''"]
   ]) {
     if (!existingColumns.has(name)) {
       try { await env.DB.prepare(statement).run(); }
@@ -78,6 +81,71 @@ async function ensureTable(env) {
 
 async function loadSubmission(env, id) {
   return env.DB.prepare("SELECT * FROM fan_voice_submissions WHERE id = ? LIMIT 1").bind(id).first();
+}
+
+function streamConfig(env) {
+  const accountId = String(env.CLOUDFLARE_STREAM_ACCOUNT_ID || "").trim();
+  const apiToken = String(env.CLOUDFLARE_STREAM_API_TOKEN || "").trim();
+  return accountId && apiToken ? { accountId, apiToken } : null;
+}
+
+async function streamRequest(env, path, options = {}) {
+  const config = streamConfig(env);
+  if (!config) throw new Error("Cloudflare Stream credentials are not configured.");
+  const response = await fetch("https://api.cloudflare.com/client/v4/accounts/" +
+    encodeURIComponent(config.accountId) + "/stream" + path, {
+      method: options.method || "GET",
+      headers: {
+        "Authorization": "Bearer " + config.apiToken,
+        ...(options.body ? { "Content-Type": "application/json" } : {})
+      },
+      ...(options.body ? { body: JSON.stringify(options.body) } : {})
+    });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok || payload.success === false) {
+    const details = (payload.errors || []).map(error => error.message).filter(Boolean).join("; ");
+    throw new Error(details || "Cloudflare Stream returned HTTP " + response.status + ".");
+  }
+  return payload.result || {};
+}
+
+async function createAdaptiveStream(env, file, id, fileName) {
+  if (!streamConfig(env)) return { status: "not_configured", uid: "" };
+  const config = streamConfig(env);
+  const form = new FormData();
+  form.append("file", file, fileName);
+  form.append("meta", JSON.stringify({ name: fileName, submissionId: id, source: "WF Pundit Fan Voices" }));
+  const upload = await fetch("https://api.cloudflare.com/client/v4/accounts/" +
+    encodeURIComponent(config.accountId) + "/stream", {
+      method: "POST",
+      headers: { "Authorization": "Bearer " + config.apiToken },
+      body: form
+    });
+  const payload = await upload.json().catch(() => ({}));
+  const uid = String(payload.result?.uid || "");
+  if (!upload.ok || payload.success === false || !uid) {
+    const details = (payload.errors || []).map(error => error.message).filter(Boolean).join("; ");
+    throw new Error(details || "Cloudflare Stream could not accept the edited video.");
+  }
+  try {
+    await streamRequest(env, "/" + encodeURIComponent(uid), {
+      method: "POST",
+      body: { requireSignedURLs: true, allowedOrigins: ["www.wfpundit.uk", "wfpundit.uk"] }
+    });
+  } catch (error) {
+    await streamRequest(env, "/" + encodeURIComponent(uid), { method: "DELETE" }).catch(() => {});
+    throw new Error("The video uploaded, but private playback protection could not be enabled: " + error.message);
+  }
+  return { status: "processing", uid };
+}
+
+async function removeAdaptiveStream(env, uid) {
+  if (!uid || !streamConfig(env)) return;
+  try {
+    await streamRequest(env, "/" + encodeURIComponent(uid), { method: "DELETE" });
+  } catch (error) {
+    console.error("WF Pundit adaptive video cleanup failed:", uid, error);
+  }
 }
 
 async function getStorageUsage(bucket) {
@@ -185,7 +253,7 @@ export async function onRequestGet({ request, env }) {
              mime_type, file_size, status, notification_status, created_at, reviewed_at,
              edited_object_key, edited_file_name, edited_mime_type, edited_file_size,
              permission_confirmed, adult_submitter_confirmed, contributor_ack_status,
-             publication_consent_confirmed, publication_consent_text, publication_consent_at, source_channel, permission_verified_by, permission_verified_at
+             publication_consent_confirmed, publication_consent_text, publication_consent_at, source_channel, permission_verified_by, permission_verified_at, stream_uid, stream_status, stream_error
       FROM fan_voice_submissions
       ORDER BY created_at DESC
       LIMIT 100
@@ -288,19 +356,41 @@ export async function onRequestPost({ request, env }) {
       }
     });
     const previousEditedKey = submission.edited_object_key;
+    let streamUid = "";
+    let streamStatus = streamConfig(env) ? "failed" : "not_configured";
+    let streamError = "";
+    if (streamConfig(env)) {
+      try {
+        const adaptive = await createAdaptiveStream(env, file, id, fileName);
+        streamUid = adaptive.uid;
+        streamStatus = adaptive.status;
+      } catch (error) {
+        streamError = String(error?.message || error).slice(0, 500);
+        console.error("WF Pundit adaptive Fan Voices processing failed:", id, error);
+      }
+    }
     await env.DB.prepare(`
       UPDATE fan_voice_submissions
       SET edited_object_key = ?, edited_file_name = ?, edited_mime_type = ?,
-          edited_file_size = ?, status = CASE WHEN status = 'published' THEN 'approved' ELSE status END,
+          edited_file_size = ?, stream_uid = ?, stream_status = ?, stream_error = ?,
+          status = CASE WHEN status = 'published' THEN 'approved' ELSE status END,
           updated_at = ?
       WHERE id = ?
-    `).bind(objectKey, fileName, mimeType, file.size, new Date().toISOString(), id).run();
+    `).bind(objectKey, fileName, mimeType, file.size, streamUid || null, streamStatus, streamError, new Date().toISOString(), id).run();
     if (previousEditedKey && previousEditedKey !== objectKey) {
       await env.FAN_VOICES_BUCKET.delete(previousEditedKey).catch(error => {
         console.error("Previous edited Fan Voices copy could not be removed:", error);
       });
     }
-    return json({ success: true, message: "The branded video has been saved privately. The original submission remains unchanged.", fileName, editedObjectKey: objectKey, fileSize: file.size });
+    if (submission.stream_uid && submission.stream_uid !== streamUid) {
+      await removeAdaptiveStream(env, submission.stream_uid);
+    }
+    const streamMessage = streamStatus === "processing"
+      ? " Adaptive video qualities are being prepared."
+      : streamStatus === "not_configured"
+        ? " Adaptive streaming is not active yet; the saved video remains available through standard playback."
+        : " Adaptive streaming could not be prepared; the saved video remains available through standard playback.";
+    return json({ success: true, message: "The branded video has been saved privately. The original submission remains unchanged." + streamMessage, fileName, editedObjectKey: objectKey, fileSize: file.size, streamStatus, streamError });
   } catch (error) {
     console.error("WF Pundit Fan Voices edited video save failed:", error);
     return json({ success: false, error: "Could not save the edited video. Please try again." }, 500);
@@ -397,6 +487,7 @@ export async function onRequestDelete({ request, env }) {
     if (!env.FAN_VOICES_BUCKET) return json({ success: false, authenticated: true, code: "FAN_VOICES_BUCKET_MISSING", error: "The Fan Voices R2 bucket binding is missing. The submission was not deleted, so its video record is safe." }, 503);
     await env.FAN_VOICES_BUCKET.delete(submission.object_key);
     if (submission.edited_object_key) await env.FAN_VOICES_BUCKET.delete(submission.edited_object_key);
+    if (submission.stream_uid) await removeAdaptiveStream(env, submission.stream_uid);
     await env.DB.prepare("DELETE FROM fan_voice_submissions WHERE id = ?").bind(id).run();
     return json({ success: true, message: "Submission and stored video deleted." });
   } catch (error) {
