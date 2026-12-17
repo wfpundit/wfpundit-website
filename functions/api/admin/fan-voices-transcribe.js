@@ -73,9 +73,6 @@ export async function onRequestPost({ request, env }) {
     const id = String(form.get("id") || "").trim();
     const audio = form.get("audio");
     const duration = Math.max(0, Math.min(120, Number(form.get("duration")) || 0));
-    if (String(form.get("aiDisclosureConfirmed") || "") !== "true") {
-      return json({ success: false, error: "Confirm that the contributor was informed about AI-assisted transcription before processing this audio." }, 400);
-    }
     if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ success: false, error: "Choose a valid Fan Voices submission." }, 400);
     if (!audio || typeof audio.arrayBuffer !== "function" || audio.size < 1000) {
       return json({ success: false, error: "The selected video did not provide a usable audio track." }, 400);
@@ -86,8 +83,12 @@ export async function onRequestPost({ request, env }) {
       return json({ success: false, error: "The browser produced an unsupported audio format. Please try again in Chrome." }, 415);
     }
 
-    const submission = await env.DB.prepare("SELECT id FROM fan_voice_submissions WHERE id = ? LIMIT 1").bind(id).first();
+    const submission = await env.DB.prepare("SELECT id, publication_consent_confirmed, publication_consent_text FROM fan_voice_submissions WHERE id = ? LIMIT 1").bind(id).first();
     if (!submission) return json({ success: false, error: "The Fan Voices submission could not be found." }, 404);
+    const consentText = String(submission.publication_consent_text || "");
+    if (Number(submission.publication_consent_confirmed) !== 1 || !consentText.includes("AI-assisted speech-to-text to create subtitles")) {
+      return json({ success: false, error: "This submission does not yet have recorded permission for AI-assisted subtitle transcription. Ask the contributor (or their parent/legal guardian, where applicable) to approve the updated permission before generating subtitles." }, 403);
+    }
 
     const bytes = new Uint8Array(await audio.arrayBuffer());
     const result = await env.AI.run("@cf/openai/whisper-large-v3-turbo", {
