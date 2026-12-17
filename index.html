@@ -3832,22 +3832,21 @@ body.light-mode .wf-fv-empty{border-color:#aebfd1;background:linear-gradient(120
 <style>
 /* WF Pundit Fan Voices — full-width broadcast carousel */
 .wf-fv-carousel{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-width:0}
-.wf-fv-video-stage{position:relative;isolation:isolate;display:grid;place-items:center;overflow:hidden;width:100%;aspect-ratio:16/9;min-height:300px;max-height:690px;border:1px solid rgba(223,190,128,.48);border-radius:17px;background:#020812;box-shadow:0 18px 42px rgba(0,0,0,.36);touch-action:pan-y;user-select:none}
+.wf-fv-video-stage{position:relative;isolation:isolate;display:grid;place-items:center;overflow:hidden;width:100%;height:auto;aspect-ratio:16/9;min-height:0;max-height:min(78svh,690px);margin-inline:auto;border:1px solid rgba(223,190,128,.48);border-radius:17px;background:#020812;box-shadow:0 18px 42px rgba(0,0,0,.36);touch-action:pan-y;user-select:none}
 .wf-fv-video-stage video{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;background:#020812}
-/* Let each featured fan video use its recorded orientation without cropping. */
-.wf-fv-video-stage.is-portrait{width:min(100%,430px);aspect-ratio:9/16;min-height:0;max-height:min(78svh,690px);margin-inline:auto}
-.wf-fv-video-stage.is-landscape{width:100%;aspect-ratio:16/9;min-height:260px;max-height:690px;margin-inline:auto}
-.wf-fv-video-stage.is-square{width:min(100%,680px);aspect-ratio:1/1;min-height:0;max-height:min(78svh,690px);margin-inline:auto}
-.wf-fv-video-stage.is-four-three{width:min(100%,900px);aspect-ratio:4/3;min-height:0;max-height:min(78svh,690px);margin-inline:auto}
-@media(max-width:600px){.wf-fv-video-stage.is-landscape{min-height:210px;max-height:62svh}.wf-fv-video-stage.is-portrait,.wf-fv-video-stage.is-square,.wf-fv-video-stage.is-four-three{max-height:78svh}}
+.wf-fv-video-stage:fullscreen{width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;border:0;border-radius:0;box-shadow:none}
+.wf-fv-video-stage:fullscreen video{object-fit:contain;background:#000}
+.wf-fv-player-status{display:flex;align-items:center;gap:8px;margin:0 0 10px;color:#e5c995;font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+.wf-fv-player-status svg{width:16px;height:16px;flex:none}
 
 .wf-fv-video-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(2,8,17,.5),transparent 26%,transparent 68%,rgba(2,8,17,.2))}
-.wf-fv-live-label{position:absolute;top:17px;left:18px;display:inline-flex;align-items:center;gap:9px;padding:9px 12px;border:1px solid rgba(238,215,172,.42);border-radius:6px;background:rgba(5,17,30,.75);backdrop-filter:blur(12px);color:#f4dbab;font-size:9px;font-weight:950;letter-spacing:.15em}
-.wf-fv-live-label span{width:7px;height:7px;border-radius:50%;background:#e2bd7b;box-shadow:0 0 12px #e2bd7b;animation:wfFvPulse 1.8s ease-in-out infinite}
-.wf-fv-fullscreen-toggle{position:absolute;z-index:3;top:17px;right:132px;display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 11px;border:1px solid rgba(239,216,177,.55);border-radius:8px;background:rgba(5,17,30,.78);color:#f4dbab;font-size:9px;font-weight:950;letter-spacing:.08em;cursor:pointer;backdrop-filter:blur(10px)}
-.wf-fv-sound-toggle,.wf-fv-play-toggle{position:absolute;z-index:2;display:inline-flex;align-items:center;justify-content:center;min-height:40px;border:1px solid rgba(239,216,177,.55);border-radius:8px;background:rgba(5,17,30,.78);backdrop-filter:blur(10px);color:#f5e2bd;font-size:10px;font-weight:950;cursor:pointer}
-.wf-fv-sound-toggle{top:15px;right:16px;padding:0 13px;letter-spacing:.08em}
-.wf-fv-play-toggle{right:16px;bottom:16px;width:43px;height:43px;padding:0;font-size:16px}
+.wf-fv-live-label{position:absolute;top:16px;left:16px;display:inline-flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid rgba(238,215,172,.32);border-radius:8px;background:rgba(5,17,30,.66);backdrop-filter:blur(9px);color:#f4dbab;font-size:9px;font-weight:900;letter-spacing:.11em}
+.wf-fv-live-label svg{width:15px;height:15px;flex:none;color:#e5c995}
+.wf-fv-fullscreen-toggle,.wf-fv-sound-toggle,.wf-fv-play-toggle{position:absolute;z-index:3;display:inline-grid;place-items:center;width:42px;height:42px;min-height:42px;padding:0;border:1px solid rgba(239,216,177,.55);border-radius:10px;background:rgba(5,17,30,.78);backdrop-filter:blur(10px);color:#f5e2bd;cursor:pointer}
+.wf-fv-fullscreen-toggle svg,.wf-fv-sound-toggle svg,.wf-fv-play-toggle svg{width:19px;height:19px;display:block}
+.wf-fv-fullscreen-toggle{top:15px;right:15px}
+.wf-fv-sound-toggle{top:15px;right:66px}
+.wf-fv-play-toggle{right:15px;bottom:15px}
 .wf-fv-video-error{position:absolute;inset:auto 16px 16px;padding:11px 13px;border:1px solid #9e6068;border-radius:8px;background:rgba(45,17,24,.92);color:#ffe1e1;font-size:11px}
 .wf-fv-slide-copy{display:grid;gap:6px;padding:18px 3px 13px}
 .wf-fv-slide-kicker{color:#e3c58d;font-size:9px;font-weight:950;letter-spacing:.18em}
@@ -3865,10 +3864,11 @@ body.light-mode .wf-fv-slide-copy p{color:#53677e}
 body.light-mode .wf-fv-swipe-hint{color:#6a8098}
 .wf-fv-arrow:disabled,.wf-fv-rotation-toggle:disabled{opacity:.4;cursor:not-allowed}
 @media(max-width:760px){
- .wf-fv-video-stage{aspect-ratio:4/5;min-height:300px;max-height:78svh;border-radius:13px}
- .wf-fv-live-label{top:11px;left:10px;padding:8px 9px;font-size:8px}
- .wf-fv-sound-toggle{top:10px;right:10px;min-height:36px;padding:0 10px;font-size:9px}.wf-fv-fullscreen-toggle{top:10px;right:105px;min-height:36px;padding:0 9px;font-size:8px}
- .wf-fv-play-toggle{right:10px;bottom:10px;width:39px;height:39px}
+ .wf-fv-video-stage{max-height:78svh;border-radius:13px}
+ .wf-fv-live-label{top:10px;left:10px;padding:7px 8px;font-size:8px}
+ .wf-fv-fullscreen-toggle,.wf-fv-sound-toggle,.wf-fv-play-toggle{width:38px;height:38px;min-height:38px}
+ .wf-fv-fullscreen-toggle{top:10px;right:10px}.wf-fv-sound-toggle{top:10px;right:56px}
+ .wf-fv-play-toggle{right:10px;bottom:10px}
  .wf-fv-slide-copy{padding:15px 2px 12px}
  .wf-fv-carousel-controls{gap:8px}
  .wf-fv-arrow,.wf-fv-rotation-toggle{min-height:38px;min-width:38px}
@@ -3877,14 +3877,14 @@ body.light-mode .wf-fv-swipe-hint{color:#6a8098}
 @media(prefers-reduced-motion:reduce){.wf-fv-live-label span{animation:none}.wf-fv-dot{transition:none}}
 </style>
 <style>
-/* WF Pundit in-frame Fan Voices lower-third */
-.wf-fv-frame-lowerthird{position:absolute;z-index:2;left:18px;bottom:17px;display:flex;align-items:center;gap:12px;max-width:calc(100% - 36px);padding:10px 14px;border:1px solid rgba(222,190,132,.38);border-left:3px solid #4b91df;border-radius:7px;background:linear-gradient(105deg,rgba(5,17,30,.92),rgba(5,17,30,.68));box-shadow:0 8px 24px rgba(0,0,0,.22);backdrop-filter:blur(10px);color:#fff;pointer-events:none}
+/* The programme lock-up is placed below the player, not over contributor footage. */
+.wf-fv-frame-lowerthird{position:relative;z-index:auto;display:flex;align-items:center;justify-content:center;gap:12px;width:max-content;max-width:100%;margin:11px auto 2px;padding:10px 15px;border:1px solid rgba(222,190,132,.30);border-left:3px solid #4b91df;border-radius:9px;background:linear-gradient(105deg,rgba(5,17,30,.78),rgba(5,17,30,.56));color:#fff;pointer-events:none}
 .wf-fv-frame-mark{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:1000;letter-spacing:-.07em;white-space:nowrap}
 .wf-fv-frame-mark i{display:inline-grid;place-items:center;width:13px;height:13px;border-radius:50%;background:#2879df;color:#fff;font-size:8px;font-style:normal;letter-spacing:0}
 .wf-fv-frame-divider{width:1px;height:24px;background:rgba(222,190,132,.48)}
 .wf-fv-frame-title{color:#f2d7a6;font-size:12px;font-weight:1000;letter-spacing:.16em;white-space:nowrap}
 .wf-fv-frame-subtitle{color:#c1d0df;font-size:8px;font-weight:850;letter-spacing:.13em;white-space:nowrap}
-@media(max-width:520px){.wf-fv-frame-lowerthird{left:9px;bottom:9px;gap:8px;max-width:calc(100% - 18px);padding:8px 9px}.wf-fv-frame-mark{font-size:10px}.wf-fv-frame-title{font-size:10px;letter-spacing:.12em}.wf-fv-frame-subtitle{font-size:7px;letter-spacing:.08em}.wf-fv-frame-divider{height:19px}}
+@media(max-width:520px){.wf-fv-frame-lowerthird{gap:8px;width:100%;justify-content:center;margin:9px auto 2px;padding:9px 8px}.wf-fv-frame-mark{font-size:10px}.wf-fv-frame-title{font-size:10px;letter-spacing:.12em}.wf-fv-frame-subtitle{font-size:7px;letter-spacing:.08em}.wf-fv-frame-divider{height:19px}}
 /* WF Pundit brand treatment for the Fan Voices broadcast section */
 .wf-fv-brandline{display:flex;align-items:center;gap:13px;min-width:0}
 .wf-fv-brand-lockup{display:inline-flex;align-items:center;gap:6px;color:#fff;text-decoration:none;white-space:nowrap}
@@ -3954,16 +3954,16 @@ body.light-mode .wf-fv-empty-index{color:#71869c}
         <div class="wf-fv-empty-index" aria-hidden="true"><span>WF PUNDIT</span><strong>01</strong><span>COMMUNITY · WORLDWIDE</span></div>
       </div>
       <div class="wf-fv-carousel" id="wfFanVoicesFeaturedGrid" aria-roledescription="carousel" aria-label="Featured Fan Voices">
+      <div class="wf-fv-player-status" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg><span>Now playing · Fan Voices</span></div>
       <div class="wf-fv-video-stage" id="wfFanVoicesVideoStage">
         <video id="wfFanVoicesActiveVideo" autoplay muted playsinline loop preload="metadata" aria-label="Featured WF Pundit Fan Voice video"></video>
         <div class="wf-fv-video-shade" aria-hidden="true"></div>
-        <div class="wf-fv-frame-lowerthird" aria-hidden="true"><span class="wf-fv-frame-mark">wf_pundit <i>✓</i></span><span class="wf-fv-frame-divider"></span><span class="wf-fv-frame-title">FAN VOICES</span><span class="wf-fv-frame-subtitle">THE SUPPORTER’S VOICE</span></div>
-        <div class="wf-fv-live-label"><span></span> NOW PLAYING · FAN VOICES</div>
-        <button type="button" class="wf-fv-sound-toggle" id="wfFanVoicesSoundButton" aria-pressed="false">♫ SOUND OFF</button>
-        <button type="button" class="wf-fv-fullscreen-toggle" id="wfFanVoicesFullscreenButton" aria-label="Watch Fan Voice full screen" title="Watch full screen">⛶ FULL SCREEN</button>
-        <button type="button" class="wf-fv-play-toggle" id="wfFanVoicesPlayButton" aria-label="Pause featured video">Ⅱ</button>
+        <button type="button" class="wf-fv-sound-toggle" id="wfFanVoicesSoundButton" aria-label="Turn sound on" title="Turn sound on" aria-pressed="false"></button>
+        <button type="button" class="wf-fv-fullscreen-toggle" id="wfFanVoicesFullscreenButton" aria-label="Watch full screen" title="Watch full screen"></button>
+        <button type="button" class="wf-fv-play-toggle" id="wfFanVoicesPlayButton" aria-label="Pause featured video" title="Pause"></button>
         <div class="wf-fv-video-error" id="wfFanVoicesVideoError" hidden></div>
       </div>
+      <div class="wf-fv-frame-lowerthird" aria-label="WF Pundit Fan Voices — The Supporter’s Voice"><span class="wf-fv-frame-mark">wf_pundit <i>✓</i></span><span class="wf-fv-frame-divider" aria-hidden="true"></span><span class="wf-fv-frame-title">FAN VOICES</span><span class="wf-fv-frame-subtitle">THE SUPPORTER’S VOICE</span></div>
       <div class="wf-fv-slide-copy" aria-live="polite">
         <div class="wf-fv-question-topline">
           <span class="wf-fv-slide-kicker">THE QUESTION WE ASKED</span>
@@ -4016,10 +4016,19 @@ body.light-mode .wf-fv-empty-index{color:#71869c}
     rotationButton.setAttribute("aria-pressed", String(rotationPaused));
     rotationButton.setAttribute("aria-label", rotationPaused ? "Resume automatic carousel" : "Pause automatic carousel");
   };
+  const icon = (paths) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths+'</svg>';
   const updatePlaybackLabels = () => {
-    playButton.textContent = video.paused ? "▶" : "Ⅱ";
-    playButton.setAttribute("aria-label", video.paused ? "Play featured video" : "Pause featured video");
-    soundButton.textContent = video.muted ? "♫ SOUND OFF" : "♫ SOUND ON";
+    const paused = video.paused;
+    playButton.innerHTML = paused
+      ? icon('<path d="m8 5 11 7-11 7z" fill="currentColor" stroke="none"/>')
+      : icon('<path d="M8 5v14M16 5v14" stroke-width="3"/>');
+    playButton.setAttribute("aria-label", paused ? "Play featured video" : "Pause featured video");
+    playButton.title = paused ? "Play" : "Pause";
+    soundButton.innerHTML = video.muted
+      ? icon('<path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6m0-6-5 6"/>')
+      : icon('<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>');
+    soundButton.setAttribute("aria-label", video.muted ? "Turn sound on" : "Turn sound off");
+    soundButton.title = video.muted ? "Turn sound on" : "Turn sound off";
     soundButton.setAttribute("aria-pressed", String(!video.muted));
   };
   const stopRotation = () => {
@@ -4063,14 +4072,18 @@ body.light-mode .wf-fv-empty-index{color:#71869c}
     video.pause();
     video.muted = true;
     stage.classList.remove("is-portrait","is-landscape","is-square","is-four-three");
-    video.onloadedmetadata = () => {
-      const ratio = video.videoWidth / Math.max(1, video.videoHeight);
+    const fitStageToVideo = () => {
+      if (!video.videoWidth || !video.videoHeight || document.fullscreenElement === stage) return;
+      const ratio = video.videoWidth / video.videoHeight;
+      const availableWidth = Math.max(1, carousel.clientWidth);
+      const maxHeight = Math.max(180, Math.min(window.innerHeight * 0.78, 690));
+      const fittedWidth = Math.min(availableWidth, maxHeight * ratio);
+      stage.style.width = Math.round(fittedWidth) + "px";
+      stage.style.height = Math.round(fittedWidth / ratio) + "px";
+      stage.style.aspectRatio = video.videoWidth + " / " + video.videoHeight;
       stage.classList.remove("is-portrait","is-landscape","is-square","is-four-three");
-      if (ratio < 0.78) stage.classList.add("is-portrait");
-      else if (ratio > 1.55) stage.classList.add("is-landscape");
-      else if (ratio > 0.9 && ratio < 1.1) stage.classList.add("is-square");
-      else stage.classList.add("is-four-three");
     };
+    video.onloadedmetadata = fitStageToVideo;
     video.src = "/api/fan-voices-featured?id=" + encodeURIComponent(item.id);
     video.load();
     const playPromise = video.play();
@@ -4188,13 +4201,36 @@ body.light-mode .wf-fv-empty-index{color:#71869c}
   const syncFullscreenControls = () => {
     const isFullscreen = document.fullscreenElement === stage || document.fullscreenElement === video;
     video.controls = isFullscreen;
-    fullscreenButton.textContent = isFullscreen ? "⛶ EXIT FULL SCREEN" : "⛶ FULL SCREEN";
-    fullscreenButton.setAttribute("aria-label", isFullscreen ? "Exit full screen" : "Watch Fan Voice full screen");
+    fullscreenButton.innerHTML = isFullscreen
+      ? icon('<path d="M8 3v5H3M16 3v5h5M8 21v-5H3M16 21v-5h5"/>')
+      : icon('<path d="M3 9V4a1 1 0 0 1 1-1h5M15 3h5a1 1 0 0 1 1 1v5M21 15v5a1 1 0 0 1-1 1h-5M9 21H4a1 1 0 0 1-1-1v-5"/>');
+    fullscreenButton.setAttribute("aria-label", isFullscreen ? "Exit full screen" : "Watch full screen");
+    fullscreenButton.title = isFullscreen ? "Exit full screen" : "Watch full screen";
     fullscreenButton.setAttribute("aria-pressed", String(isFullscreen));
+    if (!isFullscreen && video.videoWidth && video.videoHeight) {
+      const ratio = video.videoWidth / video.videoHeight;
+      const availableWidth = Math.max(1, carousel.clientWidth);
+      const maxHeight = Math.max(180, Math.min(window.innerHeight * 0.78, 690));
+      const fittedWidth = Math.min(availableWidth, maxHeight * ratio);
+      stage.style.width = Math.round(fittedWidth) + "px";
+      stage.style.height = Math.round(fittedWidth / ratio) + "px";
+      stage.style.aspectRatio = video.videoWidth + " / " + video.videoHeight;
+    }
   };
   fullscreenButton.addEventListener("click", enterFanVideoFullscreen);
   document.addEventListener("fullscreenchange", syncFullscreenControls);
   video.addEventListener("webkitendfullscreen", syncFullscreenControls);
+  window.addEventListener("resize", () => {
+    if (video.videoWidth && video.videoHeight && !document.fullscreenElement) {
+      const ratio = video.videoWidth / video.videoHeight;
+      const availableWidth = Math.max(1, carousel.clientWidth);
+      const maxHeight = Math.max(180, Math.min(window.innerHeight * 0.78, 690));
+      const fittedWidth = Math.min(availableWidth, maxHeight * ratio);
+      stage.style.width = Math.round(fittedWidth) + "px";
+      stage.style.height = Math.round(fittedWidth / ratio) + "px";
+      stage.style.aspectRatio = video.videoWidth + " / " + video.videoHeight;
+    }
+  });
   video.addEventListener("click", () => {
     if (document.fullscreenElement === stage || document.fullscreenElement === video) {
       if (video.paused) video.play().catch(() => {});
