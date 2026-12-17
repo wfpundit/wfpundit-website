@@ -299,6 +299,7 @@ body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#
 .item-row .list-delete{flex:0 0 68px;align-self:center;min-height:38px;margin:5px 8px 5px 2px;padding:7px 6px;border:1px solid #784c58;border-radius:8px;background:rgba(115,42,55,.18);color:#ffc4cb;font-size:10px;font-weight:850;cursor:pointer}
 .item-row .list-delete:hover{border-color:#e88e9b;background:rgba(135,48,64,.35)}
 .item-row .list-delete:disabled{opacity:.6;cursor:wait}
+.item-row .list-unpublish{flex:0 0 auto;align-self:center;min-height:38px;margin:5px 5px 5px 2px;padding:7px 9px;border:1px solid #8c7047;border-radius:8px;background:rgba(223,189,122,.10);color:#f0d5a0;font-size:10px;font-weight:850;cursor:pointer}.item-row .list-unpublish:hover{border-color:#dfbd7a;background:rgba(223,189,122,.2)}.item-row .list-unpublish:disabled{opacity:.6;cursor:wait}
 .studio-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
 .studio-steps span{display:flex;align-items:center;gap:8px;min-width:0;padding:10px 11px;border:1px solid #3d5571;border-radius:9px;background:rgba(4,17,31,.46);color:#c5d5e6;font-size:10px;font-weight:800}
 .studio-steps b{display:grid;place-items:center;flex:none;width:23px;height:23px;border-radius:7px;background:rgba(223,189,122,.16);color:#e9cb91;font-size:9px}
@@ -382,9 +383,10 @@ body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#
       if(data.storage){storageUsed.textContent=size(data.storage.total_bytes);storageFiles.textContent=Number(data.storage.object_count||0).toLocaleString();storageNote.textContent="Live total for the private Fan Voices bucket · refreshed "+new Intl.DateTimeFormat(undefined,{timeStyle:"short"}).format(new Date())+". The 100 MB limit applies to each video, not the whole bucket.";}else{storageUsed.textContent="Unavailable";storageFiles.textContent="—";storageNote.textContent=data.storageError||"Storage totals are unavailable.";if(data.storageError){errorBox.textContent=data.storageError;errorBox.classList.remove("hidden");}}
       count.textContent=submissions.length+" shown";
       if(!submissions.length){list.innerHTML='<div class="empty">No fan videos have been submitted yet.</div>';detail.innerHTML='<div class="empty">New submissions will appear here.</div>';return;}
-      list.innerHTML=submissions.map(s=>'<div class="item-row"><button class="item '+(s.id===(preferred||selectedId)?"active":"")+'" type="button" data-id="'+esc(s.id)+'" data-status="'+esc(s.status||"new")+'" data-search="'+esc([s.display_name,s.country,s.contact_email,s.contact_whatsapp,s.file_name,s.source_channel,"WFV-"+new Date(s.created_at).getUTCFullYear()+"-"+String(s.id).replace(/-/g,"").slice(0,8).toUpperCase()].join(" ").toLowerCase())+'"><strong>'+esc(s.display_name||"Fan submission")+'</strong><small>'+esc(s.source_channel||"Website")+' · '+esc(s.country||"Country not provided")+' · '+esc(date(s.created_at))+'</small><span class="pill">'+esc(s.status||"new")+'</span></button><button class="list-delete" type="button" data-delete-id="'+esc(s.id)+'" aria-label="Delete submission from '+esc(s.display_name||"fan")+'" title="Delete permanently">Delete</button></div>').join("");
+      list.innerHTML=submissions.map(s=>'<div class="item-row"><button class="item '+(s.id===(preferred||selectedId)?"active":"")+'" type="button" data-id="'+esc(s.id)+'" data-status="'+esc(s.status||"new")+'" data-search="'+esc([s.display_name,s.country,s.contact_email,s.contact_whatsapp,s.file_name,s.source_channel,"WFV-"+new Date(s.created_at).getUTCFullYear()+"-"+String(s.id).replace(/-/g,"").slice(0,8).toUpperCase()].join(" ").toLowerCase())+'"><strong>'+esc(s.display_name||"Fan submission")+'</strong><small>'+esc(s.source_channel||"Website")+' · '+esc(s.country||"Country not provided")+' · '+esc(date(s.created_at))+'</small><span class="pill">'+esc(s.status||"new")+'</span></button>'+(s.status==="published"?'<button class="list-unpublish" type="button" data-unpublish-id="'+esc(s.id)+'" aria-label="Unpublish video from '+esc(s.display_name||"fan")+'" title="Remove from homepage">Unpublish</button>':'')+'<button class="list-delete" type="button" data-delete-id="'+esc(s.id)+'" aria-label="Delete submission from '+esc(s.display_name||"fan")+'" title="Delete permanently">Delete</button></div>').join("");
       list.querySelectorAll(".item[data-id]").forEach(button=>button.addEventListener("click",()=>select(button.dataset.id)));
       list.querySelectorAll("[data-delete-id]").forEach(button=>button.addEventListener("click",()=>deleteSubmission(button.dataset.deleteId)));
+      list.querySelectorAll("[data-unpublish-id]").forEach(button=>button.addEventListener("click",()=>unpublishSubmission(button.dataset.unpublishId)));
       applyFilters();
       const target=preferred||selectedId;
       if(target&&submissions.some(s=>s.id===target))select(target);
@@ -496,6 +498,22 @@ body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#
       const refreshedStatus=document.getElementById("actionStatus");
       if(refreshedStatus)refreshedStatus.textContent=data.message||"Permission record saved.";
     }catch(error){status.textContent=error.message;button.disabled=false;}
+  }
+  async function unpublishSubmission(id){
+    const s=submissions.find(item=>item.id===id);if(!s||s.status!=="published")return;
+    if(!confirm("Unpublish this video and remove it from the public homepage? It will remain in your private inbox and can be republished later."))return;
+    const button=Array.from(list.querySelectorAll("[data-unpublish-id]")).find(item=>item.dataset.unpublishId===id);
+    if(button){button.disabled=true;button.textContent="Removing…";}
+    try{
+      const response=await fetch("/api/admin/fan-voices",{method:"PATCH",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,status:"hidden"})});
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok||!data.success)throw new Error(data.error||"The video could not be unpublished.");
+      await load(id);
+    }catch(error){
+      if(button){button.disabled=false;button.textContent="Unpublish";}
+      errorBox.textContent=error.message||"The video could not be unpublished.";errorBox.classList.remove("hidden");
+      errorBox.scrollIntoView({behavior:"smooth",block:"nearest"});
+    }
   }
   async function deleteSubmission(id){
     const s=submissions.find(item=>item.id===id);if(!s)return;
