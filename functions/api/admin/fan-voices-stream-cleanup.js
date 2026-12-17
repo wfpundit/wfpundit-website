@@ -51,7 +51,8 @@ export async function onRequestGet({ request, env }) {
     return json({
       success: true,
       configured: Boolean(streamConfig(env)),
-      pending: records.length,\n      morePending: records.length > 500,
+      pending: records.length,
+      morePending: records.length > 500,
       message: streamConfig(env)
         ? "Old Stream copies can be removed without touching R2 files."
         : "No Stream cleanup can run until the Cloudflare Stream account ID and API token are configured as server-side secrets."
@@ -72,9 +73,10 @@ export async function onRequestPost({ request, env }) {
     const data = await request.json().catch(() => ({}));
     if (data.confirm !== true) return json({ success: false, error: "Explicit confirmation is required. Nothing was deleted." }, 400);
     const records = await findStreamRecords(env);
+    const batch = records.slice(0, 500);
     let deleted = 0;
     const failures = [];
-    for (const record of records) {
+    for (const record of batch) {
       const uid = String(record.stream_uid || "").trim();
       if (!uid) continue;
       try {
@@ -91,7 +93,8 @@ export async function onRequestPost({ request, env }) {
       success: failures.length === 0,
       deleted,
       failed: failures.length,
-      remaining: Math.max(0, batch.length - deleted) + (records.length > 500 ? 1 : 0),\n      morePending: records.length > 500,
+      remaining: Math.max(0, batch.length - deleted) + (records.length > 500 ? 1 : 0),
+      morePending: records.length > 500,
       failures,
       message: deleted + " old Stream asset(s) deleted. R2 originals and published copies were not touched." +
         (failures.length ? " Some assets could not be deleted; their records were retained for a safe retry." : "")
