@@ -813,10 +813,6 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       const fadeIn=Math.min(1,Math.max(0,now/.65));
       const fadeOut=Math.min(1,Math.max(0,(duration-now)/.75));
       const fade=Math.min(fadeIn,fadeOut);
-      const fanName=String(s.display_name||"").trim();
-      const fanCountry=String(s.country||"").trim();
-      const promptText=String(question.value||"").trim();
-      const caption=String(fanText.value||"").trim();
 
       // Responsive brand lock-up: an uploaded transparent logo replaces the
       // text mark, and both are scaled to the selected output format.
