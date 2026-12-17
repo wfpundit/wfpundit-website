@@ -176,12 +176,6 @@ footer{border-top:1px solid #263b54;padding:23px 0 30px;color:#8fa0b5;font-size:
 .file-action{min-height:38px;padding:8px 13px}
 @media(max-width:600px){.upload-box{min-height:220px;padding:27px 15px}.upload-icon{width:58px;height:58px}.video-preview{max-height:55vh;aspect-ratio:4/3}}
 
-
-/* Fan Voices: keep the theme icon and label together on one line. */
-.fv-top-tools>.fv-top-theme{display:inline-flex!important;flex:0 0 auto!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:center!important;gap:9px!important;width:132px!important;min-width:132px!important;max-width:132px!important;height:39px!important;padding:0 12px!important;border-radius:999px!important;white-space:nowrap!important;box-sizing:border-box!important;}
-.fv-top-tools>.fv-top-theme #fvThemeIcon{display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;line-height:1!important;}
-.fv-top-tools>.fv-top-theme .fv-theme-label{display:inline-block!important;flex:0 0 auto!important;width:auto!important;min-width:max-content!important;max-width:none!important;white-space:pre!important;word-break:normal!important;overflow-wrap:normal!important;line-height:1.1!important;font-size:12px!important;font-weight:850!important;}
-@media(max-width:700px){.fv-top-tools>.fv-top-theme{width:120px!important;min-width:120px!important;max-width:120px!important;height:36px!important;min-height:36px!important;padding:0 9px!important;gap:6px!important}.fv-top-tools>.fv-top-theme .fv-theme-label{font-size:10px!important}}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/css/intlTelInput.css">
 <style>
@@ -537,7 +531,6 @@ footer{background:#07111e;border-top-color:#344a63;padding:27px 0 34px}
 body.light-mode{--bg:#f1f4f8;--panel:#fff;--panel2:#f7f9fc;--line:#dce3ec;--text:#1c2939;--muted:#66758a;background:#f1f4f8;color:#1c2939;color-scheme:light}
 body.light-mode .fv-top-header{background:rgba(247,249,252,.96);border-bottom-color:#d5dfeb}
 body.light-mode .fv-top-brand{color:#17283d}
-body.light-mode .fv-top-brand .fv-top-verified{background:#086bd1;color:#fff;border:1px solid #0756aa;box-shadow:0 0 0 2px #f7f9fc,0 0 0 3px #9bb9da;text-shadow:0 1px 1px #064b91;}
 body.light-mode .fv-top-links{color:#334a64}
 body.light-mode .fv-top-theme,body.light-mode .fv-top-menu{background:#fff;color:#263e58;border-color:#bdcddd}
 body.light-mode .fv-top-links.open{background:#f7f9fc;border-bottom-color:#d5dfeb}
@@ -697,7 +690,7 @@ body.light-mode .published-playlist-quality{background:#fff;color:#29415d;border
     <div class="fv-top-tools">
       <span class="fv-auth-stack" id="fvAuthStack"><a class="fv-signed-in" id="fvSignedIn" href="/account.html?returnTo=%2Ffan-voices" aria-label="Sign in">SIGN IN</a><span class="fv-auth-greeting" id="fvAuthGreeting" hidden></span></span>
       <a class="fv-home-return" href="/" aria-label="Return to WF Pundit home">← <span>Home</span></a>
-      <button class="fv-top-theme" id="fvThemeToggle" type="button" aria-label="Switch to light mode" aria-pressed="false"><span id="fvThemeIcon" aria-hidden="true">☀</span><span class="fv-theme-label" id="fvThemeLabel">Light mode</span></button>
+      <button class="fv-top-theme" id="fvThemeToggle" type="button" aria-label="Toggle colour theme" aria-pressed="false"><span id="fvThemeIcon" aria-hidden="true">☀</span></button>
       <button class="fv-top-menu" id="fvMenuButton" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="fvSiteLinks">☰</button>
     </div>
   </div>
@@ -2397,8 +2390,8 @@ body.light-mode .published-playlist-quality{background:#fff;color:#29415d;border
  fetch("/api/me",{credentials:"same-origin",cache:"no-store"}).then(r=>r.json()).then(data=>{currentUser=data.loggedIn?data.user:null;updateAuth();}).catch(()=>{currentUser=null;updateAuth();});
  if(logout)logout.addEventListener("click",async()=>{logout.disabled=true;logout.textContent="Logging out…";try{const response=await fetch("/api/logout",{method:"POST",credentials:"same-origin"});const result=await response.json();if(!response.ok||!result.success)throw new Error(result.error||"Unable to log out.");currentUser=null;updateAuth();if(links)links.classList.remove("open");if(menu){menu.setAttribute("aria-expanded","false");menu.textContent="☰";}}catch(error){alert(error.message||"Unable to log out. Please try again.");}finally{logout.disabled=false;logout.textContent="Log out";}});
  if(menu&&links){menu.addEventListener("click",()=>{const open=links.classList.toggle("open");menu.setAttribute("aria-expanded",String(open));menu.setAttribute("aria-label",open?"Close navigation menu":"Open navigation menu");menu.textContent=open?"✕":"☰";});links.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{links.classList.remove("open");menu.setAttribute("aria-expanded","false");menu.setAttribute("aria-label","Open navigation menu");menu.textContent="☰";}));}
- const theme=document.getElementById("fvThemeToggle"),icon=document.getElementById("fvThemeIcon"),label=document.getElementById("fvThemeLabel");
- if(theme){theme.addEventListener("click",()=>{const light=document.body.classList.toggle("light-mode");theme.setAttribute("aria-pressed",String(light));theme.setAttribute("aria-label",light?"Switch to dark mode":"Switch to light mode");if(icon)icon.textContent=light?"☾":"☀";if(label)label.textContent=light?"Dark mode":"Light mode";try{localStorage.setItem("wf-theme",light?"light":"dark");}catch(_){}});try{const light=localStorage.getItem("wf-theme")==="light";document.body.classList.toggle("light-mode",light);theme.setAttribute("aria-pressed",String(light));theme.setAttribute("aria-label",light?"Switch to dark mode":"Switch to light mode");if(icon)icon.textContent=light?"☾":"☀";if(label)label.textContent=light?"Dark mode":"Light mode";}catch(_){}}
+ const theme=document.getElementById("fvThemeToggle"),icon=document.getElementById("fvThemeIcon");
+ if(theme){theme.addEventListener("click",()=>{const light=document.body.classList.toggle("light-mode");theme.setAttribute("aria-pressed",String(light));theme.setAttribute("aria-label",light?"Switch to dark mode":"Switch to light mode");if(icon)icon.textContent=light?"☾":"☀";try{localStorage.setItem("wf-theme",light?"light":"dark");}catch(_){}});try{const light=localStorage.getItem("wf-theme")==="light";document.body.classList.toggle("light-mode",light);theme.setAttribute("aria-pressed",String(light));theme.setAttribute("aria-label",light?"Switch to dark mode":"Switch to light mode");if(icon)icon.textContent=light?"☾":"☀";}catch(_){}}
 })();
 </script>
 <script src="/language-translate.js?v=2" defer></script>
