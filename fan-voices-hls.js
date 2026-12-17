@@ -51,6 +51,8 @@
     let cancelled = false;
     let destroyed = false;
     let startRequested = !options.deferLoad;
+    let resolveReady;
+    const ready = new Promise(resolve => { resolveReady = resolve; });
     const qualitySelect = options.qualitySelect || null;
     if (qualitySelect) {
       qualitySelect.hidden = true;
@@ -60,6 +62,7 @@
 
     const controller = {
       get destroyed() { return destroyed; },
+      ready,
       get currentLevel() { return hls ? hls.currentLevel : -1; },
       set currentLevel(value) { if (hls) hls.currentLevel = value; },
       start() {
@@ -90,6 +93,7 @@
       if (qualitySelect) qualitySelect.hidden = true;
       video.src = url || fallbackFor(id);
       video.load();
+      resolveReady();
       if (autoplay) {
         const onReady = () => {
           video.removeEventListener("canplay", onReady);
@@ -109,7 +113,7 @@
         });
         data = await response.json().catch(() => null);
       } catch (_) {}
-      if (cancelled || destroyed) return;
+      if (cancelled || destroyed) { resolveReady(); return; }
       const fallbackUrl = data && data.fallbackUrl ? data.fallbackUrl : fallbackFor(id);
       const hlsUrl = data && data.success && data.ready && data.adaptive ? String(data.hlsUrl || "") : "";
       if (!hlsUrl) {
@@ -120,6 +124,7 @@
       if (video.canPlayType(HLS_MIME)) {
         video.src = hlsUrl;
         video.load();
+        resolveReady();
         if (options.autoplay) {
           const onReady = () => {
             video.removeEventListener("canplay", onReady);
@@ -159,6 +164,7 @@
         if (cancelled || destroyed || !hls) return;
         setQualityOptions(qualitySelect, hls.levels, controller);
         if (options.autoplay) { startRequested = true; if (hls) hls.startLoad(); playSafely(video); }
+        resolveReady();
         if (typeof options.onReady === "function") options.onReady({ adaptive: true, levels: hls.levels });
       });
       hls.on(window.Hls.Events.LEVELS_UPDATED, () => {
