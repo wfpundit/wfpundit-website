@@ -17,6 +17,23 @@ function hasPublicationPermission(submission) {
     Boolean(String(submission.publication_consent_text || "").trim());
 }
 
+async function ensureAdaptiveColumns(env) {
+  const schema = await env.DB.prepare("PRAGMA table_info(fan_voice_submissions)").all();
+  const columns = new Set((schema.results || []).map(column => column.name));
+  for (const [name, statement] of [
+    ["stream_uid", "ALTER TABLE fan_voice_submissions ADD COLUMN stream_uid TEXT"],
+    ["stream_status", "ALTER TABLE fan_voice_submissions ADD COLUMN stream_status TEXT NOT NULL DEFAULT 'not_configured'"],
+    ["stream_error", "ALTER TABLE fan_voice_submissions ADD COLUMN stream_error TEXT NOT NULL DEFAULT ''"]
+  ]) {
+    if (!columns.has(name)) {
+      try { await env.DB.prepare(statement).run(); }
+      catch (error) {
+        if (!String(error?.message || error).toLowerCase().includes("duplicate column name")) throw error;
+      }
+    }
+  }
+}
+
 async function streamApi(env, uid, suffix, options = {}) {
   const accountId = String(env.CLOUDFLARE_STREAM_ACCOUNT_ID || "").trim();
   const apiToken = String(env.CLOUDFLARE_STREAM_API_TOKEN || "").trim();
@@ -46,6 +63,7 @@ export async function onRequestGet({ request, env }) {
     const action = String(url.searchParams.get("action") || "").trim();
 
     if (action === "playback") {
+      await ensureAdaptiveColumns(env);
       if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ success: false, error: "Video not found." }, 404);
       const submission = await env.DB.prepare(`
         SELECT id, stream_uid, stream_status,
