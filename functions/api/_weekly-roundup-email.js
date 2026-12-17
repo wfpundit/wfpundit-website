@@ -1,3 +1,5 @@
+import { buildFeedbackSection } from "./_email-feedback.js";
+
 function escapeHtml(value = "") {
   return String(value).replace(/[&<>"']/g, character => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -83,7 +85,7 @@ export function buildWeeklyRoundupEmailHtml({
   approvalUrl = "",
   unsubscribeUrl = "",
   firstName = "",
-  feedbackHtml = ""
+  feedbackHtml = buildFeedbackSection()
 }) {
   const isPreview = mode === "preview";
   const isTest = mode === "design-test";
