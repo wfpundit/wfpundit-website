@@ -980,7 +980,8 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
           const textWidth=Math.max(...lines.map(line=>ctx.measureText(line).width));
           const bw=Math.min(width*.9,textWidth+width*.055);
           const accentH=Math.max(2,3*scale);
-          const bh=lines.length*lh+height*.035+accentH*2,bx=(width-bw)/2;\n          const subtitleCenter=height*(isPortrait?.47:isSquare?.57:.54),by=Math.max(height*.12,Math.min(height-bh-height*.08,subtitleCenter-bh/2));
+          const bh=lines.length*lh+height*.035+accentH*2,bx=(width-bw)/2;
+          const subtitleCenter=height*(isPortrait?.47:isSquare?.57:.54),by=Math.max(height*.12,Math.min(height-bh-height*.08,subtitleCenter-bh/2));
           ctx.save();
           ctx.globalAlpha=.97*alpha;
           ctx.shadowColor="rgba(0,0,0,.48)";ctx.shadowBlur=18*scale;ctx.shadowOffsetY=4*scale;
