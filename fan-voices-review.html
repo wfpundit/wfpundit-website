@@ -1124,7 +1124,8 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         }
       }
     }
-    const EXPORT_FRAME_INTERVAL=1000/24;
+    const EXPORT_FPS=24;
+    const EXPORT_FRAME_INTERVAL=1000/EXPORT_FPS;
     function cancelAnimationLoop(){
       if(raf){cancelAnimationFrame(raf);raf=0;}
       if(frameCallbackId&&typeof source.cancelVideoFrameCallback==="function"){
@@ -1342,11 +1343,11 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
             exportFrameTrack=manualTrack;
           }else{
             canvasStream.getTracks().forEach(track=>track.stop());
-            canvasStream=canvas.captureStream(24);
+            canvasStream=canvas.captureStream(EXPORT_FPS);
           }
         }catch(error){
           if(canvasStream)canvasStream.getTracks().forEach(track=>track.stop());
-          canvasStream=canvas.captureStream(24);
+          canvasStream=canvas.captureStream(EXPORT_FPS);
           exportFrameTrack=null;
         }
         const tracks=[...canvasStream.getVideoTracks()];
@@ -1362,7 +1363,8 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         }
         currentStream=new MediaStream(tracks);
         const mimeChoices=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4;codecs=avc1.4D401E,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
-        const targetVideoBitrate=Math.max(1800000,Math.min(3200000,Math.round(width*height*24*.08)));
+        // Resolution-aware mobile-friendly target: about 1.3 Mbps at 720p and 2.4 Mbps at 1280-square, capped at 2.5 Mbps.
+        const targetVideoBitrate=Math.max(1200000,Math.min(2500000,Math.round(width*height*EXPORT_FPS*.06)));
         const recorderOptions={videoBitsPerSecond:targetVideoBitrate,audioBitsPerSecond:128000};
         let mimeType="";
         recorder=null;
