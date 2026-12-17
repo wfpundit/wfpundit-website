@@ -42,7 +42,7 @@ export async function onRequestGet({ request, env }) {
       const rangeHeader = request.headers.get("Range");
       let range = null;
       if (rangeHeader) {
-        const match = /^bytes=(\\d*)-(\\d*)$/.exec(rangeHeader.trim());
+        const match = /^bytes=(\d*)-(\d*)$/.exec(rangeHeader.trim());
         if (!match || (!match[1] && !match[2]) || !objectSize) {
           return new Response(null, { status: 416, headers: { "Content-Range": "bytes */" + objectSize, "Accept-Ranges": "bytes" } });
         }
