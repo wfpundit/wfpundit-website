@@ -1346,7 +1346,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
           }
         }catch(error){
           if(canvasStream)canvasStream.getTracks().forEach(track=>track.stop());
-          canvasStream=canvas.captureStream(30);
+          canvasStream=canvas.captureStream(24);
           exportFrameTrack=null;
         }
         const tracks=[...canvasStream.getVideoTracks()];
