@@ -158,6 +158,7 @@ async function sendNotification(env, details) {
           <p style="margin:22px 0 0"><a href="${reviewUrl}" style="display:inline-block;padding:13px 18px;border-radius:7px;background:#1e65a5;color:#fff;text-decoration:none;font-size:12px;font-weight:800;letter-spacing:.7px">OPEN PRIVATE REVIEW INBOX →</a></p>
           <p style="margin:18px 0 0;color:#718198;font-size:12px;line-height:1.7">Sign in with an authorised WF Pundit administrator account before reviewing. The video is not publicly accessible.</p>
         </div>
+        <div style="padding:0 28px 28px">${buildFeedbackSection()}</div>
       </div>
     </div>`;
 
@@ -181,7 +182,12 @@ async function sendNotification(env, details) {
         "Video: " + details.fileName,
         "Reference: " + (details.referenceCode || "Not available"),
         "Question: " + details.question,
-        "Private review inbox: " + reviewUrl
+        "Private review inbox: " + reviewUrl,
+        "",
+        "Help us make WF Pundit better.",
+        "Have a suggestion, spotted something we could improve, or have an idea for a story you'd like us to cover? We'd love to hear from you.",
+        "Share your thoughts with us at support@wfpundit.uk.",
+        "Your feedback helps us deliver better women's football coverage."
       ].join("\n")
     })
   });
