@@ -1252,7 +1252,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
           rec.onstop=()=>resolve(new Blob(chunks,{type:rec.mimeType||mime||"audio/webm"}));
         });
         rec.start(500);
-        let poll=0,timeout=0,watch=0,playbackFinished=false;
+        let poll=0,timeout=0,watch=0,playbackFinished=false,lastProgressTime=start;
         const playback=new Promise((resolve,reject)=>{
           const cleanup=()=>{
             cancelAnimationFrame(poll);clearInterval(watch);clearTimeout(timeout);
@@ -1269,19 +1269,27 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
             playbackFinished=true;cleanup();
             reject(new Error("The original video could not be read during transcription."));
           };
+          const armStallTimeout=()=>{
+            clearTimeout(timeout);
+            timeout=setTimeout(()=>{
+              if(playbackFinished)return;
+              playbackFinished=true;cleanup();source.pause();
+              reject(new Error("The video made no playback progress for 90 seconds. Check the connection and try generating subtitles again."));
+            },90000);
+          };
           const check=()=>{
             if(source.currentTime>=end-0.04||source.ended){finish();return;}
+            if(source.currentTime>lastProgressTime+0.05){
+              lastProgressTime=source.currentTime;
+              armStallTimeout();
+            }
             const elapsed=Math.max(0,source.currentTime-start);
             setStatus("Capturing video audio for subtitles… "+fmtTime(elapsed)+" / "+fmtTime(end-start));
           };
           source.addEventListener("timeupdate",check);
           source.addEventListener("ended",finish,{once:true});
           source.addEventListener("error",failed,{once:true});
-          timeout=setTimeout(()=>{
-            if(playbackFinished)return;
-            playbackFinished=true;cleanup();source.pause();
-            reject(new Error("Playback stopped before the selected clip finished. Try again with a shorter clip."));
-          },Math.max(20000,(end-start+20)*1000));
+          armStallTimeout();
           watch=setInterval(check,250);
           setStatus("Capturing video audio for subtitles… 00:00.0 / "+fmtTime(end-start));
           source.play().then(check).catch(()=>{
