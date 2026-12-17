@@ -289,6 +289,23 @@ body.light-mode .studio-actions{background:#f3f7fbee;border-color:#d3dfeb}
 body.light-mode .studio-actions .btn{background:#fff;color:#20364d;border-color:#cbd7e4}
 body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#e5c58b,#c7994e);color:#16263a;border-color:#c7994e}
 </style>
+<style id="fan-voices-admin-ux">
+/* Clear, touch-friendly editorial inbox controls. */
+.item-row{display:flex;align-items:stretch;gap:0;border-bottom:1px solid #273c55;background:transparent}
+.item-row[hidden]{display:none!important}
+.item-row .item{flex:1;min-width:0;width:auto;border:0;border-radius:0;padding:14px 12px 14px 16px}
+.item-row .item:hover,.item-row .item.active{background:#1b304a}
+.item-row .item small{line-height:1.5;overflow-wrap:anywhere}
+.item-row .list-delete{flex:0 0 68px;align-self:center;min-height:38px;margin:5px 8px 5px 2px;padding:7px 6px;border:1px solid #784c58;border-radius:8px;background:rgba(115,42,55,.18);color:#ffc4cb;font-size:10px;font-weight:850;cursor:pointer}
+.item-row .list-delete:hover{border-color:#e88e9b;background:rgba(135,48,64,.35)}
+.item-row .list-delete:disabled{opacity:.6;cursor:wait}
+.studio-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.studio-steps span{display:flex;align-items:center;gap:8px;min-width:0;padding:10px 11px;border:1px solid #3d5571;border-radius:9px;background:rgba(4,17,31,.46);color:#c5d5e6;font-size:10px;font-weight:800}
+.studio-steps b{display:grid;place-items:center;flex:none;width:23px;height:23px;border-radius:7px;background:rgba(223,189,122,.16);color:#e9cb91;font-size:9px}
+#studioSave:not([hidden]){display:inline-flex}
+@media(max-width:760px){.item-row .item{padding:13px 9px 13px 12px}.item-row .list-delete{flex-basis:61px;margin-right:6px;font-size:9px}.studio-steps{grid-template-columns:1fr;gap:6px}.studio-steps span{padding:8px 10px}}
+@media(prefers-reduced-motion:reduce){.item-row .list-delete{transition:none}}
+</style>
 </head>
 <body>
 
@@ -365,8 +382,9 @@ body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#
       if(data.storage){storageUsed.textContent=size(data.storage.total_bytes);storageFiles.textContent=Number(data.storage.object_count||0).toLocaleString();storageNote.textContent="Live total for the private Fan Voices bucket · refreshed "+new Intl.DateTimeFormat(undefined,{timeStyle:"short"}).format(new Date())+". The 100 MB limit applies to each video, not the whole bucket.";}else{storageUsed.textContent="Unavailable";storageFiles.textContent="—";storageNote.textContent=data.storageError||"Storage totals are unavailable.";if(data.storageError){errorBox.textContent=data.storageError;errorBox.classList.remove("hidden");}}
       count.textContent=submissions.length+" shown";
       if(!submissions.length){list.innerHTML='<div class="empty">No fan videos have been submitted yet.</div>';detail.innerHTML='<div class="empty">New submissions will appear here.</div>';return;}
-      list.innerHTML=submissions.map(s=>'<button class="item '+(s.id===(preferred||selectedId)?"active":"")+'" type="button" data-id="'+esc(s.id)+'" data-status="'+esc(s.status||"new")+'" data-search="'+esc([s.display_name,s.country,s.contact_email,s.contact_whatsapp,s.file_name,s.source_channel,"WFV-"+new Date(s.created_at).getUTCFullYear()+"-"+String(s.id).replace(/-/g,"").slice(0,8).toUpperCase()].join(" ").toLowerCase())+'"><strong>'+esc(s.display_name||"Fan submission")+'</strong><small>'+esc(s.source_channel||"Website")+' · '+esc(s.country||"Country not provided")+' · '+esc(date(s.created_at))+'</small><span class="pill">'+esc(s.status||"new")+'</span></button>').join("");
-      list.querySelectorAll("[data-id]").forEach(button=>button.addEventListener("click",()=>select(button.dataset.id)));
+      list.innerHTML=submissions.map(s=>'<div class="item-row"><button class="item '+(s.id===(preferred||selectedId)?"active":"")+'" type="button" data-id="'+esc(s.id)+'" data-status="'+esc(s.status||"new")+'" data-search="'+esc([s.display_name,s.country,s.contact_email,s.contact_whatsapp,s.file_name,s.source_channel,"WFV-"+new Date(s.created_at).getUTCFullYear()+"-"+String(s.id).replace(/-/g,"").slice(0,8).toUpperCase()].join(" ").toLowerCase())+'"><strong>'+esc(s.display_name||"Fan submission")+'</strong><small>'+esc(s.source_channel||"Website")+' · '+esc(s.country||"Country not provided")+' · '+esc(date(s.created_at))+'</small><span class="pill">'+esc(s.status||"new")+'</span></button><button class="list-delete" type="button" data-delete-id="'+esc(s.id)+'" aria-label="Delete submission from '+esc(s.display_name||"fan")+'" title="Delete permanently">Delete</button></div>').join("");
+      list.querySelectorAll(".item[data-id]").forEach(button=>button.addEventListener("click",()=>select(button.dataset.id)));
+      list.querySelectorAll("[data-delete-id]").forEach(button=>button.addEventListener("click",()=>deleteSubmission(button.dataset.deleteId)));
       applyFilters();
       const target=preferred||selectedId;
       if(target&&submissions.some(s=>s.id===target))select(target);
@@ -380,11 +398,12 @@ body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#
   function applyFilters(){
     const term=searchInput.value.trim().toLowerCase(), filter=statusSelect.value;
     let shown=0;
-    list.querySelectorAll("[data-id]").forEach(item=>{
+    list.querySelectorAll(".item[data-id]").forEach(item=>{
       const matchesStatus=filter==="all"||item.dataset.status===filter;
       const matchesSearch=!term||String(item.dataset.search||"").includes(term);
-      item.hidden=!(matchesStatus&&matchesSearch);
-      if(!item.hidden)shown++;
+      const row=item.closest(".item-row")||item;
+      row.hidden=!(matchesStatus&&matchesSearch);
+      if(!row.hidden)shown++;
     });
     count.textContent=shown+" of "+submissions.length;
   }
@@ -478,10 +497,27 @@ body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#
       if(refreshedStatus)refreshedStatus.textContent=data.message||"Permission record saved.";
     }catch(error){status.textContent=error.message;button.disabled=false;}
   }
+  async function deleteSubmission(id){
+    const s=submissions.find(item=>item.id===id);if(!s)return;
+    if(!confirm("Permanently delete this fan submission? This removes the original upload, the branded edited copy, its submission record and any public Fan Voices listing. This cannot be undone."))return;
+    const deleteButton=Array.from(list.querySelectorAll("[data-delete-id]")).find(button=>button.dataset.deleteId===id);
+    if(deleteButton){deleteButton.disabled=true;deleteButton.textContent="Deleting…";}
+    try{
+      const response=await fetch("/api/admin/fan-voices",{method:"DELETE",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id})});
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok||!data.success)throw new Error(data.error||"The submission could not be deleted.");
+      if(selectedId===id){selectedId="";detail.innerHTML='<div class="empty">Submission deleted. Choose another video from the inbox.</div>';}
+      await load();
+    }catch(error){
+      if(deleteButton){deleteButton.disabled=false;deleteButton.textContent="Delete";}
+      errorBox.textContent=error.message||"The submission could not be deleted.";errorBox.classList.remove("hidden");
+      errorBox.scrollIntoView({behavior:"smooth",block:"nearest"});
+    }
+  }
   async function update(action){
     const s=submissions.find(item=>item.id===selectedId);if(!s)return;
     const status=document.getElementById("actionStatus");
-    if(action==="delete"&&!confirm("Permanently delete this submission and its stored video? This cannot be undone."))return;
+    if(action==="delete"){await deleteSubmission(s.id);return;}
     if(action==="published"&&!confirm("Publish this video publicly on the WF Pundit homepage? Confirm the saved edit is accurate and publication, identifiable-person and age/guardian permissions have all been checked. This will make the video viewable by the public."))return;
     if(action==="hidden"&&!confirm("Hide this video from the public website? It will remain in your private inbox and can be restored later."))return;
     const buttons=detail.querySelectorAll("button[data-action]");buttons.forEach(b=>b.disabled=true);
@@ -560,6 +596,7 @@ body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#
     const prompt=String(s.question||"").slice(0,240);
     return '<section class="studio" aria-label="Fan Voices video editing studio">'+
       '<div class="studio-header"><div><h3>Fan Voices Studio</h3><p>Make a branded publication copy. Your original submission remains untouched and private.</p></div><span class="studio-tag">WF PUNDIT · EDIT SUITE</span></div>'+
+      '<div class="studio-steps" aria-label="Editing workflow"><span><b>01</b> Trim & style</span><span><b>02</b> Render & save</span><span><b>03</b> Verify & publish</span></div>'+
       '<canvas id="studioCanvas" width="1280" height="720" aria-label="Branded video preview"></canvas>'+
       '<div class="clip-timeline" id="studioTimeline" aria-label="Clip trimming timeline">'+
         '<div class="clip-timeline-top"><span>CLIP EDITOR</span><strong id="studioTrimReadout">00:00.0 — 02:00.0</strong></div>'+
@@ -582,7 +619,7 @@ body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#
         '<div class="studio-field"><label for="studioLogo">WF Pundit branding · automatic</label><input id="studioLogo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><small>The WF Pundit wordmark and blue verification mark appear by default. A transparent logo upload replaces the default and scales to each format.</small></div>'+
         '<div class="studio-field"><label>Audio</label><label class="studio-check"><input id="studioAudio" type="checkbox" checked> Keep the original audio</label><small>Uncheck to create a silent branded video.</small></div>'+
       '</div>'+
-      '<div class="studio-actions"><button class="btn" id="studioPlay" type="button">▶ Preview branded layout</button><button class="btn primary" id="studioRender" type="button">Create preview & save edit</button><button class="btn primary" id="studioSave" type="button" disabled hidden>Save branded copy privately</button><button class="btn primary" id="studioSavePhone" type="button" disabled>Save video to phone / Gallery</button></div>'+
+      '<div class="studio-actions"><button class="btn" id="studioPlay" type="button">▶ Preview branded layout</button><button class="btn primary" id="studioRender" type="button">Create preview & save edit</button><button class="btn primary" id="studioSave" type="button" disabled>Save branded copy privately</button><button class="btn primary" id="studioSavePhone" type="button" disabled>Save video to phone / Gallery</button></div>'+
       '<video id="studioOutput" class="studio-output" controls playsinline hidden></video>'+
       '<a id="studioDownload" class="studio-download" hidden>Download video file instead ↧</a>'+
       '<p class="studio-download-note">On Android, the phone-save button opens the share panel when supported. Choose Photos or a save-to-device option if it appears. Otherwise use Download video file; move it from Downloads into Movies if you want it listed in Gallery.</p>'+
@@ -912,6 +949,64 @@ body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#
           ctx.textAlign="left";ctx.restore();
         }
       }
+
+      // Animated WF Pundit opening sting: a diagonal reveal exposes the fan's
+      // original footage while the wordmark and programme title sweep away.
+      // It is drawn into the canvas, so it is included in the saved export.
+      const clipElapsed=Math.max(0,now-Math.max(0,Number(startInput.value)||0));
+      const introDuration=1.45;
+      if(clipElapsed<introDuration){
+        const clamp01=value=>Math.max(0,Math.min(1,value));
+        const smooth=value=>{const t=clamp01(value);return t*t*(3-2*t);};
+        const reveal=smooth((clipElapsed-.08)/1.28);
+        const edge=width*reveal;
+        const scaleIntro=Math.min(width/1280,height/720);
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(Math.max(0,edge-height*.24),height);
+        ctx.lineTo(edge,0);
+        ctx.lineTo(width,0);
+        ctx.lineTo(width,height);
+        ctx.closePath();
+        ctx.clip();
+        const introBg=ctx.createLinearGradient(0,0,width,height);
+        introBg.addColorStop(0,"#142f4c");
+        introBg.addColorStop(.56,"#0b1b2d");
+        introBg.addColorStop(1,"#06101c");
+        ctx.globalAlpha=1-reveal*.12;
+        ctx.fillStyle=introBg;ctx.fillRect(0,0,width,height);
+        ctx.fillStyle="#dfbd7a";ctx.fillRect(0,height*.72,width,Math.max(2,3*scaleIntro));
+        ctx.fillStyle="rgba(255,255,255,.07)";
+        ctx.fillRect(width*.07,height*.17,width*.86,Math.max(1,scaleIntro));
+        ctx.restore();
+
+        if(reveal<.995){
+          ctx.save();
+          ctx.strokeStyle="#e6c98e";ctx.lineWidth=Math.max(2,4*scaleIntro);
+          ctx.shadowColor="rgba(223,189,122,.7)";ctx.shadowBlur=20*scaleIntro;
+          ctx.beginPath();ctx.moveTo(edge,0);ctx.lineTo(Math.max(0,edge-height*.24),height);ctx.stroke();
+          ctx.restore();
+        }
+        const titleAlpha=1-smooth((clipElapsed-.42)/.68);
+        if(titleAlpha>.01){
+          ctx.save();ctx.globalAlpha=titleAlpha;ctx.textAlign="center";
+          ctx.shadowColor="rgba(0,0,0,.42)";ctx.shadowBlur=18*scaleIntro;
+          ctx.fillStyle="#fff";ctx.font="900 "+Math.max(20,31*scaleIntro)+"px Arial";
+          ctx.fillText("wf_pundit",width/2,height*.34);
+          const wordW=ctx.measureText("wf_pundit").width;
+          const badgeX=width/2+wordW/2+13*scaleIntro,badgeY=height*.34-9*scaleIntro;
+          ctx.shadowBlur=0;ctx.fillStyle="#1689ff";ctx.beginPath();ctx.arc(badgeX,badgeY,9*scaleIntro,0,Math.PI*2);ctx.fill();
+          ctx.strokeStyle="#fff";ctx.lineWidth=2.3*scaleIntro;ctx.lineCap="round";
+          ctx.beginPath();ctx.moveTo(badgeX-4*scaleIntro,badgeY);ctx.lineTo(badgeX-1*scaleIntro,badgeY+3*scaleIntro);ctx.lineTo(badgeX+4*scaleIntro,badgeY-4*scaleIntro);ctx.stroke();
+          ctx.fillStyle="#dfbd7a";ctx.font="900 "+Math.max(12,15*scaleIntro)+"px Arial";
+          ctx.fillText("WOMEN'S FOOTBALL · COMMUNITY STORIES",width/2,height*.445);
+          ctx.fillStyle="#fff";ctx.font="1000 "+Math.max(37,77*scaleIntro)+"px Arial";
+          ctx.fillText("FAN VOICES",width/2,height*.57);
+          ctx.fillStyle="#e1c28b";ctx.font="800 "+Math.max(10,13*scaleIntro)+"px Arial";
+          ctx.fillText("REAL FANS. REAL STORIES.",width/2,height*.64);
+          ctx.restore();
+        }
+      }
     }
     function animate(){drawFrame();if(!source.paused&&!source.ended)raf=requestAnimationFrame(animate);}
     function startAnimation(){cancelAnimationFrame(raf);animate();}
@@ -1178,13 +1273,16 @@ body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#
           const workflow=detail.querySelector(".publish-workflow");
           if(workflow)workflow.insertAdjacentHTML("beforebegin",'<div class="edited-flag">Branded edited copy saved · '+esc(size(s.edited_file_size))+'</div>');
         }
+        if(!data.editedObjectKey)throw new Error("The upload finished but the server did not return a saved-copy reference. Refresh the inbox before publishing.");
+        s.edited_object_key=data.editedObjectKey;
         const checks=[
           [!!s.edited_object_key,"Save the branded edited copy"],
           [Number(s.publication_consent_confirmed)===1,"Recorded publication consent"],
           [Number(s.permission_confirmed)===1,"Permission from everyone identifiable"],
           [Number(s.adult_submitter_confirmed)===1,"Adult / parent or guardian confirmation"],
           [!!s.publication_consent_at,"Recorded consent date"],
-          [!!String(s.publication_consent_text||"").trim(),"Stored consent wording"]
+          [!!String(s.publication_consent_text||"").trim(),"Stored consent wording"],
+          [!["WhatsApp","Gmail"].includes(String(s.source_channel||""))||!!String(s.permission_verified_by||"").trim(),"Adult editor permission verification"]
         ];
         const missing=checks.filter(([ok])=>!ok).map(([,label])=>label);
         const publishButton=detail.querySelector('[data-action="published"]');
@@ -1198,8 +1296,10 @@ body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#
           if(missing.length)gate.innerHTML='<strong>Publishing is locked until these checks are complete:</strong><ul>'+missing.map(item=>'<li>'+esc(item)+'</li>').join('')+'</ul>';
           else gate.remove();
         }
-        setStatus(data.message||"The branded copy is saved privately. Your rendered preview and phone-save option are still available.");
-      }catch(error){saveButton.disabled=false;setStatus(error.message,true);}
+        saveButton.textContent="Branded copy saved ✓";
+        const remaining=missing.length?(" Remaining publishing checks: "+missing.join("; ")+"."):" All publishing checks are complete.";
+        setStatus((data.message||"The branded copy is saved privately.")+remaining);
+      }catch(error){saveButton.disabled=false;saveButton.textContent="Retry saving branded copy";setStatus(error.message,true);}
     });
     drawFrame();
   }
