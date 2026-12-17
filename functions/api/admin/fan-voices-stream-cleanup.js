@@ -1,4 +1,4 @@
-import { adminAuthorised, validOrigin } from "./_auth.js";
+import { adminAuthorised, validOrigin } from "../_auth.js";
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
