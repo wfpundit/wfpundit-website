@@ -386,6 +386,7 @@ export async function onRequestPatch({ request, env }) {
 }
 export async function onRequestDelete({ request, env }) {
   if (!(await adminAuthorised(request, env))) return json({ success: false, error: "Unauthorised" }, 401);
+  if (!validOrigin(request)) return json({ success: false, error: "This request must come from the WF Pundit review page." }, 403);
   try {
     await ensureTable(env);
     const data = await request.json();
