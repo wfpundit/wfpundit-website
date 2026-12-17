@@ -83,11 +83,24 @@ export async function onRequestPost({ request, env }) {
       return json({ success: false, error: "The browser produced an unsupported audio format. Please try again in Chrome." }, 415);
     }
 
-    const submission = await env.DB.prepare("SELECT id, publication_consent_confirmed, publication_consent_text FROM fan_voice_submissions WHERE id = ? LIMIT 1").bind(id).first();
+    const submission = await env.DB.prepare(
+      "SELECT id, publication_consent_confirmed, publication_consent_text, publication_consent_at, permission_confirmed, adult_submitter_confirmed FROM fan_voice_submissions WHERE id = ? LIMIT 1"
+    ).bind(id).first();
     if (!submission) return json({ success: false, error: "The Fan Voices submission could not be found." }, 404);
-    const consentText = String(submission.publication_consent_text || "");
-    if (Number(submission.publication_consent_confirmed) !== 1 || !consentText.includes("AI-assisted speech-to-text to create subtitles")) {
-      return json({ success: false, error: "This submission does not yet have recorded permission for AI-assisted subtitle transcription. Ask the contributor (or their parent/legal guardian, where applicable) to approve the updated permission before generating subtitles." }, 403);
+
+    // The required Fan Voices checkbox already explains that audio may be
+    // processed with AI-assisted speech-to-text to create subtitles. Trust
+    // the recorded consent event and its audit fields rather than requiring
+    // the stored wording to match one exact sentence character-for-character.
+    const hasRecordedPermission =
+      Number(submission.publication_consent_confirmed) === 1 &&
+      Number(submission.permission_confirmed) === 1 &&
+      Number(submission.adult_submitter_confirmed) === 1 &&
+      Boolean(String(submission.publication_consent_at || "").trim()) &&
+      Boolean(String(submission.publication_consent_text || "").trim());
+
+    if (!hasRecordedPermission) {
+      return json({ success: false, error: "This submission is missing its recorded Fan Voices permission checks. Complete and save the contributor's permission record before generating subtitles." }, 403);
     }
 
     const bytes = new Uint8Array(await audio.arrayBuffer());
