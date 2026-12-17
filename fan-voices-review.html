@@ -683,7 +683,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         adaptiveStatus.textContent="ADAPTIVE STREAMING NEEDS ATTENTION · "+(String(streamError||"The video could not be prepared for adaptive playback.").slice(0,260))+" The saved video remains available through standard playback.";
       }else{
         adaptiveStatus.className="studio-adaptive-status is-warning";
-        adaptiveStatus.textContent="ADAPTIVE STREAMING NOT CONNECTED · Add CLOUDFLARE_STREAM_ACCOUNT_ID and CLOUDFLARE_STREAM_API_TOKEN as encrypted Cloudflare Pages environment variables. Standard playback remains available until then.";
+        adaptiveStatus.textContent="ADAPTIVE STREAMING NOT PREPARED · Add CLOUDFLARE_STREAM_ACCOUNT_ID and CLOUDFLARE_STREAM_API_TOKEN as encrypted Cloudflare Pages environment variables. Once connected, re-render and save this branded copy to create its adaptive quality versions. Standard playback remains available meanwhile.";
       }
     }
     renderAdaptiveStatus(s.stream_status, s.stream_error);
