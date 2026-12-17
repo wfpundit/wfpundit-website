@@ -1,4 +1,5 @@
 import { currentUser, sha256, validOrigin } from "./_auth.js";
+import { buildFeedbackSection } from "./_email-feedback.js";
 
 const SUPPORT_EMAIL = "support@wfpundit.uk";
 const PUBLICATION_CONSENT_TEXT = "I (or, if the contributor is under 18, I as their parent or legal guardian) give WF Pundit permission to publish this video on its website and official social media channels if selected. I understand it may be edited for length, captions or presentation without changing its meaning, and that audio may be processed using AI-assisted speech-to-text to create subtitles. Submission does not guarantee publication.";
@@ -206,7 +207,7 @@ async function sendContributorAcknowledgement(env, details) {
     '<p style="color:#5b6b7f;line-height:1.7">Our editorial team will review your submission. This receipt confirms delivery only; it does not guarantee publication. Please quote your reference if you contact us about this video.</p>' +
     '<p style="margin:20px 0"><a href="https://www.wfpundit.uk/fan-voices#track=' + encodeURIComponent(details.trackingToken || "") + '" style="display:inline-block;padding:13px 18px;border-radius:7px;background:#1e65a5;color:#fff;text-decoration:none;font-size:12px;font-weight:800">VIEW YOUR SUBMISSION STATUS</a></p>' +
     '<p style="color:#718198;font-size:12px;line-height:1.6">Keep this private link safe. It opens only your submission status and should not be shared.</p>' +
-    '<p style="margin:20px 0 0"><a href="mailto:support@wfpundit.uk" style="color:#1e65a5">Contact WF Pundit Support</a></p></div></div></div>';
+    '<p style="margin:20px 0 0"><a href="mailto:support@wfpundit.uk" style="color:#1e65a5">Contact WF Pundit Support</a></p>' + buildFeedbackSection() + '</div></div></div>';
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { "Authorization": "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" },
@@ -222,7 +223,12 @@ async function sendContributorAcknowledgement(env, details) {
         "Reference: " + details.referenceCode,
         "Your video is in our private editorial inbox and has not been published.",
         "Our editorial team will review it. This receipt confirms delivery only and does not guarantee publication.",
-        "Please quote your reference if you contact support@wfpundit.uk."
+        "Please quote your reference if you contact support@wfpundit.uk.",
+        "",
+        "Help us make WF Pundit better.",
+        "Have a suggestion, spotted something we could improve, or have an idea for a story you'd like us to cover? We'd love to hear from you.",
+        "Share your thoughts with us at support@wfpundit.uk.",
+        "Your feedback helps us deliver better women's football coverage."
       ].join("\\n")
     })
   });
