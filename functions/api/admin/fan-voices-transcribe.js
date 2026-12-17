@@ -127,7 +127,7 @@ export async function onRequestPost({ request, env }) {
     const audioBase64 = btoa(binary);
     const result = await env.AI.run("@cf/openai/whisper-large-v3-turbo", {
       audio: audioBase64,
-      task: "transcribe",
+      task: "translate",
       vad_filter: true
     });
     const transcript = String(result?.text || result?.transcription_info?.text || "").trim();
