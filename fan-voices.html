@@ -2194,7 +2194,29 @@ body.light-mode .published-playlist-quality{background:#fff;color:#29415d;border
           if (!entry.isIntersecting) return;
           const video = entry.target;
           const index = videos.indexOf(video);
-          if (index >= 0) ensureVideoLoaded(video, index);
+          if (index >= 0) {
+            const controller = ensureVideoLoaded(video, index);
+            if (index === 0 && activeIndex === 0 && !video.dataset.autoPreviewAttempted) {
+              video.dataset.autoPreviewAttempted = "true";
+              video.muted = true;
+              video.playsInline = true;
+              const startPreview = () => {
+                if (activeIndex !== 0 || !video.isConnected || !video.paused) return;
+                const playRequest = video.play();
+                if (playRequest && typeof playRequest.catch === "function") {
+                  playRequest.catch(() => updatePlaylistControls("VIDEO 1 OF " + videos.length + " · TAP PLAY"));
+                }
+              };
+              if (controller) {
+                controller.start();
+                controller.ready.then(startPreview).catch(() => {
+                  updatePlaylistControls("VIDEO 1 OF " + videos.length + " · TAP PLAY");
+                });
+              } else {
+                startPreview();
+              }
+            }
+          }
           videoObserver.unobserve(video);
         });
       }, { rootMargin: "320px 0px", threshold: 0.01 })
@@ -2287,6 +2309,7 @@ body.light-mode .published-playlist-quality{background:#fff;color:#29415d;border
     const video = document.createElement("video");
     video.controls = true;
     video.playsInline = true;
+    video.muted = true;
     video.preload = "none";
     video.dataset.videoId = item.id;
     video.setAttribute("aria-label", "Published Fan Voice from " + (item.displayName || "a WF Pundit fan"));
