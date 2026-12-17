@@ -164,14 +164,15 @@ header{padding:0;position:sticky;top:0;z-index:30;background:rgba(8,18,32,.94);b
 .verified{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#1689ff;color:#fff;font-size:11px;font-weight:900}
 .nav-tools{display:flex;align-items:center;gap:10px}
 .home-return,.theme-toggle{border:1px solid #54708e;background:#14263c;color:#eef6ff;border-radius:999px;min-height:39px;padding:0 13px;font-size:10px;font-weight:900;letter-spacing:.04em}
-.theme-toggle{display:flex;align-items:center;gap:8px}
+.theme-toggle{display:inline-flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:7px;white-space:nowrap;flex:0 0 auto}
+.theme-toggle .theme-text{display:inline-block;white-space:nowrap;flex:0 0 auto;line-height:1}
 .home-return{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:39px;padding:0 13px;border-radius:999px;background:linear-gradient(135deg,#e3bd79,#c79a50);border-color:#e3bd79;color:#15243a;font-size:10px;font-weight:950;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;transition:transform .2s,box-shadow .2s}
 .home-return:hover{transform:translateY(-2px);box-shadow:0 8px 18px #0004}
 .theme-icon{font-size:15px}
 body.light-mode header{background:rgba(247,249,252,.94)}
 body.light-mode .home-return{background:#c99b52;color:#18283c;border-color:#b68843}
 body.light-mode .theme-toggle{background:#fff;color:#263e58;border-color:#bdcddd}
-@media(max-width:700px){.nav.wrap{width:min(1240px,calc(100% - 34px));min-height:63px}.brand{font-size:21px}.nav-tools{margin-left:auto}.theme-toggle{min-height:36px;padding:0 10px}.theme-toggle .theme-text{display:none}}
+@media(max-width:700px){.nav.wrap{width:min(1240px,calc(100% - 24px));min-height:63px;gap:8px}.brand{font-size:20px;white-space:nowrap}.nav-tools{margin-left:auto;gap:7px;flex:0 0 auto}.home-return{min-height:36px;padding:0 9px;font-size:9px;white-space:nowrap}.theme-toggle{min-height:36px;padding:0 8px;gap:5px;font-size:9px;letter-spacing:.02em}.theme-toggle .theme-text{display:inline-block;white-space:nowrap}}
 @media(max-width:390px){.nav-tools{gap:7px}.home-return{padding:0 11px}.brand{font-size:20px}}
 
 /* Premium editorial workspace refresh */
