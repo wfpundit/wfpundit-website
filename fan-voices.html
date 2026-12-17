@@ -1639,7 +1639,7 @@ body.light-mode .published-playlist-button--next{border-color:#c9a96e;background
         else finish(null, duration);
       };
 
-      video.preload = "metadata";
+      video.preload = "none";
       video.muted = true;
       video.playsInline = true;
       video.onloadedmetadata = acceptDuration;
@@ -2178,6 +2178,27 @@ body.light-mode .published-playlist-button--next{border-color:#c9a96e;background
   let videos = [];
   let cards = [];
   let activeIndex = 0;
+  const videoObserver = "IntersectionObserver" in window
+    ? new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          const video = entry.target;
+          if (!video.src && video.dataset.videoSrc) {
+            video.preload = "metadata";
+            video.src = video.dataset.videoSrc;
+            video.load();
+          }
+          videoObserver.unobserve(video);
+        });
+      }, { rootMargin: "500px 0px", threshold: 0.01 })
+    : null;
+
+  const ensureVideoLoaded = video => {
+    if (video.src || !video.dataset.videoSrc) return;
+    video.preload = "metadata";
+    video.src = video.dataset.videoSrc;
+    video.load();
+  };
 
   const showState = message => {
     const node = document.createElement("div");
@@ -2213,6 +2234,7 @@ body.light-mode .published-playlist-button--next{border-color:#c9a96e;background
     const video = videos[index];
     if (!video) return;
 
+    ensureVideoLoaded(video);
     markActive(index);
     videos.forEach((otherVideo, otherIndex) => {
       if (otherIndex !== index && !otherVideo.paused) otherVideo.pause();
@@ -2249,7 +2271,7 @@ body.light-mode .published-playlist-button--next{border-color:#c9a96e;background
       else card.classList.add("is-four-three");
     }, { once: true });
 
-    video.src = "/api/fan-voices-featured?id=" + encodeURIComponent(item.id);
+    video.dataset.videoSrc = "/api/fan-voices-featured?id=" + encodeURIComponent(item.id);
     video.setAttribute("aria-label", "Published Fan Voice from " + (item.displayName || "a WF Pundit fan"));
 
     const copy = document.createElement("div");
@@ -2268,6 +2290,8 @@ body.light-mode .published-playlist-button--next{border-color:#c9a96e;background
     const index = videos.length;
     videos.push(video);
     cards.push(card);
+    if (videoObserver) videoObserver.observe(video);
+    else ensureVideoLoaded(video);
 
     video.addEventListener("play", () => {
       markActive(index);
