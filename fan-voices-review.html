@@ -460,7 +460,7 @@ body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#
       '<div class="actions">'+
         '<button class="btn" data-action="reviewed">Mark reviewed</button>'+
         '<button class="btn primary" data-action="approved">Approve for follow-up</button>'+
-        (s.status==="published"?'<button class="btn" data-action="hidden">Hide from homepage</button>':s.status==="hidden"?'<button class="btn primary" data-action="published">Restore to homepage</button>':'<button class="btn primary" data-action="published">Publish on homepage</button>')+
+        (s.status==="published"?'<button class="btn" data-action="hidden">Unpublish · Remove from homepage</button>':s.status==="hidden"?'<button class="btn primary" data-action="published">Republish · Restore to homepage</button>':'<button class="btn primary" data-action="published">Publish on homepage</button>')+
         '<button class="btn danger" data-action="declined">Decline</button>'+
         '<button class="btn danger" data-action="delete">Delete permanently</button>'+
       '</div>'+
@@ -519,7 +519,7 @@ body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#
     const status=document.getElementById("actionStatus");
     if(action==="delete"){await deleteSubmission(s.id);return;}
     if(action==="published"&&!confirm("Publish this video publicly on the WF Pundit homepage? Confirm the saved edit is accurate and publication, identifiable-person and age/guardian permissions have all been checked. This will make the video viewable by the public."))return;
-    if(action==="hidden"&&!confirm("Hide this video from the public website? It will remain in your private inbox and can be restored later."))return;
+    if(action==="hidden"&&!confirm("Unpublish this video and remove it from the public homepage? It will remain in your private inbox and can be republished later."))return;
     const buttons=detail.querySelectorAll("button[data-action]");buttons.forEach(b=>b.disabled=true);
     try{
       const method=action==="delete"?"DELETE":"PATCH";
