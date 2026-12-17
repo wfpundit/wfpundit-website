@@ -843,6 +843,11 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       ctx.fillText(height>width?"FAN VOICES":"WOMEN'S FOOTBALL  /  FAN VOICES",width-pad,pad+20*scale);
       ctx.restore();
 
+      const fanName=String(s.display_name||"").trim();
+      const fanCountry=String(s.country||"").trim();
+      const promptText=String(question.value||"").trim();
+      const caption=String(fanText.value||"").trim();
+
       // Shared content model for all three treatments. Missing optional
       // values create no label, placeholder, or empty section.
       const questionFs=Math.max(10,13*scale),questionLineH=Math.max(21,30*scale);
