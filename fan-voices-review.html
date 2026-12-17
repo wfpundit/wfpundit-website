@@ -1251,27 +1251,50 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
           rec.onstop=()=>resolve(new Blob(chunks,{type:rec.mimeType||mime||"audio/webm"}));
         });
         rec.start(500);
-        let poll=0,timeout=0;
+        let poll=0,timeout=0,watch=0,playbackFinished=false;
         const playback=new Promise((resolve,reject)=>{
-          const cleanup=()=>{cancelAnimationFrame(poll);clearTimeout(timeout);source.removeEventListener("timeupdate",check);source.removeEventListener("ended",finish);source.removeEventListener("error",failed);};
-          const finish=()=>{cleanup();source.pause();resolve();};
-          const failed=()=>{cleanup();reject(new Error("The original video could not be read during transcription."));};
+          const cleanup=()=>{
+            cancelAnimationFrame(poll);clearInterval(watch);clearTimeout(timeout);
+            source.removeEventListener("timeupdate",check);
+            source.removeEventListener("ended",finish);
+            source.removeEventListener("error",failed);
+          };
+          const finish=()=>{
+            if(playbackFinished)return;
+            playbackFinished=true;cleanup();source.pause();resolve();
+          };
+          const failed=()=>{
+            if(playbackFinished)return;
+            playbackFinished=true;cleanup();
+            reject(new Error("The original video could not be read during transcription."));
+          };
           const check=()=>{
             if(source.currentTime>=end-0.04||source.ended){finish();return;}
-            poll=requestAnimationFrame(check);
+            const elapsed=Math.max(0,source.currentTime-start);
+            setStatus("Capturing video audio for subtitles… "+fmtTime(elapsed)+" / "+fmtTime(end-start));
           };
           source.addEventListener("timeupdate",check);
           source.addEventListener("ended",finish,{once:true});
           source.addEventListener("error",failed,{once:true});
-          timeout=setTimeout(()=>{cleanup();source.pause();reject(new Error("Playback stopped before the selected clip finished. Try rendering a shorter clip."));},Math.max(15000,(end-start+15)*1000));
-          source.play().then(check).catch(()=>{cleanup();reject(new Error("The browser blocked video playback. Tap play on the original video and retry."));});
+          timeout=setTimeout(()=>{
+            if(playbackFinished)return;
+            playbackFinished=true;cleanup();source.pause();
+            reject(new Error("Playback stopped before the selected clip finished. Try again with a shorter clip."));
+          },Math.max(20000,(end-start+20)*1000));
+          watch=setInterval(check,250);
+          setStatus("Capturing video audio for subtitles… 00:00.0 / "+fmtTime(end-start));
+          source.play().then(check).catch(()=>{
+            if(playbackFinished)return;
+            playbackFinished=true;cleanup();
+            reject(new Error("The browser blocked video playback. Tap play on the original video once, then retry."));
+          });
         });
         await playback;
         if(rec.state!=="inactive")rec.stop();
         const audioBlob=await recording;
         if(audioBlob.size<1000)throw new Error("Very little audio was captured. Check that the original video contains sound.");
         if(audioBlob.size>25000000)throw new Error("The audio extract is too large to transcribe in one request. Try a shorter clip.");
-        setStatus("Transcribing speech and generating timed subtitles…");
+        setStatus("Audio captured successfully. Sending it for speech recognition and timed subtitle generation…");
         const form=new FormData();form.append("id",s.id);form.append("duration",String(end-start));form.append("audio",audioBlob,"fan-voice-audio.webm");
         const response=await fetch("/api/admin/fan-voices-transcribe",{method:"POST",credentials:"same-origin",body:form});
         const data=await response.json().catch(()=>({}));
