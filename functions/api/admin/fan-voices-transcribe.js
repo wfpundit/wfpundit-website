@@ -84,7 +84,7 @@ export async function onRequestPost({ request, env }) {
     }
 
     const submission = await env.DB.prepare(
-      "SELECT id, publication_consent_confirmed, publication_consent_text, publication_consent_at, permission_confirmed, adult_submitter_confirmed FROM fan_voice_submissions WHERE id = ? LIMIT 1"
+      "SELECT id, object_key, source_channel, publication_consent_confirmed, publication_consent_text, publication_consent_at, permission_confirmed, adult_submitter_confirmed FROM fan_voice_submissions WHERE id = ? LIMIT 1"
     ).bind(id).first();
     if (!submission) return json({ success: false, error: "The Fan Voices submission could not be found." }, 404);
 
@@ -99,7 +99,19 @@ export async function onRequestPost({ request, env }) {
       Boolean(String(submission.publication_consent_at || "").trim()) &&
       Boolean(String(submission.publication_consent_text || "").trim());
 
-    if (!hasRecordedPermission) {
+    // Private manual intake is different from public website submissions:
+    // the administrator has already received and checked the contributor's
+    // written permission in WhatsApp or Gmail. For AI subtitle transcription
+    // (private editorial processing only), accept that recorded private-review
+    // permission plus the adult/guardian verification. Publishing still uses
+    // its separate, stricter publication-consent checks.
+    const verifiedManualIntake =
+      String(submission.object_key || "").startsWith("fan-voices-originals/manual/") &&
+      ["WhatsApp", "Gmail"].includes(String(submission.source_channel || "")) &&
+      Number(submission.permission_confirmed) === 1 &&
+      Number(submission.adult_submitter_confirmed) === 1;
+
+    if (!hasRecordedPermission && !verifiedManualIntake) {
       return json({ success: false, error: "This submission is missing its recorded Fan Voices permission checks. Complete and save the contributor's permission record before generating subtitles." }, 403);
     }
 
