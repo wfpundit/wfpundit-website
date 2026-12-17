@@ -806,7 +806,9 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         const grad=ctx.createLinearGradient(0,0,width,height);grad.addColorStop(0,"#1a3655");grad.addColorStop(1,"#071321");ctx.fillStyle=grad;ctx.fillRect(0,0,width,height);
         ctx.fillStyle="#d9b879";ctx.font="900 25px Arial";ctx.fillText("FAN VOICES",width*.07,height*.48);
       }
-      const isPortrait=height>width*1.08,isSquare=!isPortrait&&Math.abs(width-height)<Math.min(width,height)*.08;\n      const scale=Math.min(width/1280,height/720),pad=width*.052;\n      const overlayCenter=height*(isPortrait?.66:isSquare?.72:.82);
+      const isPortrait=height>width*1.08,isSquare=!isPortrait&&Math.abs(width-height)<Math.min(width,height)*.08;
+      const scale=Math.min(width/1280,height/720),pad=width*.052;
+      const overlayCenter=height*(isPortrait?.66:isSquare?.72:.82);
       const now=Number(source.currentTime)||0,duration=Number(source.duration)||120;
       const fadeIn=Math.min(1,Math.max(0,now/.65));
       const fadeOut=Math.min(1,Math.max(0,(duration-now)/.75));
