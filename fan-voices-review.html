@@ -307,6 +307,15 @@ body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#
 @media(max-width:760px){.item-row .item{padding:13px 9px 13px 12px}.item-row .list-delete{flex-basis:61px;margin-right:6px;font-size:9px}.studio-steps{grid-template-columns:1fr;gap:6px}.studio-steps span{padding:8px 10px}}
 @media(prefers-reduced-motion:reduce){.item-row .list-delete{transition:none}}
 </style>
+<style id="fan-voices-adaptive-status-style">
+.studio-adaptive-status{margin-top:9px;padding:11px 13px;border:1px solid #405875;border-radius:9px;background:rgba(8,22,36,.64);color:#b9c9dc;font-size:10px;font-weight:750;line-height:1.65;letter-spacing:.02em}
+.studio-adaptive-status.is-ready{border-color:#368b67;background:rgba(28,103,72,.16);color:#a9efce}
+.studio-adaptive-status.is-processing{border-color:#a17c3d;background:rgba(161,124,61,.13);color:#f0d7a5}
+.studio-adaptive-status.is-warning{border-color:#8b714c;background:rgba(139,113,76,.12);color:#e5d2ad}
+body.light-mode .studio-adaptive-status{background:#f4f7fb;border-color:#cbd8e6;color:#516b84}
+body.light-mode .studio-adaptive-status.is-ready{background:#eaf7ef;border-color:#aad4bc;color:#236544}
+body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-adaptive-status.is-warning{background:#fff7e8;border-color:#e5d0a6;color:#795d2d}
+</style>
 </head>
 <body>
 
@@ -641,7 +650,8 @@ body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#
       '<video id="studioOutput" class="studio-output" controls playsinline hidden></video>'+
       '<a id="studioDownload" class="studio-download" hidden>Download video file instead ↧</a>'+
       '<p class="studio-download-note">On Android, the phone-save button opens the share panel when supported. Choose Photos or a save-to-device option if it appears. Otherwise use Download video file; move it from Downloads into Movies if you want it listed in Gallery.</p>'+
-      '<div id="studioStatus" class="studio-status" role="status" aria-live="polite">1. Upload or open the video. 2. Trim or crop it. 3. Create and check your preview. 4. Publish when you are happy.</div>'+
+      '<div id="studioStatus" class="studio-status" role="status" aria-live="polite">1. Upload or open the video. 2. Trim or crop it. 3. Create and check your preview. 4. Publish when you are happy.</div>
+      '<div id="studioAdaptiveStatus" class="studio-adaptive-status" role="status" aria-live="polite"></div>'+'+
       '<div class="studio-permission">Before publishing, confirm that the contributor has agreed to public use of the video and that the subtitles and edits accurately preserve the meaning of their words. The homepage displays the saved WF Pundit edited copy.</div>'+
       '</section>';
   }
@@ -655,10 +665,28 @@ body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#
     const transcribeButton=document.getElementById("studioTranscribe"), vttInput=document.getElementById("studioVtt"), burnSubtitles=document.getElementById("studioBurnSubtitles");
     const audioToggle=document.getElementById("studioAudio"), playButton=document.getElementById("studioPlay"), renderButton=document.getElementById("studioRender"), saveButton=document.getElementById("studioSave"), phoneSaveButton=document.getElementById("studioSavePhone");
     const output=document.getElementById("studioOutput"), download=document.getElementById("studioDownload"), status=document.getElementById("studioStatus");
+    const adaptiveStatus=document.getElementById("studioAdaptiveStatus");
     const timeline=document.getElementById("studioTimeline"), track=document.getElementById("studioClipTrack"), selection=document.getElementById("studioClipSelection"), playhead=document.getElementById("studioPlayhead"), startHandle=document.getElementById("studioStartHandle"), endHandle=document.getElementById("studioEndHandle"), trimReadout=document.getElementById("studioTrimReadout"), startReadout=document.getElementById("studioStartReadout"), endReadout=document.getElementById("studioEndReadout");
     const MAX_EXPORT_BYTES=100_000_000;
     let logoImage=null, logoUrl="", outputBlob=null, outputUrl="", recorder=null, raf=0, currentStream=null, subtitleCues=[];
     let studioAudioContext=null, studioAudioSourceNode=null;
+    function renderAdaptiveStatus(streamStatus, streamError) {
+      const state=String(streamStatus||"not_configured");
+      if(state==="ready"){
+        adaptiveStatus.className="studio-adaptive-status is-ready";
+        adaptiveStatus.textContent="ADAPTIVE PLAYBACK READY · Cloudflare Stream has prepared the available quality levels. Viewers receive automatic quality selection based on their connection.";
+      }else if(state==="processing"){
+        adaptiveStatus.className="studio-adaptive-status is-processing";
+        adaptiveStatus.textContent="ADAPTIVE VIDEO PROCESSING · Cloudflare Stream is preparing the quality versions. Standard playback remains available until processing finishes.";
+      }else if(state==="failed"){
+        adaptiveStatus.className="studio-adaptive-status is-warning";
+        adaptiveStatus.textContent="ADAPTIVE STREAMING NEEDS ATTENTION · "+(String(streamError||"The video could not be prepared for adaptive playback.").slice(0,260))+" The saved video remains available through standard playback.";
+      }else{
+        adaptiveStatus.className="studio-adaptive-status is-warning";
+        adaptiveStatus.textContent="ADAPTIVE STREAMING NOT CONNECTED · Add CLOUDFLARE_STREAM_ACCOUNT_ID and CLOUDFLARE_STREAM_API_TOKEN as encrypted Cloudflare Pages environment variables. Standard playback remains available until then.";
+      }
+    }
+    renderAdaptiveStatus(s.stream_status, s.stream_error);
     async function createAudioCapture(){
       const nativeCapture=source.captureStream||source.mozCaptureStream;
       if(nativeCapture){
@@ -1303,6 +1331,9 @@ body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#
         s.edited_object_key=data.editedObjectKey;
         s.edited_file_name=data.fileName||("wfpundit-fan-voice-"+String(s.id).slice(0,8)+"."+ext);
         s.edited_file_size=Number(data.fileSize||outputBlob.size);
+        s.stream_status=String(data.streamStatus||"not_configured");
+        s.stream_error=String(data.streamError||"");
+        renderAdaptiveStatus(s.stream_status,s.stream_error);
         const editedFlag=detail.querySelector(".edited-flag");
         if(editedFlag)editedFlag.textContent="Branded edited copy saved · "+size(s.edited_file_size);
         else{
