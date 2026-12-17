@@ -650,6 +650,22 @@ body.light-mode .message.warning{background:#fff7e7;color:#76551f;border-color:#
 body.light-mode .hp{color:inherit}
 
 </style>
+<style id="fan-voices-playlist-navigation">
+.published-playlist-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px;padding:11px 13px;border:1px solid #405a76;border-radius:12px;background:linear-gradient(110deg,#12263d,#0b1929);box-shadow:0 10px 26px #0002}
+.published-playlist-controls[hidden]{display:none!important}
+.published-playlist-position{flex:1;color:#d9c18f;text-align:center;font-size:10px;font-weight:950;letter-spacing:.12em}
+.published-playlist-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 14px;border:1px solid #647e9c;border-radius:8px;background:#172d46;color:#eef5ff;font-size:11px;font-weight:900;white-space:nowrap}
+.published-playlist-button--next{border-color:#d7b878;background:linear-gradient(110deg,#d7b878,#f0d9a8);color:#172337}
+.published-playlist-button:disabled{opacity:.45;cursor:not-allowed}
+.published-card.is-current{border-color:#d7b878;box-shadow:0 0 0 2px #d7b87822,0 15px 34px #0003}
+.published-card.is-current .published-card-tag:before{box-shadow:0 0 0 4px #72dfaa20,0 0 12px #72dfaa}
+body.light-mode .published-playlist-controls{border-color:#c8d5e3;background:linear-gradient(110deg,#f7f9fc,#e9f0f8);box-shadow:0 8px 22px #18395b10}
+body.light-mode .published-playlist-position{color:#805b20}
+body.light-mode .published-playlist-button{border-color:#9eb1c7;background:#fff;color:#29415d}
+body.light-mode .published-playlist-button--next{border-color:#c9a96e;background:linear-gradient(110deg,#dfbd7a,#f0d9a8);color:#172337}
+@media(max-width:520px){.published-playlist-controls{gap:7px;padding:9px}.published-playlist-button{min-height:38px;padding:0 9px;font-size:10px}.published-playlist-position{font-size:9px;letter-spacing:.06em}}
+</style>
+
 </head>
 <body>
 <header id="fanVoicesTopHeader" class="fv-top-header">
@@ -704,7 +720,8 @@ body.light-mode .hp{color:inherit}
       </div>
       <a class="published-submit-link" href="#formTitle">Share your voice <span aria-hidden="true">↗</span></a>
     </div>
-    <div class="published-grid" id="wfFanVoicesArchiveGrid" aria-live="polite">
+    <div class="published-playlist-controls" id="wfFanVoicesPlaylistControls" hidden aria-label="Fan Voices video navigation"><button type="button" class="published-playlist-button" id="wfFanVoicesPlaylistPrevious" aria-label="Play previous Fan Voice">← Previous</button><span class="published-playlist-position" id="wfFanVoicesPlaylistPosition" aria-live="polite">VIDEO 1 OF 1</span><button type="button" class="published-playlist-button published-playlist-button--next" id="wfFanVoicesPlaylistNext" aria-label="Play next Fan Voice">Next →</button></div>
+     <div class="published-grid" id="wfFanVoicesArchiveGrid" aria-live="polite">
       <div class="published-state">Loading published fan videos…</div>
     </div>
   </div>
@@ -2152,30 +2169,89 @@ body.light-mode .hp{color:inherit}
 <script id="fan-voices-public-collection-loader">
 (() => {
   const grid = document.getElementById("wfFanVoicesArchiveGrid");
+  const controls = document.getElementById("wfFanVoicesPlaylistControls");
+  const previousButton = document.getElementById("wfFanVoicesPlaylistPrevious");
+  const nextButton = document.getElementById("wfFanVoicesPlaylistNext");
+  const position = document.getElementById("wfFanVoicesPlaylistPosition");
   if (!grid) return;
-  const showState = (message) => {
+
+  let videos = [];
+  let cards = [];
+  let activeIndex = 0;
+
+  const showState = message => {
     const node = document.createElement("div");
     node.className = "published-state";
     node.textContent = message;
     grid.replaceChildren(node);
+    if (controls) controls.hidden = true;
   };
+
+  const updatePlaylistControls = message => {
+    if (!position) return;
+    position.textContent = message || (videos.length
+      ? "VIDEO " + (activeIndex + 1) + " OF " + videos.length
+      : "NO VIDEOS");
+    if (controls) controls.hidden = videos.length < 2;
+    if (previousButton) previousButton.disabled = videos.length < 2;
+    if (nextButton) nextButton.disabled = videos.length < 2;
+  };
+
+  const markActive = index => {
+    activeIndex = index;
+    cards.forEach((card, cardIndex) => {
+      const active = cardIndex === activeIndex;
+      card.classList.toggle("is-current", active);
+      card.setAttribute("aria-current", String(active));
+    });
+    updatePlaylistControls();
+  };
+
+  const playAt = (requestedIndex, options = {}) => {
+    if (videos.length < 2) return;
+    const index = (requestedIndex + videos.length) % videos.length;
+    const video = videos[index];
+    if (!video) return;
+
+    markActive(index);
+    videos.forEach((otherVideo, otherIndex) => {
+      if (otherIndex !== index && !otherVideo.paused) otherVideo.pause();
+    });
+
+    try { video.currentTime = 0; } catch (_) {}
+    if (options.scroll !== false) {
+      cards[index].scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    const playRequest = video.play();
+    if (playRequest && typeof playRequest.catch === "function") {
+      playRequest.catch(() => {
+        updatePlaylistControls("VIDEO " + (index + 1) + " OF " + videos.length + " · TAP PLAY TO CONTINUE");
+      });
+    }
+  };
+
   const addCard = item => {
     const card = document.createElement("article");
     card.className = "published-card";
+    card.setAttribute("aria-label", "Published Fan Voice from " + (item.displayName || "a WF Pundit fan"));
+
     const video = document.createElement("video");
     video.controls = true;
     video.playsInline = true;
     video.preload = "metadata";
     video.addEventListener("loadedmetadata", () => {
       const ratio = video.videoWidth / Math.max(1, video.videoHeight);
-      card.classList.remove("is-portrait","is-landscape","is-square","is-four-three");
+      card.classList.remove("is-portrait", "is-landscape", "is-square", "is-four-three");
       if (ratio < 0.78) card.classList.add("is-portrait");
       else if (ratio > 1.55) card.classList.add("is-landscape");
       else if (ratio > 0.9 && ratio < 1.1) card.classList.add("is-square");
       else card.classList.add("is-four-three");
     }, { once: true });
+
     video.src = "/api/fan-voices-featured?id=" + encodeURIComponent(item.id);
     video.setAttribute("aria-label", "Published Fan Voice from " + (item.displayName || "a WF Pundit fan"));
+
     const copy = document.createElement("div");
     copy.className = "published-card-copy";
     const tag = document.createElement("span");
@@ -2188,23 +2264,48 @@ body.light-mode .hp{color:inherit}
     copy.append(tag, name, question);
     card.append(video, copy);
     grid.append(card);
+
+    const index = videos.length;
+    videos.push(video);
+    cards.push(card);
+
+    video.addEventListener("play", () => {
+      markActive(index);
+      videos.forEach((otherVideo, otherIndex) => {
+        if (otherIndex !== index && !otherVideo.paused) otherVideo.pause();
+      });
+    });
+    video.addEventListener("ended", () => {
+      if (videos.length > 1 && index === activeIndex) {
+        playAt((index + 1) % videos.length);
+      }
+    });
   };
+
   fetch("/api/fan-voices-featured?all=1", { credentials: "same-origin", cache: "no-store" })
     .then(response => {
       if (!response.ok) throw new Error("Published videos could not be loaded.");
       return response.json();
     })
     .then(data => {
-      if (!data || !data.success || !Array.isArray(data.videos)) throw new Error("Published videos could not be loaded.");
+      if (!data || !data.success || !Array.isArray(data.videos)) {
+        throw new Error("Published videos could not be loaded.");
+      }
       if (!data.videos.length) {
         showState("No videos have been published yet. Once the editorial team selects a Fan Voice, it will appear here.");
         return;
       }
       grid.replaceChildren();
       data.videos.forEach(addCard);
+      markActive(0);
+      updatePlaylistControls();
+      if (videos.length > 1) {
+        previousButton?.addEventListener("click", () => playAt(activeIndex - 1));
+        nextButton?.addEventListener("click", () => playAt(activeIndex + 1));
+      }
     })
     .catch(error => {
-      console.warn("WF Pundit public Fan Voices collection:", error);
+      console.warn("WF Fan Voices public collection:", error);
       showState("The published Fan Voices collection is temporarily unavailable. Please try again shortly.");
     });
 })();
