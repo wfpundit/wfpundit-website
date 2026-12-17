@@ -252,7 +252,7 @@ export async function onRequestGet({ request, env }) {
       SELECT id, display_name, country, contact_email, contact_whatsapp, question, file_name,
              mime_type, file_size, status, notification_status, created_at, reviewed_at,
              edited_object_key, edited_file_name, edited_mime_type, edited_file_size,
-             permission_confirmed, adult_submitter_confirmed, contributor_ack_status,
+             permission_confirmed, adult_submitter_confirmed, contributor_ack_status, reviewed_email_sent_at, approved_email_sent_at,
              publication_consent_confirmed, publication_consent_text, publication_consent_at, source_channel, permission_verified_by, permission_verified_at, stream_uid, stream_status, stream_error
       FROM fan_voice_submissions
       ORDER BY created_at DESC
