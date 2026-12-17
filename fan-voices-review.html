@@ -1185,7 +1185,7 @@ body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#
       let canvasStream=null,audioCapture=null,renderError="",watchdog=0;
       try{
         await seekSourceTo(start);
-        canvasStream=canvas.captureStream(30);
+        canvasStream=canvas.captureStream(24);
         const tracks=[...canvasStream.getVideoTracks()];
         if(!tracks.length)throw new Error("The browser did not create a video track. Update Chrome and retry.");
         if(audioToggle.checked){
@@ -1200,7 +1200,7 @@ body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#
         currentStream=new MediaStream(tracks);
         const mimeChoices=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
         const mimeType=mimeChoices.find(type=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(type));
-        recorder=mimeType?new MediaRecorder(currentStream,{mimeType,videoBitsPerSecond:2800000,audioBitsPerSecond:128000}):new MediaRecorder(currentStream);
+        recorder=mimeType?new MediaRecorder(currentStream,{mimeType,videoBitsPerSecond:1400000,audioBitsPerSecond:96000}):new MediaRecorder(currentStream);
         const chunks=[];
         let finished=false;
         const cleanup=()=>{
@@ -1249,7 +1249,7 @@ body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#
           download.href=outputUrl;download.download="wfpundit-fan-voice-"+String(s.id).slice(0,8)+"."+ext;
           download.textContent="Download video file · "+size(outputBlob.size)+" ↧";download.hidden=false;
           saveButton.disabled=false;phoneSaveButton.disabled=false;
-          setStatus("Your edited video is ready to preview. Saving the branded copy securely in the background…");saveButton.click();
+          setStatus("Your edited video is ready. It has been exported with a lighter mobile-friendly bitrate for smoother loading on slower connections. Saving the branded copy securely…");saveButton.click();
         };
         recorder.start(500);
         startAnimation();
