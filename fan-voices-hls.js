@@ -50,6 +50,7 @@
     let hls = null;
     let cancelled = false;
     let destroyed = false;
+    let startRequested = !options.deferLoad;
     const qualitySelect = options.qualitySelect || null;
     if (qualitySelect) {
       qualitySelect.hidden = true;
@@ -61,6 +62,10 @@
       get destroyed() { return destroyed; },
       get currentLevel() { return hls ? hls.currentLevel : -1; },
       set currentLevel(value) { if (hls) hls.currentLevel = value; },
+      start() {
+        startRequested = true;
+        if (hls && !destroyed) { try { hls.startLoad(); } catch (_) {} }
+      },
       destroy() {
         cancelled = true;
         destroyed = true;
@@ -131,7 +136,7 @@
       }
 
       hls = new window.Hls({
-        autoStartLoad: true,
+        autoStartLoad: !options.deferLoad,
         startLevel: -1,
         capLevelToPlayerSize: true,
         maxBufferLength: 18,
@@ -145,12 +150,15 @@
       });
       hls.attachMedia(video);
       hls.on(window.Hls.Events.MEDIA_ATTACHED, () => {
-        if (!cancelled && !destroyed && hls) hls.loadSource(hlsUrl);
+        if (!cancelled && !destroyed && hls) {
+          hls.loadSource(hlsUrl);
+          if (startRequested) hls.startLoad();
+        }
       });
       hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
         if (cancelled || destroyed || !hls) return;
         setQualityOptions(qualitySelect, hls.levels, controller);
-        if (options.autoplay) playSafely(video);
+        if (options.autoplay) { startRequested = true; if (hls) hls.startLoad(); playSafely(video); }
         if (typeof options.onReady === "function") options.onReady({ adaptive: true, levels: hls.levels });
       });
       hls.on(window.Hls.Events.LEVELS_UPDATED, () => {
