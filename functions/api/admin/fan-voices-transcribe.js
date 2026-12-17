@@ -116,8 +116,17 @@ export async function onRequestPost({ request, env }) {
     }
 
     const bytes = new Uint8Array(await audio.arrayBuffer());
+    // whisper-large-v3-turbo expects audio as a base64 string (not a
+    // JavaScript number array). Encode in bounded chunks to avoid spreading
+    // a large byte array into a single function call on mobile-sized clips.
+    let binary = "";
+    const chunkSize = 0x8000;
+    for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+      binary += String.fromCharCode(...bytes.subarray(offset, Math.min(offset + chunkSize, bytes.length)));
+    }
+    const audioBase64 = btoa(binary);
     const result = await env.AI.run("@cf/openai/whisper-large-v3-turbo", {
-      audio: Array.from(bytes),
+      audio: audioBase64,
       task: "transcribe",
       vad_filter: true
     });
