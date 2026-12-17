@@ -1485,6 +1485,7 @@ let savedTheme='dark';try{savedTheme=localStorage.getItem('wf-theme')||'dark';}c
 themeToggle.addEventListener('click',()=>{const next=document.body.classList.contains('light-mode')?'dark':'light';try{localStorage.setItem('wf-theme',next);}catch(e){}applyTheme(next);});
 </script>
 <script src="/back-to-top.js?v=1" defer></script>
+<nav class="fan-section-nav" id="fanSectionNav" aria-label="Fan Voices admin sections" hidden><div class="fan-section-nav-inner" id="fanSectionNavLinks"></div></nav>
 <style id="fan-section-nav-style">
 .nav-tools{position:relative;display:flex;align-items:center;gap:10px}
 .fan-menu-toggle{width:42px;height:42px;display:grid;align-content:center;justify-items:center;gap:5px;border:1px solid rgba(213,173,105,.5);border-radius:11px;background:rgba(213,173,105,.09);cursor:pointer;flex:none}
