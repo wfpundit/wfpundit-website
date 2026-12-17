@@ -311,9 +311,8 @@ body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#
 
 <header id="top"><div class="wrap nav">
 <a class="brand" href="/" aria-label="WF Pundit home"><span>wf_pundit</span><span class="verified" aria-label="Verified">✓</span></a>
-<div class="nav-tools"><a class="home-return" href="/" aria-label="Return to WF Pundit home">← <span>Home</span></a><button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" aria-pressed="false"><span class="theme-icon" id="themeIcon">☀</span><span class="theme-text" id="themeLabel">Light mode</span></button></div>
+<div class="nav-tools"><a class="home-return" href="/" aria-label="Return to WF Pundit home">← <span>Home</span></a><button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" aria-pressed="false"><span class="theme-icon" id="themeIcon">☀</span><span class="theme-text" id="themeLabel">Light mode</span></button><button class="fan-menu-toggle" id="fanMenuToggle" type="button" aria-label="Open page sections" aria-expanded="false" aria-controls="fanSectionNav"><span></span><span></span><span></span></button></div>
 </div></header>
-<nav class="fan-section-nav" id="fanSectionNav" aria-label="Fan Voices page sections"><div class="fan-section-nav-inner" id="fanSectionNavLinks"></div></nav>
 <main class="wrap">
   <section class="workspace-hero" aria-label="Fan Voices editorial workspace"><div class="workspace-hero-copy"><div class="workspace-kicker"><span class="workspace-kicker-dot"></span> EDITORIAL CONTROL ROOM</div><div class="heading"><div><h1>Fan Voices <span>Studio</span></h1><div class="muted">A dedicated space to review fan submissions, shape the weekly conversation and prepare standout videos for publication.</div></div><div class="toolbar"><button id="refreshButton" type="button"><span aria-hidden="true">↻</span> Refresh inbox</button></div></div><div class="workspace-hero-foot"><span>LISTEN TO THE FANS</span><span class="workspace-hero-rule"></span><span>REVIEW · EDIT · PUBLISH</span></div></div><div class="workspace-hero-art" aria-hidden="true"><div class="hero-orbit hero-orbit-one"></div><div class="hero-orbit hero-orbit-two"></div><div class="hero-play-mark">▶</div><div class="hero-art-caption">THE<br>FAN<br>VOICE</div></div></section>
   <div id="errorBox" class="error hidden"></div>
@@ -1335,22 +1334,37 @@ themeToggle.addEventListener('click',()=>{const next=document.body.classList.con
 </script>
 <script src="/back-to-top.js?v=1" defer></script>
 <style id="fan-section-nav-style">
-.fan-section-nav{position:sticky;top:0;z-index:80;background:rgba(9,18,31,.94);border-bottom:1px solid rgba(213,173,105,.25);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);margin:0 0 18px;box-shadow:0 8px 22px rgba(0,0,0,.14)}
-.fan-section-nav-inner{max-width:1180px;margin:auto;padding:9px 18px;display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
-.fan-section-nav-inner::-webkit-scrollbar{display:none}
-.fan-section-nav a{flex:0 0 auto;color:#dce6f1;text-decoration:none;font-size:13px;font-weight:700;padding:9px 13px;border:1px solid rgba(255,255,255,.13);border-radius:999px;white-space:nowrap}
-.fan-section-nav a[aria-current="location"]{background:#d5ad69;color:#101b2a;border-color:#d5ad69}
-body.light-mode .fan-section-nav{background:rgba(247,249,252,.96);border-color:#d9c49e}
-body.light-mode .fan-section-nav a{color:#243b55;border-color:#cbd5e1}
-body.light-mode .fan-section-nav a[aria-current="location"]{background:#916a2d;color:white;border-color:#916a2d}
-html{scroll-padding-top:78px}
-@media(max-width:700px){.fan-section-nav{top:0}.fan-section-nav-inner{padding:8px 12px}.fan-section-nav a{font-size:12px;padding:9px 12px}}
-@media(prefers-reduced-motion:no-preference){.fan-section-nav a{transition:background .18s,color .18s,border-color .18s}}
+.nav-tools{position:relative;display:flex;align-items:center;gap:10px}
+.fan-menu-toggle{width:42px;height:42px;display:grid;align-content:center;justify-items:center;gap:5px;border:1px solid rgba(213,173,105,.5);border-radius:11px;background:rgba(213,173,105,.09);cursor:pointer;flex:none}
+.fan-menu-toggle span{display:block;width:19px;height:2px;border-radius:2px;background:currentColor;transition:transform .18s,opacity .18s}
+.fan-menu-toggle[aria-expanded="true"] span:first-child{transform:translateY(7px) rotate(45deg)}
+.fan-menu-toggle[aria-expanded="true"] span:nth-child(2){opacity:0}
+.fan-menu-toggle[aria-expanded="true"] span:last-child{transform:translateY(-7px) rotate(-45deg)}
+.fan-section-nav{position:absolute;right:0;top:calc(100% + 12px);z-index:120;width:min(290px,calc(100vw - 28px));padding:9px;background:rgba(9,18,31,.98);border:1px solid rgba(213,173,105,.35);border-radius:15px;box-shadow:0 18px 42px rgba(0,0,0,.38);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.fan-section-nav[hidden]{display:none!important}
+.fan-section-nav-inner{display:grid;gap:5px}
+.fan-section-nav a{display:flex;align-items:center;min-height:42px;padding:10px 12px;color:#dce6f1;text-decoration:none;font-size:13px;font-weight:700;border:1px solid transparent;border-radius:9px}
+.fan-section-nav a[aria-current="location"]{background:rgba(213,173,105,.17);border-color:#d5ad69;color:#f1d8a9}
+body.light-mode .fan-section-nav{background:rgba(255,255,255,.99);border-color:#d9c49e}
+body.light-mode .fan-section-nav a{color:#243b55}
+body.light-mode .fan-section-nav a[aria-current="location"]{background:#f5ead5;color:#68491d;border-color:#916a2d}
+html{scroll-padding-top:82px}
+@media(max-width:520px){.nav-tools{gap:7px}.fan-menu-toggle{width:40px;height:40px}.fan-section-nav{right:0}}
+@media(prefers-reduced-motion:reduce){.fan-menu-toggle span{transition:none}}
 </style>
 <script>
 (()=>{
  const nav=document.getElementById('fanSectionNav'),links=document.getElementById('fanSectionNavLinks');
- if(!nav||!links)return;
+ const tools=document.querySelector('.nav-tools'),toggle=document.getElementById('fanMenuToggle');
+ if(!nav||!links||!tools||!toggle)return;
+ tools.appendChild(nav);
+ nav.hidden=true;
+ const close=()=>{nav.hidden=true;toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','Open page sections');};
+ toggle.addEventListener('click',()=>{
+  const open=toggle.getAttribute('aria-expanded')!=='true';
+  nav.hidden=!open;toggle.setAttribute('aria-expanded',String(open));
+  toggle.setAttribute('aria-label',open?'Close page sections':'Open page sections');
+ });
  const targets=[
   ['workspace-hero','.workspace-hero','Overview'],
   ['weekly-panel','.weekly-panel','Weekly question'],
@@ -1361,31 +1375,24 @@ html{scroll-padding-top:78px}
  ];
  const available=[];
  targets.forEach(([id,selector,label])=>{
-  const target=document.querySelector(selector);
-  if(!target)return;
+  const target=document.querySelector(selector);if(!target)return;
   target.id=id;
-  const parent=target.closest('details');
-  const a=document.createElement('a');
-  a.href='#'+id;a.textContent=label;
+  const a=document.createElement('a');a.href='#'+id;a.textContent=label;
   a.addEventListener('click',event=>{
-   event.preventDefault();
-   if(parent)parent.open=true;
-   target.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+   event.preventDefault();const parent=target.closest('details');if(parent)parent.open=true;
+   close();target.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
    history.replaceState(null,'','#'+id);
   });
   links.appendChild(a);available.push([target,a]);
  });
- if(!available.length)nav.hidden=true;
- if('IntersectionObserver' in window){
-  const observer=new IntersectionObserver(entries=>{
-   entries.forEach(entry=>{
-    if(!entry.isIntersecting)return;
-    available.forEach(([target,a])=>{
-     if(target===entry.target)a.setAttribute('aria-current','location');
-     else a.removeAttribute('aria-current');
-    });
-   });
-  },{rootMargin:'-22% 0px -68% 0px',threshold:0});
+ if(!available.length)toggle.hidden=true;
+ document.addEventListener('click',event=>{if(!nav.contains(event.target)&&!toggle.contains(event.target))close();});
+ document.addEventListener('keydown',event=>{if(event.key==='Escape')close();});
+ if('IntersectionObserver'in window){
+  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
+   if(!entry.isIntersecting)return;
+   available.forEach(([target,a])=>target===entry.target?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'));
+  }),{rootMargin:'-22% 0px -68% 0px',threshold:0});
   available.forEach(([target])=>observer.observe(target));
  }
 })();
