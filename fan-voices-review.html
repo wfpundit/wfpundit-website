@@ -861,15 +861,17 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       const captionLines=caption?wrap(caption,innerW*.94,"650 "+cFs+"px Arial"):[];
       const hasQuestion=questionLines.length>0,hasCaption=captionLines.length>0;
       const hasIdentity=!!(fanName||fanCountry);
-      const avatarSize=hasIdentity?Math.max(35,48*scale):0;
-      const identityGap=Math.max(12,18*scale);
+      const avatarSize=hasIdentity&&style.value!=="minimal"?Math.max(35,48*scale):0;
+      const identityGap=avatarSize?Math.max(12,18*scale):0;
       const identityTextW=Math.max(70,innerW-avatarSize-identityGap);
       const nameLines=fanName?wrap(fanName,identityTextW,"900 "+nameFs+"px Arial"):[];
       const countryLines=fanCountry?wrap(fanCountry.toUpperCase(),identityTextW,"800 "+countryFs+"px Arial"):[];
       const identityTextH=(nameLines.length?nameLines.length*nameLine:0)+(countryLines.length?countryLines.length*countryLine+(nameLines.length?3*scale:0):0);
-      const identityH=hasIdentity?Math.max(avatarSize,labelLine+5*scale+identityTextH):0;
+      const identityHeaderH=labelFs+Math.max(7,9*scale)+3*scale;
+      const identityH=hasIdentity?Math.max(avatarSize,identityHeaderH+identityTextH):0;
       const questionLabelH=hasQuestion?labelLine+7*scale:0;
-      const questionH=hasQuestion?questionLabelH+questionLines.length*qLine+Math.max(12,16*scale):0;
+      const questionPadY=Math.max(10,13*scale);
+      const questionH=hasQuestion?questionPadY*2+questionLabelH+questionLines.length*qLine:0;
       const captionH=hasCaption?captionLines.length*cLine+Math.max(8,10*scale):0;
       const blockGap=Math.max(10,15*scale);
       const sections=[questionH,captionH,identityH].filter(value=>value>0);
@@ -907,7 +909,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         let cursorY=panelY+panelPadY;
         const textX=panelX+panelPadX;
         if(hasQuestion){
-          const qPadX=Math.max(12,17*scale),qPadY=Math.max(10,13*scale);
+          const qPadX=Math.max(12,17*scale),qPadY=questionPadY;
           const qCardH=qPadY*2+questionLabelH+questionLines.length*qLine;
           if(style.value!=="minimal"){
             ctx.fillStyle=style.value==="cinematic"?"rgba(29,65,99,.48)":"rgba(34,71,105,.34)";
