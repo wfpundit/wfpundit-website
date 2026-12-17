@@ -26,7 +26,7 @@ async function deleteStreamAsset(env, uid) {
       headers: { "Authorization": "Bearer " + config.apiToken }
     });
   const payload = await response.json().catch(() => ({}));
-  if (!response.ok || payload.success === false) {
+  if (response.status === 404) return; // The exact Stream asset is already absent; clear its stale database reference.\n  if (!response.ok || payload.success === false) {
     const details = (payload.errors || []).map(error => error.message).filter(Boolean).join("; ");
     throw new Error(details || "Cloudflare Stream returned HTTP " + response.status + ".");
   }
@@ -37,7 +37,7 @@ async function findStreamRecords(env) {
   const columns = new Set((schema.results || []).map(column => column.name));
   if (!columns.has("stream_uid")) return [];
   const result = await env.DB.prepare(
-    "SELECT id, stream_uid FROM fan_voice_submissions WHERE stream_uid IS NOT NULL AND TRIM(stream_uid) != '' ORDER BY created_at ASC LIMIT 500"
+    "SELECT id, stream_uid FROM fan_voice_submissions WHERE stream_uid IS NOT NULL AND TRIM(stream_uid) != '' ORDER BY created_at ASC LIMIT 501"
   ).all();
   return result.results || [];
 }
@@ -50,7 +50,7 @@ export async function onRequestGet({ request, env }) {
     return json({
       success: true,
       configured: Boolean(streamConfig(env)),
-      pending: records.length,
+      pending: records.length,\n      morePending: records.length > 500,
       message: streamConfig(env)
         ? "Old Stream copies can be removed without touching R2 files."
         : "No Stream cleanup can run until the Cloudflare Stream account ID and API token are configured as server-side secrets."
@@ -90,7 +90,7 @@ export async function onRequestPost({ request, env }) {
       success: failures.length === 0,
       deleted,
       failed: failures.length,
-      remaining: Math.max(0, records.length - deleted),
+      remaining: Math.max(0, batch.length - deleted) + (records.length > 500 ? 1 : 0),\n      morePending: records.length > 500,
       failures,
       message: deleted + " old Stream asset(s) deleted. R2 originals and published copies were not touched." +
         (failures.length ? " Some assets could not be deleted; their records were retained for a safe retry." : "")
