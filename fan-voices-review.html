@@ -1332,4 +1332,5 @@ function applyTheme(theme){const light=theme==='light';document.body.classList.t
 let savedTheme='dark';try{savedTheme=localStorage.getItem('wf-theme')||'dark';}catch(e){}applyTheme(savedTheme);
 themeToggle.addEventListener('click',()=>{const next=document.body.classList.contains('light-mode')?'dark':'light';try{localStorage.setItem('wf-theme',next);}catch(e){}applyTheme(next);});
 </script>
+<script src="/back-to-top.js?v=1" defer></script>
 </body></html>
