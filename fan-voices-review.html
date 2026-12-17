@@ -1316,7 +1316,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
             tracks.push(...audioCapture.stream.getAudioTracks());
           }else{
             const continueSilent=confirm("This browser cannot export the original audio from this video. Render a silent branded copy instead?");
-            if(!continueSilent){renderButton.disabled=false;canvasStream.getTracks().forEach(track=>track.stop());setStatus("Rendering cancelled. Open the page in the latest Chrome browser to try again with audio.");return;}
+            if(!continueSilent){exportRendering=false;exportFrameTrack=null;lastExportFrameAt=0;renderButton.disabled=false;canvasStream.getTracks().forEach(track=>track.stop());source.pause();drawFrame();setStatus("Rendering cancelled. Open the page in the latest Chrome browser to try again with audio.");return;}
           }
         }
         currentStream=new MediaStream(tracks);
@@ -1396,6 +1396,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         catch(error){renderError="The browser blocked playback. Tap play on the original video once, then press Render again.";stopRecording();return;}
         setStatus("Rendering on this device… Keep this page open until the finished preview appears.");
       }catch(error){
+        exportRendering=false;exportFrameTrack=null;lastExportFrameAt=0;cancelAnimationLoop();source.pause();drawFrame();
         if(currentStream)currentStream.getTracks().forEach(track=>track.stop());
         if(canvasStream)canvasStream.getTracks().forEach(track=>track.stop());
         if(audioCapture)audioCapture.cleanup();
