@@ -3301,6 +3301,12 @@ body.light-mode .wf-fv-answer-credit strong{color:#94651c}
 }
 </style>
 
+<style id="wf-fv-quality-selector">
+.wf-fv-quality{max-width:140px;min-height:38px;padding:0 9px;border:1px solid rgba(221,190,135,.42);border-radius:8px;background:#10243a;color:#f0d6a5;font-size:10px;font-weight:850}
+.wf-fv-quality[hidden]{display:none!important}
+body.light-mode .wf-fv-quality{background:#fff;color:#29415d;border-color:#b6c7d9}
+@media(max-width:520px){.wf-fv-quality{max-width:122px;font-size:9px}}
+</style>
 </head><body>
 
 <div class="site-loader" id="siteLoader">
@@ -3976,11 +3982,14 @@ body.light-mode .wf-fv-empty-index{color:#71869c}
         <div class="wf-fv-dots" id="wfFanVoicesDots" aria-label="Choose a featured Fan Voice"></div>
         <button type="button" class="wf-fv-arrow" id="wfFanVoicesNext" aria-label="Next Fan Voice">→</button>
         <button type="button" class="wf-fv-rotation-toggle" id="wfFanVoicesRotationButton" aria-pressed="false">Ⅱ AUTO</button>
+        <select id="wfFanVoicesQuality" class="wf-fv-quality" aria-label="Video quality" hidden><option value="-1">Auto quality</option></select>
       </div>
       <p class="wf-fv-swipe-hint">SWIPE TO EXPLORE MORE FAN VOICES</p>
     </div>
   </div>
 </section>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.7.5/dist/hls.min.js"></script>
+<script src="/fan-voices-hls.js?v=1"></script>
 <script>
 (() => {
   const carousel = document.getElementById("wfFanVoicesFeaturedGrid");
@@ -3997,6 +4006,7 @@ body.light-mode .wf-fv-empty-index{color:#71869c}
   const emptyStudio = document.getElementById("wfFanVoicesEmptyStudio");
   const previousButton = document.getElementById("wfFanVoicesPrevious");
   const nextButton = document.getElementById("wfFanVoicesNext");
+  const qualitySelect = document.getElementById("wfFanVoicesQuality");
   if (!carousel || !stage || !video || !dots) return;
 
   let currentWeeklyQuestion = "What would you like the women's football world to hear from fans?";
@@ -4008,6 +4018,7 @@ body.light-mode .wf-fv-empty-index{color:#71869c}
   const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let items = [], activeIndex = 0, rotationPaused = Boolean(reducedMotion);
   let inView = false, rotationTimer = null, requestRunning = false;
+  let hlsController = null, slideRequestVersion = 0;
   let pointerStartX = 0, pointerStartY = 0;
 
   const setRotationLabel = () => {
@@ -4063,10 +4074,14 @@ body.light-mode .wf-fv-empty-index{color:#71869c}
     if (!items.length) return;
     activeIndex = (index + items.length) % items.length;
     const item = items[activeIndex];
+    const requestVersion = ++slideRequestVersion;
     errorBox.hidden = true;
     name.textContent = item.displayName || "WF Pundit fan";
     question.textContent = String(item.question || "").trim() || currentWeeklyQuestion;
+    if (hlsController) { hlsController.destroy(); hlsController = null; }
     video.pause();
+    video.removeAttribute("src");
+    video.load();
     video.muted = true;
     stage.classList.remove("is-portrait","is-landscape","is-square","is-four-three");
     const fitStageToVideo = () => {
@@ -4081,11 +4096,22 @@ body.light-mode .wf-fv-empty-index{color:#71869c}
       stage.classList.remove("is-portrait","is-landscape","is-square","is-four-three");
     };
     video.onloadedmetadata = fitStageToVideo;
-    video.src = "/api/fan-voices-featured?id=" + encodeURIComponent(item.id);
-    video.load();
-    const playPromise = video.play();
-    if (playPromise && typeof playPromise.catch === "function") {
-      playPromise.catch(() => showError("Video playback is not available automatically on this device. Tap play to start the featured Fan Voice."));
+    if (window.WFAdaptiveVideo) {
+      hlsController = window.WFAdaptiveVideo.attach(video, item.id, {
+        autoplay: true,
+        qualitySelect,
+        onReady: () => {
+          if (requestVersion !== slideRequestVersion) return;
+          showError("");
+        }
+      });
+    } else {
+      video.src = "/api/fan-voices-featured?id=" + encodeURIComponent(item.id);
+      video.load();
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => showError("Video playback is not available automatically on this device. Tap play to start the featured Fan Voice."));
+      }
     }
     updatePlaybackLabels();
     [...dots.children].forEach((dot, dotIndex) => dot.setAttribute("aria-current", String(dotIndex === activeIndex)));
@@ -4102,6 +4128,7 @@ body.light-mode .wf-fv-empty-index{color:#71869c}
     if (emptyStudio) emptyStudio.hidden = false;
     carousel.hidden = true;
     stage.hidden = true;
+    if (hlsController) { hlsController.destroy(); hlsController = null; }
     video.pause();
     name.textContent = "";
     question.textContent = "";
