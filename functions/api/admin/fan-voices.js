@@ -1,4 +1,5 @@
 import { adminAuthorised, validOrigin } from "../_auth.js";
+import { buildFeedbackSection } from "../_email-feedback.js";
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -203,7 +204,7 @@ async function sendContributorStatusEmail(env, submission, status) {
     '<p style="color:#5b6b7f;line-height:1.7">' + explanation + '</p>' +
     '<div style="padding:16px;border:1px solid #dfe7f0;border-radius:10px;background:#f7f9fc"><div style="font-size:10px;color:#718198;font-weight:800;letter-spacing:1px">YOUR SUBMISSION REFERENCE</div><div style="margin-top:6px;font-size:18px;font-weight:900;color:#173451">' + reference + '</div></div>' +
     '<p style="margin:20px 0 0;color:#718198;font-size:12px;line-height:1.7">Thank you for contributing to the women’s-football conversation. For help, contact <a href="mailto:support@wfpundit.uk" style="color:#1e65a5">WF Pundit Support</a>.</p></div>' +
-    '<div style="padding:22px 28px;background:#f7f9fc;border-top:1px solid #e5ebf2"><div style="font-size:13px;font-weight:800;color:#173451;margin-bottom:8px">Help us make WF Pundit better.</div><p style="margin:0 0 8px;color:#5b6b7f;font-size:12px;line-height:1.7">Have a suggestion, spotted something we could improve, or have an idea for a story you’d like us to cover? We’d love to hear from you.</p><p style="margin:0 0 8px;color:#5b6b7f;font-size:12px;line-height:1.7">Share your thoughts with us at <a href="mailto:support@wfpundit.uk" style="color:#1e65a5;font-weight:700">support@wfpundit.uk</a>.</p><p style="margin:0;color:#718198;font-size:12px;line-height:1.7">Your feedback helps us deliver better women’s football coverage</p></div></div></div>';
+    '<div style="padding:0 28px 28px">' + buildFeedbackSection() + '</div></div>';
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { "Authorization": "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" },
