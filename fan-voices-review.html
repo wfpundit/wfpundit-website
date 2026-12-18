@@ -780,16 +780,47 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     }
     function parseTimestamp(value){const p=String(value||"").trim().replace(",",".").split(":");if(p.length===3)return Number(p[0])*3600+Number(p[1])*60+Number(p[2]);if(p.length===2)return Number(p[0])*60+Number(p[1]);return Number(p[0])||0;}
     function parseVtt(value){
-      return String(value||"").replace(/\r/g,"").split(/\n\s*\n/).map(block=>{
+      const raw=String(value||"").replace(/\r/g,"").split(/\n\s*\n/).map(block=>{
         const lines=block.split("\n"),i=lines.findIndex(line=>line.includes("-->"));
         if(i<0)return null;
         const t=lines[i].split("-->");
         if(t.length!==2)return null;
         const start=parseTimestamp(t[0]),end=parseTimestamp(t[1]);
         const text=lines.slice(i+1).join(" ").replace(/<[^>]*>/g,"").trim();
-        const words=subtitleWordTimings.filter(word=>word.end>start&&word.start<end);
-        return text?{start,end,text,words}:null;
+        return text&&end>start?{start,end,text}:null;
       }).filter(Boolean);
+      // Convert provider word-by-word cues into complete sentence captions.
+      // Keep the individual word timestamps for the moving highlight.
+      const tokens=[];
+      raw.forEach(cue=>{
+        const parts=cue.text.split(/\s+/).filter(Boolean);
+        const exact=subtitleWordTimings.filter(word=>word.end>cue.start&&word.start<cue.end);
+        parts.forEach((word,index)=>{
+          const timing=exact.length===parts.length?exact[index]:null;
+          const span=(cue.end-cue.start)/Math.max(1,parts.length);
+          tokens.push({word,start:timing?timing.start:cue.start+span*index,end:timing?timing.end:cue.start+span*(index+1)});
+        });
+      });
+      if(!tokens.length)return [];
+      const sentences=[];let current=[];
+      tokens.forEach((token,index)=>{
+        const previous=current[current.length-1];
+        const gap=previous?token.start-previous.end:0;
+        if(current.length&&(gap>.7||current.length>=18)) {
+          sentences.push(current);current=[];
+        }
+        current.push(token);
+        const clean=token.word.replace(/["'”’)}\]]+$/g,"");
+        if(/[.!?…]$/.test(clean)&&current.length){
+          sentences.push(current);current=[];
+        }
+      });
+      if(current.length)sentences.push(current);
+      return sentences.map(group=>({
+        start:group[0].start,end:group[group.length-1].end,
+        text:group.map(item=>item.word).join(" "),
+        words:group.map(item=>({word:item.word,start:item.start,end:item.end}))
+      }));
     }
     let subtitleSaveTimer=0,subtitleSaveInFlight=false,subtitleSavePending=false,subtitleDataLoaded=false;
     let editorDraftTimer=0,editorDraftReady=false,editorDraftSaving=false,editorDraftPending=false;
