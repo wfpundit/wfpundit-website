@@ -780,8 +780,8 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     }
     function parseTimestamp(value){const p=String(value||"").trim().replace(",",".").split(":");if(p.length===3)return Number(p[0])*3600+Number(p[1])*60+Number(p[2]);if(p.length===2)return Number(p[0])*60+Number(p[1]);return Number(p[0])||0;}
     function parseVtt(value){
-      return String(value||"").replace(/\\r/g,"").split(/\\n\\s*\\n/).map(block=>{
-        const lines=block.split("\\n"),i=lines.findIndex(line=>line.includes("-->"));
+      return String(value||"").replace(/\r/g,"").split(/\n\s*\n/).map(block=>{
+        const lines=block.split("\n"),i=lines.findIndex(line=>line.includes("-->"));
         if(i<0)return null;
         const t=lines[i].split("-->");
         if(t.length!==2)return null;
@@ -1340,7 +1340,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
           const fadeIn=Math.min(1,Math.max(0,(clipTime-cue.start)/.1));
           const fadeOut=Math.min(1,Math.max(0,(cue.end-clipTime)/.1));
           const alpha=Math.min(fadeIn,fadeOut);
-          const words=cue.text.trim().split(/\\s+/).filter(Boolean);
+          const words=cue.text.trim().split(/\s+/).filter(Boolean);
           const cueWordTimes=Array.isArray(cue.words)?cue.words:[];
           let activeWord=-1;
           if(cueWordTimes.length){
@@ -1351,7 +1351,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
           }else{
             // Fallback: allocate cue time by word length when only segment
             // timestamps are available from the transcription provider.
-            const weights=words.map(word=>Math.max(1,word.replace(/[^\\p{L}\\p{N}']/gu,"").length));
+            const weights=words.map(word=>Math.max(1,word.replace(/[^\p{L}\p{N}']/gu,"").length));
             const totalWeight=weights.reduce((sum,n)=>sum+n,0);
             const progress=Math.max(0,Math.min(.9999,(clipTime-cue.start)/Math.max(.01,cue.end-cue.start)));
             let cumulative=0;
