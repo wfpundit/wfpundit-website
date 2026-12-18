@@ -936,7 +936,7 @@ body.light-mode .article-toc a{color:#52647b}
 .article-top-brand{display:flex;align-items:center;gap:9px;flex:0 0 auto;color:#fff;font-size:24px;font-weight:950;letter-spacing:-1.2px;white-space:nowrap}
 .article-top-verified{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#1689ff;color:#fff;font-size:11px;font-weight:900}
 .article-top-links{display:flex;align-items:center;justify-content:flex-end;gap:clamp(13px,2vw,25px);font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#cbd7e5}
-.article-top-links a{padding:9px 0}.article-top-links a:hover{color:#a9d3ff}.article-top-links .article-auth-logout{padding:9px 0;border:0;background:transparent;color:inherit;font:inherit;font-size:inherit;font-weight:950;letter-spacing:inherit;text-align:left;text-transform:uppercase;cursor:pointer}.article-top-links .article-auth-logout:hover{color:#a9d3ff}.article-menu-divider,.article-top-links .article-auth-link,.article-top-links .article-auth-logout{display:none}
+.article-top-links a{padding:9px 0}.article-top-links a:hover{color:#a9d3ff}.article-top-links .article-auth-logout{padding:9px 0;border:0;background:transparent;color:inherit;font:inherit;font-size:inherit;font-weight:950;letter-spacing:inherit;text-align:left;text-transform:uppercase;cursor:pointer}.article-top-links .article-auth-logout:hover{color:#a9d3ff}.article-menu-divider,.article-top-links .article-auth-link,.article-top-links .article-auth-logout,.article-top-links .article-newsletter-link{display:none}
 .article-top-links .article-section-link{display:inline-block}
 .article-top-tools{display:flex;align-items:center;gap:10px;flex:0 0 auto}
 .article-auth-stack{position:relative;top:0;display:flex;flex:0 0 78px;width:78px;max-width:78px;min-width:78px;box-sizing:border-box;flex-direction:column;align-items:flex-end;justify-content:flex-start;gap:2px;overflow:hidden}
@@ -973,7 +973,7 @@ body.light-mode .article-home-return{background:#c99b52;color:#18283c;border-col
  .article-top-menu{display:inline-flex;width:36px;height:36px;min-width:36px;min-height:36px;padding:0}
  .article-top-links{display:none;position:absolute;top:100%;left:-17px;right:-17px;z-index:101;flex-direction:column;align-items:stretch;gap:0;padding:10px 20px 18px;background:#0d1b2c;border-bottom:1px solid #ffffff22;font-size:11px}
  .article-top-links.open{display:flex}
- .article-top-links a,.article-top-links .article-auth-logout{display:block;width:100%;padding:13px 4px;border-bottom:1px solid #ffffff12;text-align:left}.article-top-links .article-section-link,.article-top-links .article-auth-link{display:block}
+ .article-top-links a,.article-top-links .article-auth-logout{display:block;width:100%;padding:13px 4px;border-bottom:1px solid #ffffff12;text-align:left}.article-top-links .article-section-link,.article-top-links .article-auth-link,.article-top-links .article-newsletter-link{display:block}
  .article-menu-divider{display:block;height:1px;margin:7px 0;background:#ffffff20}
 }
 body.light-mode .article-top-links.open{background:#f7f9fc;border-bottom-color:#d5dfeb}body.light-mode .article-top-links .article-auth-logout{color:#245d9d}body.light-mode .article-top-links .article-auth-logout:hover{color:#087fae}body.light-mode .article-menu-divider{background:#d5dfeb}
@@ -1014,7 +1014,7 @@ main.page-wrap{box-sizing:border-box;width:min(1040px,calc(100% - 20px));max-wid
     <nav class="article-top-links" id="articleSiteLinks" aria-label="Article page navigation">
       <a class="article-section-link" href="#articleAiSummary">AI Summary</a><a class="article-section-link" href="#articleSuggestedQuestions">Reader Questions</a><a class="article-section-link" href="#commentsSection">Comments</a><a class="article-section-link" href="#keepReading">Keep Reading</a>
       <span class="article-menu-divider" aria-hidden="true"></span>
-      <a href="/about.html">About</a>
+      <a class="article-newsletter-link" href="/#newsletter">Newsletter</a><a href="/about.html">About</a>
       <a class="article-auth-link" id="articleAuthLink" href="/account.html" style="visibility:hidden">Log in / Register</a>
       <button class="article-auth-logout" id="articleAuthLogout" type="button" hidden>Log out</button>
     </nav>
