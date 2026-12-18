@@ -800,7 +800,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     const adaptiveStatus=document.getElementById("studioAdaptiveStatus");
     const timeline=document.getElementById("studioTimeline"), track=document.getElementById("studioClipTrack"), selection=document.getElementById("studioClipSelection"), playhead=document.getElementById("studioPlayhead"), startHandle=document.getElementById("studioStartHandle"), endHandle=document.getElementById("studioEndHandle"), trimReadout=document.getElementById("studioTrimReadout"), startReadout=document.getElementById("studioStartReadout"), endReadout=document.getElementById("studioEndReadout");
     const MAX_EXPORT_BYTES=100_000_000;
-    let logoImage=null, logoUrl="", outputBlob=null, outputUrl="", recorder=null, raf=0, frameCallbackId=0, currentStream=null, subtitleCues=[],subtitleWordTimings=[];
+    let logoImage=null, logoUrl="", outputBlob=null, outputUrl="", recorder=null, raf=0, frameCallbackId=0, currentStream=null, subtitleCues=[],subtitleWordTimings=[],subtitleTimeOrigin=0;
     let exportFrameTrack=null, exportRendering=false, lastExportFrameAt=0;
     let introActive=false,introAnimationFrame=0,introEndTimer=0,introPlayedForRender=false;
     const introImage=new Image();introImage.crossOrigin="anonymous";
@@ -905,7 +905,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         cropX:Number(cropX.value)||0,cropY:Number(cropY.value)||0,cropZoom:Number(cropZoom.value)||1,
         designOffsetX,designOffsetY,designScale,questionTextScale,answerTextScale,
         subtitleOffsetX,subtitleOffsetY,subtitleScale,subtitleVtt:vttInput.value,
-        subtitleWordTimings,subtitleEnabled:burnSubtitles.checked,
+        subtitleWordTimings,subtitleTimeOrigin,subtitleEnabled:burnSubtitles.checked,
         audioEnabled:audioToggle.checked,playhead:Number(source.currentTime)||0,
         introEnabled:introEnabled.checked,introAt:Number(introAt.value),introAtMode:"clip-relative",introDuration:Number(introDuration.value)||3.5
       };
@@ -963,6 +963,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
           designScaleInput.value=String(Math.max(.75,Math.min(1.35,designScale)));
           questionScaleInput.value=String(questionTextScale);answerScaleInput.value=String(answerTextScale);
           subtitleOffsetX=Number(d.subtitleOffsetX)||subtitleOffsetX;subtitleOffsetY=Number(d.subtitleOffsetY)||subtitleOffsetY;
+          if(Number.isFinite(Number(d.subtitleTimeOrigin)))subtitleTimeOrigin=Math.max(0,Number(d.subtitleTimeOrigin));
           subtitleScale=Math.max(.65,Math.min(2.25,Number(d.subtitleScale)||subtitleScale));
           if(typeof d.subtitleVtt==="string"&&d.subtitleVtt){vttInput.value=d.subtitleVtt;subtitleCues=parseVtt(vttInput.value);}
           if(Array.isArray(d.subtitleWordTimings)&&d.subtitleWordTimings.length)subtitleWordTimings=d.subtitleWordTimings;
@@ -984,7 +985,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       finally{editorDraftReady=true;}
     }
 
-    function currentSubtitleSettings(){return {offsetX:subtitleOffsetX,offsetY:subtitleOffsetY,scale:subtitleScale,enabled:burnSubtitles.checked};}
+    function currentSubtitleSettings(){return {offsetX:subtitleOffsetX,offsetY:subtitleOffsetY,scale:subtitleScale,enabled:burnSubtitles.checked,timeOrigin:subtitleTimeOrigin};}
     async function persistSubtitleState(){
       if(!s.id||!subtitleDataLoaded)return;
       subtitleSavePending=true;
@@ -1023,6 +1024,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         if(saved.vtt){
           vttInput.value=saved.vtt;
           subtitleWordTimings=Array.isArray(saved.wordTimings)?saved.wordTimings:[];
+          subtitleTimeOrigin=Number.isFinite(Number(saved.settings?.timeOrigin))?Math.max(0,Number(saved.settings.timeOrigin)):Math.max(0,Number(startInput.value)||0);
           subtitleCues=parseVtt(vttInput.value);
           burnSubtitles.checked=saved.settings?.enabled!==false;
           subtitleOffsetX=Number(saved.settings?.offsetX)||0;
@@ -1487,7 +1489,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       // Keep the complete subtitle sentence on screen. The blue rounded
       // highlight moves from word to word in time with the speech.
       if(burnSubtitles.checked&&subtitleCues.length){
-        const clipTime=now-Math.max(0,Number(startInput.value)||0);
+        const clipTime=now-subtitleTimeOrigin;
         const cue=subtitleCues.find(item=>clipTime>=item.start&&clipTime<=item.end);
         if(cue){
           const fadeIn=Math.min(1,Math.max(0,(clipTime-cue.start)/.1));
@@ -1870,7 +1872,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         const response=await fetch("/api/admin/fan-voices-transcribe",{method:"POST",credentials:"same-origin",body:form});
         const data=await response.json().catch(()=>({}));
         if(!response.ok||!data.success)throw new Error(data.error||"Automatic transcription could not be completed.");
-        vttInput.value=data.vtt||"";subtitleWordTimings=Array.isArray(data.wordTimings)?data.wordTimings:[];subtitleCues=parseVtt(vttInput.value);subtitleDataLoaded=true;
+        vttInput.value=data.vtt||"";subtitleWordTimings=Array.isArray(data.wordTimings)?data.wordTimings:[];subtitleTimeOrigin=start;subtitleCues=parseVtt(vttInput.value);subtitleDataLoaded=true;
         if(!subtitleCues.length)throw new Error("Subtitles were returned, but no usable timings were found. Please generate them again.");
         burnSubtitles.checked=true;
         const firstCueTime=Math.max(start,Math.min(end,start+subtitleCues[0].start+0.25));
