@@ -1523,7 +1523,14 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
           if(recorder&&recorder.state!=="inactive"){try{recorder.stop();}catch(error){renderError=renderError||"The browser could not finish the video export.";}}
         };
         const checkEnd=()=>{
-          if(source.currentTime>=end-0.05||source.ended)stopRecording();
+          // Never treat an early media "ended" event as a successful export.
+          // Some mobile browsers can terminate a decoded stream before the
+          // selected trim endpoint; reject that partial file explicitly.
+          if(source.currentTime>=end-0.05){stopRecording();return;}
+          if(source.ended){
+            renderError="The original video ended at "+source.currentTime.toFixed(1)+"s, before your selected end point of "+end.toFixed(1)+"s. The short preview was not accepted. Reload the video and try again.";
+            stopRecording();
+          }
         };
         const playbackFailed=()=>{renderError="The original video stopped playing before the edit finished. Reload the submission and retry.";stopRecording();};
         recorder.ondataavailable=event=>{if(event.data&&event.data.size)chunks.push(event.data);};
