@@ -1052,7 +1052,13 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       const duration=Number(source.duration)||120;let start=Math.max(0,Math.min(duration,Number(startInput.value)||0)),end=Math.max(0,Math.min(duration,Number(endInput.value)||duration)),v=Math.max(0,Math.min(duration,Number(value)||0));
       if(which==="start"){start=Math.min(v,Math.max(0,end-.1));startInput.value=start.toFixed(1);}
       else{end=Math.max(v,Math.min(duration,start+.1));endInput.value=end.toFixed(1);}
-      if(seek&&(source.currentTime<start||source.currentTime>=end)){source.pause();source.currentTime=start;}
+      // Moving the IN point always resets the preview to that exact point,
+      // even when the old playhead still falls inside the newly selected range.
+      // This makes the next tap on the preview begin at the cut-in point.
+      if(seek&&(which==="start"||source.currentTime<start||source.currentTime>=end)){
+        source.pause();
+        source.currentTime=start;
+      }
       updateTimeline();drawFrame();
     }
     function bindTrimHandle(handle,which){
