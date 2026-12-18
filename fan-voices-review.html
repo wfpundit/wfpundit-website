@@ -961,7 +961,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         const contentW=wide?panelW-sideW-padX*3:panelW-padX*2;
         const contentX=wide?panelX+padX+sideW+padX:panelX+padX;
         const nameFont=Math.max(21,33*scale),nameLine=Math.max(28,42*scale);
-        const countryFont=Math.max(10,13*scale),countryTagH=Math.max(23,29*scale);
+        let countryFont=Math.max(10,13*scale);const countryTagH=Math.max(23,29*scale);
         const questionFont=Math.max(15,23*scale),qLine=Math.max(22,31*scale);
         const answerFont=Math.max(16,21*scale),aLine=Math.max(22,29*scale);
         const nameRows=fanName?wrap(fanName,nameW,"900 "+nameFont+"px Arial",2):[];
