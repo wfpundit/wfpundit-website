@@ -1101,29 +1101,6 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     let designOffsetX=0,designOffsetY=0,designScale=1,questionTextScale=1,answerTextScale=1,designDrag=null,designHitBox=null;
     const designPointers=new Map();let designGesture=null;
     let subtitleOffsetX=0,subtitleOffsetY=0,subtitleScale=1,subtitlePointers=new Map(),subtitleGesture=null,lastSubtitleTap=0,lastSubtitleTapPoint=null;
-    function drawIntroFrame(){
-      const portrait=height>width*1.08,square=!portrait&&Math.abs(width-height)<Math.min(width,height)*.08;
-      ctx.fillStyle="#071321";ctx.fillRect(0,0,width,height);
-      const bg=ctx.createLinearGradient(0,0,width,height);bg.addColorStop(0,"#142b45");bg.addColorStop(.58,"#091827");bg.addColorStop(1,"#152b42");ctx.fillStyle=bg;ctx.fillRect(0,0,width,height);
-      const photoBox=portrait?{x:width*.08,y:height*.07,w:width*.84,h:height*.43}:square?{x:width*.08,y:height*.07,w:width*.84,h:height*.43}:{x:width*.48,y:height*.12,w:width*.44,h:height*.76};
-      if(introImage.complete&&introImage.naturalWidth){
-        const iw=introImage.naturalWidth,ih=introImage.naturalHeight,scale=Math.max(photoBox.w/iw,photoBox.h/ih),dw=iw*scale,dh=ih*scale;
-        ctx.save();ctx.beginPath();ctx.rect(photoBox.x,photoBox.y,photoBox.w,photoBox.h);ctx.clip();ctx.drawImage(introImage,photoBox.x+(photoBox.w-dw)/2,photoBox.y+(photoBox.h-dh)/2,dw,dh);ctx.restore();
-        const shade=ctx.createLinearGradient(photoBox.x,photoBox.y,photoBox.x,photoBox.y+photoBox.h);shade.addColorStop(0,"rgba(5,14,25,.02)");shade.addColorStop(1,"rgba(5,14,25,.3)");ctx.fillStyle=shade;ctx.fillRect(photoBox.x,photoBox.y,photoBox.w,photoBox.h);
-        ctx.strokeStyle="rgba(224,190,127,.65)";ctx.lineWidth=Math.max(1,width*.002);ctx.strokeRect(photoBox.x,photoBox.y,photoBox.w,photoBox.h);
-      }
-      const pad=width*(portrait||square?.09:.085),textTop=portrait?height*.60:square?height*.59:height*.30;
-      if(logoImage&&logoImage.complete&&logoImage.naturalWidth){
-        const maxW=width*(portrait||square?.48:.32),maxH=height*.12,ratio=Math.min(maxW/logoImage.naturalWidth,maxH/logoImage.naturalHeight);
-        const lw=logoImage.naturalWidth*ratio,lh=logoImage.naturalHeight*ratio;ctx.drawImage(logoImage,pad,textTop-height*.12,lw,lh);
-      }else{ctx.fillStyle="#f5f7fb";ctx.font="900 "+Math.round(width*.055)+"px Arial";ctx.fillText("WF PUNDIT",pad,textTop-height*.035);}
-      ctx.fillStyle="#e3c38c";ctx.fillRect(pad,textTop,width*.12,Math.max(2,height*.004));
-      ctx.fillStyle="#fff";ctx.font="900 "+Math.round(width*(portrait||square?.064:.058))+"px Arial";ctx.textBaseline="top";
-      ctx.fillText("WOMEN’S FOOTBALL",pad,textTop+height*.045);
-      ctx.fillText("EVERY VOICE.",pad,textTop+height*.045+height*.085);
-      ctx.fillStyle="#b9c9dc";ctx.font="700 "+Math.round(width*.018)+"px Arial";ctx.fillText("FAN VOICES  ·  WF PUNDIT",pad,Math.min(height*.91,textTop+height*.205));
-      ctx.fillStyle="#dfbd7a";ctx.fillRect(pad,height*.94,width*.055,Math.max(2,height*.003));
-    }
     function drawFrame(){
       if(!ctx)return;
       designHitBox=null;
@@ -1935,7 +1912,6 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         let finished=false;
         const cleanup=()=>{
           clearTimeout(watchdog);
-          source.removeEventListener("timeupdate",checkIntroPoint);
           source.removeEventListener("timeupdate",checkEnd);
           source.removeEventListener("ended",checkEnd);
           source.removeEventListener("error",playbackFailed);
@@ -1951,19 +1927,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
           if(finished)return;
           if(recorder&&recorder.state!=="inactive"){try{recorder.stop();}catch(error){renderError=renderError||"The browser could not finish the video export.";}}
         };
-        const checkIntroPoint=()=>{
-          if(!addIntro||introPlayedForRender||introActive||source.currentTime<introPoint-.015)return;
-          introPlayedForRender=true;source.pause();introActive=true;drawFrame();
-          const tickIntro=()=>{if(!introActive)return;drawFrame();if(exportFrameTrack){try{exportFrameTrack.requestFrame();}catch(error){}}introAnimationFrame=requestAnimationFrame(tickIntro);};
-          tickIntro();
-          introEndTimer=setTimeout(async()=>{
-            if(!introActive)return;
-            introActive=false;if(introAnimationFrame)cancelAnimationFrame(introAnimationFrame);introAnimationFrame=0;drawFrame();
-            try{await source.play();}catch(error){renderError="The original footage could not resume after the branded intro. Please retry the render.";stopRecording();}
-          },introLength*1000);
-        };
         const checkEnd=()=>{
-          if(introActive)return;
           // Never treat an early media "ended" event as a successful export.
           // Some mobile browsers can terminate a decoded stream before the
           // selected trim endpoint; reject that partial file explicitly.
