@@ -1167,8 +1167,10 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       const transitionAlpha=transitionKind==="fade"?transitionEase:Math.min(1,transitionProgress*1.65);
       const transitionY=transitionKind==="slide"?(1-transitionEase)*height*.055:0;
       const transitionScale=transitionKind==="pop"?.94+.06*transitionEase:1;
-      // Fade the question, contributor name and answer in, then keep the full design visible until the clip ends.
-      const fade=(staticPreview?1:fadeIn)*transitionAlpha;
+      const clipEnd=Math.min(duration,Number(endInput.value)||duration);
+      const fadeOut=Math.min(1,Math.max(0,(clipEnd-now)/.75));
+      // Fade the question, contributor name and answer in and gently fade them out at the trimmed clip end.
+      const fade=(staticPreview?1:Math.min(fadeIn,fadeOut))*transitionAlpha;
 
       // Original WF Pundit text wordmark, with the exact light-mode
       // Fan Voices Admin verification badge beside it.
