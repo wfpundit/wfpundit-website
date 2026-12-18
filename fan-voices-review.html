@@ -1742,7 +1742,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         else{cropPanBy(point.x-cropGesture.last.x,point.y-cropGesture.last.y);cropGesture.last=point;drawFrame();persistEditorDraft();}
       }
     });
-    function endCropPointer(event){
+    async function endCropPointer(event){
       if(subtitlePointers.has(event.pointerId)){
         subtitlePointers.delete(event.pointerId);
         if(subtitlePointers.size===1){
