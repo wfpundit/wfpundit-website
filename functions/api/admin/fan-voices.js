@@ -415,12 +415,13 @@ export async function onRequestPatch({ request, env }) {
       const verifier = String(data.verifiedBy || "").trim().slice(0, 100);
       const evidence = String(data.consentEvidence || "").trim().slice(0, 1000);
       if (!publication || !everyone || !adultGuardian) return json({ success: false, error: "All three permission checks must be verified before saving this permission record." }, 400);
-      if (verifier.length < 2) return json({ success: false, error: "Enter the name of the adult editor who checked the permission evidence." }, 400);
-      if (evidence.length < 12) return json({ success: false, error: "Add the written permission or a clear note identifying where the original written permission is held." }, 400);
+      if (verifier.length < 2) return json({ success: false, error: "Enter the name of the adult editor who verified the permissions." }, 400);
       const candidate = await loadSubmission(env, id);
       if (!candidate) return json({ success: false, error: "Submission not found." }, 404);
+      const manualSource = ["WhatsApp", "Gmail"].includes(String(candidate.source_channel || ""));
+      if (!manualSource && evidence.length < 12) return json({ success: false, error: "Add the written permission or a clear note identifying where the original written permission is held." }, 400);
       const now = new Date().toISOString();
-      const result = await env.DB.prepare("UPDATE fan_voice_submissions SET publication_consent_confirmed = 1, permission_confirmed = 1, adult_submitter_confirmed = 1, publication_consent_text = ?, publication_consent_at = ?, permission_verified_by = ?, permission_verified_at = ?, updated_at = ? WHERE id = ?").bind(evidence, now, verifier, now, now, id).run();
+      const result = await env.DB.prepare("UPDATE fan_voice_submissions SET publication_consent_confirmed = 1, permission_confirmed = 1, adult_submitter_confirmed = 1, publication_consent_text = CASE WHEN ? = '' THEN publication_consent_text ELSE ? END, publication_consent_at = ?, permission_verified_by = ?, permission_verified_at = ?, updated_at = ? WHERE id = ?").bind(evidence, evidence, now, verifier, now, now, id).run();
       if (!result.meta?.changes) return json({ success: false, error: "Submission not found." }, 404);
       return json({ success: true, message: "Permission record saved. The publishing checks have been refreshed.", verifiedBy: verifier, verifiedAt: now });
     }
@@ -441,9 +442,10 @@ export async function onRequestPatch({ request, env }) {
       if (Number(candidate.permission_confirmed) !== 1) missing.push("permission from everyone identifiable");
       if (Number(candidate.adult_submitter_confirmed) !== 1) missing.push("adult / parent or guardian confirmation");
       if (!candidate.publication_consent_at) missing.push("recorded consent date");
-      if (!String(candidate.publication_consent_text || "").trim()) missing.push("stored consent wording");
+      const manualSource = ["WhatsApp", "Gmail"].includes(String(candidate.source_channel || ""));
+      if (!manualSource && !String(candidate.publication_consent_text || "").trim()) missing.push("stored consent wording");
       if (!candidate.edited_object_key) missing.push("saved branded edited copy");
-      if (["WhatsApp", "Gmail"].includes(String(candidate.source_channel || "")) && !String(candidate.permission_verified_by || "").trim()) missing.push("adult editor permission verification");
+      if (manualSource && !String(candidate.permission_verified_by || "").trim()) missing.push("adult editor permission verification");
       if (missing.length) return json({ success: false, code: "PUBLICATION_CHECKS_INCOMPLETE", error: "Not published. Still required: " + missing.join("; ") + "." }, 409);
     }
     const now = new Date().toISOString();
