@@ -1083,63 +1083,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         }
       }
 
-      // Animated WF Pundit opening sting: a diagonal reveal exposes the fan's
-      // original footage while the wordmark and programme title sweep away.
-      // It is drawn into the canvas, so it is included in the saved export.
-      const clipElapsed=Math.max(0,now-Math.max(0,Number(startInput.value)||0));
-      const introDuration=1.45;
-      if(clipElapsed<introDuration){
-        const clamp01=value=>Math.max(0,Math.min(1,value));
-        const smooth=value=>{const t=clamp01(value);return t*t*(3-2*t);};
-        const reveal=smooth((clipElapsed-.08)/1.28);
-        const edge=width*reveal;
-        const scaleIntro=Math.min(width/1280,height/720);
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(Math.max(0,edge-height*.24),height);
-        ctx.lineTo(edge,0);
-        ctx.lineTo(width,0);
-        ctx.lineTo(width,height);
-        ctx.closePath();
-        ctx.clip();
-        const introBg=ctx.createLinearGradient(0,0,width,height);
-        introBg.addColorStop(0,"#142f4c");
-        introBg.addColorStop(.56,"#0b1b2d");
-        introBg.addColorStop(1,"#06101c");
-        ctx.globalAlpha=1-reveal*.12;
-        ctx.fillStyle=introBg;ctx.fillRect(0,0,width,height);
-        ctx.fillStyle="#dfbd7a";ctx.fillRect(0,height*.72,width,Math.max(2,3*scaleIntro));
-        ctx.fillStyle="rgba(255,255,255,.07)";
-        ctx.fillRect(width*.07,height*.17,width*.86,Math.max(1,scaleIntro));
-        ctx.restore();
 
-        if(reveal<.995){
-          ctx.save();
-          ctx.strokeStyle="#e6c98e";ctx.lineWidth=Math.max(2,4*scaleIntro);
-          ctx.shadowColor="rgba(223,189,122,.7)";ctx.shadowBlur=20*scaleIntro;
-          ctx.beginPath();ctx.moveTo(edge,0);ctx.lineTo(Math.max(0,edge-height*.24),height);ctx.stroke();
-          ctx.restore();
-        }
-        const titleAlpha=1-smooth((clipElapsed-.42)/.68);
-        if(titleAlpha>.01){
-          ctx.save();ctx.globalAlpha=titleAlpha;ctx.textAlign="center";
-          ctx.shadowColor="rgba(0,0,0,.42)";ctx.shadowBlur=18*scaleIntro;
-          ctx.fillStyle="#fff";ctx.font="900 "+Math.max(20,31*scaleIntro)+"px Arial";
-          ctx.fillText("wf_pundit",width/2,height*.34);
-          const wordW=ctx.measureText("wf_pundit").width;
-          const badgeX=width/2+wordW/2+13*scaleIntro,badgeY=height*.34-9*scaleIntro;
-          ctx.shadowBlur=0;ctx.fillStyle="#1689ff";ctx.beginPath();ctx.arc(badgeX,badgeY,9*scaleIntro,0,Math.PI*2);ctx.fill();
-          ctx.strokeStyle="#fff";ctx.lineWidth=2.3*scaleIntro;ctx.lineCap="round";
-          ctx.beginPath();ctx.moveTo(badgeX-4*scaleIntro,badgeY);ctx.lineTo(badgeX-1*scaleIntro,badgeY+3*scaleIntro);ctx.lineTo(badgeX+4*scaleIntro,badgeY-4*scaleIntro);ctx.stroke();
-          ctx.fillStyle="#dfbd7a";ctx.font="900 "+Math.max(12,15*scaleIntro)+"px Arial";
-          ctx.fillText("WOMEN'S FOOTBALL · COMMUNITY STORIES",width/2,height*.445);
-          ctx.fillStyle="#fff";ctx.font="1000 "+Math.max(37,77*scaleIntro)+"px Arial";
-          ctx.fillText("FAN VOICES",width/2,height*.57);
-          ctx.fillStyle="#e1c28b";ctx.font="800 "+Math.max(10,13*scaleIntro)+"px Arial";
-          ctx.fillText("REAL FANS. REAL STORIES.",width/2,height*.64);
-          ctx.restore();
-        }
-      }
     }
     const EXPORT_FPS=24;
     const EXPORT_FRAME_INTERVAL=1000/EXPORT_FPS;
