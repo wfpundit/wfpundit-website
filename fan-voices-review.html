@@ -890,51 +890,22 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         // Restore the original wordmark only, cropping away its old embedded
         // badge so the editor can use the exact light-mode admin verification mark.
         // Crop the supplied transparent logo to its original dark WF Pundit
-        // wordmark; use a separate light-mode admin verification badge beside it.
-        // The transparent PNG is 200x57. Its wordmark occupies the left
-        // 144px; the original embedded badge on the right is intentionally cropped.
-        const sourceLogoW=144,sourceLogoY=0,sourceLogoH=57;
-        // Give the original transparent wordmark enough room to read on a
-        // phone, and render its original silhouette in white for contrast on
-        // arbitrary footage. This is a canvas-only treatment; the source PNG
-        // remains unchanged and transparent.
-        const maxW=width*(height>width?.48:.34),maxH=Math.max(68,92*scale);
+        // Use the supplied full transparent WF PUNDIT emblem and wordmark
+        // directly. Keep its original white/cyan colours and full proportions.
+        const sourceLogoW=logoImage.naturalWidth,sourceLogoH=logoImage.naturalHeight;
+        const maxW=width*(height>width?.58:.40),maxH=Math.max(72,96*scale);
         const logoScale=Math.min(maxW/sourceLogoW,maxH/sourceLogoH);
         const logoW=sourceLogoW*logoScale,logoH=sourceLogoH*logoScale;
         const logoX=pad,logoY=pad+Math.max(0,(maxH-logoH)/2);
-        // Premium broadcast-style lock-up: a restrained translucent navy
-        // plate makes the white wordmark readable over bright or dark footage.
-        // The original transparent logo artwork itself remains untouched.
-        const markR=Math.max(9,10.5*scale);
-        const markGap=Math.max(8,10*scale);
-        const markX=logoX+logoW+markGap,markY=logoY+logoH/2;
-        const platePadX=Math.max(10,14*scale),platePadY=Math.max(7,10*scale);
+        // A very soft navy plate keeps the transparent artwork legible while
+        // allowing the video to remain visible underneath.
+        const platePadX=Math.max(8,11*scale),platePadY=Math.max(6,8*scale);
         const plateX=logoX-platePadX,plateY=logoY-platePadY;
-        const plateW=logoW+markGap+markR*2+platePadX*2;
-        const plateH=Math.max(logoH,markR*2)+platePadY*2;
+        const plateW=logoW+platePadX*2,plateH=logoH+platePadY*2;
         ctx.shadowBlur=0;
-        ctx.fillStyle="rgba(5,16,30,.48)";
-        roundRect(plateX,plateY,plateW,plateH,Math.max(7,10*scale));ctx.fill();
-        ctx.strokeStyle="rgba(220,235,249,.16)";
-        ctx.lineWidth=Math.max(1,scale);
-        roundRect(plateX,plateY,plateW,plateH,Math.max(7,10*scale));ctx.stroke();
-        ctx.save();
-        ctx.filter="brightness(0) invert(1)";
-        ctx.drawImage(logoImage,0,sourceLogoY,sourceLogoW,sourceLogoH,logoX,logoY,logoW,logoH);
-        ctx.restore();
-        // Exact light-mode Fan Voices Admin badge colours, rings and tick.
-        ctx.beginPath();ctx.arc(markX,markY,markR+4*scale,0,Math.PI*2);
-        ctx.fillStyle="#8eafd2";ctx.fill();
-        ctx.beginPath();ctx.arc(markX,markY,markR+2*scale,0,Math.PI*2);
-        ctx.fillStyle="#f8fafd";ctx.fill();
-        ctx.beginPath();ctx.arc(markX,markY,markR,0,Math.PI*2);
-        ctx.fillStyle="#086bd1";ctx.fill();
-        ctx.strokeStyle="#0756aa";ctx.lineWidth=Math.max(1.2,1.5*scale);ctx.stroke();
-        ctx.shadowBlur=0;ctx.fillStyle="#fff";
-        ctx.font="900 "+Math.max(12,13*scale)+"px Arial";
-        ctx.textAlign="center";ctx.textBaseline="middle";
-        ctx.fillText("✓",markX,markY+0.5*scale);
-        ctx.textAlign="start";ctx.textBaseline="alphabetic";
+        ctx.fillStyle="rgba(5,16,30,.34)";
+        roundRect(plateX,plateY,plateW,plateH,Math.max(6,8*scale));ctx.fill();
+        ctx.drawImage(logoImage,0,0,sourceLogoW,sourceLogoH,logoX,logoY,logoW,logoH);
       }else{
         ctx.fillStyle="#fff";ctx.font="900 "+Math.max(20,28*scale)+"px Arial";
         ctx.fillText("wf_pundit",pad,pad+35*scale);
@@ -1317,7 +1288,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     const defaultLogoImage=new Image();
     defaultLogoImage.onload=()=>{logoImage=defaultLogoImage;drawFrame();};
     defaultLogoImage.onerror=()=>{logoImage=null;drawFrame();};
-    defaultLogoImage.src="/assets/wfpundit-logo-transparent.png?v=1";
+    defaultLogoImage.src="/assets/wfpundit-logo-transparent.png?v=2";
     function sourceReady(){
       const duration=Math.min(120,Number(source.duration)||120);
       endInput.value=duration.toFixed(1);endInput.max=duration;startInput.max=duration;
