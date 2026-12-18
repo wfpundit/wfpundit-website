@@ -23,6 +23,33 @@ function timestamp(value) {
     String(millis).padStart(3, "0");
 }
 
+function makeWordTimings(result) {
+  const collected = [];
+  const add = entry => {
+    const word = String(entry?.word ?? entry?.text ?? "").trim();
+    const start = Number(entry?.start ?? entry?.start_time);
+    const end = Number(entry?.end ?? entry?.end_time);
+    if (word && Number.isFinite(start) && Number.isFinite(end) && end > start) {
+      collected.push({ word, start: Math.max(0, start), end });
+    }
+  };
+  const topWords = Array.isArray(result?.words) ? result.words :
+    (Array.isArray(result?.words?.items) ? result.words.items : []);
+  topWords.forEach(add);
+  const segments = Array.isArray(result?.segments) ? result.segments : [];
+  segments.forEach(segment => {
+    const words = Array.isArray(segment?.words) ? segment.words :
+      (Array.isArray(segment?.words?.items) ? segment.words.items : []);
+    words.forEach(add);
+  });
+  const seen = new Set();
+  return collected.sort((x,y)=>x.start-y.start).filter(item => {
+    const key=item.word.toLowerCase()+"|"+item.start.toFixed(3)+"|"+item.end.toFixed(3);
+    if(seen.has(key))return false;
+    seen.add(key);return true;
+  });
+}
+
 function makeVtt(result, duration) {
   if (typeof result?.vtt === "string" && result.vtt.trim()) {
     return result.vtt.trim().startsWith("WEBVTT") ? result.vtt.trim() : "WEBVTT\n\n" + result.vtt.trim();
@@ -135,7 +162,8 @@ export async function onRequestPost({ request, env }) {
 
     const vtt = makeVtt(result, duration || 1);
     if (!vtt) return json({ success: false, error: "The transcription was returned without usable subtitle text." }, 502);
-    return json({ success: true, transcript, vtt, timedSegments: Array.isArray(result?.segments) ? result.segments.length : 0 });
+    const wordTimings = makeWordTimings(result);
+    return json({ success: true, transcript, vtt, wordTimings, timedSegments: Array.isArray(result?.segments) ? result.segments.length : 0 });
   } catch (error) {
     console.error("WF Pundit Fan Voices transcription failed:", error);
     const detail = String(error?.message || error || "").slice(0, 180);
