@@ -297,7 +297,11 @@ body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#
 .item-row[hidden]{display:none!important}
 .item-row .item{flex:1;min-width:0;width:auto;border:0;border-radius:0;padding:14px 12px 14px 16px}
 .item-row .item:hover,.item-row .item.active{background:#1b304a}
-.item-row .item small{line-height:1.5;overflow-wrap:anywhere}
+.item-row .item small{display:block;margin-top:8px;line-height:1.65;overflow-wrap:anywhere}
+.item-row .item strong{display:block;margin-bottom:2px;line-height:1.35}
+.item-row .item .pill{display:table;margin-top:11px;padding:4px 10px;line-height:1.35}
+.item-row .item{padding-top:17px;padding-bottom:17px}
+@media(max-width:760px){.item-row .item{padding-top:16px;padding-bottom:16px}.item-row .item small{margin-top:9px}.item-row .item .pill{margin-top:12px}}
 .item-row .list-delete{flex:0 0 68px;align-self:center;min-height:38px;margin:5px 8px 5px 2px;padding:7px 6px;border:1px solid #784c58;border-radius:8px;background:rgba(115,42,55,.18);color:#ffc4cb;font-size:10px;font-weight:850;cursor:pointer}
 .item-row .list-delete:hover{border-color:#e88e9b;background:rgba(135,48,64,.35)}
  .item-row .list-subtitles-delete{flex:0 0 auto;align-self:center;min-height:38px;margin:5px 5px 5px 2px;padding:7px 9px;border:1px solid #647b9a;border-radius:8px;background:rgba(73,105,145,.13);color:#c8d9ee;font-size:10px;font-weight:850;cursor:pointer}.item-row .list-subtitles-delete:hover{border-color:#9bb7d8;background:rgba(73,105,145,.26)}.item-row .list-subtitles-delete:disabled{opacity:.6;cursor:wait}
