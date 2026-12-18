@@ -335,7 +335,12 @@ export async function onRequestPost({ request, env }) {
       const adult = form.get("adult_submitter_confirmed") === "true";
       const publication = form.get("publication_consent_confirmed") === "true";
       const permissionText = String(form.get("publication_consent_text") || "").trim().slice(0, 1000);
-      if (!["WhatsApp", "Gmail"].includes(source)) return json({ success: false, error: "Choose WhatsApp or Gmail as the source." }, 400);
+      const quickDirect = form.get("quick_direct_publish") === "true";
+      const permissionVerifier = String(form.get("permission_verified_by") || "").trim().slice(0, 100);
+      if (!["WhatsApp", "Gmail"].includes(source) && !(source === "Quick Upload" && quickDirect)) return json({ success: false, error: "Choose WhatsApp or Gmail, or use the verified Quick Upload path." }, 400);
+      if (quickDirect && (source !== "Quick Upload" || !permission || !adult || !publication || permissionText.length < 12 || permissionVerifier.length < 2)) {
+        return json({ success: false, error: "Quick publishing requires all three permission confirmations, written publication-permission evidence, and the adult editor verification name." }, 400);
+      }
       if (displayName.length < 2) return json({ success: false, error: "Enter the fan name or agreed display name." }, 400);
       if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ success: false, error: "Enter a valid email address." }, 400);
       if (!file || typeof file.arrayBuffer !== "function") return json({ success: false, error: "Choose a video file to upload." }, 400);
@@ -350,14 +355,14 @@ export async function onRequestPost({ request, env }) {
       try {
         await env.FAN_VOICES_BUCKET.put(objectKey, await file.arrayBuffer(), {
           httpMetadata: { contentType: mimeType, contentDisposition: "inline", cacheControl: "private, no-store" },
-          customMetadata: { purpose: "WF Pundit Fan Voices private manual intake", submissionId: manualId, sourceChannel: source }
+          customMetadata: { purpose: quickDirect ? "WF Pundit Fan Voices quick-publish original" : "WF Pundit Fan Voices private manual intake", submissionId: manualId, sourceChannel: source }
         });
-        await env.DB.prepare("INSERT INTO fan_voice_submissions (id, display_name, country, contact_email, contact_whatsapp, question, object_key, file_name, mime_type, file_size, status, permission_confirmed, adult_submitter_confirmed, notification_status, created_at, updated_at, publication_consent_confirmed, publication_consent_text, publication_consent_at, source_channel) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', ?, ?, 'manual', ?, ?, ?, ?, ?, ?)").bind(manualId, displayName, country, email, whatsapp, question, objectKey, fileName, mimeType, file.size, permission ? 1 : 0, adult ? 1 : 0, now, now, publication && permission && adult && permissionText ? 1 : 0, publication && permission && adult ? permissionText : "", publication && permission && adult && permissionText ? now : null, source).run();
+        await env.DB.prepare("INSERT INTO fan_voice_submissions (id, display_name, country, contact_email, contact_whatsapp, question, object_key, file_name, mime_type, file_size, status, permission_confirmed, adult_submitter_confirmed, notification_status, created_at, updated_at, publication_consent_confirmed, publication_consent_text, publication_consent_at, source_channel, permission_verified_by, permission_verified_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', ?, ?, 'manual', ?, ?, ?, ?, ?, ?, ?, ?)").bind(manualId, displayName, country, email, whatsapp, question, objectKey, fileName, mimeType, file.size, permission ? 1 : 0, adult ? 1 : 0, now, now, publication && permission && adult && permissionText ? 1 : 0, publication && permission && adult ? permissionText : "", publication && permission && adult && permissionText ? now : null, source, quickDirect ? permissionVerifier : null, quickDirect ? now : null).run();
       } catch (error) {
         await env.FAN_VOICES_BUCKET.delete(objectKey).catch(() => {});
         throw error;
       }
-      return json({ success: true, id: manualId, message: "Video added to the private review inbox. It has not been published." });
+      return json({ success: true, id: manualId, message: quickDirect ? "Video uploaded. It is ready for subtitles, branding and direct publication." : "Video added to the private review inbox. It has not been published." });
     }
     if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ success: false, error: "Choose a valid submission." }, 400);
     if (!file || typeof file.arrayBuffer !== "function") return json({ success: false, error: "Render the edited video before saving it." }, 400);
@@ -369,6 +374,7 @@ export async function onRequestPost({ request, env }) {
     }
     const submission = await loadSubmission(env, id);
     if (!submission) return json({ success: false, error: "Submission not found." }, 404);
+    const updatedQuestion = form.has("question") ? String(form.get("question") || "").trim().slice(0, 240) : null;
 
     const objectKey = "fan-voices-edited/" + new Date().getUTCFullYear() + "/" + id + "-" + crypto.randomUUID() + "." + extension;
     const fileName = "wfpundit-fan-voice-" + id.slice(0, 8) + "." + extension;
@@ -394,10 +400,11 @@ export async function onRequestPost({ request, env }) {
       UPDATE fan_voice_submissions
       SET edited_object_key = ?, edited_file_name = ?, edited_mime_type = ?,
           edited_file_size = ?, stream_uid = ?, stream_status = ?, stream_error = ?,
+          question = CASE WHEN ? IS NULL THEN question ELSE ? END,
           status = CASE WHEN status = 'published' THEN 'approved' ELSE status END,
           updated_at = ?
       WHERE id = ?
-    `).bind(objectKey, fileName, mimeType, file.size, streamUid || null, streamStatus, streamError, new Date().toISOString(), id).run();
+    `).bind(objectKey, fileName, mimeType, file.size, streamUid || null, streamStatus, streamError, updatedQuestion, updatedQuestion, new Date().toISOString(), id).run();
     if (previousEditedKey && previousEditedKey !== objectKey) {
       await env.FAN_VOICES_BUCKET.delete(previousEditedKey).catch(error => {
         console.error("Previous edited Fan Voices copy could not be removed:", error);
