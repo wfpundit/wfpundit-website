@@ -902,14 +902,27 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         const logoScale=Math.min(maxW/sourceLogoW,maxH/sourceLogoH);
         const logoW=sourceLogoW*logoScale,logoH=sourceLogoH*logoScale;
         const logoX=pad,logoY=pad+Math.max(0,(maxH-logoH)/2);
+        // Premium broadcast-style lock-up: a restrained translucent navy
+        // plate makes the white wordmark readable over bright or dark footage.
+        // The original transparent logo artwork itself remains untouched.
+        const markR=Math.max(9,10.5*scale);
+        const markGap=Math.max(8,10*scale);
+        const markX=logoX+logoW+markGap,markY=logoY+logoH/2;
+        const platePadX=Math.max(10,14*scale),platePadY=Math.max(7,10*scale);
+        const plateX=logoX-platePadX,plateY=logoY-platePadY;
+        const plateW=logoW+markGap+markR*2+platePadX*2;
+        const plateH=Math.max(logoH,markR*2)+platePadY*2;
         ctx.shadowBlur=0;
+        ctx.fillStyle="rgba(5,16,30,.76)";
+        roundRect(plateX,plateY,plateW,plateH,Math.max(7,10*scale));ctx.fill();
+        ctx.strokeStyle="rgba(220,235,249,.22)";
+        ctx.lineWidth=Math.max(1,scale);
+        roundRect(plateX,plateY,plateW,plateH,Math.max(7,10*scale));ctx.stroke();
         ctx.save();
         ctx.filter="brightness(0) invert(1)";
         ctx.drawImage(logoImage,0,sourceLogoY,sourceLogoW,sourceLogoH,logoX,logoY,logoW,logoH);
         ctx.restore();
         // Exact light-mode Fan Voices Admin badge colours, rings and tick.
-        const markX=logoX+logoW+Math.max(8,10*scale),markY=logoY+logoH/2;
-        const markR=Math.max(9,10.5*scale);
         ctx.beginPath();ctx.arc(markX,markY,markR+4*scale,0,Math.PI*2);
         ctx.fillStyle="#8eafd2";ctx.fill();
         ctx.beginPath();ctx.arc(markX,markY,markR+2*scale,0,Math.PI*2);
