@@ -791,8 +791,50 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         return text?{start,end,text,words}:null;
       }).filter(Boolean);
     }
-    vttInput.addEventListener("input",()=>{subtitleWordTimings=[];subtitleCues=parseVtt(vttInput.value);drawFrame();});
-    burnSubtitles.addEventListener("change",drawFrame);
+    let subtitleSaveTimer=0,subtitleSaveInFlight=false,subtitleSavePending=false,subtitleDataLoaded=false;
+    function currentSubtitleSettings(){return {offsetX:subtitleOffsetX,offsetY:subtitleOffsetY,scale:subtitleScale,enabled:burnSubtitles.checked};}
+    async function persistSubtitleState(){
+      if(!s.id||!subtitleDataLoaded)return;
+      subtitleSavePending=true;
+      if(subtitleSaveTimer)clearTimeout(subtitleSaveTimer);
+      subtitleSaveTimer=setTimeout(async()=>{
+        if(subtitleSaveInFlight){subtitleSavePending=true;return;}
+        subtitleSaveInFlight=true;subtitleSavePending=false;
+        try{
+          const response=await fetch("/api/admin/fan-voices",{method:"PATCH",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:s.id,status:"save_subtitles",vtt:vttInput.value,wordTimings:subtitleWordTimings,settings:currentSubtitleSettings()})});
+          const data=await response.json().catch(()=>({}));
+          if(!response.ok||!data.success)throw new Error(data.error||"Subtitle settings could not be saved.");
+          setStatus("Subtitles and layout saved to this submission.");
+        }catch(error){setStatus(error.message||"Subtitle settings could not be saved.",true);}
+        finally{
+          subtitleSaveInFlight=false;
+          if(subtitleSavePending)persistSubtitleState();
+        }
+      },450);
+    }
+    async function loadSavedSubtitleState(){
+      if(!s.id||subtitleDataLoaded)return;
+      try{
+        const response=await fetch("/api/admin/fan-voices?id="+encodeURIComponent(s.id)+"&metadata=1",{credentials:"same-origin",cache:"no-store"});
+        const data=await response.json().catch(()=>({}));
+        if(!response.ok||!data.success)throw new Error(data.error||"Saved subtitles could not be loaded.");
+        const saved=data.subtitles||{};
+        if(saved.vtt){
+          vttInput.value=saved.vtt;
+          subtitleWordTimings=Array.isArray(saved.wordTimings)?saved.wordTimings:[];
+          subtitleCues=parseVtt(vttInput.value);
+          burnSubtitles.checked=saved.settings?.enabled!==false;
+          subtitleOffsetX=Number(saved.settings?.offsetX)||0;
+          subtitleOffsetY=Number(saved.settings?.offsetY)||0;
+          subtitleScale=Math.max(.65,Math.min(2.25,Number(saved.settings?.scale)||1));
+          drawFrame();
+          setStatus("Previously generated subtitles restored. No need to transcribe this submission again.");
+        }
+      }catch(error){setStatus(error.message||"Saved subtitles could not be loaded.",true);}
+      finally{subtitleDataLoaded=true;}
+    }
+    vttInput.addEventListener("input",()=>{subtitleWordTimings=[];subtitleCues=parseVtt(vttInput.value);drawFrame();persistSubtitleState();});
+    burnSubtitles.addEventListener("change",()=>{drawFrame();persistSubtitleState();});
     let width=1280,height=720;
     function setStatus(message,isError=false){[status,document.getElementById("studioSubtitleStatus")].forEach(node=>{if(!node)return;node.textContent=message;node.classList.toggle("error",isError);});}
     const fmtTime=value=>{const n=Math.max(0,Number(value)||0),m=Math.floor(n/60),sec=(n%60).toFixed(1).padStart(4,"0");return String(m).padStart(2,"0")+":"+sec;};
@@ -1343,7 +1385,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     format.addEventListener("change",setCanvasSize);style.addEventListener("change",drawFrame);question.addEventListener("input",drawFrame);fanText.addEventListener("input",drawFrame);
     questionTransition.addEventListener("change",drawFrame);
     moveSubtitlesButton.addEventListener("click",()=>{subtitleMoveEnabled=!subtitleMoveEnabled;if(subtitleMoveEnabled){designMoveEnabled=false;moveDesignButton.setAttribute("aria-pressed","false");moveDesignButton.textContent="Move design on video";designPointers.clear();designGesture=null;designDrag=null;}moveSubtitlesButton.setAttribute("aria-pressed",String(subtitleMoveEnabled));moveSubtitlesButton.textContent=subtitleMoveEnabled?"Finish subtitle positioning":"Move subtitles on video";moveSubtitlesButton.classList.toggle("primary",subtitleMoveEnabled);canvas.classList.toggle("design-moving",subtitleMoveEnabled||designMoveEnabled);setStatus(subtitleMoveEnabled?"Drag subtitles with one finger; pinch with two fingers to resize and move them.":"Subtitle positioning locked.");});
-    resetSubtitlesButton.addEventListener("click",()=>{subtitleOffsetX=0;subtitleOffsetY=0;subtitleScale=1;subtitlePointers.clear();subtitleGesture=null;subtitleMoveEnabled=false;moveSubtitlesButton.setAttribute("aria-pressed","false");moveSubtitlesButton.textContent="Move subtitles on video";moveSubtitlesButton.classList.remove("primary");canvas.classList.remove("design-moving");drawFrame();setStatus("Subtitle position reset to its default.");});
+    resetSubtitlesButton.addEventListener("click",()=>{subtitleOffsetX=0;subtitleOffsetY=0;subtitleScale=1;subtitlePointers.clear();subtitleGesture=null;subtitleMoveEnabled=false;persistSubtitleState();moveSubtitlesButton.setAttribute("aria-pressed","false");moveSubtitlesButton.textContent="Move subtitles on video";moveSubtitlesButton.classList.remove("primary");canvas.classList.remove("design-moving");drawFrame();setStatus("Subtitle position reset to its default.");});
     moveDesignButton.addEventListener("click",()=>{if(!designMoveEnabled){subtitleMoveEnabled=false;subtitlePointers.clear();subtitleGesture=null;moveSubtitlesButton.setAttribute("aria-pressed","false");moveSubtitlesButton.textContent="Move subtitles on video";moveSubtitlesButton.classList.remove("primary");}
       designMoveEnabled=!designMoveEnabled;
       moveDesignButton.setAttribute("aria-pressed",String(designMoveEnabled));
@@ -1396,13 +1438,13 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
             subtitleScale=clampCrop(subtitleGesture.scale*(distance/subtitleGesture.distance),.65,2.25);
             subtitleOffsetX=Math.max(-width*.48,Math.min(width*.48,subtitleOffsetX+center.x-subtitleGesture.center.x));
             subtitleOffsetY=Math.max(-height*.48,Math.min(height*.48,subtitleOffsetY+center.y-subtitleGesture.center.y));
-            subtitleGesture={kind:"pinch",distance,scale:subtitleScale,center};drawFrame();
+            subtitleGesture={kind:"pinch",distance,scale:subtitleScale,center};drawFrame();persistSubtitleState();
           }
         }else{
           if(!subtitleGesture||subtitleGesture.kind!=="drag")subtitleGesture={kind:"drag",last:point};
           subtitleOffsetX=Math.max(-width*.48,Math.min(width*.48,subtitleOffsetX+point.x-subtitleGesture.last.x));
           subtitleOffsetY=Math.max(-height*.48,Math.min(height*.48,subtitleOffsetY+point.y-subtitleGesture.last.y));
-          subtitleGesture={kind:"drag",last:point};drawFrame();
+          subtitleGesture={kind:"drag",last:point};drawFrame();persistSubtitleState();
         }
         return;
       }
@@ -1541,12 +1583,13 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         const response=await fetch("/api/admin/fan-voices-transcribe",{method:"POST",credentials:"same-origin",body:form});
         const data=await response.json().catch(()=>({}));
         if(!response.ok||!data.success)throw new Error(data.error||"Automatic transcription could not be completed.");
-        vttInput.value=data.vtt||"";subtitleWordTimings=Array.isArray(data.wordTimings)?data.wordTimings:[];subtitleCues=parseVtt(vttInput.value);
+        vttInput.value=data.vtt||"";subtitleWordTimings=Array.isArray(data.wordTimings)?data.wordTimings:[];subtitleCues=parseVtt(vttInput.value);subtitleDataLoaded=true;
         if(!subtitleCues.length)throw new Error("Subtitles were returned, but no usable timings were found. Please generate them again.");
         burnSubtitles.checked=true;
         const firstCueTime=Math.max(start,Math.min(end,start+subtitleCues[0].start+0.25));
         await seekSourceTo(firstCueTime);source.pause();drawFrame();
-        setStatus("Subtitles generated · "+subtitleCues.length+" timed captions. The first caption is shown in the paused preview. Play the video to check the full timing, then create your branded video.");
+        await persistSubtitleState();
+        setStatus("Subtitles generated and saved to this submission · "+subtitleCues.length+" timed captions. They will be restored when you reopen this video.");
       }catch(error){
         if(rec&&rec.state!=="inactive"){try{rec.stop();}catch(stopError){}}
         setStatus(error.message||"Automatic transcription failed.",true);
