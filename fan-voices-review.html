@@ -891,7 +891,9 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         // badge so the editor can use the exact light-mode admin verification mark.
         // Crop the supplied transparent logo to its original dark WF Pundit
         // wordmark; use a separate light-mode admin verification badge beside it.
-        const sourceLogoW=570,sourceLogoY=40,sourceLogoH=150;
+        // The transparent PNG is 200x57. Its wordmark occupies the left
+        // 144px; the original embedded badge on the right is intentionally cropped.
+        const sourceLogoW=144,sourceLogoY=0,sourceLogoH=57;
         const maxW=width*(height>width?.36:.27),maxH=Math.max(40,64*scale);
         const logoScale=Math.min(maxW/sourceLogoW,maxH/sourceLogoH);
         const logoW=sourceLogoW*logoScale,logoH=sourceLogoH*logoScale;
