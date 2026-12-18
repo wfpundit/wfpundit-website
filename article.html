@@ -979,7 +979,35 @@ body.light-mode .article-home-return{background:#c99b52;color:#18283c;border-col
  .article-top-links a,.article-top-links .article-auth-logout{display:block;width:100%;padding:13px 4px;border-bottom:1px solid #ffffff12;text-align:left}.article-top-links .article-section-link,.article-top-links .article-auth-link{display:block}
  .article-menu-divider{display:block;height:1px;margin:7px 0;background:#ffffff20}
 }
-body.light-mode .article-top-links.open{background:#f7f9fc;border-bottom-color:#d5dfeb}body.light-mode .article-top-links .article-auth-logout{color:#245d9d}body.light-mode .article-top-links .article-auth-logout:hover{color:#087fae}body.light-mode .article-menu-divider{background:#d5dfeb}</style>
+body.light-mode .article-top-links.open{background:#f7f9fc;border-bottom-color:#d5dfeb}body.light-mode .article-top-links .article-auth-logout{color:#245d9d}body.light-mode .article-top-links .article-auth-logout:hover{color:#087fae}body.light-mode .article-menu-divider{background:#d5dfeb}
+/* ARTICLE VIEWPORT CONTAINMENT — prevent the reading page from creating a
+   narrow side rail or horizontal overflow on phones. */
+:root{--wfp-floating-action-right:max(20px,calc((100vw - min(1040px,calc(100vw - 20px)))/2 + 10px))}
+html,body{width:100%;max-width:100%;min-width:0;overflow-x:clip}
+body{min-width:0}
+main.page-wrap{box-sizing:border-box;width:min(1040px,calc(100% - 20px));max-width:100%;min-width:0;margin:clamp(12px,2vw,30px) auto 76px}
+.article-card,.article-inner{box-sizing:border-box;width:100%;max-width:100%;min-width:0}
+.article-card{overflow:hidden}
+.article-inner{overflow-wrap:anywhere}
+.article-image,.article-video,.article-gallery,.keep-reading,.story-stream,.story-stream-card{box-sizing:border-box;max-width:100%;min-width:0}
+.article-gallery,.story-stream{grid-template-columns:repeat(2,minmax(0,1fr))}
+.article-content,.article-engagement,.article-actions,.article-ai-summary,.article-suggested-questions,.article-toc{min-width:0;max-width:100%}
+@media(max-width:700px){
+  main.page-wrap{width:calc(100% - 20px);margin:12px auto 64px}
+  .article-card{border-radius:13px}
+  .article-inner{padding:clamp(14px,4vw,20px)}
+  .article-gallery,.story-stream{grid-template-columns:minmax(0,1fr)}
+  .keep-reading{padding:14px}
+  .story-stream-copy{padding:12px}
+  .story-stream-card h3{font-size:14px}
+  #wfpMyHapprFloatingButton{max-width:calc(100vw - var(--wfp-floating-action-right,20px) - 12px)!important;white-space:nowrap!important}
+}
+@media(max-width:360px){
+  main.page-wrap{width:calc(100% - 14px)}
+  .article-inner{padding:13px 12px}
+  #wfpMyHapprFloatingButton{gap:6px!important;padding:5px 9px 5px 6px!important;font-size:10px!important}
+}
+</style>
 </head>
 
 <body>
@@ -3046,11 +3074,11 @@ initialisePage();
 </script>
 <script src="/newsletter-interaction-tracker.js" defer></script>
 <script src="/visitor-analytics.js" defer></script>
-<script src="/myhappr-floating.js" defer></script>
+<script src="/myhappr-floating.js?v=2" defer></script>
 <script>
 (()=>{const menu=document.getElementById('articleMenuButton');const links=document.getElementById('articleSiteLinks');if(!menu||!links)return;menu.addEventListener('click',()=>{const open=links.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Close navigation menu':'Open navigation menu');menu.textContent=open?'✕':'☰';});links.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{links.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Open navigation menu');menu.textContent='☰';}));})();
 </script>
-<script src="/back-to-top.js?v=1" defer></script>
+<script src="/back-to-top.js?v=2" defer></script>
 
 <script src="/live-broadcast.js?v=1" defer></script>
 <script src="/visitor-push.js?v=1" defer></script>
