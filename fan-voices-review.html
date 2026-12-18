@@ -997,6 +997,8 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     let width=1280,height=720;
     function drawSubtitleStudioPreview(){
       if(!subtitleCtx||!subtitleCanvas)return;
+      if(subtitleSizeInput)subtitleSizeInput.value=String(subtitleScale);
+      if(subtitleSizeReadout)subtitleSizeReadout.textContent=Math.round(subtitleScale*100)+"%";
       const w=subtitleCanvas.width,h=subtitleCanvas.height;
       subtitleCtx.clearRect(0,0,w,h);subtitleCtx.fillStyle="#071321";subtitleCtx.fillRect(0,0,w,h);
       if(source.readyState>=2&&source.videoWidth&&source.videoHeight){
