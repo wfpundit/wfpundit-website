@@ -812,6 +812,14 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         }
       },450);
     }
+    async function saveSubtitleStateNow(){
+      if(subtitleSaveTimer){clearTimeout(subtitleSaveTimer);subtitleSaveTimer=0;}
+      const response=await fetch("/api/admin/fan-voices",{method:"PATCH",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:s.id,status:"save_subtitles",vtt:vttInput.value,wordTimings:subtitleWordTimings,settings:currentSubtitleSettings()})});
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok||!data.success)throw new Error(data.error||"Generated subtitles could not be saved.");
+      subtitleSavePending=false;
+      return data;
+    }
     async function loadSavedSubtitleState(){
       if(!s.id||subtitleDataLoaded)return;
       try{
@@ -1588,8 +1596,12 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         burnSubtitles.checked=true;
         const firstCueTime=Math.max(start,Math.min(end,start+subtitleCues[0].start+0.25));
         await seekSourceTo(firstCueTime);source.pause();drawFrame();
-        await persistSubtitleState();
-        setStatus("Subtitles generated and saved to this submission · "+subtitleCues.length+" timed captions. They will be restored when you reopen this video.");
+        try{
+          await saveSubtitleStateNow();
+          setStatus("Subtitles generated and saved to this submission · "+subtitleCues.length+" timed captions. They will be restored when you reopen this video.");
+        }catch(saveError){
+          setStatus("Subtitles were generated, but saving them failed: "+saveError.message+". Keep this editor open and retry; you won't need to transcribe again unless the page is closed before saving.",true);
+        }
       }catch(error){
         if(rec&&rec.state!=="inactive"){try{rec.stop();}catch(stopError){}}
         setStatus(error.message||"Automatic transcription failed.",true);
