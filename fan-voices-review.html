@@ -889,10 +889,16 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       ctx.fillStyle="#fff";
       ctx.font="900 "+Math.max(20,28*scale)+"px Arial";
       ctx.textAlign="left";ctx.textBaseline="alphabetic";
-      ctx.fillText("wf_pundit",pad,pad+35*scale);
+      const wordY=pad+35*scale;
+      ctx.lineWidth=Math.max(.7,1*scale);
+      ctx.strokeStyle="rgba(255,255,255,.9)";
+      ctx.strokeText("wf_pundit",pad,wordY);
+      ctx.fillText("wf_pundit",pad,wordY);
       const wordWidth=ctx.measureText("wf_pundit").width;
       const markR=Math.max(8,9.3*scale);
-      const markX=pad+wordWidth+12*scale,markY=pad+19*scale;
+      // Leave a clear visual gap so the verification badge never touches
+      // the final letter; align its centre with the wordmark's visual midline.
+      const markX=pad+wordWidth+19*scale,markY=pad+22*scale;
       ctx.shadowBlur=0;
       // Match the light-mode admin badge: blue tick, white inner ring,
       // and pale blue outer ring.
