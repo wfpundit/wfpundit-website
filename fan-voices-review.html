@@ -1382,6 +1382,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       renderButton.disabled=false;transcribeButton.disabled=false;playButton.disabled=false;
       setStatus("Original loaded · "+duration.toFixed(1)+" seconds. Drag the gold timeline handles to trim your clip.");
     }
+      loadSavedSubtitleState();
     renderButton.disabled=true;transcribeButton.disabled=true;playButton.disabled=true;
     source.addEventListener("loadedmetadata",sourceReady,{once:true});
     source.addEventListener("error",()=>{
