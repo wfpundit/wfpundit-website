@@ -63,7 +63,8 @@ async function ensureTable(env) {
     ["stream_error", "ALTER TABLE fan_voice_submissions ADD COLUMN stream_error TEXT NOT NULL DEFAULT ''"],
     ["subtitle_vtt", "ALTER TABLE fan_voice_submissions ADD COLUMN subtitle_vtt TEXT NOT NULL DEFAULT ''"],
     ["subtitle_word_timings", "ALTER TABLE fan_voice_submissions ADD COLUMN subtitle_word_timings TEXT NOT NULL DEFAULT '[]'"],
-    ["subtitle_settings", "ALTER TABLE fan_voice_submissions ADD COLUMN subtitle_settings TEXT NOT NULL DEFAULT '{}'"]
+    ["subtitle_settings", "ALTER TABLE fan_voice_submissions ADD COLUMN subtitle_settings TEXT NOT NULL DEFAULT '{}'"],
+    ["editor_draft_json", "ALTER TABLE fan_voice_submissions ADD COLUMN editor_draft_json TEXT NOT NULL DEFAULT '{}'"]
   ]) {
     if (!existingColumns.has(name)) {
       try { await env.DB.prepare(statement).run(); }
@@ -250,12 +251,13 @@ export async function onRequestGet({ request, env }) {
 
     if (id && url.searchParams.get("metadata") === "1") {
       if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ success: false, error: "Submission not found." }, 404);
-      const saved = await env.DB.prepare("SELECT id, subtitle_vtt, subtitle_word_timings, subtitle_settings FROM fan_voice_submissions WHERE id = ? LIMIT 1").bind(id).first();
+      const saved = await env.DB.prepare("SELECT id, subtitle_vtt, subtitle_word_timings, subtitle_settings, editor_draft_json FROM fan_voice_submissions WHERE id = ? LIMIT 1").bind(id).first();
       if (!saved) return json({ success: false, error: "Submission not found." }, 404);
-      let wordTimings = [], settings = {};
+      let wordTimings = [], settings = {}, draft = {};
       try { wordTimings = JSON.parse(saved.subtitle_word_timings || "[]"); } catch (error) {}
       try { settings = JSON.parse(saved.subtitle_settings || "{}"); } catch (error) {}
-      return json({ success: true, subtitles: { vtt: saved.subtitle_vtt || "", wordTimings: Array.isArray(wordTimings) ? wordTimings : [], settings: settings && typeof settings === "object" ? settings : {} } });
+      try { draft = JSON.parse(saved.editor_draft_json || "{}"); } catch (error) {}
+      return json({ success: true, subtitles: { vtt: saved.subtitle_vtt || "", wordTimings: Array.isArray(wordTimings) ? wordTimings : [], settings: settings && typeof settings === "object" ? settings : {} }, draft: draft && typeof draft === "object" ? draft : {} });
     }
     if (id) {
       if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ success: false, error: "Submission not found." }, 404);
@@ -420,6 +422,14 @@ export async function onRequestPatch({ request, env }) {
     const id = String(data.id || "").trim();
     const status = String(data.status || "").trim();
     if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ success: false, error: "Choose a valid submission." }, 400);
+    if (status === "save_editor_draft") {
+      const draft = data.draft && typeof data.draft === "object" ? data.draft : {};
+      const serialized = JSON.stringify(draft);
+      if (serialized.length > 180000) return json({ success: false, error: "This editing draft is too large to save. Remove any unusually large text or logo data and retry." }, 413);
+      const result = await env.DB.prepare("UPDATE fan_voice_submissions SET editor_draft_json = ?, updated_at = ? WHERE id = ?").bind(serialized, new Date().toISOString(), id).run();
+      if (!result.meta?.changes) return json({ success: false, error: "Submission not found." }, 404);
+      return json({ success: true, message: "Video editing draft saved." });
+    }
     if (status === "save_subtitles") {
       const vtt = String(data.vtt || "");
       const timings = Array.isArray(data.wordTimings) ? data.wordTimings : [];
