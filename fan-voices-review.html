@@ -887,18 +887,10 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       ctx.save();
       ctx.shadowColor="rgba(0,0,0,.45)";ctx.shadowBlur=12*scale;
       if(logoImage&&logoImage.complete&&logoImage.naturalWidth){
-        const maxW=width*(height>width?.36:.27),maxH=Math.max(28,44*scale);
+        const maxW=width*(height>width?.36:.27),maxH=Math.max(32,54*scale);
         const logoScale=Math.min(maxW/logoImage.naturalWidth,maxH/logoImage.naturalHeight);
         const logoW=logoImage.naturalWidth*logoScale,logoH=logoImage.naturalHeight*logoScale;
         ctx.drawImage(logoImage,pad,pad+Math.max(0,(maxH-logoH)/2),logoW,logoH);
-        // Keep the verified mark attached to the official WF Pundit wordmark,
-        // rather than relying on the source logo file to contain the badge.
-        const markX=pad+logoW+11*scale;
-        const markY=pad+Math.max(0,(maxH-logoH)/2)+logoH*.38;
-        const markR=Math.max(7.5,9.3*scale);
-        ctx.shadowBlur=0;ctx.fillStyle="#1689ff";ctx.beginPath();ctx.arc(markX,markY,markR,0,Math.PI*2);ctx.fill();
-        ctx.strokeStyle="#fff";ctx.lineWidth=Math.max(2,2.5*scale);ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();
-        ctx.moveTo(markX-markR*.42,markY);ctx.lineTo(markX-markR*.12,markY+markR*.3);ctx.lineTo(markX+markR*.48,markY-markR*.42);ctx.stroke();
       }else{
         ctx.fillStyle="#fff";ctx.font="900 "+Math.max(20,28*scale)+"px Arial";
         ctx.fillText("wf_pundit",pad,pad+35*scale);
@@ -1276,6 +1268,12 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     }
     function startAnimation(){animate();}
     function stopAnimation(){cancelAnimationLoop();drawFrame();}
+    // Use the official WF Pundit transparent PNG by default; the optional
+    // custom-logo picker can still replace it for an individual branded edit.
+    const defaultLogoImage=new Image();
+    defaultLogoImage.onload=()=>{logoImage=defaultLogoImage;drawFrame();};
+    defaultLogoImage.onerror=()=>{logoImage=null;drawFrame();};
+    defaultLogoImage.src="/assets/wfpundit-logo-transparent.png?v=1";
     function sourceReady(){
       const duration=Math.min(120,Number(source.duration)||120);
       endInput.value=duration.toFixed(1);endInput.max=duration;startInput.max=duration;
