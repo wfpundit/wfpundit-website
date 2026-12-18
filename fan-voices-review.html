@@ -882,39 +882,31 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       const transitionScale=transitionKind==="pop"?.94+.06*transitionEase:1;
       const fade=(staticPreview?1:Math.min(fadeIn,fadeOut))*transitionAlpha;
 
-      // Responsive brand lock-up: an uploaded transparent logo replaces the
-      // text mark, and both are scaled to the selected output format.
+      // Original WF Pundit text wordmark, with the exact light-mode
+      // Fan Voices Admin verification badge beside it.
       ctx.save();
       ctx.shadowColor="rgba(0,0,0,.45)";ctx.shadowBlur=12*scale;
-      if(logoImage&&logoImage.complete&&logoImage.naturalWidth){
-        // Restore the original wordmark only, cropping away its old embedded
-        // badge so the editor can use the exact light-mode admin verification mark.
-        // Crop the supplied transparent logo to its original dark WF Pundit
-        // Use the supplied full transparent WF PUNDIT emblem and wordmark
-        // directly. Keep its original white/cyan colours and full proportions.
-        const sourceLogoW=logoImage.naturalWidth,sourceLogoH=logoImage.naturalHeight;
-        const maxW=width*(height>width?.58:.40),maxH=Math.max(72,96*scale);
-        const logoScale=Math.min(maxW/sourceLogoW,maxH/sourceLogoH);
-        const logoW=sourceLogoW*logoScale,logoH=sourceLogoH*logoScale;
-        const logoX=pad,logoY=pad+Math.max(0,(maxH-logoH)/2);
-        // A very soft navy plate keeps the transparent artwork legible while
-        // allowing the video to remain visible underneath.
-        const platePadX=Math.max(8,11*scale),platePadY=Math.max(6,8*scale);
-        const plateX=logoX-platePadX,plateY=logoY-platePadY;
-        const plateW=logoW+platePadX*2,plateH=logoH+platePadY*2;
-        ctx.shadowBlur=0;
-        ctx.fillStyle="rgba(5,16,30,.34)";
-        roundRect(plateX,plateY,plateW,plateH,Math.max(6,8*scale));ctx.fill();
-        ctx.drawImage(logoImage,0,0,sourceLogoW,sourceLogoH,logoX,logoY,logoW,logoH);
-      }else{
-        ctx.fillStyle="#fff";ctx.font="900 "+Math.max(20,28*scale)+"px Arial";
-        ctx.fillText("wf_pundit",pad,pad+35*scale);
-        const wordWidth=ctx.measureText("wf_pundit").width;
-        const markX=pad+wordWidth+12*scale,markY=pad+19*scale;
-        ctx.shadowBlur=0;ctx.fillStyle="#1689ff";ctx.beginPath();ctx.arc(markX,markY,9.3*scale,0,Math.PI*2);ctx.fill();
-        ctx.strokeStyle="#fff";ctx.lineWidth=2.5*scale;ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();
-        ctx.moveTo(markX-4*scale,markY);ctx.lineTo(markX-1*scale,markY+3*scale);ctx.lineTo(markX+4.8*scale,markY-4*scale);ctx.stroke();
-      }
+      ctx.fillStyle="#fff";
+      ctx.font="900 "+Math.max(20,28*scale)+"px Arial";
+      ctx.textAlign="left";ctx.textBaseline="alphabetic";
+      ctx.fillText("wf_pundit",pad,pad+35*scale);
+      const wordWidth=ctx.measureText("wf_pundit").width;
+      const markR=Math.max(8,9.3*scale);
+      const markX=pad+wordWidth+12*scale,markY=pad+19*scale;
+      ctx.shadowBlur=0;
+      // Match the light-mode admin badge: blue tick, white inner ring,
+      // and pale blue outer ring.
+      ctx.beginPath();ctx.arc(markX,markY,markR+4*scale,0,Math.PI*2);
+      ctx.fillStyle="#8eafd2";ctx.fill();
+      ctx.beginPath();ctx.arc(markX,markY,markR+2*scale,0,Math.PI*2);
+      ctx.fillStyle="#f8fafd";ctx.fill();
+      ctx.beginPath();ctx.arc(markX,markY,markR,0,Math.PI*2);
+      ctx.fillStyle="#086bd1";ctx.fill();
+      ctx.strokeStyle="#0756aa";ctx.lineWidth=Math.max(1.2,1.5*scale);ctx.stroke();
+      ctx.fillStyle="#fff";ctx.font="950 "+Math.max(11,13*scale)+"px Arial";
+      ctx.textAlign="center";ctx.textBaseline="middle";
+      ctx.fillText("✓",markX,markY+.5*scale);
+      ctx.textAlign="left";ctx.textBaseline="alphabetic";
       ctx.restore();
 
       // Fixed editorial masthead: a bold FAN VOICE badge with a restrained
