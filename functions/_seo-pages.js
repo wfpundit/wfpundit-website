@@ -57,10 +57,10 @@ function editorialPage(){
  return pageResponse("Editorial Standards | WF Pundit",desc,path,body,schema);
 }
 export function createSeoPageResponse(pathname){
- const path=String(pathname||"/").replace(/\\/+$/,"")||"/";
+ const path=String(pathname||"/").replace(/\/+$/,"")||"/";
  if(path==="/editorial-policy")return editorialPage();
  if(path==="/competitions")return competitionsIndex();
- const a=path.match(/^\\/authors\\/([a-z0-9-]+)$/i);if(a)return authorPage(a[1].toLowerCase());
- const c=path.match(/^\\/competitions\\/([a-z0-9-]+)$/i);if(c){const item=COMPETITIONS.find(x=>x.slug===c[1].toLowerCase());if(item)return competitionPage(item);}
+ const a=path.match(/^\/authors\/([a-z0-9-]+)$/i);if(a)return authorPage(a[1].toLowerCase());
+ const c=path.match(/^\/competitions\/([a-z0-9-]+)$/i);if(c){const item=COMPETITIONS.find(x=>x.slug===c[1].toLowerCase());if(item)return competitionPage(item);}
  return null;
 }
