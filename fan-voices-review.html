@@ -1538,7 +1538,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     function sourceReady(){
       const duration=Math.min(120,Number(source.duration)||120);
       endInput.value=duration.toFixed(1);endInput.max=duration;startInput.max=duration;introAt.max=duration;
-      if(!Number.isFinite(Number(introAt.value))||Number(introAt.value)>duration)introAt.value=String(Math.max(0,Math.min(8,duration-.1)));
+      if(!Number.isFinite(Number(introAt.value))||Number(introAt.value)>=duration)introAt.value=String(Math.max(0,Math.min(8,duration-.1)));
       setCanvasSize();updateTimeline();
       renderButton.disabled=false;transcribeButton.disabled=false;playButton.disabled=false;
       setStatus("Original loaded · "+duration.toFixed(1)+" seconds. Drag the gold timeline handles to trim your clip.");
