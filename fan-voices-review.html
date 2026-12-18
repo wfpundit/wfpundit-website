@@ -716,6 +716,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         '<div class="clip-timeline-bottom"><span id="studioStartReadout">IN 00:00.0</span><span>DRAG TO TRIM · TAP TRACK TO SEEK</span><span id="studioEndReadout">OUT 02:00.0</span></div>'+
         '<div class="clip-timeline-hint">Drag the gold handles on the timeline to set your in and out points. The video preview follows your selection.</div>'+
       '</div>'+
+      '<div class="studio-field wide" style="margin-top:13px"><label>WF Pundit branded intro · optional</label><div class="studio-check"><input id="studioIntroEnabled" type="checkbox" checked><span>Insert the branded intro into the finished video</span></div><div class="studio-trim" style="margin-top:9px"><label class="studio-field"><span>Insert after · video seconds</span><input id="studioIntroAt" type="number" min="0" step="0.1" value="8"></label><label class="studio-field"><span>Intro duration · seconds</span><input id="studioIntroDuration" type="number" min="1" max="10" step="0.1" value="3.5"></label></div><div class="studio-actions"><button class="btn" id="studioIntroUsePlayhead" type="button">Use current playhead position</button></div><small>The original footage pauses at your chosen point, the WF Pundit intro plays, then the footage continues. The intro is included in the exported video. Your choice saves with this editing draft.</small></div>'+
       '<div class="studio-controls">'+
         '<div class="studio-field wide"><label for="studioQuestion">Question / prompt · optional</label><textarea id="studioQuestion" maxlength="180" rows="2">'+esc(prompt)+'</textarea><small>The saved question loads here when available. Leave it blank to omit this section entirely from the finished video.</small></div>'+
       '<div class="studio-field wide"><label for="studioFanText">Fan answer / response · optional</label><textarea id="studioFanText" maxlength="180" rows="2" placeholder="Add the fan’s answer or a concise response…"></textarea><small>This becomes the fan response beneath the question. Leave it blank to omit the answer section.</small></div>'+
@@ -742,6 +743,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     if(!source||!canvas)return;
     const ctx=canvas.getContext("2d");
     const question=document.getElementById("studioQuestion"), fanText=document.getElementById("studioFanText"), startInput=document.getElementById("studioStart"), endInput=document.getElementById("studioEnd");
+    const introEnabled=document.getElementById("studioIntroEnabled"),introAt=document.getElementById("studioIntroAt"),introDuration=document.getElementById("studioIntroDuration"),introUsePlayhead=document.getElementById("studioIntroUsePlayhead");
     const format=document.getElementById("studioFormat"), style=document.getElementById("studioStyle"), logoInput=document.getElementById("studioLogo");
     const questionTransition=document.getElementById("studioQuestionTransition"),moveDesignButton=document.getElementById("studioMoveDesign"),designScaleInput=document.getElementById("studioDesignScale"),questionScaleInput=document.getElementById("studioQuestionScale"),answerScaleInput=document.getElementById("studioAnswerScale"),designHelp=document.getElementById("studioDesignHelp"),resetDesignButton=document.getElementById("studioResetDesign");
     const cropX=document.getElementById("studioCropX"),cropY=document.getElementById("studioCropY"),cropZoom=document.getElementById("studioCropZoom");
@@ -754,6 +756,11 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     const MAX_EXPORT_BYTES=100_000_000;
     let logoImage=null, logoUrl="", outputBlob=null, outputUrl="", recorder=null, raf=0, frameCallbackId=0, currentStream=null, subtitleCues=[],subtitleWordTimings=[];
     let exportFrameTrack=null, exportRendering=false, lastExportFrameAt=0;
+    let introActive=false,introAnimationFrame=0,introEndTimer=0,introPlayedForRender=false;
+    const introImage=new Image();introImage.crossOrigin="anonymous";
+    introImage.onload=()=>{drawFrame();};
+    introImage.onerror=()=>{setStatus("The intro photo could not be loaded with canvas permission. The branded intro will use its premium navy fallback background.",true);drawFrame();};
+    introImage.src="https://media.wfpundit.uk/uploads/wf-pundit-1796053751987-93eeaa0e2b80.jpg";
     let studioAudioContext=null, studioAudioSourceNode=null;
     function renderAdaptiveStatus() {
       adaptiveStatus.className="studio-adaptive-status is-ready";
@@ -853,7 +860,8 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         designOffsetX,designOffsetY,designScale,questionTextScale,answerTextScale,
         subtitleOffsetX,subtitleOffsetY,subtitleScale,subtitleVtt:vttInput.value,
         subtitleWordTimings,subtitleEnabled:burnSubtitles.checked,
-        audioEnabled:audioToggle.checked,playhead:Number(source.currentTime)||0
+        audioEnabled:audioToggle.checked,playhead:Number(source.currentTime)||0,
+        introEnabled:introEnabled.checked,introAt:Number(introAt.value),introDuration:Number(introDuration.value)||3.5
       };
     }
     async function saveEditorDraftNow(){
@@ -904,6 +912,10 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
           if(Array.isArray(d.subtitleWordTimings)&&d.subtitleWordTimings.length)subtitleWordTimings=d.subtitleWordTimings;
           if(typeof d.subtitleEnabled==="boolean")burnSubtitles.checked=d.subtitleEnabled;
           audioToggle.checked=d.audioEnabled!==false;
+          introEnabled.checked=d.introEnabled!==false;
+          const savedIntroAt=Number(d.introAt);
+          introAt.value=String(Number.isFinite(savedIntroAt)?Math.max(0,Math.min(Number(source.duration)||120,savedIntroAt)):Math.min(8,Math.max(0,(Number(source.duration)||120)-.1)));
+          introDuration.value=String(Math.max(1,Math.min(10,Number(d.introDuration)||3.5)));
           updateTimeline();
           const playhead=Math.max(Number(startInput.value)||0,Math.min(Number(endInput.value)||120,Number(d.playhead)||Number(startInput.value)||0));
           if(Number.isFinite(playhead)&&Math.abs((Number(source.currentTime)||0)-playhead)>.15){try{source.currentTime=playhead;}catch(error){}}
@@ -1042,8 +1054,32 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     let designMoveEnabled=false,designOffsetX=0,designOffsetY=0,designScale=1,questionTextScale=1,answerTextScale=1,designDrag=null;
     const designPointers=new Map();let designGesture=null;
     let subtitleOffsetX=0,subtitleOffsetY=0,subtitleScale=1,subtitlePointers=new Map(),subtitleGesture=null,lastSubtitleTap=0,lastSubtitleTapPoint=null;
+    function drawIntroFrame(){
+      const portrait=height>width*1.08,square=!portrait&&Math.abs(width-height)<Math.min(width,height)*.08;
+      ctx.fillStyle="#071321";ctx.fillRect(0,0,width,height);
+      const bg=ctx.createLinearGradient(0,0,width,height);bg.addColorStop(0,"#142b45");bg.addColorStop(.58,"#091827");bg.addColorStop(1,"#152b42");ctx.fillStyle=bg;ctx.fillRect(0,0,width,height);
+      const photoBox=portrait?{x:width*.08,y:height*.07,w:width*.84,h:height*.43}:square?{x:width*.08,y:height*.07,w:width*.84,h:height*.43}:{x:width*.48,y:height*.12,w:width*.44,h:height*.76};
+      if(introImage.complete&&introImage.naturalWidth){
+        const iw=introImage.naturalWidth,ih=introImage.naturalHeight,scale=Math.max(photoBox.w/iw,photoBox.h/ih),dw=iw*scale,dh=ih*scale;
+        ctx.save();ctx.beginPath();ctx.rect(photoBox.x,photoBox.y,photoBox.w,photoBox.h);ctx.clip();ctx.drawImage(introImage,photoBox.x+(photoBox.w-dw)/2,photoBox.y+(photoBox.h-dh)/2,dw,dh);ctx.restore();
+        const shade=ctx.createLinearGradient(photoBox.x,photoBox.y,photoBox.x,photoBox.y+photoBox.h);shade.addColorStop(0,"rgba(5,14,25,.02)");shade.addColorStop(1,"rgba(5,14,25,.3)");ctx.fillStyle=shade;ctx.fillRect(photoBox.x,photoBox.y,photoBox.w,photoBox.h);
+        ctx.strokeStyle="rgba(224,190,127,.65)";ctx.lineWidth=Math.max(1,width*.002);ctx.strokeRect(photoBox.x,photoBox.y,photoBox.w,photoBox.h);
+      }
+      const pad=width*(portrait||square?.09:.085),textTop=portrait?height*.60:square?height*.59:height*.30;
+      if(logoImage&&logoImage.complete&&logoImage.naturalWidth){
+        const maxW=width*(portrait||square?.48:.32),maxH=height*.12,ratio=Math.min(maxW/logoImage.naturalWidth,maxH/logoImage.naturalHeight);
+        const lw=logoImage.naturalWidth*ratio,lh=logoImage.naturalHeight*ratio;ctx.drawImage(logoImage,pad,textTop-height*.12,lw,lh);
+      }else{ctx.fillStyle="#f5f7fb";ctx.font="900 "+Math.round(width*.055)+"px Arial";ctx.fillText("WF PUNDIT",pad,textTop-height*.035);}
+      ctx.fillStyle="#e3c38c";ctx.fillRect(pad,textTop,width*.12,Math.max(2,height*.004));
+      ctx.fillStyle="#fff";ctx.font="900 "+Math.round(width*(portrait||square?.064:.058))+"px Arial";ctx.textBaseline="top";
+      ctx.fillText("WOMEN’S FOOTBALL",pad,textTop+height*.045);
+      ctx.fillText("EVERY VOICE.",pad,textTop+height*.045+height*.085);
+      ctx.fillStyle="#b9c9dc";ctx.font="700 "+Math.round(width*.018)+"px Arial";ctx.fillText("FAN VOICES  ·  WF PUNDIT",pad,Math.min(height*.91,textTop+height*.205));
+      ctx.fillStyle="#dfbd7a";ctx.fillRect(pad,height*.94,width*.055,Math.max(2,height*.003));
+    }
     function drawFrame(){
       if(!ctx)return;
+      if(introActive){drawIntroFrame();return;}
       ctx.fillStyle="#06101c";ctx.fillRect(0,0,width,height);
       if(source.readyState>=2&&source.videoWidth&&source.videoHeight){
         const sw=source.videoWidth,sh=source.videoHeight,cover=Math.max(width/sw,height/sh),scale=cover*Math.max(1,Number(cropZoom.value)||1),dw=sw*scale,dh=sh*scale;
@@ -1501,7 +1537,8 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     defaultLogoImage.src="/assets/wfpundit-logo-transparent.png?v=2";
     function sourceReady(){
       const duration=Math.min(120,Number(source.duration)||120);
-      endInput.value=duration.toFixed(1);endInput.max=duration;startInput.max=duration;
+      endInput.value=duration.toFixed(1);endInput.max=duration;startInput.max=duration;introAt.max=duration;
+      if(!Number.isFinite(Number(introAt.value))||Number(introAt.value)>duration)introAt.value=String(Math.max(0,Math.min(8,duration-.1)));
       setCanvasSize();updateTimeline();
       renderButton.disabled=false;transcribeButton.disabled=false;playButton.disabled=false;
       setStatus("Original loaded · "+duration.toFixed(1)+" seconds. Drag the gold timeline handles to trim your clip.");
@@ -1517,8 +1554,10 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     source.addEventListener("timeupdate",()=>{drawFrame();updateTimeline();});source.addEventListener("seeked",()=>{drawFrame();updateTimeline();});source.addEventListener("play",startAnimation);source.addEventListener("pause",stopAnimation);
     format.addEventListener("change",setCanvasSize);style.addEventListener("change",drawFrame);question.addEventListener("input",drawFrame);fanText.addEventListener("input",drawFrame);
     questionTransition.addEventListener("change",drawFrame);
-    const draftFields=[question,fanText,startInput,endInput,format,style,questionTransition,cropX,cropY,cropZoom,designScaleInput,questionScaleInput,answerScaleInput,audioToggle,burnSubtitles,vttInput];
+    const draftFields=[question,fanText,startInput,endInput,format,style,questionTransition,cropX,cropY,cropZoom,designScaleInput,questionScaleInput,answerScaleInput,audioToggle,burnSubtitles,vttInput,introEnabled,introAt,introDuration];
     draftFields.forEach(field=>{field.addEventListener("input",()=>persistEditorDraft());field.addEventListener("change",()=>persistEditorDraft(true));});
+    introUsePlayhead.addEventListener("click",()=>{introAt.value=(Number(source.currentTime)||0).toFixed(1);persistEditorDraft(true);setStatus("Intro insertion point set to "+introAt.value+" seconds.");});
+    introEnabled.addEventListener("change",()=>persistEditorDraft(true));
     function saveDraftAfterGesture(){persistEditorDraft(true);}
     canvas.addEventListener("pointerup",saveDraftAfterGesture);canvas.addEventListener("pointercancel",saveDraftAfterGesture);
     moveDesignButton.addEventListener("click",()=>{
@@ -1789,6 +1828,10 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       const duration=Number(source.duration),start=Math.max(0,Number(startInput.value)||0),end=Math.min(duration||120,Number(endInput.value)||duration||120);
       if(!Number.isFinite(duration)||end<=start){setStatus("The original video is not ready yet. Wait for its preview to finish loading, then try again.",true);return;}
       if(end-start>120.05){setStatus("The edited video must be no longer than two minutes.",true);return;}
+      const addIntro=introEnabled.checked,introPoint=Number(introAt.value),introLength=Number(introDuration.value)||3.5;
+      if(addIntro&&(!Number.isFinite(introPoint)||introPoint<start||introPoint>=end-.05)){setStatus("Set the intro insertion point inside your selected clip, between the IN and OUT points.",true);return;}
+      if(addIntro&&(!Number.isFinite(introLength)||introLength<1||introLength>10)){setStatus("Choose an intro duration between 1 and 10 seconds.",true);return;}
+      introActive=false;introPlayedForRender=false;
       renderButton.disabled=true;saveButton.disabled=true;saveButton.textContent="Save branded copy privately";phoneSaveButton.disabled=true;download.hidden=true;output.hidden=true;
       if(outputUrl){URL.revokeObjectURL(outputUrl);outputUrl="";}
       outputBlob=null;source.pause();
@@ -1837,7 +1880,9 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         const chunks=[];
         let finished=false;
         const cleanup=()=>{
-          clearTimeout(watchdog);
+          clearTimeout(watchdog);clearTimeout(introEndTimer);
+          if(introAnimationFrame)cancelAnimationFrame(introAnimationFrame);introAnimationFrame=0;introActive=false;
+          source.removeEventListener("timeupdate",checkIntroPoint);
           source.removeEventListener("timeupdate",checkEnd);
           source.removeEventListener("ended",checkEnd);
           source.removeEventListener("error",playbackFailed);
@@ -1853,7 +1898,19 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
           if(finished)return;
           if(recorder&&recorder.state!=="inactive"){try{recorder.stop();}catch(error){renderError=renderError||"The browser could not finish the video export.";}}
         };
+        const checkIntroPoint=()=>{
+          if(!addIntro||introPlayedForRender||introActive||source.currentTime<introPoint-.015)return;
+          introPlayedForRender=true;source.pause();introActive=true;drawFrame();
+          const tickIntro=()=>{if(!introActive)return;drawFrame();if(exportFrameTrack){try{exportFrameTrack.requestFrame();}catch(error){}}introAnimationFrame=requestAnimationFrame(tickIntro);};
+          tickIntro();
+          introEndTimer=setTimeout(async()=>{
+            if(!introActive)return;
+            introActive=false;if(introAnimationFrame)cancelAnimationFrame(introAnimationFrame);introAnimationFrame=0;drawFrame();
+            try{await source.play();}catch(error){renderError="The original footage could not resume after the branded intro. Please retry the render.";stopRecording();}
+          },introLength*1000);
+        };
         const checkEnd=()=>{
+          if(introActive)return;
           // Never treat an early media "ended" event as a successful export.
           // Some mobile browsers can terminate a decoded stream before the
           // selected trim endpoint; reject that partial file explicitly.
@@ -1895,16 +1952,17 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         };
         recorder.start(1000);
         startAnimation();
+        if(addIntro)source.addEventListener("timeupdate",checkIntroPoint);
         source.addEventListener("timeupdate",checkEnd);
         source.addEventListener("ended",checkEnd);
         source.addEventListener("error",playbackFailed,{once:true});
         watchdog=setTimeout(()=>{
           if(source.currentTime<end-0.25)renderError="Rendering stopped before the selected clip finished. Check the connection and try a shorter clip.";
           stopRecording();
-        },Math.max(20000,(end-start+25)*1000));
+        },Math.max(20000,(end-start+(addIntro?introLength:0)+25)*1000));
         try{await source.play();}
         catch(error){renderError="The browser blocked playback. Tap play on the original video once, then press Render again.";stopRecording();return;}
-        setStatus("Rendering on this device… Keep this page open until the finished preview appears.");
+        setStatus(addIntro?"Rendering on this device… The branded intro will be inserted at "+introPoint.toFixed(1)+"s. Keep this page open until the finished preview appears.":"Rendering on this device… Keep this page open until the finished preview appears.");
       }catch(error){
         exportRendering=false;exportFrameTrack=null;lastExportFrameAt=0;cancelAnimationLoop();source.pause();drawFrame();
         if(currentStream)currentStream.getTracks().forEach(track=>track.stop());
