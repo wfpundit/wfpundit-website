@@ -1157,7 +1157,6 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       const overlayCenter=height*(isPortrait?.66:isSquare?.72:.82);
       const now=Number(source.currentTime)||0,duration=Number(source.duration)||120;
       const fadeIn=Math.min(1,Math.max(0,now/.65));
-      const fadeOut=Math.min(1,Math.max(0,(duration-now)/.75));
       const clipElapsed=Math.max(0,now-Math.max(0,Number(startInput.value)||0));
       // Keep the overlay visible on a paused editing frame; animate it only
       // while the clip is playing or being rendered.
@@ -1168,7 +1167,8 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       const transitionAlpha=transitionKind==="fade"?transitionEase:Math.min(1,transitionProgress*1.65);
       const transitionY=transitionKind==="slide"?(1-transitionEase)*height*.055:0;
       const transitionScale=transitionKind==="pop"?.94+.06*transitionEase:1;
-      const fade=(staticPreview?1:Math.min(fadeIn,fadeOut))*transitionAlpha;
+      // Fade the question, contributor name and answer in, then keep the full design visible until the clip ends.
+      const fade=(staticPreview?1:fadeIn)*transitionAlpha;
 
       // Original WF Pundit text wordmark, with the exact light-mode
       // Fan Voices Admin verification badge beside it.
