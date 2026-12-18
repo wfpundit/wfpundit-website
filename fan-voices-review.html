@@ -887,31 +887,34 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       ctx.save();
       ctx.shadowColor="rgba(0,0,0,.45)";ctx.shadowBlur=12*scale;
       if(logoImage&&logoImage.complete&&logoImage.naturalWidth){
+        // Restore the original wordmark only, cropping away its old embedded
+        // badge so the editor can use the exact light-mode admin verification mark.
+        const sourceLogoW=570,sourceLogoY=40,sourceLogoH=150;
         const maxW=width*(height>width?.36:.27),maxH=Math.max(32,54*scale);
-        const logoScale=Math.min(maxW/logoImage.naturalWidth,maxH/logoImage.naturalHeight);
-        const logoW=logoImage.naturalWidth*logoScale,logoH=logoImage.naturalHeight*logoScale;
-        // A restrained translucent light plate keeps the dark wordmark legible
-        // over both bright and dark footage without altering the official logo.
-        const logoInsetX=Math.max(7,9*scale),logoInsetY=Math.max(5,6*scale);
-        const logoX=pad+logoInsetX,logoY=pad+logoInsetY+Math.max(0,(maxH-logoH)/2);
-        const plateX=pad,plateY=pad+Math.max(0,(maxH-logoH)/2)-logoInsetY;
-        const plateW=logoW+logoInsetX*2,plateH=logoH+logoInsetY*2;
-        const radius=Math.max(5,7*scale);
-        ctx.shadowColor="rgba(0,0,0,.22)";ctx.shadowBlur=9*scale;
-        ctx.fillStyle="rgba(255,255,255,.94)";
-        ctx.beginPath();
-        ctx.moveTo(plateX+radius,plateY);
-        ctx.lineTo(plateX+plateW-radius,plateY);
-        ctx.quadraticCurveTo(plateX+plateW,plateY,plateX+plateW,plateY+radius);
-        ctx.lineTo(plateX+plateW,plateY+plateH-radius);
-        ctx.quadraticCurveTo(plateX+plateW,plateY+plateH,plateX+plateW-radius,plateY+plateH);
-        ctx.lineTo(plateX+radius,plateY+plateH);
-        ctx.quadraticCurveTo(plateX,plateY+plateH,plateX,plateY+plateH-radius);
-        ctx.lineTo(plateX,plateY+radius);
-        ctx.quadraticCurveTo(plateX,plateY,plateX+radius,plateY);
-        ctx.closePath();ctx.fill();
+        const logoScale=Math.min(maxW/sourceLogoW,maxH/sourceLogoH);
+        const logoW=sourceLogoW*logoScale,logoH=sourceLogoH*logoScale;
+        const logoX=pad,logoY=pad+Math.max(0,(maxH-logoH)/2);
+        ctx.shadowColor="rgba(0,0,0,.34)";ctx.shadowBlur=7*scale;
+        ctx.drawImage(logoImage,0,sourceLogoY,sourceLogoW,sourceLogoH,logoX,logoY,logoW,logoH);
+        // Match the Fan Voices Admin light-mode verified badge:
+        // blue centre, dark-blue edge, white inner ring and pale-blue outer ring.
+        const markX=logoX+logoW+Math.max(8,10*scale),markY=logoY+logoH/2;
+        const markR=Math.max(9,10.5*scale);
         ctx.shadowBlur=0;
-        ctx.drawImage(logoImage,logoX,logoY,logoW,logoH);
+        ctx.beginPath();ctx.arc(markX,markY,markR+4*scale,0,Math.PI*2);
+        ctx.fillStyle="#8eafd2";ctx.fill();
+        ctx.beginPath();ctx.arc(markX,markY,markR+2*scale,0,Math.PI*2);
+        ctx.fillStyle="#f8fafd";ctx.fill();
+        ctx.beginPath();ctx.arc(markX,markY,markR,0,Math.PI*2);
+        ctx.fillStyle="#086bd1";ctx.fill();
+        ctx.strokeStyle="#0756aa";ctx.lineWidth=Math.max(1.2,1.5*scale);ctx.stroke();
+        ctx.fillStyle="#fff";ctx.strokeStyle="#fff";
+        ctx.lineWidth=Math.max(2,2.4*scale);ctx.lineCap="round";ctx.lineJoin="round";
+        ctx.beginPath();
+        ctx.moveTo(markX-markR*.43,markY+markR*.02);
+        ctx.lineTo(markX-markR*.12,markY+markR*.34);
+        ctx.lineTo(markX+markR*.48,markY-markR*.42);
+        ctx.stroke();
       }else{
         ctx.fillStyle="#fff";ctx.font="900 "+Math.max(20,28*scale)+"px Arial";
         ctx.fillText("wf_pundit",pad,pad+35*scale);
