@@ -421,6 +421,32 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
   const date=value=>{try{return new Intl.DateTimeFormat(undefined,{dateStyle:"medium",timeStyle:"short"}).format(new Date(value));}catch{return value||"";}};
   const size=value=>{const n=Number(value||0);if(n>=1024*1024*1024)return (n/1024/1024/1024).toFixed(2)+" GB";if(n>=1024*1024)return (n/1024/1024).toFixed(1)+" MB";return (n/1024).toFixed(0)+" KB";};
   const reference=s=>"WFV-"+new Date(s.created_at).getUTCFullYear()+"-"+String(s.id||"").replace(/-/g,"").slice(0,8).toUpperCase();
+  function hasSavedSubtitles(item){
+    if(!item)return false;
+    const hasVtt=value=>typeof value==="string"&&value.trim().includes("-->");
+    if(hasVtt(item.subtitle_vtt)||hasVtt(item.subtitleVtt)||hasVtt(item.subtitles_vtt)||hasVtt(item.vtt))return true;
+    const raw=item.editor_draft_json||item.editorDraft||item.editor_draft;
+    let draft=raw;
+    if(typeof raw==="string"){try{draft=JSON.parse(raw);}catch(error){draft=null;}}
+    if(draft&&typeof draft==="object"&&hasVtt(draft.subtitleVtt||draft.subtitle_vtt||draft.vtt))return true;
+    return (Array.isArray(item.subtitle_word_timings)&&item.subtitle_word_timings.length>0)
+      ||(Array.isArray(item.subtitleWordTimings)&&item.subtitleWordTimings.length>0)
+      ||!!(draft&&Array.isArray(draft.subtitleWordTimings)&&draft.subtitleWordTimings.length);
+  }
+  function syncSubtitleDeleteControl(item,visible){
+    const target=list.querySelectorAll(".item[data-id]");
+    let row=null;target.forEach(button=>{if(button.dataset.id===String(item.id))row=button.closest(".item-row");});
+    if(!row)return;
+    const actions=row.querySelector(".item-row-actions");if(!actions)return;
+    const existing=actions.querySelector("[data-delete-subtitles-id]");
+    if(visible&&!existing){
+      const button=document.createElement("button");button.className="list-subtitles-delete";button.type="button";
+      button.dataset.deleteSubtitlesId=item.id;button.textContent="Delete subtitles";
+      button.setAttribute("aria-label","Delete saved subtitles for "+(item.display_name||"fan"));button.title="Delete saved subtitles";
+      button.addEventListener("click",()=>deleteSavedSubtitlesFromInbox(item.id,button));
+      actions.insertBefore(button,actions.querySelector("[data-delete-id]"));
+    }else if(!visible&&existing)existing.remove();
+  }
   async function load(preferred){
     errorBox.classList.add("hidden");list.innerHTML='<div class="empty">Loading private submissions…</div>';
     try{
@@ -447,7 +473,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       if(data.storage){storageUsed.textContent=size(data.storage.total_bytes);storageFiles.textContent=Number(data.storage.object_count||0).toLocaleString();storageNoteText.textContent="Live total for the private Fan Voices bucket · refreshed "+new Intl.DateTimeFormat(undefined,{timeStyle:"short"}).format(new Date())+". The 100 MB limit applies to each video, not the whole bucket.";}else{storageUsed.textContent="Unavailable";storageFiles.textContent="—";storageNoteText.textContent=data.storageError||"Storage totals are unavailable.";if(data.storageError){errorBox.textContent=data.storageError;errorBox.classList.remove("hidden");}}
       count.textContent=submissions.length+" shown";
       if(!submissions.length){list.innerHTML='<div class="empty">No fan videos have been submitted yet.</div>';detail.innerHTML='<div class="empty">New submissions will appear here.</div>';return;}
-      list.innerHTML=submissions.map(s=>'<div class="item-row"><div class="item-row-main"><button class="item '+(s.id===(preferred||selectedId)?"active":"")+'" type="button" data-id="'+esc(s.id)+'" data-status="'+esc(s.status||"new")+'" data-search="'+esc([s.display_name,s.country,s.contact_email,s.contact_whatsapp,s.file_name,s.source_channel,"WFV-"+new Date(s.created_at).getUTCFullYear()+"-"+String(s.id).replace(/-/g,"").slice(0,8).toUpperCase()].join(" ").toLowerCase())+'"><strong>'+esc(s.display_name||"Fan submission")+'</strong><small>'+esc(s.source_channel||"Website")+' · '+esc(s.country||"Country not provided")+' · '+esc(date(s.created_at))+'</small><span class="pill">'+esc(s.status||"new")+'</span></button><div class="item-row-actions">'+(s.status==="published"?'<button class="list-unpublish" type="button" data-unpublish-id="'+esc(s.id)+'" aria-label="Unpublish video from '+esc(s.display_name||"fan")+'" title="Remove from homepage">Unpublish</button>':'')+'<button class="list-subtitles-delete" type="button" data-delete-subtitles-id="'+esc(s.id)+'" aria-label="Delete saved subtitles for '+esc(s.display_name||"fan")+'" title="Delete saved subtitles">Delete subtitles</button><button class="list-delete" type="button" data-delete-id="'+esc(s.id)+'" aria-label="Delete submission from '+esc(s.display_name||"fan")+'" title="Delete permanently">Delete</button></div></div></div>').join("");
+      list.innerHTML=submissions.map(s=>'<div class="item-row"><div class="item-row-main"><button class="item '+(s.id===(preferred||selectedId)?"active":"")+'" type="button" data-id="'+esc(s.id)+'" data-status="'+esc(s.status||"new")+'" data-search="'+esc([s.display_name,s.country,s.contact_email,s.contact_whatsapp,s.file_name,s.source_channel,"WFV-"+new Date(s.created_at).getUTCFullYear()+"-"+String(s.id).replace(/-/g,"").slice(0,8).toUpperCase()].join(" ").toLowerCase())+'"><strong>'+esc(s.display_name||"Fan submission")+'</strong><small>'+esc(s.source_channel||"Website")+' · '+esc(s.country||"Country not provided")+' · '+esc(date(s.created_at))+'</small><span class="pill">'+esc(s.status||"new")+'</span></button><div class="item-row-actions">'+(s.status==="published"?'<button class="list-unpublish" type="button" data-unpublish-id="'+esc(s.id)+'" aria-label="Unpublish video from '+esc(s.display_name||"fan")+'" title="Remove from homepage">Unpublish</button>':'')+(hasSavedSubtitles(s)?'<button class="list-subtitles-delete" type="button" data-delete-subtitles-id="'+esc(s.id)+'" aria-label="Delete saved subtitles for '+esc(s.display_name||"fan")+'" title="Delete saved subtitles">Delete subtitles</button>':'')+'<button class="list-delete" type="button" data-delete-id="'+esc(s.id)+'" aria-label="Delete submission from '+esc(s.display_name||"fan")+'" title="Delete permanently">Delete</button></div></div></div>').join("");
       list.querySelectorAll(".item[data-id]").forEach(button=>button.addEventListener("click",()=>select(button.dataset.id)));
       list.querySelectorAll("[data-delete-subtitles-id]").forEach(button=>button.addEventListener("click",()=>deleteSavedSubtitlesFromInbox(button.dataset.deleteSubtitlesId,button)));
       list.querySelectorAll("[data-delete-id]").forEach(button=>button.addEventListener("click",()=>deleteSubmission(button.dataset.deleteId)));
@@ -608,9 +634,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       const response=await fetch("/api/admin/fan-voices",{method:"PATCH",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,status:"delete_subtitles"})});
       const data=await response.json().catch(()=>({}));
       if(!response.ok||!data.success)throw new Error(data.error||"Saved subtitles could not be deleted.");
-      button.textContent="Subtitles deleted";
-      if(selectedId===id)await load(id);
-      else setTimeout(()=>{if(button.isConnected)button.textContent="Delete subtitles";},1800);
+      await load(id);
     }catch(error){
       button.textContent=originalLabel;
       errorBox.textContent=error.message||"Saved subtitles could not be deleted.";
@@ -950,6 +974,8 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
           const response=await fetch("/api/admin/fan-voices",{method:"PATCH",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:s.id,status:"save_subtitles",vtt:vttInput.value,wordTimings:subtitleWordTimings,settings:currentSubtitleSettings()})});
           const data=await response.json().catch(()=>({}));
           if(!response.ok||!data.success)throw new Error(data.error||"Subtitle settings could not be saved.");
+          const item=submissions.find(entry=>entry.id===s.id);
+          if(item){item.subtitle_vtt=vttInput.value;item.subtitle_word_timings=subtitleWordTimings;syncSubtitleDeleteControl(item,hasSavedSubtitles(item));}
           setStatus("Subtitles and layout saved to this submission.");
         }catch(error){setStatus(error.message||"Subtitle settings could not be saved.",true);}
         finally{
@@ -963,6 +989,8 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       const response=await fetch("/api/admin/fan-voices",{method:"PATCH",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:s.id,status:"save_subtitles",vtt:vttInput.value,wordTimings:subtitleWordTimings,settings:currentSubtitleSettings()})});
       const data=await response.json().catch(()=>({}));
       if(!response.ok||!data.success)throw new Error(data.error||"Generated subtitles could not be saved.");
+      const item=submissions.find(entry=>entry.id===s.id);
+      if(item){item.subtitle_vtt=vttInput.value;item.subtitle_word_timings=subtitleWordTimings;syncSubtitleDeleteControl(item,hasSavedSubtitles(item));}
       subtitleSavePending=false;
       await saveEditorDraftNow();
       return data;
