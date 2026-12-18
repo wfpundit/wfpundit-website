@@ -60,7 +60,10 @@ async function ensureTable(env) {
     ["permission_verified_at", "ALTER TABLE fan_voice_submissions ADD COLUMN permission_verified_at TEXT"],
     ["stream_uid", "ALTER TABLE fan_voice_submissions ADD COLUMN stream_uid TEXT"],
     ["stream_status", "ALTER TABLE fan_voice_submissions ADD COLUMN stream_status TEXT NOT NULL DEFAULT 'not_configured'"],
-    ["stream_error", "ALTER TABLE fan_voice_submissions ADD COLUMN stream_error TEXT NOT NULL DEFAULT ''"]
+    ["stream_error", "ALTER TABLE fan_voice_submissions ADD COLUMN stream_error TEXT NOT NULL DEFAULT ''"],
+    ["subtitle_vtt", "ALTER TABLE fan_voice_submissions ADD COLUMN subtitle_vtt TEXT NOT NULL DEFAULT ''"],
+    ["subtitle_word_timings", "ALTER TABLE fan_voice_submissions ADD COLUMN subtitle_word_timings TEXT NOT NULL DEFAULT '[]'"],
+    ["subtitle_settings", "ALTER TABLE fan_voice_submissions ADD COLUMN subtitle_settings TEXT NOT NULL DEFAULT '{}'"]
   ]) {
     if (!existingColumns.has(name)) {
       try { await env.DB.prepare(statement).run(); }
@@ -245,6 +248,15 @@ export async function onRequestGet({ request, env }) {
     const url = new URL(request.url);
     const id = String(url.searchParams.get("id") || "").trim();
 
+    if (id && url.searchParams.get("metadata") === "1") {
+      if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ success: false, error: "Submission not found." }, 404);
+      const saved = await env.DB.prepare("SELECT id, subtitle_vtt, subtitle_word_timings, subtitle_settings FROM fan_voice_submissions WHERE id = ? LIMIT 1").bind(id).first();
+      if (!saved) return json({ success: false, error: "Submission not found." }, 404);
+      let wordTimings = [], settings = {};
+      try { wordTimings = JSON.parse(saved.subtitle_word_timings || "[]"); } catch (error) {}
+      try { settings = JSON.parse(saved.subtitle_settings || "{}"); } catch (error) {}
+      return json({ success: true, subtitles: { vtt: saved.subtitle_vtt || "", wordTimings: Array.isArray(wordTimings) ? wordTimings : [], settings: settings && typeof settings === "object" ? settings : {} } });
+    }
     if (id) {
       if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ success: false, error: "Submission not found." }, 404);
       if (!env.FAN_VOICES_BUCKET) return json({ success: false, authenticated: true, code: "FAN_VOICES_BUCKET_MISSING", error: "Your administrator session is verified and the submission record is available, but the Fan Voices video-storage bucket binding (FAN_VOICES_BUCKET) is missing. The original video cannot be opened until the R2 binding is restored." }, 503);
@@ -408,6 +420,17 @@ export async function onRequestPatch({ request, env }) {
     const id = String(data.id || "").trim();
     const status = String(data.status || "").trim();
     if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ success: false, error: "Choose a valid submission." }, 400);
+    if (status === "save_subtitles") {
+      const vtt = String(data.vtt || "");
+      const timings = Array.isArray(data.wordTimings) ? data.wordTimings : [];
+      const settings = data.settings && typeof data.settings === "object" ? data.settings : {};
+      if (vtt.length > 100000 || timings.length > 12000) return json({ success: false, error: "Subtitle data is too large to save." }, 413);
+      const cleanTimings = timings.slice(0,12000).map(item => ({ word: String(item.word || "").slice(0,80), start: Math.max(0, Number(item.start) || 0), end: Math.max(0, Number(item.end) || 0) })).filter(item => item.word && item.end > item.start);
+      const cleanSettings = { offsetX: Math.max(-2000,Math.min(2000,Number(settings.offsetX)||0)), offsetY: Math.max(-2000,Math.min(2000,Number(settings.offsetY)||0)), scale: Math.max(.65,Math.min(2.25,Number(settings.scale)||1)), enabled: settings.enabled !== false };
+      const result = await env.DB.prepare("UPDATE fan_voice_submissions SET subtitle_vtt = ?, subtitle_word_timings = ?, subtitle_settings = ?, updated_at = ? WHERE id = ?").bind(vtt, JSON.stringify(cleanTimings), JSON.stringify(cleanSettings), new Date().toISOString(), id).run();
+      if (!result.meta?.changes) return json({ success: false, error: "Submission not found." }, 404);
+      return json({ success: true, message: "Generated subtitles and their layout have been saved to this submission." });
+    }
     if (status === "record_permissions") {
       const publication = data.publicationConsentConfirmed === true;
       const everyone = data.permissionConfirmed === true;
