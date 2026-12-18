@@ -506,8 +506,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         '<label><input id="permissionAdultGuardian" type="checkbox" '+(Number(s.adult_submitter_confirmed)===1?'checked':'')+'> An adult editor has verified the contributor is 18+, or checked parent/legal guardian permission for a contributor under 18.</label>'+
         '<label class="permission-field">ADULT EDITOR WHO VERIFIED THE EVIDENCE<input id="permissionVerifiedBy" type="text" maxlength="100" value="'+esc(s.permission_verified_by||"")+'" placeholder="Adult editor’s name"></label>'+
       '</div>'+
-      '<label class="permission-field">WRITTEN PERMISSION / EVIDENCE<textarea id="permissionEvidence" maxlength="1000" rows="3" placeholder="Paste the written permission, or record where the original message/email is securely held.">'+esc(s.publication_consent_text||"")+'</textarea></label>'+
-      '<div class="permission-editor-note">Do not tick a box based on assumption. Keep the original WhatsApp message or email as evidence. This record does not contact the contributor or create consent on their behalf.</div>'+
+      (![ "WhatsApp", "Gmail" ].includes(String(s.source_channel||""))?'<label class="permission-field">WRITTEN PERMISSION / EVIDENCE<textarea id="permissionEvidence" maxlength="1000" rows="3" placeholder="Paste the written permission, or record where the original message/email is securely held.">'+esc(s.publication_consent_text||"")+'</textarea></label><div class="permission-editor-note">Keep the original permission evidence securely.</div>':'')+
       '<div class="permission-editor-actions"><button type="button" id="savePermissionRecord">Save verified permission record</button><span id="permissionRecordStatus" class="permission-editor-status" role="status" aria-live="polite"></span></div></section>')+
       '<section class="publish-workflow" aria-label="Publication controls"><div class="publish-workflow-copy"><div class="eyebrow">PUBLISHING DESK</div><strong>Ready to publish?</strong><span>Upload the video, trim or crop it, check the preview, then publish it here when you are happy. WF Pundit saves the finished edit automatically.</span></div>'+
       '<div class="actions">'+
@@ -550,17 +549,18 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     const everyone=document.getElementById("permissionEveryone")?.checked===true;
     const adultGuardian=document.getElementById("permissionAdultGuardian")?.checked===true;
     const verifiedBy=String(document.getElementById("permissionVerifiedBy")?.value||"").trim();
+    const manualSource=["WhatsApp","Gmail"].includes(String(s.source_channel||""));
     const consentEvidence=String(document.getElementById("permissionEvidence")?.value||"").trim();
     if(!publication||!everyone||!adultGuardian){status.textContent="Check each item only after it has been independently verified. All three checks are required.";return;}
-    if(verifiedBy.length<2){status.textContent="Enter the name of the adult editor who checked the evidence.";return;}
-    if(consentEvidence.length<12){status.textContent="Add the written permission or a clear note showing where the original written evidence is held.";return;}
-    button.disabled=true;status.textContent="Saving verified permission record…";
+    if(verifiedBy.length<2){status.textContent="Enter the name of the adult editor who verified the permissions.";return;}
+    if(!manualSource&&consentEvidence.length<12){status.textContent="Add the written permission or a clear note showing where the original written evidence is held.";return;}
+    button.disabled=true;status.textContent="Saving permission checks…";
     try{
-      const response=await fetch("/api/admin/fan-voices",{method:"PATCH",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:s.id,status:"record_permissions",publicationConsentConfirmed:publication,permissionConfirmed:everyone,adultGuardianConfirmed:adultGuardian,verifiedBy,consentEvidence})});
+      const response=await fetch("/api/admin/fan-voices",{method:"PATCH",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:s.id,status:"record_permissions",publicationConsentConfirmed:publication,permissionConfirmed:everyone,adultGuardianConfirmed:adultGuardian,verifiedBy,consentEvidence:manualSource?"":consentEvidence})});
       const data=await response.json().catch(()=>({}));
       if(!response.ok||!data.success)throw new Error(data.error||"Permission record could not be saved.");
       s.publication_consent_confirmed=1;s.permission_confirmed=1;s.adult_submitter_confirmed=1;
-      s.publication_consent_text=consentEvidence;s.publication_consent_at=data.verifiedAt||new Date().toISOString();
+      if(consentEvidence)s.publication_consent_text=consentEvidence;s.publication_consent_at=data.verifiedAt||new Date().toISOString();
       s.permission_verified_by=verifiedBy;s.permission_verified_at=data.verifiedAt||new Date().toISOString();
       await load(s.id);
       const refreshedStatus=document.getElementById("actionStatus");
