@@ -291,7 +291,7 @@ body.light-mode .workspace-accordion>summary small{color:#64788d}
 body.light-mode .studio-actions{background:#f3f7fbee;border-color:#d3dfeb}
 body.light-mode .studio-actions .btn{background:#fff;color:#20364d;border-color:#cbd7e4}
 body.light-mode .studio-actions .btn.primary{background:linear-gradient(135deg,#e5c58b,#c7994e);color:#16263a;border-color:#c7994e}
-</style>
+.studio-subtitle-preview-wrap{display:grid;gap:8px;margin:12px 0;padding:12px;border:1px solid #405875;border-radius:12px;background:#081625}.studio-subtitle-preview-label{font-size:9px;font-weight:900;letter-spacing:1.4px;color:#dfbd7a}.studio-subtitle-preview-wrap canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;border-radius:8px;touch-action:none;background:#06101c}.studio-subtitle-preview-wrap small{font-size:10px;line-height:1.5;color:#aebdd0}.studio-subtitles [hidden]{display:none!important}body.light-mode .studio-subtitle-preview-wrap{background:#edf3f8;border-color:#d2dce7}body.light-mode .studio-subtitle-preview-wrap small{color:#526a82}</style>
 <style id="fan-voices-admin-ux">
 /* Clear, touch-friendly editorial inbox controls. */
 .item-row{display:flex;align-items:center;gap:8px;padding:10px 9px;border-bottom:1px solid #273c55;background:rgba(5,15,27,.28)}
@@ -732,7 +732,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       '<div class="studio-controls">'+
         '<div class="studio-field wide"><label for="studioQuestion">Question / prompt · optional</label><textarea id="studioQuestion" maxlength="180" rows="2">'+esc(prompt)+'</textarea><small>The saved question loads here when available. Leave it blank to omit this section entirely from the finished video.</small></div>'+
       '<div class="studio-field wide"><label for="studioFanText">Fan answer / response · optional</label><textarea id="studioFanText" maxlength="180" rows="2" placeholder="Add the fan’s answer or a concise response…"></textarea><small>This becomes the fan response beneath the question. Leave it blank to omit the answer section.</small></div>'+
-        '<div class="studio-field wide studio-subtitles"><label>SUBTITLES STUDIO</label><div id="studioSubtitleStatus" class="studio-status" role="status" aria-live="polite">Ready · Tap Generate subtitles automatically to begin.</div><div class="studio-subtitle-actions"><button class="btn primary" id="studioTranscribe" type="button">✦ Generate subtitles automatically</button><label class="studio-subtitle-toggle"><input id="studioBurnSubtitles" type="checkbox" checked> Include these subtitles in the final video</label></div><small class="studio-subtitle-note">The complete sentence stays visible in large text. A blue rounded highlight follows each spoken word. Touch a subtitle directly and drag it anywhere. Pinch with two fingers to resize and move it. Double-tap the subtitle to restore its default position and size. Changes save automatically.</small><textarea id="studioVtt" class="studio-vtt" rows="7" spellcheck="true" placeholder="Generated timed subtitles will appear here. You can edit the words and timings before rendering."></textarea><small class="studio-subtitle-note">Correct names and wording, then preview; automatic transcription can make mistakes.</small></div>'+'<div class="studio-field"><label>Precise trim values · seconds</label><div class="studio-trim"><input id="studioStart" type="number" min="0" step="0.1" value="0" aria-label="Start time in seconds"><input id="studioEnd" type="number" min="0.1" step="0.1" value="120" aria-label="End time in seconds"></div><small>These values stay synced with the draggable timeline. Final edit: maximum 2 minutes.</small></div>'+
+        '<div class="studio-field wide studio-subtitles"><label>SUBTITLES STUDIO · OPTIONAL</label><p class="studio-subtitle-note">Edit subtitles in a separate preview. You can type captions manually without playing the original video. Automatic transcription listens to the selected clip, so playback is needed only for that option.</p><div class="studio-subtitle-actions"><button class="btn primary" id="studioUseSubtitles" type="button">Open Subtitles Studio</button><button class="btn" id="studioSkipSubtitles" type="button">Skip subtitles</button></div><div id="studioSubtitleWorkspace" hidden><div class="studio-subtitle-preview-wrap"><div class="studio-subtitle-preview-label">SUBTITLE PREVIEW · SEPARATE FROM CLIP EDITOR</div><canvas id="studioSubtitleCanvas" width="1280" height="720" aria-label="Separate subtitles preview"></canvas><small>Drag the caption to reposition it. Pinch to resize. The preview uses a still frame and does not need video playback.</small></div><div id="studioSubtitleStatus" class="studio-status" role="status" aria-live="polite">Ready · Add subtitles manually or generate them automatically.</div><div class="studio-subtitle-actions"><button class="btn primary" id="studioTranscribe" type="button">✦ Generate subtitles automatically</button><label class="studio-subtitle-toggle"><input id="studioBurnSubtitles" type="checkbox" checked> Include these subtitles in the final video</label></div><textarea id="studioVtt" class="studio-vtt" rows="7" spellcheck="true" placeholder="Add timed subtitles here, or generate them automatically. You can edit words and timings."></textarea><small class="studio-subtitle-note">Correct names and wording. Automatic transcription can make mistakes. Your changes save automatically.</small></div></div>'+'<div class="studio-field"><label>Precise trim values · seconds</label><div class="studio-trim"><input id="studioStart" type="number" min="0" step="0.1" value="0" aria-label="Start time in seconds"><input id="studioEnd" type="number" min="0.1" step="0.1" value="120" aria-label="End time in seconds"></div><small>These values stay synced with the draggable timeline. Final edit: maximum 2 minutes.</small></div>'+
         '<div class="studio-field"><label for="studioFormat">Video framing</label><select id="studioFormat"><option value="original" selected>Original aspect ratio · Recommended</option><option value="landscape">Landscape · 16:9</option><option value="portrait">Portrait · 9:16</option><option value="square">Square · 1:1</option></select><small>The whole finished design — footage, logo, headlines, lower-third and subtitles — adapts to this shape.</small></div>'+
         '<div class="studio-field wide crop-gesture-help"><label>Touch the video to adjust the frame</label><small>Tap the video preview to pause or resume. Drag with one finger to move the footage; pinch with two fingers to zoom. Your framing is applied to the saved video.</small><input id="studioCropX" type="hidden" value="0"><input id="studioCropY" type="hidden" value="0"><input id="studioCropZoom" type="hidden" value="1"></div>'+
         '<div class="studio-field"><label for="studioStyle">Video design</label><select id="studioStyle"><option value="lower">01 · WF Pundit Signature — Premium lower-third</option><option value="cinematic" selected>02 · Fan Voice — Premium newsroom</option><option value="minimal">03 · Clean — Editorial</option></select><small>Premium newsroom styling with the fixed WF Pundit identity, a bold FAN VOICE masthead and a community-first name, question and answer card. The layout adapts to landscape, square and portrait clips.</small></div>'+
@@ -759,6 +759,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     const questionTransition=document.getElementById("studioQuestionTransition");
     const cropX=document.getElementById("studioCropX"),cropY=document.getElementById("studioCropY"),cropZoom=document.getElementById("studioCropZoom");
     const transcribeButton=document.getElementById("studioTranscribe"), vttInput=document.getElementById("studioVtt"), burnSubtitles=document.getElementById("studioBurnSubtitles");
+    const subtitleCanvas=document.getElementById("studioSubtitleCanvas"),subtitleCtx=subtitleCanvas&&subtitleCanvas.getContext("2d"),subtitleWorkspace=document.getElementById("studioSubtitleWorkspace"),useSubtitlesButton=document.getElementById("studioUseSubtitles"),skipSubtitlesButton=document.getElementById("studioSkipSubtitles");
     
     const audioToggle=document.getElementById("studioAudio"), playButton=document.getElementById("studioPlay"), renderButton=document.getElementById("studioRender"), saveButton=document.getElementById("studioSave"), phoneSaveButton=document.getElementById("studioSavePhone");
     const output=document.getElementById("studioOutput"), download=document.getElementById("studioDownload"), status=document.getElementById("studioStatus");
@@ -989,9 +990,42 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       }catch(error){setStatus(error.message||"Saved subtitles could not be loaded.",true);await loadSavedEditorDraft();}
       finally{subtitleDataLoaded=true;editorDraftReady=true;}
     }
-    vttInput.addEventListener("input",()=>{subtitleWordTimings=[];subtitleCues=parseVtt(vttInput.value);drawFrame();persistSubtitleState();});
-    burnSubtitles.addEventListener("change",()=>{drawFrame();persistSubtitleState();persistEditorDraft(true);setStatus(burnSubtitles.checked?"These subtitles are selected for the final video.":"Subtitles are excluded from the final video; your saved text remains available to edit.");});
+    vttInput.addEventListener("input",()=>{subtitleWordTimings=[];subtitleCues=parseVtt(vttInput.value);drawFrame();drawSubtitleStudioPreview();persistSubtitleState();});
+    burnSubtitles.addEventListener("change",()=>{drawFrame();drawSubtitleStudioPreview();persistSubtitleState();persistEditorDraft(true);setStatus(burnSubtitles.checked?"These subtitles are selected for the final video.":"Subtitles are excluded from the final video; your saved text remains available to edit.");});
     let width=1280,height=720;
+    function drawSubtitleStudioPreview(){
+      if(!subtitleCtx||!subtitleCanvas)return;
+      const w=subtitleCanvas.width,h=subtitleCanvas.height;
+      subtitleCtx.clearRect(0,0,w,h);subtitleCtx.fillStyle="#071321";subtitleCtx.fillRect(0,0,w,h);
+      if(source.readyState>=2&&source.videoWidth&&source.videoHeight){
+        const cover=Math.max(w/source.videoWidth,h/source.videoHeight),dw=source.videoWidth*cover,dh=source.videoHeight*cover;
+        subtitleCtx.drawImage(source,(w-dw)/2,(h-dh)/2,dw,dh);
+      }else{
+        const g=subtitleCtx.createLinearGradient(0,0,w,h);g.addColorStop(0,"#193653");g.addColorStop(1,"#071321");subtitleCtx.fillStyle=g;subtitleCtx.fillRect(0,0,w,h);
+        subtitleCtx.fillStyle="#d9b879";subtitleCtx.font="900 28px Arial";subtitleCtx.fillText("WF PUNDIT · SUBTITLES",48,70);
+      }
+      const cue=subtitleCues[0];
+      if(cue&&cue.text){
+        const fs=Math.max(25,Math.min(42,w*.034))*subtitleScale,words=cue.text.trim().split(/\\s+/).filter(Boolean),gap=fs*.28;
+        subtitleCtx.font="800 "+fs+"px Arial";const widths=words.map(word=>subtitleCtx.measureText(word).width);
+        const total=widths.reduce((a,b)=>a+b,0)+gap*Math.max(0,words.length-1);
+        let x=(w-total)/2+subtitleOffsetX,y=h*.76+subtitleOffsetY;
+        words.forEach((word,i)=>{if(i===0){subtitleCtx.fillStyle="#5148e8";subtitleCtx.beginPath();const rw=widths[i]+fs*.5,rh=fs*1.35,rx=x-fs*.25,ry=y-fs*.68,r=fs*.16;subtitleCtx.roundRect(rx,ry,rw,rh,r);subtitleCtx.fill();}
+          subtitleCtx.fillStyle="#fff";subtitleCtx.shadowColor="rgba(0,0,0,.8)";subtitleCtx.shadowBlur=5;subtitleCtx.fillText(word,x,y);x+=widths[i]+gap;});
+        subtitleCtx.shadowBlur=0;
+      }else{
+        subtitleCtx.fillStyle="rgba(255,255,255,.9)";subtitleCtx.font="700 28px Arial";subtitleCtx.textAlign="center";subtitleCtx.fillText("Your subtitle preview will appear here",w/2,h*.76);subtitleCtx.textAlign="left";
+      }
+    }
+    useSubtitlesButton?.addEventListener("click",()=>{subtitleWorkspace.hidden=false;burnSubtitles.checked=true;drawSubtitleStudioPreview();persistEditorDraft(true);setStatus("Subtitles Studio opened · add text manually or generate captions.");});
+    skipSubtitlesButton?.addEventListener("click",()=>{subtitleWorkspace.hidden=true;burnSubtitles.checked=false;drawFrame();persistSubtitleState();persistEditorDraft(true);setStatus("Subtitles skipped · the finished video will contain no subtitles.");});
+    if(subtitleCanvas){
+      let subtitlePreviewDrag=null;
+      subtitleCanvas.addEventListener("pointerdown",event=>{if(!subtitleCues.length)return;event.preventDefault();subtitleCanvas.setPointerCapture(event.pointerId);subtitlePreviewDrag={x:event.clientX,y:event.clientY};});
+      subtitleCanvas.addEventListener("pointermove",event=>{if(!subtitlePreviewDrag)return;const rect=subtitleCanvas.getBoundingClientRect();subtitleOffsetX=Math.max(-width*.48,Math.min(width*.48,subtitleOffsetX+(event.clientX-subtitlePreviewDrag.x)*width/rect.width));subtitleOffsetY=Math.max(-height*.48,Math.min(height*.48,subtitleOffsetY+(event.clientY-subtitlePreviewDrag.y)*height/rect.height));subtitlePreviewDrag={x:event.clientX,y:event.clientY};drawSubtitleStudioPreview();drawFrame();persistSubtitleState();persistEditorDraft();});
+      const finishSubtitleDrag=()=>{subtitlePreviewDrag=null;persistSubtitleState();persistEditorDraft(true);};
+      subtitleCanvas.addEventListener("pointerup",finishSubtitleDrag);subtitleCanvas.addEventListener("pointercancel",finishSubtitleDrag);
+    }
     function setStatus(message,isError=false){[status,document.getElementById("studioSubtitleStatus")].forEach(node=>{if(!node)return;node.textContent=message;node.classList.toggle("error",isError);});}
     const fmtTime=value=>{const n=Math.max(0,Number(value)||0),m=Math.floor(n/60),sec=(n%60).toFixed(1).padStart(4,"0");return String(m).padStart(2,"0")+":"+sec;};
     function updateTimeline(){
@@ -1070,7 +1104,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       }
       designOffsetX=Math.max(-width*.28,Math.min(width*.28,designOffsetX));
       designOffsetY=Math.max(-height*.28,Math.min(height*.28,designOffsetY));
-      canvas.width=width;canvas.height=height;canvas.style.aspectRatio=width+" / "+height;drawFrame();
+      canvas.width=width;canvas.height=height;canvas.style.aspectRatio=width+" / "+height;if(subtitleCanvas){subtitleCanvas.width=width;subtitleCanvas.height=height;subtitleCanvas.style.aspectRatio=width+" / "+height;}drawFrame();drawSubtitleStudioPreview();
     }
     function roundRect(x,y,w,h,r){
       const radius=Math.max(0,Math.min(r,w/2,h/2));
@@ -1569,7 +1603,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     function sourceReady(){
       const duration=Math.min(120,Number(source.duration)||120);
       endInput.value=duration.toFixed(1);endInput.max=duration;startInput.max=duration;
-      setCanvasSize();updateTimeline();
+      setCanvasSize();updateTimeline();drawSubtitleStudioPreview();
       renderButton.disabled=false;transcribeButton.disabled=false;playButton.disabled=false;
       setStatus("Original loaded · "+duration.toFixed(1)+" seconds. Drag the gold timeline handles to trim your clip.");
       loadSavedSubtitleState();
@@ -1822,9 +1856,9 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         const response=await fetch("/api/admin/fan-voices-transcribe",{method:"POST",credentials:"same-origin",body:form});
         const data=await response.json().catch(()=>({}));
         if(!response.ok||!data.success)throw new Error(data.error||"Automatic transcription could not be completed.");
-        vttInput.value=data.vtt||"";subtitleWordTimings=Array.isArray(data.wordTimings)?data.wordTimings:[];subtitleTimeOrigin=start;subtitleCues=parseVtt(vttInput.value);subtitleDataLoaded=true;
+        vttInput.value=data.vtt||"";subtitleWordTimings=Array.isArray(data.wordTimings)?data.wordTimings:[];subtitleTimeOrigin=start;subtitleCues=parseVtt(vttInput.value);subtitleDataLoaded=true;drawSubtitleStudioPreview();
         if(!subtitleCues.length)throw new Error("Subtitles were returned, but no usable timings were found. Please generate them again.");
-        burnSubtitles.checked=true;
+        burnSubtitles.checked=true;if(subtitleWorkspace)subtitleWorkspace.hidden=false;
         const firstCueTime=Math.max(start,Math.min(end,start+subtitleCues[0].start+0.25));
         await seekSourceTo(firstCueTime);source.pause();drawFrame();
         try{
