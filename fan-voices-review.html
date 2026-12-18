@@ -737,7 +737,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         '<div class="studio-field wide crop-gesture-help"><label>Touch the video to adjust the frame</label><small>Tap the video preview to pause or resume. Drag with one finger to move the footage; pinch with two fingers to zoom. Your framing is applied to the saved video.</small><input id="studioCropX" type="hidden" value="0"><input id="studioCropY" type="hidden" value="0"><input id="studioCropZoom" type="hidden" value="1"></div>'+
         '<div class="studio-field"><label for="studioStyle">Video design</label><select id="studioStyle"><option value="lower">01 · WF Pundit Signature — Premium lower-third</option><option value="cinematic" selected>02 · Fan Voice — Premium newsroom</option><option value="minimal">03 · Clean — Editorial</option></select><small>Premium newsroom styling with the fixed WF Pundit identity, a bold FAN VOICE masthead and a community-first name, question and answer card. The layout adapts to landscape, square and portrait clips.</small></div>'+
         '<div class="studio-field"><label for="studioQuestionTransition">Question transition</label><select id="studioQuestionTransition"><option value="fade" selected>Soft fade</option><option value="slide">Slide up</option><option value="pop">Gentle pop</option></select><small>Choose how the fan question panel enters the video.</small></div>'+
-        '<div class="studio-field wide"><label>Position the question design</label><button class="btn" id="studioMoveDesign" type="button" aria-pressed="false">Move design on video</button><label for="studioDesignScale">Overall design size</label><input id="studioDesignScale" type="range" min="0.75" max="1.35" step="0.05" value="1"><label for="studioQuestionScale">Question text size</label><input id="studioQuestionScale" type="range" min="0.75" max="1.6" step="0.05" value="1"><label for="studioAnswerScale">Answer text size</label><input id="studioAnswerScale" type="range" min="0.75" max="1.6" step="0.05" value="1"><small id="studioDesignHelp">Turn on Move design, then drag the question panel in the preview. The WF Pundit logo and top header remain fixed.</small><button class="btn" id="studioResetDesign" type="button">Reset position and size</button></div>'+
+
         '<div class="studio-field"><label for="studioLogo">WF Pundit branding · automatic</label><input id="studioLogo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><small>The WF Pundit wordmark and blue verification mark appear by default. A transparent logo upload replaces the default and scales to each format.</small></div>'+
         '<div class="studio-field"><label>Audio</label><label class="studio-check"><input id="studioAudio" type="checkbox" checked> Keep the original audio</label><small>Uncheck to create a silent branded video.</small></div>'+
       '</div>'+
@@ -757,7 +757,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     const question=document.getElementById("studioQuestion"), fanText=document.getElementById("studioFanText"), startInput=document.getElementById("studioStart"), endInput=document.getElementById("studioEnd");
     const introEnabled=document.getElementById("studioIntroEnabled"),introAt=document.getElementById("studioIntroAt"),introDuration=document.getElementById("studioIntroDuration"),introUsePlayhead=document.getElementById("studioIntroUsePlayhead");
     const format=document.getElementById("studioFormat"), style=document.getElementById("studioStyle"), logoInput=document.getElementById("studioLogo");
-    const questionTransition=document.getElementById("studioQuestionTransition"),moveDesignButton=document.getElementById("studioMoveDesign"),designScaleInput=document.getElementById("studioDesignScale"),questionScaleInput=document.getElementById("studioQuestionScale"),answerScaleInput=document.getElementById("studioAnswerScale"),designHelp=document.getElementById("studioDesignHelp"),resetDesignButton=document.getElementById("studioResetDesign");
+    const questionTransition=document.getElementById("studioQuestionTransition");
     const cropX=document.getElementById("studioCropX"),cropY=document.getElementById("studioCropY"),cropZoom=document.getElementById("studioCropZoom");
     const transcribeButton=document.getElementById("studioTranscribe"), vttInput=document.getElementById("studioVtt"), burnSubtitles=document.getElementById("studioBurnSubtitles");
     
@@ -927,8 +927,6 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
           designScale=Math.max(.65,Math.min(1.65,Number(d.designScale)||1));
           questionTextScale=Math.max(.75,Math.min(1.6,Number(d.questionTextScale)||1));
           answerTextScale=Math.max(.75,Math.min(1.6,Number(d.answerTextScale)||1));
-          designScaleInput.value=String(Math.max(.75,Math.min(1.35,designScale)));
-          questionScaleInput.value=String(questionTextScale);answerScaleInput.value=String(answerTextScale);
           subtitleOffsetX=Number(d.subtitleOffsetX)||subtitleOffsetX;subtitleOffsetY=Number(d.subtitleOffsetY)||subtitleOffsetY;
           if(Number.isFinite(Number(d.subtitleTimeOrigin)))subtitleTimeOrigin=Math.max(0,Number(d.subtitleTimeOrigin));
           subtitleScale=Math.max(.65,Math.min(2.25,Number(d.subtitleScale)||subtitleScale));
@@ -1113,7 +1111,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       if(line&&lines.length<maxLines)lines.push(line);
       return lines.slice(0,maxLines);
     }
-    let designMoveEnabled=false,designOffsetX=0,designOffsetY=0,designScale=1,questionTextScale=1,answerTextScale=1,designDrag=null;
+    let designOffsetX=0,designOffsetY=0,designScale=1,questionTextScale=1,answerTextScale=1,designDrag=null,designHitBox=null;
     const designPointers=new Map();let designGesture=null;
     let subtitleOffsetX=0,subtitleOffsetY=0,subtitleScale=1,subtitlePointers=new Map(),subtitleGesture=null,lastSubtitleTap=0,lastSubtitleTapPoint=null;
     function drawIntroFrame(){
@@ -1313,6 +1311,13 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         }
 
         const top=Math.max(height*.08,height*.94-panelH);
+        const hitScale=designScale*transitionScale;
+        designHitBox={
+          left:Math.max(0,designOffsetX+width/2+(panelX-width/2)*hitScale),
+          right:Math.min(width,designOffsetX+width/2+(panelX+panelW-width/2)*hitScale),
+          top:Math.max(0,designOffsetY+height/2+(top+transitionY-height/2)*hitScale),
+          bottom:Math.min(height,designOffsetY+height/2+(top+panelH+transitionY-height/2)*hitScale)
+        };
         const innerX=panelX+padX,innerY=top+padY;
         const radius=Math.max(9,13*scale);
         ctx.globalAlpha=fade;
@@ -1630,24 +1635,14 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     });source.addEventListener("seeked",()=>{drawFrame();updateTimeline();});source.addEventListener("play",()=>{if(restartFromTrimIn&&!exportRendering){const clipIn=Math.max(0,Number(startInput.value)||0);if(Math.abs((Number(source.currentTime)||0)-clipIn)>.05){source.pause();seekSourceTo(clipIn).then(()=>{restartFromTrimIn=false;return source.play();}).catch(error=>setStatus(error.message||"Could not start from the selected trim point.",true));return;}restartFromTrimIn=false;}startAnimation();});source.addEventListener("pause",stopAnimation);
     format.addEventListener("change",setCanvasSize);style.addEventListener("change",drawFrame);question.addEventListener("input",drawFrame);fanText.addEventListener("input",drawFrame);
     questionTransition.addEventListener("change",drawFrame);
-    const draftFields=[question,fanText,startInput,endInput,format,style,questionTransition,cropX,cropY,cropZoom,designScaleInput,questionScaleInput,answerScaleInput,audioToggle,burnSubtitles,vttInput,introEnabled,introAt,introDuration];
+    const draftFields=[question,fanText,startInput,endInput,format,style,questionTransition,cropX,cropY,cropZoom,audioToggle,burnSubtitles,vttInput,introEnabled,introAt,introDuration];
     draftFields.forEach(field=>{field.addEventListener("input",()=>persistEditorDraft());field.addEventListener("change",()=>persistEditorDraft(true));});
     introUsePlayhead.addEventListener("click",()=>{source.pause();const offset=Math.max(0,(Number(source.currentTime)||0)-(Number(startInput.value)||0));introAt.value=offset.toFixed(1);persistEditorDraft(true);drawFrame();setStatus("Intro insertion point set to "+introAt.value+" seconds after the selected IN point.");});
     introEnabled.addEventListener("change",()=>{drawFrame();persistEditorDraft(true);});
     introAt.addEventListener("input",()=>{drawFrame();persistEditorDraft();});
     function saveDraftAfterGesture(){persistEditorDraft(true);}
     canvas.addEventListener("pointerup",saveDraftAfterGesture);canvas.addEventListener("pointercancel",saveDraftAfterGesture);
-    moveDesignButton.addEventListener("click",()=>{
-      designMoveEnabled=!designMoveEnabled;
-      moveDesignButton.setAttribute("aria-pressed",String(designMoveEnabled));
-      moveDesignButton.textContent=designMoveEnabled?"Finish positioning":"Move design on video";
-      canvas.classList.toggle("design-moving",designMoveEnabled);
-      designHelp.textContent=designMoveEnabled?"One finger: drag the fan design. Two fingers: pinch to resize and move it, just like a video editor. Tap Finish positioning when done. WF Pundit branding stays fixed.":"Turn on Move design, then drag or pinch the fan design directly on the preview. The WF Pundit logo and top header remain fixed.";
-    });
-    designScaleInput.addEventListener("input",()=>{designScale=Number(designScaleInput.value)||1;drawFrame();});
-    questionScaleInput.addEventListener("input",()=>{questionTextScale=Number(questionScaleInput.value)||1;drawFrame();});
-    answerScaleInput.addEventListener("input",()=>{answerTextScale=Number(answerScaleInput.value)||1;drawFrame();});
-    resetDesignButton.addEventListener("click",()=>{designOffsetX=0;designOffsetY=0;designScale=1;designPointers.clear();designGesture=null;designDrag=null;questionTextScale=1;answerTextScale=1;designScaleInput.value="1";questionScaleInput.value="1";answerScaleInput.value="1";drawFrame();persistEditorDraft(true);});
+    // The fan design is manipulated directly on the preview: drag to move, pinch to resize.
     // Direct-manipulation crop: one pointer pans; two pointers pinch-zoom and pan.
     const cropPointers=new Map();let cropGesture=null,canvasTap=null;
     const clampCrop=(value,min,max)=>Math.max(min,Math.min(max,value));
@@ -1688,7 +1683,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       if(!source.videoWidth||!source.videoHeight)return;
       event.preventDefault();canvas.setPointerCapture(event.pointerId);
       const point=canvasPoint(event);
-      if(subtitlePointers.size>0||(!designMoveEnabled&&subtitleHitTest(point))){
+      if(subtitlePointers.size>0||subtitleHitTest(point)){
         if(subtitlePointers.size===0){
           source.pause();setStatus("Video paused · drag the subtitle to position it. Playback stays paused when you finish.");
           const now=Date.now(),isDoubleTap=lastSubtitleTap&&now-lastSubtitleTap<420&&lastSubtitleTapPoint&&cropDistance(point,lastSubtitleTapPoint)<Math.max(28,42*scale);
@@ -1706,7 +1701,8 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         }
         return;
       }
-      if(designMoveEnabled){designPointers.set(event.pointerId,point);canvas.classList.add("design-dragging");if(designPointers.size===1){designDrag={id:event.pointerId,last:point};designGesture={kind:"drag"};}else if(designPointers.size>=2){const pts=[...designPointers.values()].slice(0,2);designGesture={kind:"pinch",distance:Math.max(1,cropDistance(pts[0],pts[1])),scale:designScale,center:cropCenter(pts[0],pts[1])};designDrag=null;}return;}
+      const inDesign=designHitBox?point.x>=designHitBox.left&&point.x<=designHitBox.right&&point.y>=designHitBox.top&&point.y<=designHitBox.bottom:point.y>=height*.55;
+      if(designPointers.size>0||inDesign){designPointers.set(event.pointerId,point);canvas.classList.add("design-dragging");if(designPointers.size===1){designDrag={id:event.pointerId,last:point};designGesture={kind:"drag"};}else if(designPointers.size>=2){const pts=[...designPointers.values()].slice(0,2);designGesture={kind:"pinch",distance:Math.max(1,cropDistance(pts[0],pts[1])),scale:designScale,center:cropCenter(pts[0],pts[1])};designDrag=null;}return;}
       canvasTap={id:event.pointerId,x:event.clientX,y:event.clientY,moved:false};cropPointers.set(event.pointerId,point);canvas.classList.add("crop-dragging");
       if(cropPointers.size===1)cropGesture={kind:"pan",last:point};
       else if(cropPointers.size===2){const pts=[...cropPointers.values()];cropGesture={kind:"pinch",distance:Math.max(1,cropDistance(pts[0],pts[1])),zoom:Number(cropZoom.value)||1,center:cropCenter(pts[0],pts[1])};}
@@ -1740,7 +1736,6 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
           if(!designGesture||designGesture.kind!=="pinch")designGesture={kind:"pinch",distance,scale:designScale,center};
           else{
             designScale=clampCrop(designGesture.scale*(distance/designGesture.distance),.65,1.65);
-            designScaleInput.value=String(designScale);
             designOffsetX=Math.max(-width*.45,Math.min(width*.45,designOffsetX+center.x-designGesture.center.x));
             designOffsetY=Math.max(-height*.45,Math.min(height*.45,designOffsetY+center.y-designGesture.center.y));
             designGesture={kind:"pinch",distance,scale:designScale,center};
