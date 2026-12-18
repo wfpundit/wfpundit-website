@@ -1034,7 +1034,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
           aRows.forEach(line=>{answerY+=aLine;ctx.fillText(line,answerX,answerY);});
         }
         ctx.restore();
-      }      } else if(hasOverlay&&style.value==="minimal"){
+      } else if(hasOverlay&&style.value==="minimal"){
         // Clean editorial: no enclosing card, just a soft full-width fade,
         // hairline divider and restrained typographic hierarchy.
         const padX=pad*1.18,topPad=Math.max(14,21*scale);
