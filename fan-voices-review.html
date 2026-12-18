@@ -703,7 +703,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         '<div class="studio-field wide crop-gesture-help"><label>Touch the video to adjust the frame</label><small>Tap the video preview to pause or resume. Drag with one finger to move the footage; pinch with two fingers to zoom. Your framing is applied to the saved video.</small><input id="studioCropX" type="hidden" value="0"><input id="studioCropY" type="hidden" value="0"><input id="studioCropZoom" type="hidden" value="1"></div>'+
         '<div class="studio-field"><label for="studioStyle">Video design</label><select id="studioStyle"><option value="lower">01 · WF Pundit Signature — Premium lower-third</option><option value="cinematic" selected>02 · Fan Voice — Premium newsroom</option><option value="minimal">03 · Clean — Editorial</option></select><small>Premium newsroom styling with the fixed WF Pundit identity, a bold FAN VOICE masthead and a community-first name, question and answer card. The layout adapts to landscape, square and portrait clips.</small></div>'+
         '<div class="studio-field"><label for="studioQuestionTransition">Question transition</label><select id="studioQuestionTransition"><option value="fade" selected>Soft fade</option><option value="slide">Slide up</option><option value="pop">Gentle pop</option></select><small>Choose how the fan question panel enters the video.</small></div>'+
-        '<div class="studio-field wide"><label>Position the question design</label><button class="btn" id="studioMoveDesign" type="button" aria-pressed="false">Move design on video</button><label for="studioDesignScale">Design size</label><input id="studioDesignScale" type="range" min="0.75" max="1.35" step="0.05" value="1"><small id="studioDesignHelp">Turn on Move design, then drag the question panel in the preview. The WF Pundit logo and top header remain fixed.</small><button class="btn" id="studioResetDesign" type="button">Reset position and size</button></div>'+
+        '<div class="studio-field wide"><label>Position the question design</label><button class="btn" id="studioMoveDesign" type="button" aria-pressed="false">Move design on video</button><label for="studioDesignScale">Overall design size</label><input id="studioDesignScale" type="range" min="0.75" max="1.35" step="0.05" value="1"><label for="studioQuestionScale">Question text size</label><input id="studioQuestionScale" type="range" min="0.75" max="1.6" step="0.05" value="1"><label for="studioAnswerScale">Answer text size</label><input id="studioAnswerScale" type="range" min="0.75" max="1.6" step="0.05" value="1"><small id="studioDesignHelp">Turn on Move design, then drag the question panel in the preview. The WF Pundit logo and top header remain fixed.</small><button class="btn" id="studioResetDesign" type="button">Reset position and size</button></div>'+
         '<div class="studio-field"><label for="studioLogo">WF Pundit branding · automatic</label><input id="studioLogo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><small>The WF Pundit wordmark and blue verification mark appear by default. A transparent logo upload replaces the default and scales to each format.</small></div>'+
         '<div class="studio-field"><label>Audio</label><label class="studio-check"><input id="studioAudio" type="checkbox" checked> Keep the original audio</label><small>Uncheck to create a silent branded video.</small></div>'+
       '</div>'+
@@ -722,7 +722,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     const ctx=canvas.getContext("2d");
     const question=document.getElementById("studioQuestion"), fanText=document.getElementById("studioFanText"), startInput=document.getElementById("studioStart"), endInput=document.getElementById("studioEnd");
     const format=document.getElementById("studioFormat"), style=document.getElementById("studioStyle"), logoInput=document.getElementById("studioLogo");
-    const questionTransition=document.getElementById("studioQuestionTransition"),moveDesignButton=document.getElementById("studioMoveDesign"),designScaleInput=document.getElementById("studioDesignScale"),designHelp=document.getElementById("studioDesignHelp"),resetDesignButton=document.getElementById("studioResetDesign");
+    const questionTransition=document.getElementById("studioQuestionTransition"),moveDesignButton=document.getElementById("studioMoveDesign"),designScaleInput=document.getElementById("studioDesignScale"),questionScaleInput=document.getElementById("studioQuestionScale"),answerScaleInput=document.getElementById("studioAnswerScale"),designHelp=document.getElementById("studioDesignHelp"),resetDesignButton=document.getElementById("studioResetDesign");
     const cropX=document.getElementById("studioCropX"),cropY=document.getElementById("studioCropY"),cropZoom=document.getElementById("studioCropZoom");
     const transcribeButton=document.getElementById("studioTranscribe"), vttInput=document.getElementById("studioVtt"), burnSubtitles=document.getElementById("studioBurnSubtitles");
     const audioToggle=document.getElementById("studioAudio"), playButton=document.getElementById("studioPlay"), renderButton=document.getElementById("studioRender"), saveButton=document.getElementById("studioSave"), phoneSaveButton=document.getElementById("studioSavePhone");
@@ -843,7 +843,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       if(line&&lines.length<maxLines)lines.push(line);
       return lines.slice(0,maxLines);
     }
-    let designMoveEnabled=false,designOffsetX=0,designOffsetY=0,designScale=1,designDrag=null;
+    let designMoveEnabled=false,designOffsetX=0,designOffsetY=0,designScale=1,questionTextScale=1,answerTextScale=1,designDrag=null;
     function drawFrame(){
       if(!ctx)return;
       ctx.fillStyle="#06101c";ctx.fillRect(0,0,width,height);
@@ -962,8 +962,8 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         const contentX=wide?panelX+padX+sideW+padX:panelX+padX;
         const nameFont=Math.max(21,33*scale),nameLine=Math.max(28,42*scale);
         let countryFont=Math.max(10,13*scale);const countryTagH=Math.max(23,29*scale);
-        const questionFont=Math.max(15,23*scale),qLine=Math.max(22,31*scale);
-        const answerFont=Math.max(16,21*scale),aLine=Math.max(22,29*scale);
+        const questionFont=Math.max(15,23*scale)*questionTextScale,qLine=Math.max(22,31*scale)*questionTextScale;
+        const answerFont=Math.max(16,21*scale)*answerTextScale,aLine=Math.max(22,29*scale)*answerTextScale;
         const nameRows=fanName?wrap(fanName,nameW,"900 "+nameFont+"px Arial",2):[];
         const countryText=fanCountry.toUpperCase();
         const qRows=promptText?wrap(promptText,contentW,"800 "+questionFont+"px Arial",4):[];
@@ -1276,7 +1276,9 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       designHelp.textContent=designMoveEnabled?"Drag anywhere on the preview to reposition the question panel. Tap Finish positioning when done. Top branding stays locked.":"Turn on Move design, then drag the question panel in the preview. The WF Pundit logo and top header remain fixed.";
     });
     designScaleInput.addEventListener("input",()=>{designScale=Number(designScaleInput.value)||1;drawFrame();});
-    resetDesignButton.addEventListener("click",()=>{designOffsetX=0;designOffsetY=0;designScale=1;designScaleInput.value="1";drawFrame();});
+    questionScaleInput.addEventListener("input",()=>{questionTextScale=Number(questionScaleInput.value)||1;drawFrame();});
+    answerScaleInput.addEventListener("input",()=>{answerTextScale=Number(answerScaleInput.value)||1;drawFrame();});
+    resetDesignButton.addEventListener("click",()=>{designOffsetX=0;designOffsetY=0;designScale=1;questionTextScale=1;answerTextScale=1;designScaleInput.value="1";questionScaleInput.value="1";answerScaleInput.value="1";drawFrame();});
     // Direct-manipulation crop: one pointer pans; two pointers pinch-zoom and pan.
     const cropPointers=new Map();let cropGesture=null,canvasTap=null;
     const clampCrop=(value,min,max)=>Math.max(min,Math.min(max,value));
@@ -1406,8 +1408,12 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         const response=await fetch("/api/admin/fan-voices-transcribe",{method:"POST",credentials:"same-origin",body:form});
         const data=await response.json().catch(()=>({}));
         if(!response.ok||!data.success)throw new Error(data.error||"Automatic transcription could not be completed.");
-        vttInput.value=data.vtt||"";subtitleCues=parseVtt(vttInput.value);drawFrame();
-        setStatus("Subtitles generated · "+subtitleCues.length+" timed captions. Check the wording, then render your video.");
+        vttInput.value=data.vtt||"";subtitleCues=parseVtt(vttInput.value);
+        if(!subtitleCues.length)throw new Error("Subtitles were returned, but no usable timings were found. Please generate them again.");
+        burnSubtitles.checked=true;
+        const firstCueTime=Math.max(start,Math.min(end,start+subtitleCues[0].start+0.25));
+        await seekSourceTo(firstCueTime);source.pause();drawFrame();
+        setStatus("Subtitles generated · "+subtitleCues.length+" timed captions. The first caption is shown in the paused preview. Play the video to check the full timing, then create your branded video.");
       }catch(error){
         if(rec&&rec.state!=="inactive"){try{rec.stop();}catch(stopError){}}
         setStatus(error.message||"Automatic transcription failed.",true);
