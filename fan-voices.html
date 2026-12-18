@@ -733,6 +733,69 @@ body.light-mode .published-playlist-quality{background:#fff;color:#29415d;border
   </div>
 </section>
 
+
+<!-- Reader-response editorial card section. Sample content below is illustrative placeholder copy. Replace with approved reader submissions before presenting it as genuine audience feedback. -->
+<style>
+.reader-response-section{
+  --rr-bg:#fbfaf7;--rr-card:#fff;--rr-ink:#20252b;--rr-muted:#68717c;
+  --rr-line:#d9dde1;--rr-accent:#8f2638;
+  background:var(--rr-bg);color:var(--rr-ink);padding:clamp(44px,6vw,76px) 0;
+  border-top:1px solid var(--rr-line);
+}
+.reader-response-section *{box-sizing:border-box}
+.reader-response-inner{width:min(1120px,calc(100% - 36px));margin:0 auto}
+.reader-response-heading{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:28px;padding-bottom:20px;border-bottom:1px solid var(--rr-line)}
+.reader-response-kicker{font:700 11px/1.4 Inter,Helvetica,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--rr-accent)}
+.reader-response-heading h2{margin:8px 0 0;font:700 clamp(27px,4vw,38px)/1.12 Georgia,"Times New Roman",serif;letter-spacing:-.025em}
+.reader-response-heading p{max-width:440px;margin:0;color:var(--rr-muted);font:14px/1.6 Inter,Helvetica,Arial,sans-serif}
+.reader-response-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.reader-response-card{min-width:0;display:flex;flex-direction:column;background:var(--rr-card);border:1px solid var(--rr-line);border-top:2px solid var(--rr-accent);padding:22px 22px 20px;min-height:260px}
+.reader-response-question{margin:0 0 19px;padding:0 0 13px;border-bottom:1px solid var(--rr-line);color:var(--rr-muted);font:700 11px/1.5 Inter,Helvetica,Arial,sans-serif;letter-spacing:.105em;text-transform:uppercase}
+.reader-response-quote{position:relative;margin:0 0 24px;padding-left:19px;color:var(--rr-ink);font:400 19px/1.55 Georgia,"Times New Roman",serif}
+.reader-response-quote:before{content:"“";position:absolute;left:0;top:-5px;color:var(--rr-accent);font:700 31px/1 Georgia,"Times New Roman",serif}
+.reader-response-note{margin:0 0 24px;color:var(--rr-muted);font:italic 14px/1.6 Georgia,"Times New Roman",serif}
+.reader-response-byline{margin:auto 0 0;padding-top:15px;border-top:1px solid var(--rr-line);color:var(--rr-ink);font:700 12px/1.5 Inter,Helvetica,Arial,sans-serif;letter-spacing:.025em}
+@media(max-width:900px){.reader-response-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.reader-response-inner{width:min(100% - 28px,560px)}.reader-response-heading{display:block}.reader-response-heading p{margin-top:12px}.reader-response-grid{grid-template-columns:1fr;gap:13px}.reader-response-card{min-height:0;padding:20px}.reader-response-byline{margin-top:22px}}
+</style>
+<section class="reader-response-section" aria-labelledby="readerResponseTitle">
+  <div class="reader-response-inner">
+    <header class="reader-response-heading">
+      <div>
+        <div class="reader-response-kicker">THE CONVERSATION · READER RESPONSES</div>
+        <h2 id="readerResponseTitle">The fans have their say.</h2>
+      </div>
+      <p>Thoughtful perspectives from the people who follow the game. Each response is presented with its original question.</p>
+    </header>
+    <div class="reader-response-grid">
+      <!-- Sample 1: question, answer and name supplied. -->
+      <article class="reader-response-card">
+        <h3 class="reader-response-question">What would help women's football grow?</h3>
+        <blockquote class="reader-response-quote">More consistent coverage would make a real difference. Fans need to see the stories, rivalries and personalities throughout the season.</blockquote>
+        <p class="reader-response-byline">— Marcus T.</p>
+      </article>
+      <!-- Sample 2: name intentionally omitted; display the anonymous byline. -->
+      <article class="reader-response-card">
+        <h3 class="reader-response-question">Which match has stayed with you?</h3>
+        <blockquote class="reader-response-quote">The final whistle of the match that made me fall in love with the game. The atmosphere was unforgettable.</blockquote>
+        <p class="reader-response-byline">— Anonymous Reader</p>
+      </article>
+      <!-- Sample 3: answer intentionally omitted; retain the question and byline without an empty quote. -->
+      <article class="reader-response-card">
+        <h3 class="reader-response-question">Do you follow a club or the whole league?</h3>
+        <p class="reader-response-note">Voted without comment.</p>
+        <p class="reader-response-byline">— Jordan K.</p>
+      </article>
+      <!-- Sample 4: longer multi-sentence answer tests natural card height and aligned bylines. -->
+      <article class="reader-response-card">
+        <h3 class="reader-response-question">What should clubs prioritise for the next generation?</h3>
+        <blockquote class="reader-response-quote">Invest in accessible grassroots programmes and make sure young players can see a clear pathway into the senior game. Clubs should also keep building welcoming matchday experiences for families. When the next generation feels included, they become supporters for life.</blockquote>
+        <p class="reader-response-byline">— Aisha R.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
 <main class="main"><div class="wrap layout">
   <section class="card form-card" aria-labelledby="formTitle">
     <div class="section-kicker">Submit your video</div>
