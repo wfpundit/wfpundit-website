@@ -447,9 +447,8 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       if(data.storage){storageUsed.textContent=size(data.storage.total_bytes);storageFiles.textContent=Number(data.storage.object_count||0).toLocaleString();storageNoteText.textContent="Live total for the private Fan Voices bucket · refreshed "+new Intl.DateTimeFormat(undefined,{timeStyle:"short"}).format(new Date())+". The 100 MB limit applies to each video, not the whole bucket.";}else{storageUsed.textContent="Unavailable";storageFiles.textContent="—";storageNoteText.textContent=data.storageError||"Storage totals are unavailable.";if(data.storageError){errorBox.textContent=data.storageError;errorBox.classList.remove("hidden");}}
       count.textContent=submissions.length+" shown";
       if(!submissions.length){list.innerHTML='<div class="empty">No fan videos have been submitted yet.</div>';detail.innerHTML='<div class="empty">New submissions will appear here.</div>';return;}
-      list.innerHTML=submissions.map(s=>'<div class="item-row"><div class="item-row-main"><button class="item '+(s.id===(preferred||selectedId)?"active":"")+'" type="button" data-id="'+esc(s.id)+'" data-status="'+esc(s.status||"new")+'" data-search="'+esc([s.display_name,s.country,s.contact_email,s.contact_whatsapp,s.file_name,s.source_channel,"WFV-"+new Date(s.created_at).getUTCFullYear()+"-"+String(s.id).replace(/-/g,"").slice(0,8).toUpperCase()].join(" ").toLowerCase())+'"><strong>'+esc(s.display_name||"Fan submission")+'</strong><small>'+esc(s.source_channel||"Website")+' · '+esc(s.country||"Country not provided")+' · '+esc(date(s.created_at))+'</small><span class="pill">'+esc(s.status||"new")+'</span></button><div class="item-row-actions">'+(s.status==="published"?'<button class="list-unpublish" type="button" data-unpublish-id="'+esc(s.id)+'" aria-label="Unpublish video from '+esc(s.display_name||"fan")+'" title="Remove from homepage">Unpublish</button>':'')+'<button class="list-subtitles-delete" type="button" data-delete-subtitles-id="'+esc(s.id)+'" aria-label="Delete saved subtitles for '+esc(s.display_name||"fan")+'" title="Delete saved subtitles">Delete subtitles</button><button class="list-delete" type="button" data-delete-id="'+esc(s.id)+'" aria-label="Delete submission from '+esc(s.display_name||"fan")+'" title="Delete permanently">Delete</button></div></div></div>').join("");
+      list.innerHTML=submissions.map(s=>'<div class="item-row"><div class="item-row-main"><button class="item '+(s.id===(preferred||selectedId)?"active":"")+'" type="button" data-id="'+esc(s.id)+'" data-status="'+esc(s.status||"new")+'" data-search="'+esc([s.display_name,s.country,s.contact_email,s.contact_whatsapp,s.file_name,s.source_channel,"WFV-"+new Date(s.created_at).getUTCFullYear()+"-"+String(s.id).replace(/-/g,"").slice(0,8).toUpperCase()].join(" ").toLowerCase())+'"><strong>'+esc(s.display_name||"Fan submission")+'</strong><small>'+esc(s.source_channel||"Website")+' · '+esc(s.country||"Country not provided")+' · '+esc(date(s.created_at))+'</small><span class="pill">'+esc(s.status||"new")+'</span></button><div class="item-row-actions">'+(s.status==="published"?'<button class="list-unpublish" type="button" data-unpublish-id="'+esc(s.id)+'" aria-label="Unpublish video from '+esc(s.display_name||"fan")+'" title="Remove from homepage">Unpublish</button>':'')+'<button class="list-subtitles-delete" type="button" data-delete-subtitles-id="'+esc(s.id)+'" aria-label="Delete saved subtitles for '+esc(s.display_name||"fan")+'" title="Delete saved subtitles">Delete subtitles</button></div></div></div>').join("");
       list.querySelectorAll(".item[data-id]").forEach(button=>button.addEventListener("click",()=>select(button.dataset.id)));
-      list.querySelectorAll("[data-delete-id]").forEach(button=>button.addEventListener("click",()=>deleteSubmission(button.dataset.deleteId)));
       list.querySelectorAll("[data-delete-subtitles-id]").forEach(button=>button.addEventListener("click",()=>deleteSavedSubtitlesFromInbox(button.dataset.deleteSubtitlesId,button)));
       list.querySelectorAll("[data-unpublish-id]").forEach(button=>button.addEventListener("click",()=>unpublishSubmission(button.dataset.unpublishId)));
       applyFilters();
@@ -528,12 +527,11 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         '<button class="btn primary" data-action="approved"'+(s.approved_email_sent_at?' disabled aria-disabled="true" title="The follow-up email has already been sent"':'')+'>'+(s.approved_email_sent_at?'Follow-up email sent ✓':'Approve for follow-up')+'</button>'+
          (s.status==="published"?'<button class="btn" data-action="hidden">Unpublish · Remove from homepage</button>':s.status==="hidden"?'<button class="btn primary" data-action="published" title="'+(s.published_email_sent_at?'Republishing will not send another email':'Restore this video to the homepage')+'">Republish · Restore to homepage</button>':'<button class="btn primary" data-action="published" title="'+(s.published_email_sent_at?'The publication email has already been sent':'Publish this video on the homepage')+'">Publish on homepage</button>')+
         '<button class="btn danger" data-action="declined"'+(s.declined_email_sent_at?' disabled aria-disabled="true" title="The decline email has already been sent"':'')+'>'+(s.declined_email_sent_at?'Decline email sent ✓':'Decline')+'</button>'+
-        '<button class="btn danger" data-action="delete">Delete permanently</button>'+
       '</div>'+
       (s.status!=="published"&&!publishReady?'<div class="publish-gate"><strong>Publishing requirements still outstanding:</strong><ul>'+publishMissing.map(item=>'<li>'+esc(item)+'</li>').join('')+'</ul></div>':'')+
       '<div class="status" id="actionStatus"></div></section>'+
       '<div class="muted" style="margin-top:13px">Before public use, independently verify publication permission and agreement from everyone identifiable. For contributors under 18, an adult editor must verify permission from their parent or legal guardian. Only videos marked Published appear on the homepage.</div>'+
-      '<div class="retention-note">Privacy reminder: remove declined or unused videos when they are no longer needed. Contributors can request deletion at support@wfpundit.uk. Use Delete permanently to remove this video and its submission record.</div>';
+      '<div class="retention-note">Privacy reminder: contributors can request removal of their video at support@wfpundit.uk. Publication remains subject to the recorded permission checks.</div>';
     const permissionSaveButton=document.getElementById("savePermissionRecord");
     if(permissionSaveButton)permissionSaveButton.addEventListener("click",()=>savePermissionRecord(s));
     detail.querySelectorAll("[data-action]").forEach(button=>button.addEventListener("click",()=>update(button.dataset.action)));
@@ -734,7 +732,6 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       '<div class="studio-field wide"><label for="studioFanText">Fan answer / response · optional</label><textarea id="studioFanText" maxlength="180" rows="2" placeholder="Add the fan’s answer or a concise response…"></textarea><small>This becomes the fan response beneath the question. Leave it blank to omit the answer section.</small></div>'+
         '<div class="studio-field wide studio-subtitles"><label>SUBTITLES STUDIO · OPTIONAL</label><p class="studio-subtitle-note">Edit subtitles in a separate preview. You can type captions manually without playing the original video. Automatic transcription listens to the selected clip, so playback is needed only for that option.</p><div class="studio-subtitle-actions"><button class="btn primary" id="studioUseSubtitles" type="button">Open Subtitles Studio</button><button class="btn" id="studioSkipSubtitles" type="button">Skip subtitles</button></div><div id="studioSubtitleWorkspace" hidden><div class="studio-subtitle-preview-wrap"><div class="studio-subtitle-preview-label">SUBTITLE PREVIEW · SEPARATE FROM CLIP EDITOR</div><canvas id="studioSubtitleCanvas" width="1280" height="720" aria-label="Separate subtitles preview"></canvas><label class="studio-subtitle-size">Caption size <input id="studioSubtitleSize" type="range" min="0.65" max="2.25" step="0.05" value="1"><span id="studioSubtitleSizeReadout">100%</span></label><small>Drag the caption to reposition it. Adjust its size with the slider. This still-frame preview does not need video playback.</small></div><div id="studioSubtitleStatus" class="studio-status" role="status" aria-live="polite">Ready · Add subtitles manually or generate them automatically.</div><div class="studio-subtitle-actions"><button class="btn primary" id="studioTranscribe" type="button">✦ Generate subtitles automatically</button><label class="studio-subtitle-toggle"><input id="studioBurnSubtitles" type="checkbox"> Include these subtitles in the final video</label></div><textarea id="studioVtt" class="studio-vtt" rows="7" spellcheck="true" placeholder="Paste WEBVTT captions here, or generate them automatically. Example: 00:00:01.000 --> 00:00:03.000 followed by the caption text."></textarea><small class="studio-subtitle-note">Correct names and wording. Automatic transcription can make mistakes. Your changes save automatically.</small></div></div>'+'<div class="studio-field"><label>Precise trim values · seconds</label><div class="studio-trim"><input id="studioStart" type="number" min="0" step="0.1" value="0" aria-label="Start time in seconds"><input id="studioEnd" type="number" min="0.1" step="0.1" value="120" aria-label="End time in seconds"></div><small>These values stay synced with the draggable timeline. Final edit: maximum 2 minutes.</small></div>'+
         '<div class="studio-field"><label for="studioFormat">Video framing</label><select id="studioFormat"><option value="original" selected>Original aspect ratio · Recommended</option><option value="landscape">Landscape · 16:9</option><option value="portrait">Portrait · 9:16</option><option value="square">Square · 1:1</option></select><small>The whole finished design — footage, logo, headlines, lower-third and subtitles — adapts to this shape.</small></div>'+
-        '<div class="studio-field wide crop-gesture-help"><label>Touch the video to adjust the frame</label><small>Tap the video preview to pause or resume. Drag with one finger to move the footage; pinch with two fingers to zoom. Your framing is applied to the saved video.</small><input id="studioCropX" type="hidden" value="0"><input id="studioCropY" type="hidden" value="0"><input id="studioCropZoom" type="hidden" value="1"></div>'+
         '<div class="studio-field"><label for="studioStyle">Video design</label><select id="studioStyle"><option value="lower">01 · WF Pundit Signature — Premium lower-third</option><option value="cinematic" selected>02 · Fan Voice — Premium newsroom</option><option value="minimal">03 · Clean — Editorial</option></select><small>Premium newsroom styling with the fixed WF Pundit identity, a bold FAN VOICE masthead and a community-first name, question and answer card. The layout adapts to landscape, square and portrait clips.</small></div>'+
         '<div class="studio-field"><label for="studioQuestionTransition">Question transition</label><select id="studioQuestionTransition"><option value="fade" selected>Soft fade</option><option value="slide">Slide up</option><option value="pop">Gentle pop</option></select><small>Choose how the fan question panel enters the video.</small></div>'+
 
@@ -1591,14 +1588,8 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     function saveDraftAfterGesture(){persistEditorDraft(true);}
     canvas.addEventListener("pointerup",saveDraftAfterGesture);canvas.addEventListener("pointercancel",saveDraftAfterGesture);
     // The fan design is manipulated directly on the preview: drag to move, pinch to resize.
-    // Direct-manipulation crop: one pointer pans; two pointers pinch-zoom and pan.
-    const cropPointers=new Map();let cropGesture=null,canvasTap=null;
+    const cropPointers=new Map();let canvasTap=null;
     const clampCrop=(value,min,max)=>Math.max(min,Math.min(max,value));
-    function cropPanBy(dx,dy){
-      const sw=source.videoWidth||1,sh=source.videoHeight||1,cover=Math.max(width/sw,height/sh),scale=cover*Math.max(1,Number(cropZoom.value)||1),dw=sw*scale,dh=sh*scale;
-      if(width-dw<0)cropX.value=String(clampCrop((Number(cropX.value)||0)+(dx*200/(width-dw)),-100,100));
-      if(height-dh<0)cropY.value=String(clampCrop((Number(cropY.value)||0)+(dy*200/(height-dh)),-100,100));
-    }
     function cropDistance(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
     function cropCenter(a,b){return{x:(a.x+b.x)/2,y:(a.y+b.y)/2};}
     function canvasPoint(event){const rect=canvas.getBoundingClientRect();return{x:(event.clientX-rect.left)*(width/rect.width),y:(event.clientY-rect.top)*(height/rect.height)};}
@@ -1651,9 +1642,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       }
       const inDesign=designHitBox?point.x>=designHitBox.left&&point.x<=designHitBox.right&&point.y>=designHitBox.top&&point.y<=designHitBox.bottom:point.y>=height*.55;
       if(designPointers.size>0||inDesign){designPointers.set(event.pointerId,point);canvas.classList.add("design-dragging");if(designPointers.size===1){designDrag={id:event.pointerId,last:point};designGesture={kind:"drag"};}else if(designPointers.size>=2){const pts=[...designPointers.values()].slice(0,2);designGesture={kind:"pinch",distance:Math.max(1,cropDistance(pts[0],pts[1])),scale:designScale,center:cropCenter(pts[0],pts[1])};designDrag=null;}return;}
-      canvasTap={id:event.pointerId,x:event.clientX,y:event.clientY,moved:false};cropPointers.set(event.pointerId,point);canvas.classList.add("crop-dragging");
-      if(cropPointers.size===1)cropGesture={kind:"pan",last:point};
-      else if(cropPointers.size===2){const pts=[...cropPointers.values()];cropGesture={kind:"pinch",distance:Math.max(1,cropDistance(pts[0],pts[1])),zoom:Number(cropZoom.value)||1,center:cropCenter(pts[0],pts[1])};}
+      canvasTap={id:event.pointerId,x:event.clientX,y:event.clientY,moved:false};
     });
     canvas.addEventListener("pointermove",event=>{
       if(subtitlePointers.has(event.pointerId)){
@@ -1697,21 +1686,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         }
         return;
       }
-      if(!cropPointers.has(event.pointerId))return;
-      event.preventDefault();const point=canvasPoint(event);if(canvasTap&&canvasTap.id===event.pointerId&&Math.hypot(event.clientX-canvasTap.x,event.clientY-canvasTap.y)>9)canvasTap.moved=true;cropPointers.set(event.pointerId,point);
-      if(cropPointers.size>=2){
-        const pts=[...cropPointers.values()].slice(0,2),distance=Math.max(1,cropDistance(pts[0],pts[1])),center=cropCenter(pts[0],pts[1]);
-        if(!cropGesture||cropGesture.kind!=="pinch")cropGesture={kind:"pinch",distance,zoom:Number(cropZoom.value)||1,center};
-        else{
-          cropZoom.value=String(clampCrop(cropGesture.zoom*(distance/cropGesture.distance),1,2.5));
-          cropPanBy(center.x-cropGesture.center.x,center.y-cropGesture.center.y);
-          cropGesture={kind:"pinch",distance,zoom:Number(cropZoom.value)||1,center};
-          drawFrame();persistEditorDraft();
-        }
-      }else{
-        if(!cropGesture||cropGesture.kind!=="pan")cropGesture={kind:"pan",last:point};
-        else{cropPanBy(point.x-cropGesture.last.x,point.y-cropGesture.last.y);cropGesture.last=point;drawFrame();persistEditorDraft();}
-      }
+      if(canvasTap&&canvasTap.id===event.pointerId&&Math.hypot(event.clientX-canvasTap.x,event.clientY-canvasTap.y)>9)canvasTap.moved=true;
     });
     async function endCropPointer(event){
       if(subtitlePointers.has(event.pointerId)){
@@ -1727,11 +1702,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         drawFrame();return;
       }
       if(designPointers.has(event.pointerId)){designPointers.delete(event.pointerId);designDrag=null;if(designPointers.size===1){const remaining=[...designPointers.entries()][0];designDrag={id:remaining[0],last:remaining[1]};designGesture={kind:"drag"};}else if(designPointers.size===0){designGesture=null;canvas.classList.remove("design-dragging");}else{const pts=[...designPointers.values()].slice(0,2);designGesture={kind:"pinch",distance:Math.max(1,cropDistance(pts[0],pts[1])),scale:designScale,center:cropCenter(pts[0],pts[1])};}drawFrame();return;}
-      if(canvasTap&&canvasTap.id===event.pointerId){const wasTap=!canvasTap.moved&&cropPointers.size===1;canvasTap=null;if(wasTap){if(source.paused){const start=Math.max(0,Number(startInput.value)||0),end=Math.min(Number(source.duration)||120,Number(endInput.value)||120);if(end<=start){setStatus("The end time must be after the start time.",true);return;}try{source.pause();await seekSourceTo(start);restartFromTrimIn=false;updateTimeline();drawFrame();await source.play();}catch(error){setStatus(error.message||"Playback could not start from the selected clip position.",true);}}else source.pause();}}
-      cropPointers.delete(event.pointerId);
-      if(cropPointers.size===1){const remaining=[...cropPointers.values()][0];cropGesture={kind:"pan",last:remaining};}
-      else if(cropPointers.size===0){cropGesture=null;canvas.classList.remove("crop-dragging");}
-      else{const pts=[...cropPointers.values()].slice(0,2);cropGesture={kind:"pinch",distance:Math.max(1,cropDistance(pts[0],pts[1])),zoom:Number(cropZoom.value)||1,center:cropCenter(pts[0],pts[1])};}
+      if(canvasTap&&canvasTap.id===event.pointerId){const wasTap=!canvasTap.moved;canvasTap=null;if(wasTap){if(source.paused){const start=Math.max(0,Number(startInput.value)||0),end=Math.min(Number(source.duration)||120,Number(endInput.value)||120);if(end<=start){setStatus("The end time must be after the start time.",true);return;}try{source.pause();await seekSourceTo(start);restartFromTrimIn=false;updateTimeline();drawFrame();await source.play();}catch(error){setStatus(error.message||"Playback could not start from the selected clip position.",true);}}else source.pause();}}
       drawFrame();
     }
     canvas.addEventListener("pointerup",endCropPointer);canvas.addEventListener("pointercancel",endCropPointer);
