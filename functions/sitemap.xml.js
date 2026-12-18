@@ -25,6 +25,20 @@ export async function onRequestGet({ env }) {
     const latestPublished = results[0] || null;
     const urls = [
       `<url><loc>${SITE}/</loc>${formatLastmod(latestPublished && latestPublished.created_at)}</url>`,
+      `<url><loc>${SITE}/about</loc></url>`,
+      `<url><loc>${SITE}/editorial-policy</loc></url>`,
+      `<url><loc>${SITE}/competitions</loc></url>`,
+      `<url><loc>${SITE}/authors/laura-vance</loc></url>`,
+      `<url><loc>${SITE}/authors/oscar-halstead</loc></url>`,
+      `<url><loc>${SITE}/competitions/wsl</loc></url>`,
+      `<url><loc>${SITE}/competitions/liga-f</loc></url>`,
+      `<url><loc>${SITE}/competitions/uwcl</loc></url>`,
+      `<url><loc>${SITE}/competitions/nwsl</loc></url>`,
+      `<url><loc>${SITE}/competitions/usl-super-league</loc></url>`,
+      `<url><loc>${SITE}/competitions/premiere-ligue</loc></url>`,
+      `<url><loc>${SITE}/competitions/a-league-women</loc></url>`,
+      `<url><loc>${SITE}/competitions/womens-euro</loc></url>`,
+      `<url><loc>${SITE}/competitions/womens-world-cup</loc></url>`,
       `<url><loc>${SITE}/privacy-policy</loc></url>`,
       `<url><loc>${SITE}/terms-of-service</loc></url>`,
       ...results

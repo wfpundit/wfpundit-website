@@ -2287,6 +2287,14 @@ function getArticleSeoDescription(article) {
   return truncateArticleExcerpt(source, 155);
 }
 
+function getKnownAuthorProfileUrl(authorName) {
+  const profiles = {
+    "laura vance": "https://www.wfpundit.uk/authors/laura-vance",
+    "oscar halstead": "https://www.wfpundit.uk/authors/oscar-halstead"
+  };
+  return profiles[String(authorName || "").trim().toLowerCase()] || "";
+}
+
 function setArticleStructuredData(article, description) {
   const canonicalUrl = getArticleShareUrl();
   const title = String(article.title || "Women's football news").trim();
@@ -2336,7 +2344,11 @@ function setArticleStructuredData(article, description) {
       "url": "https://www.wfpundit.uk/"
     },
     "author": authorName
-      ? { "@type": "Person", "name": authorName }
+      ? {
+          "@type": "Person",
+          "name": authorName,
+          ...(getKnownAuthorProfileUrl(authorName) ? { "url": getKnownAuthorProfileUrl(authorName) } : {})
+        }
       : { "@type": "Organization", "name": "WF Pundit" },
     "inLanguage": "en-GB",
     "isAccessibleForFree": true
@@ -2806,8 +2818,20 @@ async function loadArticle() {
     articlePullQuoteText.textContent = article.pull_quote || "";
     articlePullQuote.hidden = !articlePullQuoteText.textContent.trim();
 
-    articleAuthor.textContent =
-      article.author ? "By " + article.author : "";
+    articleAuthor.textContent = "";
+    const displayedAuthor = String(article.author || "").trim();
+    if (displayedAuthor) {
+      articleAuthor.appendChild(document.createTextNode("By "));
+      const authorProfileUrl = getKnownAuthorProfileUrl(displayedAuthor);
+      if (authorProfileUrl) {
+        const authorLink = document.createElement("a");
+        authorLink.href = authorProfileUrl;
+        authorLink.textContent = displayedAuthor;
+        articleAuthor.appendChild(authorLink);
+      } else {
+        articleAuthor.appendChild(document.createTextNode(displayedAuthor));
+      }
+    }
 
     articleDate.textContent =
       formatDateTime(article.created_at);

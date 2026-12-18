@@ -1,4 +1,13 @@
 import { isSiteAdmin } from "./api/_auth.js";
+import { createSeoPageResponse } from "./_seo-pages.js";
+
+function getKnownAuthorProfileUrl(authorName) {
+  const profiles = {
+    "laura vance": "https://www.wfpundit.uk/authors/laura-vance",
+    "oscar halstead": "https://www.wfpundit.uk/authors/oscar-halstead"
+  };
+  return profiles[String(authorName || "").trim().toLowerCase()] || "";
+}
 
 function cleanArticleDescription(value, maxLength = 155) {
   const clean = String(value || "")
@@ -157,6 +166,13 @@ export async function onRequest({ request, env, next }) {
       statusText: utilityResponse.statusText,
       headers: utilityHeaders
     });
+  }
+
+  // Serve indexable author profiles, competition hubs and editorial standards.
+  // These pages are rendered server-side so crawlers receive metadata and JSON-LD.
+  const seoPageResponse = createSeoPageResponse(url.pathname);
+  if (seoPageResponse) {
+    return addVisitorAnalyticsScript(seoPageResponse, "public, max-age=0, s-maxage=300");
   }
 
   // Give scheduled/live broadcast share links rich social previews.
@@ -349,7 +365,13 @@ ${image ? `<meta property="og:image" content="${safeImage}">
               "url": canonical,
               ...(image ? { "image": [image] } : {}),
               "publisher": { "@type": "Organization", "name": "WF Pundit", "url": "https://www.wfpundit.uk/" },
-              ...(article.author ? { "author": { "@type": "Person", "name": String(article.author) } } : {}),
+              ...(article.author ? {
+                "author": {
+                  "@type": "Person",
+                  "name": String(article.author),
+                  ...(getKnownAuthorProfileUrl(article.author) ? { "url": getKnownAuthorProfileUrl(article.author) } : {})
+                }
+              } : {}),
               ...(datePublished ? { "datePublished": datePublished } : {})
             };
             const jsonLd = JSON.stringify(structuredData).replace(/</g, "\\u003c");
