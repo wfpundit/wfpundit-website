@@ -1551,7 +1551,20 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       setStatus("The original video could not be loaded from private storage. Refresh the inbox and check the video-storage connection.",true);
     },{once:true});
     if(source.readyState>=1)sourceReady();
-    source.addEventListener("timeupdate",()=>{drawFrame();updateTimeline();});source.addEventListener("seeked",()=>{drawFrame();updateTimeline();});source.addEventListener("play",startAnimation);source.addEventListener("pause",stopAnimation);
+    source.addEventListener("timeupdate",()=>{
+      if(!exportRendering&&!source.paused){
+        const clipEnd=Math.min(Number(source.duration)||120,Number(endInput.value)||Number(source.duration)||120);
+        if(source.currentTime>=clipEnd-.035){
+          source.pause();
+          const clipStart=Math.max(0,Number(startInput.value)||0);
+          source.currentTime=clipStart;
+          updateTimeline();drawFrame();
+          setStatus("Selected clip preview finished. Playback is back at your IN point, ready to play again.");
+          return;
+        }
+      }
+      drawFrame();updateTimeline();
+    });source.addEventListener("seeked",()=>{drawFrame();updateTimeline();});source.addEventListener("play",startAnimation);source.addEventListener("pause",stopAnimation);
     format.addEventListener("change",setCanvasSize);style.addEventListener("change",drawFrame);question.addEventListener("input",drawFrame);fanText.addEventListener("input",drawFrame);
     questionTransition.addEventListener("change",drawFrame);
     const draftFields=[question,fanText,startInput,endInput,format,style,questionTransition,cropX,cropY,cropZoom,designScaleInput,questionScaleInput,answerScaleInput,audioToggle,burnSubtitles,vttInput,introEnabled,introAt,introDuration];
