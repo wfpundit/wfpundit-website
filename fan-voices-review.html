@@ -701,7 +701,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         '<div class="studio-field wide studio-subtitles"><label>SUBTITLES STUDIO</label><div id="studioSubtitleStatus" class="studio-status" role="status" aria-live="polite">Ready · Tap Generate subtitles automatically to begin.</div><div class="studio-subtitle-actions"><button class="btn primary" id="studioTranscribe" type="button">✦ Generate subtitles automatically</button><label class="studio-subtitle-toggle"><input id="studioBurnSubtitles" type="checkbox" checked> Burn subtitles into video</label></div><textarea id="studioVtt" class="studio-vtt" rows="7" spellcheck="true" placeholder="Generated timed subtitles will appear here. You can edit the words and timings before rendering."></textarea><small class="studio-subtitle-note">The contributor gives permission for AI-assisted speech-to-text on the website before submitting. If that permission is missing from an older submission, ask for approval before generating subtitles. Correct names and wording, then preview; automatic transcription can make mistakes.</small></div>'+'<div class="studio-field"><label>Precise trim values · seconds</label><div class="studio-trim"><input id="studioStart" type="number" min="0" step="0.1" value="0" aria-label="Start time in seconds"><input id="studioEnd" type="number" min="0.1" step="0.1" value="120" aria-label="End time in seconds"></div><small>These values stay synced with the draggable timeline. Final edit: maximum 2 minutes.</small></div>'+
         '<div class="studio-field"><label for="studioFormat">Video framing</label><select id="studioFormat"><option value="original" selected>Original aspect ratio · Recommended</option><option value="landscape">Landscape · 16:9</option><option value="portrait">Portrait · 9:16</option><option value="square">Square · 1:1</option></select><small>The whole finished design — footage, logo, headlines, lower-third and subtitles — adapts to this shape.</small></div>'+
         '<div class="studio-field wide crop-gesture-help"><label>Touch the video to adjust the frame</label><small>Tap the video preview to pause or resume. Drag with one finger to move the footage; pinch with two fingers to zoom. Your framing is applied to the saved video.</small><input id="studioCropX" type="hidden" value="0"><input id="studioCropY" type="hidden" value="0"><input id="studioCropZoom" type="hidden" value="1"></div>'+
-        '<div class="studio-field"><label for="studioStyle">Video design</label><select id="studioStyle"><option value="lower">01 · WF Pundit Signature — Premium lower-third</option><option value="cinematic" selected>02 · Broadcast — Clean TV lower-third</option><option value="minimal">03 · Clean — Editorial</option></select><small>Choose a look and watch the branded preview update. The wf_pundit wordmark and original Fan Voices programme strap stay consistent. Broadcast is the default, with clean typography over authentic footage.</small></div>'+
+        '<div class="studio-field"><label for="studioStyle">Video design</label><select id="studioStyle"><option value="lower">01 · WF Pundit Signature — Premium lower-third</option><option value="cinematic" selected>02 · Fan Voice — Premium newsroom</option><option value="minimal">03 · Clean — Editorial</option></select><small>Premium newsroom styling with the fixed WF Pundit identity, a bold FAN VOICE masthead and a community-first name, question and answer card. The layout adapts to landscape, square and portrait clips.</small></div>'+
         '<div class="studio-field"><label for="studioQuestionTransition">Question transition</label><select id="studioQuestionTransition"><option value="fade" selected>Soft fade</option><option value="slide">Slide up</option><option value="pop">Gentle pop</option></select><small>Choose how the fan question panel enters the video.</small></div>'+
         '<div class="studio-field wide"><label>Position the question design</label><button class="btn" id="studioMoveDesign" type="button" aria-pressed="false">Move design on video</button><label for="studioDesignScale">Design size</label><input id="studioDesignScale" type="range" min="0.75" max="1.35" step="0.05" value="1"><small id="studioDesignHelp">Turn on Move design, then drag the question panel in the preview. The WF Pundit logo and top header remain fixed.</small><button class="btn" id="studioResetDesign" type="button">Reset position and size</button></div>'+
         '<div class="studio-field"><label for="studioLogo">WF Pundit branding · automatic</label><input id="studioLogo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><small>The WF Pundit wordmark and blue verification mark appear by default. A transparent logo upload replaces the default and scales to each format.</small></div>'+
@@ -862,13 +862,16 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       const fadeIn=Math.min(1,Math.max(0,now/.65));
       const fadeOut=Math.min(1,Math.max(0,(duration-now)/.75));
       const clipElapsed=Math.max(0,now-Math.max(0,Number(startInput.value)||0));
-      const transitionProgress=Math.max(0,Math.min(1,clipElapsed/.62));
+      // Keep the overlay visible on a paused editing frame; animate it only
+      // while the clip is playing or being rendered.
+      const staticPreview=source.paused&&!exportRendering;
+      const transitionProgress=staticPreview?1:Math.max(0,Math.min(1,clipElapsed/.62));
       const transitionEase=transitionProgress*transitionProgress*(3-2*transitionProgress);
       const transitionKind=questionTransition?.value||"fade";
       const transitionAlpha=transitionKind==="fade"?transitionEase:Math.min(1,transitionProgress*1.65);
       const transitionY=transitionKind==="slide"?(1-transitionEase)*height*.055:0;
       const transitionScale=transitionKind==="pop"?.94+.06*transitionEase:1;
-      const fade=Math.min(fadeIn,fadeOut)*transitionAlpha;
+      const fade=(staticPreview?1:Math.min(fadeIn,fadeOut))*transitionAlpha;
 
       // Responsive brand lock-up: an uploaded transparent logo replaces the
       // text mark, and both are scaled to the selected output format.
@@ -890,14 +893,36 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       }
       ctx.restore();
 
-      // Keep the programme strap legible without competing with the logo
-      // in narrow portrait exports.
+      // Fixed editorial masthead: a bold FAN VOICE badge with a restrained
+      // red accent and a quieter section line. This stays outside the movable
+      // lower-third and uses no third-party logo or wordmark.
       ctx.save();
-      ctx.globalAlpha=.96;ctx.textAlign="right";
-      ctx.shadowColor="rgba(0,0,0,.58)";ctx.shadowBlur=10*scale;
-      ctx.fillStyle="#fff";ctx.font="800 "+Math.max(10,12*scale)+"px Arial";
-      ctx.fillText(height>width?"COMMUNITY STORIES":"WOMEN'S FOOTBALL  |  COMMUNITY STORIES",width-pad,pad+20*scale);
+      ctx.textAlign="right";
+      const badgeFs=Math.max(13,17*scale),badgePadX=Math.max(10,14*scale),badgePadY=Math.max(5,7*scale);
+      ctx.font="900 "+badgeFs+"px Arial";
+      const badgeW=ctx.measureText("FAN VOICE").width+badgePadX*2;
+      const badgeH=badgeFs+badgePadY*2;
+      const badgeX=width-pad-badgeW,badgeY=pad+Math.max(0,(44*scale-badgeH)/2);
+      ctx.shadowColor="rgba(0,0,0,.42)";ctx.shadowBlur=12*scale;ctx.shadowOffsetY=3*scale;
+      ctx.fillStyle="rgba(7,18,33,.94)";
+      roundRect(badgeX,badgeY,badgeW,badgeH,Math.max(4,6*scale));ctx.fill();
+      ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+      ctx.strokeStyle="rgba(255,255,255,.24)";ctx.lineWidth=Math.max(1,scale);
+      roundRect(badgeX,badgeY,badgeW,badgeH,Math.max(4,6*scale));ctx.stroke();
+      ctx.fillStyle="#d34a55";
+      roundRect(badgeX,badgeY,Math.max(3,4*scale),badgeH,Math.max(1,2*scale));ctx.fill();
+      ctx.fillStyle="#fff";ctx.font="900 "+badgeFs+"px Arial";
+      ctx.fillText("FAN VOICE",width-pad-badgePadX,badgeY+badgePadY+badgeFs*.82);
+      const sectionText=height>width?"COMMUNITY STORIES":"WOMEN'S FOOTBALL  ·  COMMUNITY STORIES";
+      let sectionFs=Math.max(9,11*scale),sectionMaxW=width*.47;
+      ctx.font="800 "+sectionFs+"px Arial";
+      while(ctx.measureText(sectionText).width>sectionMaxW&&sectionFs>8){sectionFs-=.5;ctx.font="800 "+sectionFs+"px Arial";}
+      ctx.fillStyle="rgba(255,255,255,.88)";
+      ctx.fillText(sectionText,width-pad,badgeY+badgeH+Math.max(13,18*scale));
       ctx.restore();
+      // Permanent hairline at the top edge anchors the broadcast frame.
+      ctx.fillStyle="#d34a55";
+      ctx.fillRect(0,0,width,Math.max(2,3*scale));
 
       const fanName=String(s.display_name||"").trim();
       const fanCountry=String(s.country||"").trim();
@@ -961,7 +986,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         roundRect(panelX,top,panelW,panelH,Math.max(12,19*scale));ctx.stroke();
         const accentW=Math.min(panelW*.24,Math.max(82,132*scale));
         const accent=ctx.createLinearGradient(panelX,top,panelX+accentW,top);
-        accent.addColorStop(0,"#e2bf80");accent.addColorStop(1,"#2688d7");
+        accent.addColorStop(0,"#c94a55");accent.addColorStop(.58,"#e2bf80");accent.addColorStop(1,"#2688d7");
         ctx.fillStyle=accent;roundRect(panelX,top,accentW,Math.max(3,4*scale),2*scale);ctx.fill();
 
         const nameX=panelX+padX;
