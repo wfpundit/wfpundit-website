@@ -1139,6 +1139,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     }
     function drawFrame(){
       if(!ctx)return;
+      designHitBox=null;
       const introPreviewPoint=(Number(startInput.value)||0)+(Number(introAt.value)||0);
       if(introActive||(!exportRendering&&introEnabled.checked&&source.paused&&Math.abs((Number(source.currentTime)||0)-introPreviewPoint)<.3)){drawIntroFrame();return;}
       ctx.fillStyle="#06101c";ctx.fillRect(0,0,width,height);
