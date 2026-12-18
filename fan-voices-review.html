@@ -894,6 +894,16 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       };
       if(immediate)save();else editorDraftTimer=setTimeout(save,650);
     }
+    // Flush the latest complete draft when the editor is closed or navigated away.
+    // This covers the short autosave debounce window on mobile browsers.
+    window.addEventListener("pagehide",()=>{
+      if(!editorDraftReady||!s.id)return;
+      if(editorDraftTimer){clearTimeout(editorDraftTimer);editorDraftTimer=0;}
+      const body=JSON.stringify({id:s.id,status:"save_editor_draft",draft:collectEditorDraft()});
+      try{
+        fetch("/api/admin/fan-voices",{method:"PATCH",credentials:"same-origin",keepalive:true,headers:{"Content-Type":"application/json"},body}).catch(()=>{});
+      }catch(error){}
+    });
     async function loadSavedEditorDraft(){
       if(!s.id)return;
       try{
