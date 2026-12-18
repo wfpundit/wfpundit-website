@@ -446,7 +446,7 @@ export async function onRequestPatch({ request, env }) {
       const settings = data.settings && typeof data.settings === "object" ? data.settings : {};
       if (vtt.length > 100000 || timings.length > 12000) return json({ success: false, error: "Subtitle data is too large to save." }, 413);
       const cleanTimings = timings.slice(0,12000).map(item => ({ word: String(item.word || "").slice(0,80), start: Math.max(0, Number(item.start) || 0), end: Math.max(0, Number(item.end) || 0) })).filter(item => item.word && item.end > item.start);
-      const cleanSettings = { offsetX: Math.max(-2000,Math.min(2000,Number(settings.offsetX)||0)), offsetY: Math.max(-2000,Math.min(2000,Number(settings.offsetY)||0)), scale: Math.max(.65,Math.min(2.25,Number(settings.scale)||1)), enabled: settings.enabled !== false };
+      const cleanSettings = { offsetX: Math.max(-2000,Math.min(2000,Number(settings.offsetX)||0)), offsetY: Math.max(-2000,Math.min(2000,Number(settings.offsetY)||0)), scale: Math.max(.65,Math.min(2.25,Number(settings.scale)||1)), enabled: settings.enabled !== false, timeOrigin: Math.max(0,Math.min(86400,Number(settings.timeOrigin)||0)) };
       const result = await env.DB.prepare("UPDATE fan_voice_submissions SET subtitle_vtt = ?, subtitle_word_timings = ?, subtitle_settings = ?, updated_at = ? WHERE id = ?").bind(vtt, JSON.stringify(cleanTimings), JSON.stringify(cleanSettings), new Date().toISOString(), id).run();
       if (!result.meta?.changes) return json({ success: false, error: "Submission not found." }, 404);
       return json({ success: true, message: "Generated subtitles and their layout have been saved to this submission." });
