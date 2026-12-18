@@ -340,6 +340,22 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
 @media(max-width:420px){.studio-actions{gap:5px;padding:6px}.studio-actions .btn{min-height:40px;padding:6px 5px;font-size:9px;letter-spacing:-.1px}}
 @media(max-width:340px){.studio-actions{grid-template-columns:1fr}.studio-actions .btn{min-height:36px;font-size:10px}}
 </style>
+<style id="quick-direct-publish-style">
+body.quick-direct-mode .storage-grid,body.quick-direct-mode .weekly-panel,body.quick-direct-mode main>.workspace-accordion:not(:has(#quick-video-upload)){display:none!important}
+body.quick-direct-mode main>.layout{display:none!important}
+body.quick-direct-mode.quick-direct-editor-open main>.layout{display:grid!important;grid-template-columns:minmax(0,1fr)!important}
+body.quick-direct-mode.quick-direct-editor-open main>.layout>.panel:first-child{display:none!important}
+body.quick-direct-mode.quick-direct-editor-open #quick-video-upload{display:none!important}
+body.quick-direct-mode .workspace-hero .toolbar{display:none!important}
+body.quick-direct-mode .workspace-hero-foot span:last-child{font-size:0}
+body.quick-direct-mode .workspace-hero-foot span:last-child:after{content:"UPLOAD · SUBTITLE · PUBLISH";font-size:10px}
+body.quick-direct-mode .studio-steps,body.quick-direct-mode .clip-timeline,body.quick-direct-mode .submission-details,body.quick-direct-mode .permission-editor,body.quick-direct-mode .publish-workflow,body.quick-direct-mode .retention-note,body.quick-direct-mode .studio-permission,body.quick-direct-mode .studio-download-note,body.quick-direct-mode #studioAdaptiveStatus,body.quick-direct-mode #studioSavePhone,body.quick-direct-mode #studioDownload,body.quick-direct-mode .reference,body.quick-direct-mode .edited-flag{display:none!important}
+body.quick-direct-mode .quick-publish-finish{padding:25px;border:1px solid rgba(223,189,122,.4);border-radius:16px;background:linear-gradient(145deg,#172e49,#0e1c2d);box-shadow:0 15px 34px rgba(0,0,0,.2)}
+body.quick-direct-mode .quick-publish-finish h2{margin:8px 0;font-size:clamp(24px,4vw,34px)}
+body.quick-direct-mode .quick-publish-finish p{color:#b8c8da;font-size:13px;line-height:1.65}
+body.quick-direct-mode .quick-publish-question{padding:14px;border-left:3px solid #dfbd7a;background:#0d1b2b;border-radius:8px;color:#f1ddba!important}
+@media(max-width:650px){body.quick-direct-mode .quick-publish-finish{padding:17px}}
+</style>
 </head>
 <body>
 
@@ -354,24 +370,26 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     <div class="question-intro"><div class="question-mark" aria-hidden="true">“</div><div class="eyebrow">THE FAN VOICES QUESTION</div><h2>Give the conversation a voice.</h2><p>Set the question fans will respond to this week. It will appear on the public submission page, while previous submissions keep the exact prompt they answered.</p></div>
     <div class="weekly-editor question-editor"><label class="question-label" for="weeklyQuestionField">THIS WEEK’S EDITORIAL PROMPT</label><div class="question-input-wrap"><span class="question-input-quote" aria-hidden="true">“</span><textarea id="weeklyQuestionField" maxlength="240" aria-label="Current weekly Fan Voices question" placeholder="What would you like to ask the fans?"></textarea><span class="question-input-count" id="weeklyQuestionCount">0 / 240</span></div><div class="question-editor-bottom"><div class="weekly-actions"><button id="saveWeeklyQuestion" type="button"><span>Publish question</span><span aria-hidden="true">↗</span></button><span class="weekly-status" id="weeklyQuestionStatus" aria-live="polite">Loading current question…</span></div><span class="question-editor-note"><span class="question-live-dot"></span> Appears on the fan submission page</span></div></div>
   </section></details>
-  <details class="workspace-accordion"><summary><span>Add a video received by WhatsApp or email</span><small>Private manual upload</small></summary><section class="manual-upload" id="quick-video-upload" aria-labelledby="manualUploadTitle">
-    <div class="manual-upload-heading"><div><div class="eyebrow">PRIVATE EDITORIAL INTAKE</div><h2 id="manualUploadTitle">Quick Video Upload</h2><p>Upload a fan video directly into the private Fan Voices inbox and set the exact question it answers. Existing permission checks and publication safeguards remain in place.</p></div><span class="manual-lock">PRIVATE · NOT PUBLISHED</span></div>
+  <details class="workspace-accordion"><summary><span>Quick Video Upload</span><small>Direct publishing · no review queue</small></summary><section class="manual-upload" id="quick-video-upload" aria-labelledby="manualUploadTitle">
+    <div class="manual-upload-heading"><div><div class="eyebrow">DIRECT FAN VOICES PUBLISHING</div><h2 id="manualUploadTitle">Quick Video Upload</h2><p>Upload, subtitle, apply WF Pundit branding, edit the question and publish straight to Fan Voices — without the Review Inbox step.</p></div><span class="manual-lock">DIRECT · PERMISSION CHECKS</span></div>
     <form id="manualUploadForm" class="manual-upload-form">
+      <input type="hidden" name="source_channel" value="Quick Upload">
+      <input type="hidden" name="quick_direct_publish" value="true">
       <div class="manual-fields">
-        <label>Received through<select name="source_channel" required><option value="WhatsApp">WhatsApp</option><option value="Gmail">Gmail</option></select></label>
         <label>Fan name / display name<input name="display_name" maxlength="100" required placeholder="Name supplied by the fan"></label>
         <label>Country (optional)<input name="country" maxlength="100" placeholder="Country"></label>
         <label>Email (optional)<input name="contact_email" type="email" maxlength="254" placeholder="fan@example.com"></label>
-                <label>Question answered (optional)<input name="question" maxlength="240" placeholder="The exact Fan Voices question"></label>
+        <label>Question answered (optional)<input name="question" maxlength="240" placeholder="You can edit this again before publishing"></label>
       </div>
       <label class="manual-file-label">VIDEO FILE <input id="manualVideoFile" name="video" type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" required><span>MP4, MOV or WebM · up to 100 MB · maximum 2 minutes</span></label>
       <div class="manual-consents">
-        <label><input type="checkbox" name="permission_confirmed" value="true"> I have verified the fan gave written permission in WhatsApp or Gmail for WF Pundit to privately review this video and use AI-assisted speech-to-text to create subtitles.</label>
-        <label><input type="checkbox" name="adult_submitter_confirmed" value="true"> An adult editor has verified the contributor is 18 or older, or has recorded parent / legal guardian permission if the contributor is under 18.</label>
-        <label><input type="checkbox" name="publication_consent_confirmed" value="true"> I have separate, explicit written permission for public publication.</label>
+        <label><input type="checkbox" name="permission_confirmed" value="true" required> I have verified that everyone identifiable in the video has agreed to its use, or no other person is identifiable.</label>
+        <label><input type="checkbox" name="adult_submitter_confirmed" value="true" required> An adult editor has verified the contributor is 18 or older, or has checked parent / legal guardian permission if the contributor is under 18.</label>
+        <label><input type="checkbox" name="publication_consent_confirmed" value="true" required> I have separate, explicit permission for WF Pundit to publish this video publicly.</label>
       </div>
-      <label class="manual-permission-text">RECORD THE WRITTEN PUBLICATION PERMISSION (if granted)<textarea name="publication_consent_text" maxlength="1000" rows="2" placeholder="Paste or summarise the written permission and where it was received. Leave blank if publication permission has not been granted."></textarea></label>
-      <div class="manual-upload-footer"><p>Only tick permission boxes when you have evidence. Uploading never grants publication permission. Videos remain private until reviewed; existing publication safeguards still apply.</p><button class="manual-upload-button" id="manualUploadButton" type="submit">Add video to review inbox <span aria-hidden="true">↗</span></button></div>
+      <label class="manual-permission-text">RECORD THE WRITTEN PUBLICATION PERMISSION <textarea name="publication_consent_text" maxlength="1000" minlength="12" rows="2" required placeholder="Record the permission wording or where the original written permission is held. Do not continue unless the evidence has been received and checked."></textarea></label>
+      <label class="manual-permission-text">ADULT EDITOR VERIFYING THE PERMISSIONS<input name="permission_verified_by" maxlength="100" minlength="2" required placeholder="Adult editor's name"></label>
+      <div class="manual-upload-footer"><p>After upload, add or translate subtitles if needed, check the branded preview, edit the question and publish straight to Fan Voices. The video will not go through the Review Inbox. Permission checks are still required.</p><button class="manual-upload-button" id="manualUploadButton" type="submit">Continue to subtitles & preview <span aria-hidden="true">↗</span></button></div>
       <div id="manualUploadStatus" class="manual-upload-status" role="status" aria-live="polite"></div>
     </form>
   </section></details>
@@ -416,7 +434,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     finally{streamCleanupButton.disabled=false;}
   });
 
-  let submissions=[], selectedId="", storageErrorMessage="";
+  let submissions=[], selectedId="", storageErrorMessage="", quickDirectMode=false;
   const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   const date=value=>{try{return new Intl.DateTimeFormat(undefined,{dateStyle:"medium",timeStyle:"short"}).format(new Date(value));}catch{return value||"";}};
   const size=value=>{const n=Number(value||0);if(n>=1024*1024*1024)return (n/1024/1024/1024).toFixed(2)+" GB";if(n>=1024*1024)return (n/1024/1024).toFixed(1)+" MB";return (n/1024).toFixed(0)+" KB";};
@@ -564,6 +582,22 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     if(permissionSaveButton)permissionSaveButton.addEventListener("click",()=>savePermissionRecord(s));
     detail.querySelectorAll("[data-action]").forEach(button=>button.addEventListener("click",()=>update(button.dataset.action)));
     setupStudio(s);
+    if(quickDirectMode){
+      document.body.classList.add("quick-direct-mode","quick-direct-editor-open");
+      const listPanel=list.closest(".panel");if(listPanel)listPanel.hidden=true;
+      const uploadDetails=document.getElementById("manualUploadForm")?.closest("details");if(uploadDetails)uploadDetails.hidden=true;
+      detail.querySelectorAll(".submission-details,.permission-editor,.publish-workflow,.retention-note,.reference,.edited-flag").forEach(node=>node.hidden=true);
+      const studio=detail.querySelector(".studio");
+      if(studio){
+        studio.querySelectorAll(".studio-field").forEach(field=>{field.hidden=!(field.querySelector("#studioQuestion")||field.querySelector("#studioSubtitleWorkspace"));});
+        studio.querySelectorAll(".studio-steps,.clip-timeline").forEach(node=>node.hidden=true);
+        const workspace=document.getElementById("studioSubtitleWorkspace");if(workspace)workspace.hidden=false;
+        const burn=document.getElementById("studioBurnSubtitles");if(burn)burn.checked=true;
+        const render=document.getElementById("studioRender");if(render)render.textContent="Create branded preview";
+        const save=document.getElementById("studioSave");if(save)save.textContent="Publish to Fan Voices";
+        const phone=document.getElementById("studioSavePhone");if(phone)phone.hidden=true;
+      }
+    }
     const sourcePreview=document.getElementById("studioSource");
     const sourcePreviewStatus=document.getElementById("sourcePreviewStatus");
     if(sourcePreview){
@@ -698,7 +732,12 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         const response=await fetch("/api/admin/fan-voices",{method:"POST",credentials:"same-origin",body:formData});
         const data=await response.json().catch(()=>({}));
         if(!response.ok||!data.success)throw new Error(data.error||"The video could not be uploaded.");
-        manualForm.reset();status.textContent=data.message||"Added to the private review inbox.";
+        manualForm.reset();
+        quickDirectMode=true;
+        document.body.classList.add("quick-direct-mode","quick-direct-editor-open");
+        const uploadDetails=manualForm.closest("details");if(uploadDetails)uploadDetails.hidden=true;
+        const listPanel=list.closest(".panel");if(listPanel)listPanel.hidden=true;
+        status.textContent="Upload complete. Opening the subtitle and branding studio…";
         await load(data.id);
       }catch(error){status.textContent=error.message||"Upload failed. Please try again.";status.classList.add("error");}
       finally{if(objectUrl)URL.revokeObjectURL(objectUrl);button.disabled=false;}
@@ -739,7 +778,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
   function studioMarkup(s) {
     const prompt=String(s.question||"").slice(0,240);
     return '<section class="studio" aria-label="Fan Voices video editing studio">'+
-      '<div class="studio-header"><div><h3>Fan Voices Studio</h3><p>Make a branded publication copy. Your original submission remains untouched and private.</p></div><span class="studio-tag">WF PUNDIT · EDIT SUITE</span></div>'+
+      '<div class="studio-header"><div><h3>Quick Publish Studio</h3><p>Add English subtitles if needed, review your WF Pundit-branded video and publish directly to Fan Voices.</p></div><span class="studio-tag">DIRECT PUBLISH</span></div>'+
       '<div class="studio-steps" aria-label="Editing workflow"><span><b>01</b> Trim & style</span><span><b>02</b> Render & save</span><span><b>03</b> Verify & publish</span></div>'+
       '<canvas id="studioCanvas" width="1280" height="720" aria-label="Branded video preview"></canvas>'+
       '<div class="clip-timeline" id="studioTimeline" aria-label="Clip trimming timeline">'+
@@ -754,7 +793,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         '<div class="clip-timeline-hint">Drag the gold handles on the timeline to set your in and out points. The video preview follows your selection.</div>'+
       '</div>'+
       '<div class="studio-controls"><input id="studioCropX" type="hidden" value="0"><input id="studioCropY" type="hidden" value="0"><input id="studioCropZoom" type="hidden" value="1">'+
-        '<div class="studio-field wide"><label for="studioQuestion">Question / prompt · optional</label><textarea id="studioQuestion" maxlength="180" rows="2">'+esc(prompt)+'</textarea><small>The saved question loads here when available. Leave it blank to omit this section entirely from the finished video.</small></div>'+
+        '<div class="studio-field wide"><label for="studioQuestion">Question / prompt · optional</label><textarea id="studioQuestion" maxlength="240" rows="2">'+esc(prompt)+'</textarea><small>The saved question loads here when available. Leave it blank to omit this section entirely from the finished video.</small></div>'+
       '<div class="studio-field wide"><label for="studioFanText">Fan answer / response · optional</label><textarea id="studioFanText" maxlength="180" rows="2" placeholder="Add the fan’s answer or a concise response…"></textarea><small>This becomes the fan response beneath the question. Leave it blank to omit the answer section.</small></div>'+
         '<div class="studio-field wide studio-subtitles"><label>SUBTITLES STUDIO · OPTIONAL</label><p class="studio-subtitle-note">Edit subtitles in a separate preview. You can type captions manually without playing the original video. Automatic transcription listens to the selected clip, so playback is needed only for that option.</p><div class="studio-subtitle-actions"><button class="btn primary" id="studioUseSubtitles" type="button">Open Subtitles Studio</button><button class="btn" id="studioSkipSubtitles" type="button">Skip subtitles</button></div><div id="studioSubtitleWorkspace" hidden><div class="studio-subtitle-preview-wrap"><div class="studio-subtitle-preview-label">SUBTITLE PREVIEW · SEPARATE FROM CLIP EDITOR</div><canvas id="studioSubtitleCanvas" width="1280" height="720" aria-label="Separate subtitles preview"></canvas><label class="studio-subtitle-size">Caption size <input id="studioSubtitleSize" type="range" min="0.65" max="2.25" step="0.05" value="1"><span id="studioSubtitleSizeReadout">100%</span></label><small>Drag the caption to reposition it. Adjust its size with the slider. This still-frame preview does not need video playback.</small></div><div id="studioSubtitleStatus" class="studio-status" role="status" aria-live="polite">Ready · Add subtitles manually or generate them automatically.</div><div class="studio-subtitle-actions"><button class="btn primary" id="studioTranscribe" type="button">✦ Generate subtitles automatically</button><label class="studio-subtitle-toggle"><input id="studioBurnSubtitles" type="checkbox"> Include these subtitles in the final video</label></div><textarea id="studioVtt" class="studio-vtt" rows="7" spellcheck="true" placeholder="Paste WEBVTT captions here, or generate them automatically. Example: 00:00:01.000 --> 00:00:03.000 followed by the caption text."></textarea><small class="studio-subtitle-note">Correct names and wording. Automatic transcription can make mistakes. Your changes save automatically.</small></div></div>'+'<div class="studio-field"><label>Precise trim values · seconds</label><div class="studio-trim"><input id="studioStart" type="number" min="0" step="0.1" value="0" aria-label="Start time in seconds"><input id="studioEnd" type="number" min="0.1" step="0.1" value="120" aria-label="End time in seconds"></div><small>These values stay synced with the draggable timeline. Final edit: maximum 2 minutes.</small></div>'+
         '<div class="studio-field"><label for="studioFormat">Video framing</label><select id="studioFormat"><option value="original" selected>Original aspect ratio · Recommended</option><option value="landscape">Landscape · 16:9</option><option value="portrait">Portrait · 9:16</option><option value="square">Square · 1:1</option></select><small>The whole finished design — footage, logo, headlines, lower-third and subtitles — adapts to this shape.</small></div>'+
@@ -1955,7 +1994,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
           download.href=outputUrl;download.download="wfpundit-fan-voice-"+String(s.id).slice(0,8)+"."+ext;
           download.textContent="Download video file · "+size(outputBlob.size)+" ↧";download.hidden=false;
           saveButton.disabled=false;phoneSaveButton.disabled=false;
-          setStatus("Your video preview is ready. Check the playback, then tap “Save branded copy privately” when you are satisfied. Saving to your phone is optional.");
+          setStatus(quickDirectMode?"Preview ready. Check the full video, then tap Publish to Fan Voices.":"Your video preview is ready. Check the playback, then tap “Save branded copy privately” when you are satisfied. Saving to your phone is optional.");
         };
         recorder.start(1000);
         startAnimation();
@@ -2003,6 +2042,9 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       try{
         const ext=outputBlob.type.toLowerCase().includes("mp4")?"mp4":"webm";
         const formData=new FormData();formData.append("id",s.id);formData.append("video",outputBlob,"wfpundit-fan-voice-"+String(s.id).slice(0,8)+"."+ext);
+        const directQuestion=String(document.getElementById("studioQuestion")?.value||"").trim().slice(0,240);
+        if(quickDirectMode&&directQuestion.length<8){saveButton.disabled=false;setStatus("Enter the question that should appear beneath this video (at least 8 characters).",true);return;}
+        if(document.getElementById("studioQuestion"))formData.append("question",directQuestion);
         const response=await fetch("/api/admin/fan-voices",{method:"POST",credentials:"same-origin",body:formData});
         const data=await response.json().catch(()=>({}));
         if(!response.ok||!data.success)throw new Error(data.error||"Could not save the edited copy.");
@@ -2010,6 +2052,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         s.edited_object_key=data.editedObjectKey;
         s.edited_file_name=data.fileName||("wfpundit-fan-voice-"+String(s.id).slice(0,8)+"."+ext);
         s.edited_file_size=Number(data.fileSize||outputBlob.size);
+        if(document.getElementById("studioQuestion"))s.question=directQuestion;
         s.stream_status=String(data.streamStatus||"not_configured");
         s.stream_error=String(data.streamError||"");
         renderAdaptiveStatus(s.stream_status,s.stream_error);
@@ -2040,16 +2083,35 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
           if(missing.length)gate.innerHTML='<strong>Publishing is locked until these checks are complete:</strong><ul>'+missing.map(item=>'<li>'+esc(item)+'</li>').join('')+'</ul>';
           else gate.remove();
         }
+        if(quickDirectMode){
+          setStatus("Publishing directly to the public Fan Voices page…");
+          const publishResponse=await fetch("/api/admin/fan-voices",{method:"PATCH",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:s.id,status:"published",confirmPublicationPermission:true})});
+          const publishData=await publishResponse.json().catch(()=>({}));
+          if(!publishResponse.ok||!publishData.success)throw new Error(publishData.error||"The branded video was saved, but it could not be published. Tap Publish to retry.");
+          s.status="published";
+          detail.innerHTML='<section class="quick-publish-finish"><div class="eyebrow">PUBLISHED · FAN VOICES</div><h2>Your video is now live.</h2><p>The finished WF Pundit-branded video has been published directly. No Review Inbox step was used.</p><p class="quick-publish-question">“'+esc(s.question||"Fan Voice")+'”</p><div class="actions"><a class="btn primary" href="/fan-voices.html" target="_blank" rel="noopener">View Fan Voices</a><button class="btn" id="quickUploadAnother" type="button">Upload another video</button></div></section>';
+          document.getElementById("quickUploadAnother")?.addEventListener("click",()=>{location.href="/fan-voices-review?quick=1#quick-video-upload";});
+          return;
+        }
         saveButton.textContent="Branded copy saved ✓";
         const remaining=missing.length?(" Remaining publishing checks: "+missing.join("; ")+"."):" All publishing checks are complete.";
         setStatus((data.message||"The branded copy is saved privately.")+remaining);
-      }catch(error){saveButton.disabled=false;saveButton.textContent="Retry saving branded copy";setStatus(error.message,true);}
+      }catch(error){saveButton.disabled=false;saveButton.textContent=quickDirectMode?"Retry publishing":"Retry saving branded copy";setStatus(error.message,true);}
     });
     drawFrame();
   }
 
-  loadWeeklyQuestion();
-  const params=new URLSearchParams(location.search);load(params.get("submission")||"");
+  const params=new URLSearchParams(location.search);
+  quickDirectMode=params.get("quick")==="1";
+  if(quickDirectMode){
+    document.body.classList.add("quick-direct-mode");
+    document.querySelectorAll(".workspace-accordion").forEach(section=>{if(section.querySelector("#quick-video-upload"))section.open=true;else section.hidden=true;});
+    const listPanel=list.closest(".panel");if(listPanel)listPanel.hidden=true;
+    const refreshButton=document.getElementById("refreshButton");if(refreshButton)refreshButton.hidden=true;
+  }else{
+    loadWeeklyQuestion();
+    load(params.get("submission")||"");
+  }
 })();
 </script>
 <script>
