@@ -1589,7 +1589,7 @@ body.quick-direct-mode .quick-publish-question{padding:14px;border-left:3px soli
           frameCallbackId=0;
           if(source.paused||source.ended)return;
           const timestamp=Number(metadata&&metadata.expectedDisplayTime)||now||performance.now();
-          if(!exportRendering||timestamp-lastExportFrameAt>=EXPORT_FRAME_INTERVAL-1){
+          if(timestamp-lastExportFrameAt>=EXPORT_FRAME_INTERVAL-1){
             drawFrame();
             if(exportFrameTrack){
               try{exportFrameTrack.requestFrame();}catch(error){}
@@ -1603,7 +1603,7 @@ body.quick-direct-mode .quick-publish-question{padding:14px;border-left:3px soli
       raf=requestAnimationFrame(timestamp=>{
         raf=0;
         if(source.paused||source.ended)return;
-        if(!exportRendering||timestamp-lastExportFrameAt>=EXPORT_FRAME_INTERVAL-1){
+        if(timestamp-lastExportFrameAt>=EXPORT_FRAME_INTERVAL-1){
           drawFrame();
           if(exportFrameTrack){
             try{exportFrameTrack.requestFrame();}catch(error){}
