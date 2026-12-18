@@ -729,7 +729,6 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         '<div class="clip-timeline-bottom"><span id="studioStartReadout">IN 00:00.0</span><span>DRAG TO TRIM · TAP TRACK TO SEEK</span><span id="studioEndReadout">OUT 02:00.0</span></div>'+
         '<div class="clip-timeline-hint">Drag the gold handles on the timeline to set your in and out points. The video preview follows your selection.</div>'+
       '</div>'+
-      '<div class="studio-field wide" style="margin-top:13px"><label>WF Pundit branded intro · optional</label><div class="studio-check"><input id="studioIntroEnabled" type="checkbox" checked><span>Insert the branded intro into the finished video</span></div><div class="studio-trim" style="margin-top:9px"><label class="studio-field"><span>Insert after · seconds from clip IN</span><input id="studioIntroAt" type="number" min="0" step="0.1" value="8"></label><label class="studio-field"><span>Intro duration · seconds</span><input id="studioIntroDuration" type="number" min="1" max="10" step="0.1" value="3.5"></label></div><div class="studio-actions"><button class="btn" id="studioIntroUsePlayhead" type="button">Use current playhead position</button></div><small>The time is measured from your selected IN point. The editor preview shows the intro when you pause at its insertion point; the finished video pauses there, plays the intro, then continues. Your choice saves with this editing draft.</small></div>'+
       '<div class="studio-controls">'+
         '<div class="studio-field wide"><label for="studioQuestion">Question / prompt · optional</label><textarea id="studioQuestion" maxlength="180" rows="2">'+esc(prompt)+'</textarea><small>The saved question loads here when available. Leave it blank to omit this section entirely from the finished video.</small></div>'+
       '<div class="studio-field wide"><label for="studioFanText">Fan answer / response · optional</label><textarea id="studioFanText" maxlength="180" rows="2" placeholder="Add the fan’s answer or a concise response…"></textarea><small>This becomes the fan response beneath the question. Leave it blank to omit the answer section.</small></div>'+
@@ -756,7 +755,6 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     if(!source||!canvas)return;
     const ctx=canvas.getContext("2d");
     const question=document.getElementById("studioQuestion"), fanText=document.getElementById("studioFanText"), startInput=document.getElementById("studioStart"), endInput=document.getElementById("studioEnd");
-    const introEnabled=document.getElementById("studioIntroEnabled"),introAt=document.getElementById("studioIntroAt"),introDuration=document.getElementById("studioIntroDuration"),introUsePlayhead=document.getElementById("studioIntroUsePlayhead");
     const format=document.getElementById("studioFormat"), style=document.getElementById("studioStyle"), logoInput=document.getElementById("studioLogo");
     const questionTransition=document.getElementById("studioQuestionTransition");
     const cropX=document.getElementById("studioCropX"),cropY=document.getElementById("studioCropY"),cropZoom=document.getElementById("studioCropZoom");
@@ -770,11 +768,6 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     let logoImage=null, logoUrl="", outputBlob=null, outputUrl="", recorder=null, raf=0, frameCallbackId=0, currentStream=null, subtitleCues=[],subtitleWordTimings=[],subtitleTimeOrigin=0;
     let restartFromTrimIn=false;
     let exportFrameTrack=null, exportRendering=false, lastExportFrameAt=0;
-    let introActive=false,introAnimationFrame=0,introEndTimer=0,introPlayedForRender=false;
-    const introImage=new Image();introImage.crossOrigin="anonymous";
-    introImage.onload=()=>{drawFrame();};
-    introImage.onerror=()=>{setStatus("The intro photo could not be loaded with canvas permission. The branded intro will use its premium navy fallback background.",true);drawFrame();};
-    introImage.src="https://media.wfpundit.uk/uploads/wf-pundit-1796053751987-93eeaa0e2b80.jpg";
     let studioAudioContext=null, studioAudioSourceNode=null;
     function renderAdaptiveStatus() {
       adaptiveStatus.className="studio-adaptive-status is-ready";
@@ -875,7 +868,6 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         subtitleOffsetX,subtitleOffsetY,subtitleScale,subtitleVtt:vttInput.value,
         subtitleWordTimings,subtitleTimeOrigin,subtitleEnabled:burnSubtitles.checked,
         audioEnabled:audioToggle.checked,playhead:Number(source.currentTime)||0,
-        introEnabled:introEnabled.checked,introAt:Number(introAt.value),introAtMode:"clip-relative",introDuration:Number(introDuration.value)||3.5
       };
     }
     async function saveEditorDraftNow(){
@@ -935,12 +927,6 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
           if(Array.isArray(d.subtitleWordTimings)&&d.subtitleWordTimings.length)subtitleWordTimings=d.subtitleWordTimings;
           if(typeof d.subtitleEnabled==="boolean")burnSubtitles.checked=d.subtitleEnabled;
           audioToggle.checked=d.audioEnabled!==false;
-          introEnabled.checked=d.introEnabled!==false;
-          const savedIntroAt=Number(d.introAt),savedIntroOffset=d.introAtMode==="clip-relative"?savedIntroAt:savedIntroAt-(Number(d.start)||0);
-          const maxIntroOffset=Math.max(0,(Number(endInput.value)||Number(source.duration)||120)-(Number(startInput.value)||0)-.1);
-          introAt.max=String(maxIntroOffset);
-          introAt.value=String(Number.isFinite(savedIntroOffset)?Math.max(0,Math.min(maxIntroOffset,savedIntroOffset)):Math.min(8,maxIntroOffset));
-          introDuration.value=String(Math.max(1,Math.min(10,Number(d.introDuration)||3.5)));
           updateTimeline();
           const playhead=Math.max(0,Number(startInput.value)||0);restartFromTrimIn=true;
           if(Number.isFinite(playhead)&&Math.abs((Number(source.currentTime)||0)-playhead)>.15){try{source.currentTime=playhead;}catch(error){}}
@@ -1141,8 +1127,6 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     function drawFrame(){
       if(!ctx)return;
       designHitBox=null;
-      const introPreviewPoint=(Number(startInput.value)||0)+(Number(introAt.value)||0);
-      if(introActive||(!exportRendering&&introEnabled.checked&&source.paused&&Math.abs((Number(source.currentTime)||0)-introPreviewPoint)<.3)){drawIntroFrame();return;}
       ctx.fillStyle="#06101c";ctx.fillRect(0,0,width,height);
       if(source.readyState>=2&&source.videoWidth&&source.videoHeight){
         const sw=source.videoWidth,sh=source.videoHeight,cover=Math.max(width/sw,height/sh),scale=cover*Math.max(1,Number(cropZoom.value)||1),dw=sw*scale,dh=sh*scale;
@@ -1607,8 +1591,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     defaultLogoImage.src="/assets/wfpundit-logo-transparent.png?v=2";
     function sourceReady(){
       const duration=Math.min(120,Number(source.duration)||120);
-      endInput.value=duration.toFixed(1);endInput.max=duration;startInput.max=duration;introAt.max=duration;
-      if(!Number.isFinite(Number(introAt.value))||Number(introAt.value)>=duration)introAt.value=String(Math.max(0,Math.min(8,duration-.1)));
+      endInput.value=duration.toFixed(1);endInput.max=duration;startInput.max=duration;
       setCanvasSize();updateTimeline();
       renderButton.disabled=false;transcribeButton.disabled=false;playButton.disabled=false;
       setStatus("Original loaded · "+duration.toFixed(1)+" seconds. Drag the gold timeline handles to trim your clip.");
@@ -1637,11 +1620,8 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     });source.addEventListener("seeked",()=>{drawFrame();updateTimeline();});source.addEventListener("play",()=>{if(restartFromTrimIn&&!exportRendering){const clipIn=Math.max(0,Number(startInput.value)||0);if(Math.abs((Number(source.currentTime)||0)-clipIn)>.05){source.pause();seekSourceTo(clipIn).then(()=>{restartFromTrimIn=false;return source.play();}).catch(error=>setStatus(error.message||"Could not start from the selected trim point.",true));return;}restartFromTrimIn=false;}startAnimation();});source.addEventListener("pause",stopAnimation);
     format.addEventListener("change",setCanvasSize);style.addEventListener("change",drawFrame);question.addEventListener("input",drawFrame);fanText.addEventListener("input",drawFrame);
     questionTransition.addEventListener("change",drawFrame);
-    const draftFields=[question,fanText,startInput,endInput,format,style,questionTransition,cropX,cropY,cropZoom,audioToggle,burnSubtitles,vttInput,introEnabled,introAt,introDuration];
+    const draftFields=[question,fanText,startInput,endInput,format,style,questionTransition,cropX,cropY,cropZoom,audioToggle,burnSubtitles,vttInput];
     draftFields.forEach(field=>{field.addEventListener("input",()=>persistEditorDraft());field.addEventListener("change",()=>persistEditorDraft(true));});
-    introUsePlayhead.addEventListener("click",()=>{source.pause();const offset=Math.max(0,(Number(source.currentTime)||0)-(Number(startInput.value)||0));introAt.value=offset.toFixed(1);persistEditorDraft(true);drawFrame();setStatus("Intro insertion point set to "+introAt.value+" seconds after the selected IN point.");});
-    introEnabled.addEventListener("change",()=>{drawFrame();persistEditorDraft(true);});
-    introAt.addEventListener("input",()=>{drawFrame();persistEditorDraft();});
     function saveDraftAfterGesture(){persistEditorDraft(true);}
     canvas.addEventListener("pointerup",saveDraftAfterGesture);canvas.addEventListener("pointercancel",saveDraftAfterGesture);
     // The fan design is manipulated directly on the preview: drag to move, pinch to resize.
@@ -1905,10 +1885,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       const duration=Number(source.duration),start=Math.max(0,Number(startInput.value)||0),end=Math.min(duration||120,Number(endInput.value)||duration||120);
       if(!Number.isFinite(duration)||end<=start){setStatus("The original video is not ready yet. Wait for its preview to finish loading, then try again.",true);return;}
       if(end-start>120.05){setStatus("The edited video must be no longer than two minutes.",true);return;}
-      const addIntro=introEnabled.checked,introOffset=Number(introAt.value),introPoint=start+introOffset,introLength=Number(introDuration.value)||3.5;
-      if(addIntro&&(!Number.isFinite(introOffset)||introOffset<0||introPoint>=end-.05)){setStatus("Set the intro insertion point within the selected clip, after its IN point and before its OUT point.",true);return;}
-      if(addIntro&&(!Number.isFinite(introLength)||introLength<1||introLength>10)){setStatus("Choose an intro duration between 1 and 10 seconds.",true);return;}
-      introActive=false;introPlayedForRender=false;
+      const addIntro=false,introOffset=0,introPoint=Infinity,introLength=0;
       renderButton.disabled=true;saveButton.disabled=true;saveButton.textContent="Save branded copy privately";phoneSaveButton.disabled=true;download.hidden=true;output.hidden=true;
       if(outputUrl){URL.revokeObjectURL(outputUrl);outputUrl="";}
       outputBlob=null;source.pause();
@@ -1957,8 +1934,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         const chunks=[];
         let finished=false;
         const cleanup=()=>{
-          clearTimeout(watchdog);clearTimeout(introEndTimer);
-          if(introAnimationFrame)cancelAnimationFrame(introAnimationFrame);introAnimationFrame=0;introActive=false;
+          clearTimeout(watchdog);
           source.removeEventListener("timeupdate",checkIntroPoint);
           source.removeEventListener("timeupdate",checkEnd);
           source.removeEventListener("ended",checkEnd);
@@ -2029,7 +2005,6 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         };
         recorder.start(1000);
         startAnimation();
-        if(addIntro)source.addEventListener("timeupdate",checkIntroPoint);
         source.addEventListener("timeupdate",checkEnd);
         source.addEventListener("ended",checkEnd);
         source.addEventListener("error",playbackFailed,{once:true});
