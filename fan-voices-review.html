@@ -719,7 +719,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       '<div class="studio-controls">'+
         '<div class="studio-field wide"><label for="studioQuestion">Question / prompt · optional</label><textarea id="studioQuestion" maxlength="180" rows="2">'+esc(prompt)+'</textarea><small>The saved question loads here when available. Leave it blank to omit this section entirely from the finished video.</small></div>'+
       '<div class="studio-field wide"><label for="studioFanText">Fan answer / response · optional</label><textarea id="studioFanText" maxlength="180" rows="2" placeholder="Add the fan’s answer or a concise response…"></textarea><small>This becomes the fan response beneath the question. Leave it blank to omit the answer section.</small></div>'+
-        '<div class="studio-field wide studio-subtitles"><label>SUBTITLES STUDIO</label><div id="studioSubtitleStatus" class="studio-status" role="status" aria-live="polite">Ready · Tap Generate subtitles automatically to begin.</div><div class="studio-subtitle-actions"><button class="btn primary" id="studioTranscribe" type="button">✦ Generate subtitles automatically</button><label class="studio-subtitle-toggle"><input id="studioBurnSubtitles" type="checkbox" checked> Burn subtitles into video</label></div><div class="studio-subtitle-actions"><button class="btn" id="studioMoveSubtitles" type="button" aria-pressed="false">Move subtitles on video</button><button class="btn" id="studioResetSubtitles" type="button">Reset subtitle position</button></div><small class="studio-subtitle-note">The complete sentence stays visible in large text. A blue rounded highlight follows each spoken word. Turn on Move subtitles: drag with one finger, or pinch with two fingers to resize and move the captions. These settings are included in the saved video.</small><textarea id="studioVtt" class="studio-vtt" rows="7" spellcheck="true" placeholder="Generated timed subtitles will appear here. You can edit the words and timings before rendering."></textarea><small class="studio-subtitle-note">Correct names and wording, then preview; automatic transcription can make mistakes.</small></div>'+'<div class="studio-field"><label>Precise trim values · seconds</label><div class="studio-trim"><input id="studioStart" type="number" min="0" step="0.1" value="0" aria-label="Start time in seconds"><input id="studioEnd" type="number" min="0.1" step="0.1" value="120" aria-label="End time in seconds"></div><small>These values stay synced with the draggable timeline. Final edit: maximum 2 minutes.</small></div>'+
+        '<div class="studio-field wide studio-subtitles"><label>SUBTITLES STUDIO</label><div id="studioSubtitleStatus" class="studio-status" role="status" aria-live="polite">Ready · Tap Generate subtitles automatically to begin.</div><div class="studio-subtitle-actions"><button class="btn primary" id="studioTranscribe" type="button">✦ Generate subtitles automatically</button><label class="studio-subtitle-toggle"><input id="studioBurnSubtitles" type="checkbox" checked> Burn subtitles into video</label></div><small class="studio-subtitle-note">The complete sentence stays visible in large text. A blue rounded highlight follows each spoken word. Touch a subtitle directly and drag it anywhere. Pinch with two fingers to resize and move it. Double-tap the subtitle to restore its default position and size. Changes save automatically.</small><textarea id="studioVtt" class="studio-vtt" rows="7" spellcheck="true" placeholder="Generated timed subtitles will appear here. You can edit the words and timings before rendering."></textarea><small class="studio-subtitle-note">Correct names and wording, then preview; automatic transcription can make mistakes.</small></div>'+'<div class="studio-field"><label>Precise trim values · seconds</label><div class="studio-trim"><input id="studioStart" type="number" min="0" step="0.1" value="0" aria-label="Start time in seconds"><input id="studioEnd" type="number" min="0.1" step="0.1" value="120" aria-label="End time in seconds"></div><small>These values stay synced with the draggable timeline. Final edit: maximum 2 minutes.</small></div>'+
         '<div class="studio-field"><label for="studioFormat">Video framing</label><select id="studioFormat"><option value="original" selected>Original aspect ratio · Recommended</option><option value="landscape">Landscape · 16:9</option><option value="portrait">Portrait · 9:16</option><option value="square">Square · 1:1</option></select><small>The whole finished design — footage, logo, headlines, lower-third and subtitles — adapts to this shape.</small></div>'+
         '<div class="studio-field wide crop-gesture-help"><label>Touch the video to adjust the frame</label><small>Tap the video preview to pause or resume. Drag with one finger to move the footage; pinch with two fingers to zoom. Your framing is applied to the saved video.</small><input id="studioCropX" type="hidden" value="0"><input id="studioCropY" type="hidden" value="0"><input id="studioCropZoom" type="hidden" value="1"></div>'+
         '<div class="studio-field"><label for="studioStyle">Video design</label><select id="studioStyle"><option value="lower">01 · WF Pundit Signature — Premium lower-third</option><option value="cinematic" selected>02 · Fan Voice — Premium newsroom</option><option value="minimal">03 · Clean — Editorial</option></select><small>Premium newsroom styling with the fixed WF Pundit identity, a bold FAN VOICE masthead and a community-first name, question and answer card. The layout adapts to landscape, square and portrait clips.</small></div>'+
@@ -746,7 +746,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     const questionTransition=document.getElementById("studioQuestionTransition"),moveDesignButton=document.getElementById("studioMoveDesign"),designScaleInput=document.getElementById("studioDesignScale"),questionScaleInput=document.getElementById("studioQuestionScale"),answerScaleInput=document.getElementById("studioAnswerScale"),designHelp=document.getElementById("studioDesignHelp"),resetDesignButton=document.getElementById("studioResetDesign");
     const cropX=document.getElementById("studioCropX"),cropY=document.getElementById("studioCropY"),cropZoom=document.getElementById("studioCropZoom");
     const transcribeButton=document.getElementById("studioTranscribe"), vttInput=document.getElementById("studioVtt"), burnSubtitles=document.getElementById("studioBurnSubtitles");
-    const moveSubtitlesButton=document.getElementById("studioMoveSubtitles"),resetSubtitlesButton=document.getElementById("studioResetSubtitles");
+    
     const audioToggle=document.getElementById("studioAudio"), playButton=document.getElementById("studioPlay"), renderButton=document.getElementById("studioRender"), saveButton=document.getElementById("studioSave"), phoneSaveButton=document.getElementById("studioSavePhone");
     const output=document.getElementById("studioOutput"), download=document.getElementById("studioDownload"), status=document.getElementById("studioStatus");
     const adaptiveStatus=document.getElementById("studioAdaptiveStatus");
@@ -1041,7 +1041,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     }
     let designMoveEnabled=false,designOffsetX=0,designOffsetY=0,designScale=1,questionTextScale=1,answerTextScale=1,designDrag=null;
     const designPointers=new Map();let designGesture=null;
-    let subtitleMoveEnabled=false,subtitleOffsetX=0,subtitleOffsetY=0,subtitleScale=1,subtitlePointers=new Map(),subtitleGesture=null;
+    let subtitleOffsetX=0,subtitleOffsetY=0,subtitleScale=1,subtitlePointers=new Map(),subtitleGesture=null,lastSubtitleTap=0,lastSubtitleTapPoint=null;
     function drawFrame(){
       if(!ctx)return;
       ctx.fillStyle="#06101c";ctx.fillRect(0,0,width,height);
@@ -1521,9 +1521,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     draftFields.forEach(field=>{field.addEventListener("input",()=>persistEditorDraft());field.addEventListener("change",()=>persistEditorDraft(true));});
     function saveDraftAfterGesture(){persistEditorDraft(true);}
     canvas.addEventListener("pointerup",saveDraftAfterGesture);canvas.addEventListener("pointercancel",saveDraftAfterGesture);
-    moveSubtitlesButton.addEventListener("click",()=>{subtitleMoveEnabled=!subtitleMoveEnabled;if(subtitleMoveEnabled){designMoveEnabled=false;moveDesignButton.setAttribute("aria-pressed","false");moveDesignButton.textContent="Move design on video";designPointers.clear();designGesture=null;designDrag=null;}moveSubtitlesButton.setAttribute("aria-pressed",String(subtitleMoveEnabled));moveSubtitlesButton.textContent=subtitleMoveEnabled?"Finish subtitle positioning":"Move subtitles on video";moveSubtitlesButton.classList.toggle("primary",subtitleMoveEnabled);canvas.classList.toggle("design-moving",subtitleMoveEnabled||designMoveEnabled);setStatus(subtitleMoveEnabled?"Drag subtitles with one finger; pinch with two fingers to resize and move them.":"Subtitle positioning locked.");});
-    resetSubtitlesButton.addEventListener("click",()=>{subtitleOffsetX=0;subtitleOffsetY=0;subtitleScale=1;subtitlePointers.clear();subtitleGesture=null;subtitleMoveEnabled=false;persistSubtitleState();persistEditorDraft(true);moveSubtitlesButton.setAttribute("aria-pressed","false");moveSubtitlesButton.textContent="Move subtitles on video";moveSubtitlesButton.classList.remove("primary");canvas.classList.remove("design-moving");drawFrame();setStatus("Subtitle position reset to its default.");});
-    moveDesignButton.addEventListener("click",()=>{if(!designMoveEnabled){subtitleMoveEnabled=false;subtitlePointers.clear();subtitleGesture=null;moveSubtitlesButton.setAttribute("aria-pressed","false");moveSubtitlesButton.textContent="Move subtitles on video";moveSubtitlesButton.classList.remove("primary");}
+    moveDesignButton.addEventListener("click",()=>{
       designMoveEnabled=!designMoveEnabled;
       moveDesignButton.setAttribute("aria-pressed",String(designMoveEnabled));
       moveDesignButton.textContent=designMoveEnabled?"Finish positioning":"Move design on video";
@@ -1545,11 +1543,44 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     function cropDistance(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
     function cropCenter(a,b){return{x:(a.x+b.x)/2,y:(a.y+b.y)/2};}
     function canvasPoint(event){const rect=canvas.getBoundingClientRect();return{x:(event.clientX-rect.left)*(width/rect.width),y:(event.clientY-rect.top)*(height/rect.height)};}
+    function subtitleHitTest(point){
+      if(!burnSubtitles.checked||!subtitleCues.length)return false;
+      const clipTime=(Number(source.currentTime)||0)-Math.max(0,Number(startInput.value)||0);
+      const cue=subtitleCues.find(item=>clipTime>=item.start&&clipTime<=item.end);
+      if(!cue)return false;
+      const words=cue.text.trim().split(/\\s+/).filter(Boolean);
+      if(!words.length)return false;
+      const fs=Math.max(27,38*scale)*subtitleScale,lineHeight=fs*1.28,gap=fs*.30,maxLineW=width*.92;
+      ctx.save();ctx.font="800 "+fs+"px Arial";
+      const rows=[];let row=[],rowW=0;
+      words.forEach(word=>{
+        const wordW=ctx.measureText(word).width,needed=wordW+(row.length?gap:0);
+        if(row.length&&rowW+needed>maxLineW){rows.push({width:rowW});row=[];rowW=0;}
+        row.push(word);rowW+=wordW+(row.length>1?gap:0);
+      });
+      if(row.length)rows.push({width:rowW});
+      ctx.restore();
+      const totalH=rows.length*lineHeight,defaultCenter=height*(isPortrait?.75:isSquare?.74:.74);
+      const firstY=defaultCenter-totalH/2+subtitleOffsetY;
+      return rows.some((line,index)=>{
+        const left=(width-line.width)/2+subtitleOffsetX-fs*.55,right=(width+line.width)/2+subtitleOffsetX+fs*.55;
+        const top=firstY+index*lineHeight-fs*.8,bottom=firstY+index*lineHeight+fs*.8;
+        return point.x>=left&&point.x<=right&&point.y>=top&&point.y<=bottom;
+      });
+    }
     canvas.addEventListener("pointerdown",event=>{
       if(!source.videoWidth||!source.videoHeight)return;
       event.preventDefault();canvas.setPointerCapture(event.pointerId);
       const point=canvasPoint(event);
-      if(subtitleMoveEnabled){
+      if(subtitlePointers.size>0||(!designMoveEnabled&&subtitleHitTest(point))){
+        if(subtitlePointers.size===0){
+          const now=Date.now(),isDoubleTap=lastSubtitleTap&&now-lastSubtitleTap<420&&lastSubtitleTapPoint&&cropDistance(point,lastSubtitleTapPoint)<Math.max(28,42*scale);
+          lastSubtitleTap=now;lastSubtitleTapPoint=point;
+          if(isDoubleTap){
+            lastSubtitleTap=0;lastSubtitleTapPoint=null;subtitleOffsetX=0;subtitleOffsetY=0;subtitleScale=1;subtitleGesture=null;
+            persistSubtitleState();persistEditorDraft(true);drawFrame();setStatus("Subtitle position and size reset.");return;
+          }
+        }
         subtitlePointers.set(event.pointerId,point);canvas.classList.add("design-dragging");
         if(subtitlePointers.size===1)subtitleGesture={kind:"drag",last:point};
         else if(subtitlePointers.size>=2){
