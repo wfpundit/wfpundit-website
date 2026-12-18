@@ -950,112 +950,121 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       ctx.translate(-width/2,-height/2);
       ctx.translate(0,transitionY);
       if(hasOverlay&&style.value==="cinematic"){
-        // Premium community card: fan identity on the left and a clearly
-        // differentiated question/answer treatment on the right in landscape.
-        // Square and portrait keep the same hierarchy in a stacked layout.
-        const panelX=pad*.48,panelW=width-panelX*2;
-        const padX=Math.max(17,27*scale),padY=Math.max(15,22*scale);
-        const gap=Math.max(9,13*scale),labelFs=Math.max(9,11*scale);
-        const wide=!isPortrait&&!isSquare;
-        const sideW=wide?panelW*.265:panelW-padX*2;
-        const nameW=wide?sideW*.88:sideW;
+        // Compact, lower-third community card. Landscape uses a balanced
+        // identity rail; square and portrait use a clearly separated stack.
+        const panelX=width*.055,panelW=width-panelX*2;
+        const padX=Math.max(18,27*scale),padY=Math.max(15,21*scale);
+        const gap=Math.max(13,19*scale),labelFs=Math.max(9,11*scale);
+        const wide=width>=height*1.5;
+        const sideW=wide?panelW*.29:panelW-padX*2;
+        const nameW=wide?sideW-padX*.7:panelW-padX*2;
         const contentW=wide?panelW-sideW-padX*3:panelW-padX*2;
         const contentX=wide?panelX+padX+sideW+padX:panelX+padX;
-        const nameRows=fanName?wrap(fanName,nameW,"900 "+Math.max(20,34*scale)+"px Arial",2):[];
-        const countryRows=fanCountry?wrap(fanCountry.toUpperCase(),nameW,"800 "+Math.max(11,14*scale)+"px Arial",2):[];
-        const qRows=promptText?wrap(promptText,contentW,"800 "+Math.max(15,23*scale)+"px Arial",4):[];
-        const aRows=caption?wrap(caption,contentW-Math.max(8,14*scale),"700 "+Math.max(17,23*scale)+"px Arial",5):[];
-        const nLine=Math.max(25,40*scale),coLine=Math.max(15,20*scale);
-        const qLine=Math.max(22,31*scale),aLine=Math.max(22,30*scale);
-        const identityH=(nameRows.length?nLine*nameRows.length:0)+(countryRows.length?countryRows.length*coLine+(nameRows.length?7*scale:0):0);
-        const questionH=qRows.length?labelFs*1.8+qRows.length*qLine:0;
-        const answerH=aRows.length?labelFs*2.05+aRows.length*aLine+Math.max(12,18*scale):0;
+        const nameFont=Math.max(21,33*scale),nameLine=Math.max(28,42*scale);
+        const countryFont=Math.max(10,13*scale),countryTagH=Math.max(23,29*scale);
+        const questionFont=Math.max(15,23*scale),qLine=Math.max(22,31*scale);
+        const answerFont=Math.max(16,21*scale),aLine=Math.max(22,29*scale);
+        const nameRows=fanName?wrap(fanName,nameW,"900 "+nameFont+"px Arial",2):[];
+        const countryText=fanCountry.toUpperCase();
+        const qRows=promptText?wrap(promptText,contentW,"800 "+questionFont+"px Arial",4):[];
+        const answerPad=Math.max(10,15*scale);
+        const aRows=caption?wrap(caption,Math.max(40,contentW-answerPad*1.7),"700 "+answerFont+"px Arial",5):[];
+        const countryGap=countryText?Math.max(10,14*scale):0;
+        const identityH=labelFs*1.8+nameRows.length*nameLine+
+          (countryText?countryGap+countryTagH:0);
+        const questionH=qRows.length?labelFs*2.15+qRows.length*qLine:0;
+        const answerH=aRows.length?labelFs*2.4+aRows.length*aLine+answerPad*2:0;
         const contentH=questionH+answerH+(questionH&&answerH?gap:0);
-        const stackedGap=(identityH&&contentH)?gap*1.25:0;
-        const panelH=padY*2+(wide?Math.max(identityH,contentH):identityH+stackedGap+contentH);
-        const top=Math.max(height*.30,Math.min(height-panelH-pad*.2,overlayCenter-panelH*.5));
+        const stackedGap=identityH&&contentH?gap*1.2:0;
+        const panelH=padY*2+(wide?Math.max(identityH,contentH):
+          identityH+stackedGap+contentH);
+        const bottom=height*.91;
+        const top=Math.max(height*.24,Math.min(height-panelH-pad*.18,bottom-panelH));
+
         ctx.save();ctx.globalAlpha=fade;
-        ctx.shadowColor="rgba(0,0,0,.4)";ctx.shadowBlur=22*scale;ctx.shadowOffsetY=7*scale;
+        ctx.shadowColor="rgba(0,0,0,.32)";ctx.shadowBlur=18*scale;ctx.shadowOffsetY=6*scale;
         const panelFill=ctx.createLinearGradient(panelX,top,panelX+panelW,top+panelH);
-        panelFill.addColorStop(0,"rgba(5,17,32,.97)");
-        panelFill.addColorStop(.52,"rgba(8,24,43,.96)");
-        panelFill.addColorStop(1,"rgba(4,14,27,.97)");
-        ctx.fillStyle=panelFill;roundRect(panelX,top,panelW,panelH,Math.max(12,19*scale));ctx.fill();
+        panelFill.addColorStop(0,"rgba(7,19,35,.97)");
+        panelFill.addColorStop(.55,"rgba(9,25,44,.97)");
+        panelFill.addColorStop(1,"rgba(5,16,30,.98)");
+        ctx.fillStyle=panelFill;roundRect(panelX,top,panelW,panelH,Math.max(12,17*scale));ctx.fill();
         ctx.shadowBlur=0;ctx.shadowOffsetY=0;
-        ctx.strokeStyle="rgba(219,233,247,.2)";ctx.lineWidth=Math.max(1,scale);
-        roundRect(panelX,top,panelW,panelH,Math.max(12,19*scale));ctx.stroke();
-        const accentW=Math.min(panelW*.24,Math.max(82,132*scale));
+        ctx.strokeStyle="rgba(228,237,247,.18)";ctx.lineWidth=Math.max(1,scale);
+        roundRect(panelX,top,panelW,panelH,Math.max(12,17*scale));ctx.stroke();
+
+        // A restrained red-gold-blue edge gives the panel its own identity.
+        const accentW=Math.min(panelW*.22,Math.max(88,145*scale));
         const accent=ctx.createLinearGradient(panelX,top,panelX+accentW,top);
-        accent.addColorStop(0,"#c94a55");accent.addColorStop(.58,"#e2bf80");accent.addColorStop(1,"#2688d7");
+        accent.addColorStop(0,"#c94a55");accent.addColorStop(.62,"#e2bf80");accent.addColorStop(1,"#2688d7");
         ctx.fillStyle=accent;roundRect(panelX,top,accentW,Math.max(3,4*scale),2*scale);ctx.fill();
 
-        const nameX=panelX+padX;
-        let nameY=top+padY;
         if(wide&&identityH&&contentH){
-          const dividerX=panelX+padX+sideW+padX*.42;
-          ctx.fillStyle="rgba(236,244,252,.2)";
-          ctx.fillRect(dividerX,top+padY*.8,Math.max(1,scale),panelH-padY*1.6);
+          const dividerX=panelX+padX+sideW+padX*.48;
+          ctx.fillStyle="rgba(236,244,252,.18)";
+          ctx.fillRect(dividerX,top+padY,Math.max(1,scale),panelH-padY*2);
         }
+
+        // Identity is deliberately spaced: label, name, then a separate
+        // country chip. No overlapping baselines or stacked text.
         if(identityH){
-          ctx.textAlign="left";
-          ctx.fillStyle="#e4c58e";
+          const identityX=panelX+padX;
+          ctx.textAlign="left";ctx.fillStyle="#e4c58e";
           ctx.font="900 "+labelFs+"px Arial";
-          ctx.fillText("COMMUNITY MEMBER",nameX,nameY+labelFs);
-          nameY+=labelFs*1.65;
+          ctx.fillText("COMMUNITY MEMBER",identityX,top+padY+labelFs);
+          let identityCursor=top+padY+labelFs*1.8;
           if(nameRows.length){
-            ctx.fillStyle="#fff";
-            ctx.shadowColor="rgba(0,0,0,.28)";ctx.shadowBlur=5*scale;
-            ctx.font="900 "+Math.max(20,34*scale)+"px Arial";
-            nameRows.forEach(line=>{nameY+=nLine;ctx.fillText(line,nameX,nameY);});
+            ctx.fillStyle="#fff";ctx.shadowColor="rgba(0,0,0,.22)";ctx.shadowBlur=4*scale;
+            ctx.font="900 "+nameFont+"px Arial";
+            nameRows.forEach(line=>{identityCursor+=nameLine;ctx.fillText(line,identityX,identityCursor);});
             ctx.shadowBlur=0;
           }
-          if(countryRows.length){
-            nameY+=nameRows.length?Math.max(7,9*scale):0;
-            ctx.font="800 "+Math.max(11,14*scale)+"px Arial";
-            const tagText=countryRows.join(" ");
-            const tagW=Math.min(nameW,Math.max(58,ctx.measureText(tagText).width+Math.max(17,23*scale)));
-            const tagH=Math.max(23,29*scale);
-            ctx.fillStyle="rgba(218,185,127,.13)";
-            roundRect(nameX,nameY-tagH*.78,tagW,tagH,tagH*.45);ctx.fill();
-            ctx.strokeStyle="rgba(226,194,138,.38)";ctx.lineWidth=Math.max(1,scale);
-            roundRect(nameX,nameY-tagH*.78,tagW,tagH,tagH*.45);ctx.stroke();
-            ctx.fillStyle="#e8ca96";
-            countryRows.forEach((line,index)=>ctx.fillText(line,nameX,nameY+index*coLine));
+          if(countryText){
+            const tagY=identityCursor+countryGap;
+            ctx.font="800 "+countryFont+"px Arial";
+            while(ctx.measureText(countryText).width>nameW-Math.max(18,24*scale)&&countryFont>8){
+              countryFont-=.5;ctx.font="800 "+countryFont+"px Arial";
+            }
+            const tagW=Math.min(nameW,Math.max(64,ctx.measureText(countryText).width+Math.max(20,27*scale)));
+            ctx.fillStyle="rgba(224,191,128,.12)";
+            roundRect(identityX,tagY,tagW,countryTagH,countryTagH*.45);ctx.fill();
+            ctx.strokeStyle="rgba(224,191,128,.35)";ctx.lineWidth=Math.max(1,scale);
+            roundRect(identityX,tagY,tagW,countryTagH,countryTagH*.45);ctx.stroke();
+            ctx.fillStyle="#efd5a5";ctx.textAlign="left";
+            ctx.fillText(countryText,identityX+Math.max(10,13*scale),tagY+countryTagH*.68);
           }
         }
 
         let contentY=top+padY;
         if(!wide&&identityH&&contentH)contentY+=identityH+stackedGap;
         if(qRows.length){
-          ctx.textAlign="left";ctx.fillStyle="#e4c58e";
+          ctx.textAlign="left";ctx.fillStyle="#df9b9f";
           ctx.font="900 "+labelFs+"px Arial";
           ctx.fillText("THE QUESTION",contentX,contentY+labelFs);
-          ctx.fillStyle="rgba(226,194,138,.72)";
-          ctx.fillRect(contentX,contentY+labelFs*1.35,Math.min(44,contentW*.13),Math.max(1,scale));
-          contentY+=labelFs*1.85;
-          ctx.fillStyle="#fff";ctx.font="800 "+Math.max(15,23*scale)+"px Arial";
+          ctx.fillStyle="#c94a55";
+          roundRect(contentX,contentY+labelFs*1.55,Math.max(32,42*scale),Math.max(2,2*scale),1*scale);ctx.fill();
+          contentY+=labelFs*2.15;
+          ctx.fillStyle="#fff";ctx.font="800 "+questionFont+"px Arial";
           qRows.forEach(line=>{contentY+=qLine;ctx.fillText(line,contentX,contentY);});
           if(aRows.length)contentY+=gap;
         }
         if(aRows.length){
-          const answerPad=Math.max(10,15*scale);
-          const answerBoxH=labelFs*1.9+aRows.length*aLine+answerPad*1.05;
-          const answerBoxX=contentX-answerPad*.45;
-          const answerBoxW=contentW+answerPad*.45;
+          const answerBoxH=labelFs*2.4+aRows.length*aLine+answerPad*2;
+          const answerBoxX=contentX-answerPad*.55;
+          const answerBoxW=contentW+answerPad*1.1;
           const answerBoxY=contentY;
-          ctx.fillStyle="rgba(25,105,165,.16)";
-          roundRect(answerBoxX,answerBoxY,answerBoxW,answerBoxH,Math.max(8,12*scale));ctx.fill();
-          ctx.strokeStyle="rgba(89,167,220,.34)";ctx.lineWidth=Math.max(1,scale);
-          roundRect(answerBoxX,answerBoxY,answerBoxW,answerBoxH,Math.max(8,12*scale));ctx.stroke();
-          ctx.fillStyle="#d9b879";
+          ctx.fillStyle="rgba(30,105,158,.17)";
+          roundRect(answerBoxX,answerBoxY,answerBoxW,answerBoxH,Math.max(8,11*scale));ctx.fill();
+          ctx.strokeStyle="rgba(103,177,222,.3)";ctx.lineWidth=Math.max(1,scale);
+          roundRect(answerBoxX,answerBoxY,answerBoxW,answerBoxH,Math.max(8,11*scale));ctx.stroke();
+          ctx.fillStyle="#c94a55";
           roundRect(answerBoxX,answerBoxY,Math.max(3,4*scale),answerBoxH,2*scale);ctx.fill();
-          const answerX=contentX+answerPad*.55;
-          let answerY=answerBoxY+answerPad*.72;
-          ctx.textAlign="left";ctx.fillStyle="#81c5f4";
+          const answerX=contentX+answerPad*.35;
+          let answerY=answerBoxY+answerPad*.55;
+          ctx.textAlign="left";ctx.fillStyle="#9ed4f3";
           ctx.font="900 "+labelFs+"px Arial";
-          ctx.fillText("FAN RESPONSE  |  COMMUNITY VOICE",answerX,answerY+labelFs);
-          answerY+=labelFs*1.65;
-          ctx.fillStyle="#fff";ctx.font="700 "+Math.max(17,23*scale)+"px Arial";
+          ctx.fillText("FAN RESPONSE",answerX,answerY+labelFs);
+          answerY+=labelFs*2.05;
+          ctx.fillStyle="#fff";ctx.font="700 "+answerFont+"px Arial";
           aRows.forEach(line=>{answerY+=aLine;ctx.fillText(line,answerX,answerY);});
         }
         ctx.restore();
