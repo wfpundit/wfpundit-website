@@ -810,11 +810,20 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     startInput.addEventListener("change",()=>setTrim("start",startInput.value));
     endInput.addEventListener("change",()=>setTrim("end",endInput.value));
     function setCanvasSize(){
+      // Keep a manually chosen design position proportional when switching
+      // between original, landscape, square and portrait output formats.
+      const previousWidth=width,previousHeight=height;
       const ratio=Number(source.videoWidth&&source.videoHeight?source.videoWidth/source.videoHeight:16/9);
       if(format.value==="portrait"){width=720;height=1280;}
       else if(format.value==="square"){width=720;height=720;}
       else if(format.value==="original"){if(ratio<1){height=1280;width=Math.max(480,Math.round(1280*ratio));}else{width=1280;height=Math.max(480,Math.round(1280/ratio));}}
       else{width=1280;height=720;}
+      if(previousWidth>0&&previousHeight>0){
+        designOffsetX*=width/previousWidth;
+        designOffsetY*=height/previousHeight;
+      }
+      designOffsetX=Math.max(-width*.28,Math.min(width*.28,designOffsetX));
+      designOffsetY=Math.max(-height*.28,Math.min(height*.28,designOffsetY));
       canvas.width=width;canvas.height=height;canvas.style.aspectRatio=width+" / "+height;drawFrame();
     }
     function roundRect(x,y,w,h,r){
