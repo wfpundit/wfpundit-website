@@ -913,9 +913,9 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         const plateW=logoW+markGap+markR*2+platePadX*2;
         const plateH=Math.max(logoH,markR*2)+platePadY*2;
         ctx.shadowBlur=0;
-        ctx.fillStyle="rgba(5,16,30,.76)";
+        ctx.fillStyle="rgba(5,16,30,.48)";
         roundRect(plateX,plateY,plateW,plateH,Math.max(7,10*scale));ctx.fill();
-        ctx.strokeStyle="rgba(220,235,249,.22)";
+        ctx.strokeStyle="rgba(220,235,249,.16)";
         ctx.lineWidth=Math.max(1,scale);
         roundRect(plateX,plateY,plateW,plateH,Math.max(7,10*scale));ctx.stroke();
         ctx.save();
@@ -1062,9 +1062,9 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
 
         // Flat, ink-blue surface with a fine rule: no glow, lens effects or
         // decorative sports props, so the original fan video stays in focus.
-        ctx.fillStyle="rgba(7,18,32,.91)";
+        ctx.fillStyle="rgba(7,18,32,.66)";
         roundRect(panelX,top,panelW,panelH,radius);ctx.fill();
-        ctx.strokeStyle="rgba(231,238,245,.22)";ctx.lineWidth=Math.max(1,scale);
+        ctx.strokeStyle="rgba(231,238,245,.16)";ctx.lineWidth=Math.max(1,scale);
         roundRect(panelX,top,panelW,panelH,radius);ctx.stroke();
 
         const ruleY=top+1*scale;
@@ -1085,10 +1085,10 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         ctx.fillText(initials,avatarX,avatarY+1*scale);ctx.textBaseline="alphabetic";
 
         let nameY=innerY+labelFs;
-        ctx.textAlign="left";ctx.fillStyle="#cdb583";ctx.font="800 "+labelFs+"px Arial";
+        ctx.textAlign="left";ctx.fillStyle="#cdb583";ctx.font="700 "+labelFs+"px Arial";
         ctx.fillText("COMMUNITY MEMBER",identityTextX,nameY);
         nameY+=labelFs*1.9;
-        ctx.fillStyle="#fff";ctx.font="900 "+nameFont+"px Arial";
+        ctx.fillStyle="#fff";ctx.font="750 "+nameFont+"px Arial";
         nameRows.forEach(line=>{ctx.fillText(line,identityTextX,nameY+nameLine*.78);nameY+=nameLine;});
         if(countryText){
           const chipX=panelX+panelW-padX-countryW;
@@ -1104,18 +1104,18 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
 
         const drawSection=(x,y,w,h,label,rows,font,lineHeight,kind)=>{
           if(!rows.length)return;
-          ctx.fillStyle=kind==="question"?"rgba(255,255,255,.055)":"rgba(39,91,124,.22)";
+          ctx.fillStyle=kind==="question"?"rgba(255,255,255,.045)":"rgba(39,91,124,.14)";
           roundRect(x,y,w,h,Math.max(7,10*scale));ctx.fill();
           ctx.strokeStyle="rgba(255,255,255,.12)";ctx.lineWidth=Math.max(1,scale);
           roundRect(x,y,w,h,Math.max(7,10*scale));ctx.stroke();
-          ctx.fillStyle=kind==="question"?"#d8bf8d":"#92c5df";
+          ctx.fillStyle=kind==="question"?"#d8bf8d":"#b5d2e2";
           ctx.fillRect(x,y,Math.max(2,3*scale),h);
           const tx=x+sectionPadX;
           let ty=y+sectionPadY+labelFs;
           ctx.textAlign="left";ctx.font="800 "+labelFs+"px Arial";
           ctx.fillText(label,tx,ty);
           ty+=labelFs*1.75;
-          ctx.fillStyle="#f7f8fa";ctx.font=(kind==="question"?"800 ":"700 ")+font+"px Arial";
+          ctx.fillStyle="#f7f8fa";ctx.font=(kind==="question"?"700 ":"600 ")+font+"px Arial";
           rows.forEach(line=>{ty+=lineHeight;ctx.fillText(line,tx,ty);});
         };
 
