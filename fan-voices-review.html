@@ -950,170 +950,130 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       ctx.translate(-width/2,-height/2);
       ctx.translate(0,transitionY);
       if(hasOverlay&&style.value==="cinematic"){
-        // Signature Fan Voices card: the fixed WF Pundit header above this
-        // block is deliberately untouched. Only the lower community card is drawn here.
+        // Restrained broadcast lower-third. The WF Pundit masthead above this
+        // section is untouched; this block draws only the fan identity and Q&A.
         const panelX=width*.045,panelW=width-panelX*2;
-        let padX=Math.max(18,28*scale),padY=Math.max(16,22*scale);
-        let gap=Math.max(14,20*scale),labelFs=Math.max(9,11*scale);
         const wide=width>=height*1.5;
-        const identityW=wide?panelW*.255:panelW-padX*2;
-        const contentX=wide?panelX+padX+identityW+padX:panelX+padX;
-        const contentW=wide?panelX+panelW-padX-contentX:panelW-padX*2;
-        let avatarR=Math.max(22,29*scale);
-        let nameFont=Math.max(21,33*scale),nameLine=Math.max(28,42*scale);
-        let countryFont=Math.max(10,13*scale),countryTagH=Math.max(23,29*scale);
-        let questionFont=Math.max(15,23*scale)*questionTextScale;
-        let qLine=Math.max(22,31*scale)*questionTextScale;
-        let answerFont=Math.max(16,21*scale)*answerTextScale;
-        let aLine=Math.max(22,29*scale)*answerTextScale;
-        let answerPad=Math.max(10,15*scale);
-        const nameRows=fanName?wrap(fanName,wide?identityW-padX*1.5:panelW-padX*2-avatarR*2-12*scale,"900 "+nameFont+"px Arial",2):[];
+        let padX=Math.max(17,25*scale),padY=Math.max(13,18*scale);
+        let gap=Math.max(12,17*scale),labelFs=Math.max(9,11*scale);
+        let avatarR=Math.max(17,22*scale);
+        let nameFont=Math.max(19,29*scale),nameLine=Math.max(25,35*scale);
+        let countryFont=Math.max(9,12*scale),countryPad=Math.max(9,13*scale);
+        let questionFont=Math.max(15,22*scale)*questionTextScale;
+        let qLine=Math.max(21,30*scale)*questionTextScale;
+        let answerFont=Math.max(15,20*scale)*answerTextScale;
+        let aLine=Math.max(21,28*scale)*answerTextScale;
+        const innerW=panelW-padX*2;
+        const avatarD=avatarR*2;
         const countryText=fanCountry.toUpperCase();
-        const qRows=promptText?wrap(promptText,contentW*.94,"800 "+questionFont+"px Arial",5):[];
-        const aRows=caption?wrap(caption,contentW*.9,"700 "+answerFont+"px Arial",6):[];
-        const countryGap=countryText?Math.max(9,12*scale):0;
-        const identityH=wide
-          ?labelFs*2.2+avatarR*2+nameRows.length*nameLine+(countryText?countryGap+countryTagH:0)
-          :Math.max(avatarR*2,nameRows.length*nameLine+(countryText?countryGap+countryTagH:0))+10*scale;
-        const qBlockH=qRows.length?labelFs*2.7+qRows.length*qLine+padY*.48:0;
-        const aBlockH=aRows.length?labelFs*2.8+aRows.length*aLine+answerPad*2:0;
-        const contentH=qBlockH+aBlockH+(qBlockH&&aBlockH?gap:0);
-        let panelH=padY*2+(wide?Math.max(identityH,contentH):identityH+(identityH&&contentH?gap:0)+contentH);
+        ctx.save();
+        ctx.font="800 "+countryFont+"px Arial";
+        const countryLimit=countryText?Math.min(innerW*.32,Math.max(74,innerW*.32)):0;
+        while(countryText&&ctx.measureText(countryText).width+countryPad*2>countryLimit&&countryFont>8){
+          countryFont-=.5;ctx.font="800 "+countryFont+"px Arial";
+        }
+        const countryW=countryText?Math.min(countryLimit,ctx.measureText(countryText).width+countryPad*2):0;
+        const identityTextX=panelX+padX+avatarD+Math.max(11,15*scale);
+        const nameW=Math.max(65,innerW-avatarD-Math.max(11,15*scale)-(countryW?countryW+gap:0));
+        const nameRows=fanName?wrap(fanName,nameW,"900 "+nameFont+"px Arial",2):[];
+        const headerH=Math.max(avatarD+4*scale,labelFs*2.1+nameRows.length*nameLine);
+        const sectionGap=Math.max(10,14*scale);
+        const wideColGap=wide?gap:0;
+        const colW=wide?(innerW-gap)/2:innerW;
+        const sectionPadX=Math.max(12,16*scale),sectionPadY=Math.max(10,13*scale);
+        const qRows=promptText?wrap(promptText,Math.max(48,colW-sectionPadX*2),"800 "+questionFont+"px Arial",5):[];
+        const aRows=caption?wrap(caption,Math.max(48,colW-sectionPadX*2),"700 "+answerFont+"px Arial",6):[];
+        const qH=qRows.length?sectionPadY+labelFs*1.8+qRows.length*qLine+sectionPadY*.75:0;
+        const aH=aRows.length?sectionPadY+labelFs*1.8+aRows.length*aLine+sectionPadY*.75:0;
+        const contentH=wide?Math.max(qH,aH):qH+(qH&&aH?sectionGap:0)+aH;
+        let panelH=padY*2+headerH+(contentH?sectionGap+contentH:0);
 
-        // Very large user-selected type remains supported. On unusually dense
-        // cards, scale the card's internal spacing and typography together to
-        // keep every line inside the video frame rather than clipping it.
-        const maxPanelH=height*(wide?.84:.86);
+        // Keep the whole card inside the frame even with enlarged text controls.
+        const maxPanelH=height*.8;
         if(panelH>maxPanelH){
           const fit=Math.max(.62,maxPanelH/panelH);
-          padX*=fit;padY*=fit;gap*=fit;labelFs*=fit;avatarR*=fit;
-          nameFont*=fit;nameLine*=fit;countryFont*=fit;countryTagH*=fit;
-          questionFont*=fit;qLine*=fit;answerFont*=fit;aLine*=fit;answerPad*=fit;
-          const fittedIdentityH=wide
-            ?labelFs*2.2+avatarR*2+nameRows.length*nameLine+(countryText?countryGap*fit+countryTagH:0)
-            :Math.max(avatarR*2,nameRows.length*nameLine+(countryText?countryGap*fit+countryTagH:0))+10*scale*fit;
-          const fittedQ=qRows.length?labelFs*2.7+qRows.length*qLine+padY*.48:0;
-          const fittedA=aRows.length?labelFs*2.8+aRows.length*aLine+answerPad*2:0;
-          panelH=padY*2+(wide?Math.max(fittedIdentityH,fittedQ+fittedA+(fittedQ&&fittedA?gap:0)):fittedIdentityH+(fittedIdentityH&&fittedQ+fittedA?gap:0)+fittedQ+fittedA);
+          padX*=fit;padY*=fit;gap*=fit;labelFs*=fit;avatarR*=fit;nameFont*=fit;
+          nameLine*=fit;countryFont*=fit;countryPad*=fit;questionFont*=fit;qLine*=fit;
+          answerFont*=fit;aLine*=fit;sectionGap*=fit;sectionPadX*=fit;sectionPadY*=fit;
+          const fittedHeaderH=Math.max(avatarD*fit+4*scale*fit,labelFs*2.1+nameRows.length*nameLine);
+          const fittedQ=qRows.length?sectionPadY+labelFs*1.8+qRows.length*qLine+sectionPadY*.75:0;
+          const fittedA=aRows.length?sectionPadY+labelFs*1.8+aRows.length*aLine+sectionPadY*.75:0;
+          const fittedContent=wide?Math.max(fittedQ,fittedA):fittedQ+(fittedQ&&fittedA?sectionGap:0)+fittedA;
+          panelH=padY*2+fittedHeaderH+(fittedContent?sectionGap+fittedContent:0);
         }
 
-        const bottom=height*.94;
-        const top=Math.max(height*.075,bottom-panelH);
-        const radius=Math.max(13,19*scale);
+        const top=Math.max(height*.08,height*.94-panelH);
         const innerX=panelX+padX,innerY=top+padY;
-
-        ctx.save();
+        const radius=Math.max(9,13*scale);
         ctx.globalAlpha=fade;
-        // Soft cool glow behind the card, then a deep layered glass surface.
-        ctx.shadowColor="rgba(0,0,0,.42)";ctx.shadowBlur=28*scale;ctx.shadowOffsetY=10*scale;
-        const shell=ctx.createLinearGradient(panelX,top,panelX+panelW,top+panelH);
-        shell.addColorStop(0,"rgba(13,31,52,.985)");
-        shell.addColorStop(.52,"rgba(7,20,36,.985)");
-        shell.addColorStop(1,"rgba(10,28,47,.99)");
-        ctx.fillStyle=shell;roundRect(panelX,top,panelW,panelH,radius);ctx.fill();
-        ctx.shadowBlur=0;ctx.shadowOffsetY=0;
 
-        const glow=ctx.createRadialGradient(panelX+panelW*.82,top+panelH*.12,2,panelX+panelW*.82,top+panelH*.12,panelW*.8);
-        glow.addColorStop(0,"rgba(42,132,191,.18)");glow.addColorStop(.58,"rgba(42,132,191,.045)");glow.addColorStop(1,"rgba(42,132,191,0)");
-        ctx.fillStyle=glow;roundRect(panelX,top,panelW,panelH,radius);ctx.fill();
+        // Flat, ink-blue surface with a fine rule: no glow, lens effects or
+        // decorative sports props, so the original fan video stays in focus.
+        ctx.fillStyle="rgba(7,18,32,.91)";
+        roundRect(panelX,top,panelW,panelH,radius);ctx.fill();
+        ctx.strokeStyle="rgba(231,238,245,.22)";ctx.lineWidth=Math.max(1,scale);
+        roundRect(panelX,top,panelW,panelH,radius);ctx.stroke();
 
-        const rim=ctx.createLinearGradient(panelX,top,panelX+panelW,top+panelH);
-        rim.addColorStop(0,"rgba(233,199,139,.72)");rim.addColorStop(.42,"rgba(255,255,255,.18)");rim.addColorStop(1,"rgba(79,163,216,.55)");
-        ctx.strokeStyle=rim;ctx.lineWidth=Math.max(1,1.25*scale);roundRect(panelX,top,panelW,panelH,radius);ctx.stroke();
+        const ruleY=top+1*scale;
+        ctx.fillStyle="#c8aa72";
+        ctx.fillRect(panelX+radius*.7,ruleY,panelW*.22,Math.max(2,2*scale));
+        ctx.fillStyle="rgba(95,165,205,.85)";
+        ctx.fillRect(panelX+radius*.7+panelW*.22+2*scale,ruleY,panelW*.12,Math.max(2,2*scale));
 
-        // A permanent-looking tricolour hairline belongs to the card only;
-        // the existing top masthead and its rule are not modified.
-        const topAccent=ctx.createLinearGradient(panelX,top,panelX+panelW,top);
-        topAccent.addColorStop(0,"#d14c58");topAccent.addColorStop(.42,"#e1c18a");topAccent.addColorStop(1,"#3a9bd4");
-        ctx.fillStyle=topAccent;roundRect(panelX+radius*.65,top+1.5*scale,panelW-radius*1.3,Math.max(2,3*scale),2*scale);ctx.fill();
-
-        // The identity rail feels like a member profile, not another headline.
-        const avatarX=wide?innerX+avatarR:innerX+avatarR;
-        const avatarY=wide?innerY+avatarR+labelFs*1.9:innerY+avatarR;
+        // Identity line: monogram, contributor name and a quiet country label.
+        const avatarX=innerX+avatarR,avatarY=innerY+headerH/2;
         const initials=fanName.split(/\s+/).filter(Boolean).slice(0,2).map(part=>part.charAt(0)).join("").toUpperCase()||"F";
-        const avatarGrad=ctx.createLinearGradient(avatarX-avatarR,avatarY-avatarR,avatarX+avatarR,avatarY+avatarR);
-        avatarGrad.addColorStop(0,"#274967");avatarGrad.addColorStop(1,"#101f32");
-        ctx.fillStyle=avatarGrad;ctx.beginPath();ctx.arc(avatarX,avatarY,avatarR,0,Math.PI*2);ctx.fill();
-        ctx.strokeStyle="rgba(226,194,137,.9)";ctx.lineWidth=Math.max(1.2,1.6*scale);ctx.beginPath();ctx.arc(avatarX,avatarY,avatarR*.88,0,Math.PI*2);ctx.stroke();
-        ctx.fillStyle="#f2d9aa";ctx.textAlign="center";ctx.textBaseline="middle";
-        ctx.font="900 "+Math.max(17,avatarR*.78)+"px Arial";ctx.fillText(initials,avatarX,avatarY+1*scale);
-        ctx.textBaseline="alphabetic";
+        ctx.fillStyle="#1b3852";
+        ctx.beginPath();ctx.arc(avatarX,avatarY,avatarR,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle="rgba(213,184,128,.8)";ctx.lineWidth=Math.max(1,scale);
+        ctx.beginPath();ctx.arc(avatarX,avatarY,avatarR,0,Math.PI*2);ctx.stroke();
+        ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#f4f1e9";
+        ctx.font="900 "+Math.max(14,avatarR*.82)+"px Arial";
+        ctx.fillText(initials,avatarX,avatarY+1*scale);ctx.textBaseline="alphabetic";
 
+        let nameY=innerY+labelFs;
+        ctx.textAlign="left";ctx.fillStyle="#cdb583";ctx.font="800 "+labelFs+"px Arial";
+        ctx.fillText("COMMUNITY MEMBER",identityTextX,nameY);
+        nameY+=labelFs*1.9;
+        ctx.fillStyle="#fff";ctx.font="900 "+nameFont+"px Arial";
+        nameRows.forEach(line=>{ctx.fillText(line,identityTextX,nameY+nameLine*.78);nameY+=nameLine;});
+        if(countryText){
+          const chipX=panelX+panelW-padX-countryW;
+          const chipY=innerY+(headerH-Math.max(20,23*scale))*.5;
+          const chipH=Math.max(20,23*scale);
+          ctx.fillStyle="rgba(255,255,255,.055)";
+          roundRect(chipX,chipY,countryW,chipH,chipH*.45);ctx.fill();
+          ctx.strokeStyle="rgba(255,255,255,.14)";ctx.lineWidth=Math.max(1,scale);
+          roundRect(chipX,chipY,countryW,chipH,chipH*.45);ctx.stroke();
+          ctx.fillStyle="#d9e2e9";ctx.font="800 "+countryFont+"px Arial";
+          ctx.fillText(countryText,chipX+countryPad,chipY+chipH*.68);
+        }
+
+        const drawSection=(x,y,w,h,label,rows,font,lineHeight,kind)=>{
+          if(!rows.length)return;
+          ctx.fillStyle=kind==="question"?"rgba(255,255,255,.055)":"rgba(39,91,124,.22)";
+          roundRect(x,y,w,h,Math.max(7,10*scale));ctx.fill();
+          ctx.strokeStyle="rgba(255,255,255,.12)";ctx.lineWidth=Math.max(1,scale);
+          roundRect(x,y,w,h,Math.max(7,10*scale));ctx.stroke();
+          ctx.fillStyle=kind==="question"?"#d8bf8d":"#92c5df";
+          ctx.fillRect(x,y,Math.max(2,3*scale),h);
+          const tx=x+sectionPadX;
+          let ty=y+sectionPadY+labelFs;
+          ctx.textAlign="left";ctx.font="800 "+labelFs+"px Arial";
+          ctx.fillText(label,tx,ty);
+          ty+=labelFs*1.75;
+          ctx.fillStyle="#f7f8fa";ctx.font=(kind==="question"?"800 ":"700 ")+font+"px Arial";
+          rows.forEach(line=>{ty+=lineHeight;ctx.fillText(line,tx,ty);});
+        };
+
+        const contentY=innerY+headerH+sectionGap;
         if(wide){
-          const ix=innerX+avatarR*2+Math.max(12,16*scale);
-          let iy=innerY+labelFs;
-          ctx.textAlign="left";ctx.fillStyle="#d9bb84";ctx.font="900 "+labelFs+"px Arial";
-          ctx.fillText("COMMUNITY MEMBER",ix,iy);
-          iy+=labelFs*1.9;
-          ctx.fillStyle="#fff";ctx.font="900 "+nameFont+"px Arial";
-          nameRows.forEach(line=>{ctx.fillText(line,ix,iy+nameLine*.78);iy+=nameLine;});
-          if(countryText){
-            iy+=countryGap*.45;
-            ctx.font="800 "+countryFont+"px Arial";
-            while(ctx.measureText(countryText).width>Math.max(24,identityW-avatarR*2-padX*2)&&countryFont>8){countryFont-=.5;ctx.font="800 "+countryFont+"px Arial";}
-            const chipW=Math.min(identityW-avatarR*2-padX*2,ctx.measureText(countryText).width+Math.max(18,24*scale));
-            ctx.fillStyle="rgba(222,190,131,.13)";roundRect(ix,iy,chipW,countryTagH,countryTagH*.48);ctx.fill();
-            ctx.strokeStyle="rgba(222,190,131,.35)";ctx.lineWidth=scale;roundRect(ix,iy,chipW,countryTagH,countryTagH*.48);ctx.stroke();
-            ctx.fillStyle="#ecd6ad";ctx.fillText(countryText,ix+10*scale,iy+countryTagH*.68);
-          }
+          if(qRows.length)drawSection(innerX,contentY,colW,qH,"THE QUESTION",qRows,questionFont,qLine,"question");
+          if(aRows.length)drawSection(innerX+colW+wideColGap,contentY,colW,aH,"FAN RESPONSE",aRows,answerFont,aLine,"answer");
         }else{
-          const ix=innerX+avatarR*2+Math.max(12,16*scale);
-          let iy=innerY+labelFs;
-          ctx.textAlign="left";ctx.fillStyle="#d9bb84";ctx.font="900 "+labelFs+"px Arial";ctx.fillText("COMMUNITY MEMBER",ix,iy);
-          iy+=labelFs*1.7;ctx.fillStyle="#fff";ctx.font="900 "+nameFont+"px Arial";
-          nameRows.forEach(line=>{ctx.fillText(line,ix,iy+nameLine*.78);iy+=nameLine;});
-          if(countryText){
-            iy+=countryGap*.35;ctx.fillStyle="#ecd6ad";ctx.font="800 "+countryFont+"px Arial";
-            ctx.fillText(countryText,ix,iy+countryTagH*.45);
-          }
-        }
-
-        if(wide&&identityH&&contentH){
-          const dividerX=panelX+padX+identityW+padX*.5;
-          const divider=ctx.createLinearGradient(0,top+padY,0,top+panelH-padY);
-          divider.addColorStop(0,"rgba(226,193,137,0)");divider.addColorStop(.5,"rgba(226,193,137,.42)");divider.addColorStop(1,"rgba(226,193,137,0)");
-          ctx.fillStyle=divider;ctx.fillRect(dividerX,top+padY,Math.max(1,scale),panelH-padY*2);
-        }else if(!wide&&identityH&&contentH){
-          const divider=ctx.createLinearGradient(panelX+padX,0,panelX+panelW-padX,0);
-          divider.addColorStop(0,"rgba(226,193,137,0)");divider.addColorStop(.5,"rgba(226,193,137,.35)");divider.addColorStop(1,"rgba(226,193,137,0)");
-          ctx.fillStyle=divider;ctx.fillRect(panelX+padX,innerY+identityH+gap*.48,panelW-padX*2,Math.max(1,scale));
-        }
-
-        let contentY=wide?innerY:innerY+identityH+(identityH?gap:0);
-        if(qRows.length){
-          const qBoxX=contentX,qBoxW=contentW,qBoxY=contentY;
-          const qBoxH=labelFs*2.7+qRows.length*qLine+padY*.48;
-          const qFill=ctx.createLinearGradient(qBoxX,qBoxY,qBoxX+qBoxW,qBoxY+qBoxH);
-          qFill.addColorStop(0,"rgba(172,57,70,.15)");qFill.addColorStop(1,"rgba(23,39,58,.42)");
-          ctx.fillStyle=qFill;roundRect(qBoxX,qBoxY,qBoxW,qBoxH,Math.max(9,13*scale));ctx.fill();
-          ctx.strokeStyle="rgba(214,119,126,.28)";ctx.lineWidth=scale;roundRect(qBoxX,qBoxY,qBoxW,qBoxH,Math.max(9,13*scale));ctx.stroke();
-          ctx.fillStyle="#d65b66";roundRect(qBoxX,qBoxY,Math.max(3,4*scale),qBoxH,2*scale);ctx.fill();
-          const labelX=qBoxX+Math.max(13,17*scale);
-          let textY=qBoxY+padY*.7;
-          ctx.textAlign="left";ctx.fillStyle="#e5a3a7";ctx.font="900 "+labelFs+"px Arial";
-          ctx.fillText("THE QUESTION",labelX,textY+labelFs);
-          textY+=labelFs*2.25;
-          ctx.fillStyle="#fff";ctx.font="800 "+questionFont+"px Arial";
-          qRows.forEach(line=>{textY+=qLine;ctx.fillText(line,labelX,textY);});
-          contentY+=qBoxH+(aRows.length?gap:0);
-        }
-        if(aRows.length){
-          const aBoxX=contentX,aBoxW=contentW,aBoxY=contentY;
-          const aBoxH=labelFs*2.8+aRows.length*aLine+answerPad*2;
-          const aFill=ctx.createLinearGradient(aBoxX,aBoxY,aBoxX+aBoxW,aBoxY+aBoxH);
-          aFill.addColorStop(0,"rgba(38,111,157,.28)");aFill.addColorStop(.55,"rgba(16,50,76,.38)");aFill.addColorStop(1,"rgba(8,28,47,.52)");
-          ctx.fillStyle=aFill;roundRect(aBoxX,aBoxY,aBoxW,aBoxH,Math.max(10,14*scale));ctx.fill();
-          ctx.strokeStyle="rgba(102,180,224,.38)";ctx.lineWidth=scale;roundRect(aBoxX,aBoxY,aBoxW,aBoxH,Math.max(10,14*scale));ctx.stroke();
-          const accent=ctx.createLinearGradient(aBoxX,aBoxY,aBoxX,aBoxY+aBoxH);
-          accent.addColorStop(0,"#75c9f4");accent.addColorStop(.55,"#d9bd88");accent.addColorStop(1,"#347fb5");
-          ctx.fillStyle=accent;roundRect(aBoxX,aBoxY,Math.max(3,4*scale),aBoxH,2*scale);ctx.fill();
-          const answerX=aBoxX+Math.max(14,18*scale);
-          let answerY=aBoxY+answerPad*.75;
-          ctx.textAlign="left";ctx.fillStyle="#a8d9f3";ctx.font="900 "+labelFs+"px Arial";
-          ctx.fillText("FAN RESPONSE",answerX,answerY+labelFs);
-          answerY+=labelFs*2.15;
-          ctx.fillStyle="#fff";ctx.font="700 "+answerFont+"px Arial";
-          aRows.forEach(line=>{answerY+=aLine;ctx.fillText(line,answerX,answerY);});
+          let y=contentY;
+          if(qRows.length){drawSection(innerX,y,innerW,qH,"THE QUESTION",qRows,questionFont,qLine,"question");y+=qH+(aRows.length?sectionGap:0);}
+          if(aRows.length)drawSection(innerX,y,innerW,aH,"FAN RESPONSE",aRows,answerFont,aLine,"answer");
         }
         ctx.restore();
       } else if(hasOverlay&&style.value==="minimal"){
