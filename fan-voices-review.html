@@ -967,7 +967,9 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
           introAt.value=String(Number.isFinite(savedIntroOffset)?Math.max(0,Math.min(maxIntroOffset,savedIntroOffset)):Math.min(8,maxIntroOffset));
           introDuration.value=String(Math.max(1,Math.min(10,Number(d.introDuration)||3.5)));
           updateTimeline();
-          const playhead=Math.max(0,Number(startInput.value)||0);restartFromTrimIn=true;
+          const savedSegment=editSegments[selectedSegmentIndex]||editSegments[0],savedPlayhead=Number.isFinite(Number(d.playhead))?Number(d.playhead):(savedSegment?savedSegment.start:Math.max(0,Number(startInput.value)||0));
+          const playhead=savedSegment?Math.max(savedSegment.start,Math.min(savedSegment.end-.03,savedPlayhead)):savedPlayhead;
+          restartFromTrimIn=false;playbackSegmentIndex=selectedSegmentIndex;
           if(Number.isFinite(playhead)&&Math.abs((Number(source.currentTime)||0)-playhead)>.15){try{source.currentTime=playhead;}catch(error){}}
           drawFrame();
           setStatus("Saved video editing draft restored. Continue where you left off.");
@@ -2093,9 +2095,13 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
           const active=renderSegments[renderSegmentIndex];
           if(active&&source.currentTime>=active.end-.05){
             if(renderSegmentIndex<renderSegments.length-1){
-              renderSegmentSwitchPending=true;source.pause();renderSegmentIndex++;
-              try{await seekSourceTo(renderSegments[renderSegmentIndex].start);if(!finished)await source.play();}
-              catch(error){renderError=error.message||"The next edited section could not be loaded.";stopRecording();}
+              renderSegmentSwitchPending=true;source.pause();
+              if(recorder&&recorder.state==="recording"&&typeof recorder.pause==="function")recorder.pause();
+              renderSegmentIndex++;
+              try{
+                await seekSourceTo(renderSegments[renderSegmentIndex].start);
+                if(!finished){await source.play();if(recorder&&recorder.state==="paused"&&typeof recorder.resume==="function")recorder.resume();}
+              }catch(error){renderError=error.message||"The next edited section could not be loaded.";stopRecording();}
               finally{renderSegmentSwitchPending=false;}
               return;
             }
