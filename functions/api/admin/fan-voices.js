@@ -430,6 +430,16 @@ export async function onRequestPatch({ request, env }) {
       if (!result.meta?.changes) return json({ success: false, error: "Submission not found." }, 404);
       return json({ success: true, message: "Video editing draft saved." });
     }
+    if (status === "delete_subtitles") {
+      const saved = await env.DB.prepare("SELECT editor_draft_json FROM fan_voice_submissions WHERE id = ? LIMIT 1").bind(id).first();
+      if (!saved) return json({ success: false, error: "Submission not found." }, 404);
+      let draft = {};
+      try { draft = JSON.parse(saved.editor_draft_json || "{}"); } catch (error) {}
+      for (const key of ["subtitleVtt","subtitleWordTimings","subtitleOffsetX","subtitleOffsetY","subtitleScale","subtitleEnabled"]) delete draft[key];
+      const result = await env.DB.prepare("UPDATE fan_voice_submissions SET subtitle_vtt = '', subtitle_word_timings = '[]', subtitle_settings = ?, editor_draft_json = ?, updated_at = ? WHERE id = ?").bind(JSON.stringify({offsetX:0,offsetY:0,scale:1,enabled:false}), JSON.stringify(draft), new Date().toISOString(), id).run();
+      if (!result.meta?.changes) return json({ success: false, error: "Submission not found." }, 404);
+      return json({ success: true, message: "Saved subtitles deleted for this video." });
+    }
     if (status === "save_subtitles") {
       const vtt = String(data.vtt || "");
       const timings = Array.isArray(data.wordTimings) ? data.wordTimings : [];
