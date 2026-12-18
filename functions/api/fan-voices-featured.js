@@ -10,11 +10,15 @@ function json(data, status = 200) {
 }
 
 function hasPublicationPermission(submission) {
+  const manualSource = ["WhatsApp", "Gmail"].includes(String(submission.source_channel || ""));
+  const sourcePermissionRecorded = manualSource
+    ? Boolean(String(submission.permission_verified_by || "").trim())
+    : Boolean(String(submission.publication_consent_text || "").trim());
   return Number(submission.publication_consent_confirmed) === 1 &&
     Number(submission.permission_confirmed) === 1 &&
     Number(submission.adult_submitter_confirmed) === 1 &&
     Boolean(submission.publication_consent_at) &&
-    Boolean(String(submission.publication_consent_text || "").trim());
+    sourcePermissionRecorded;
 }
 
 export async function onRequestGet({ request, env }) {
@@ -29,7 +33,8 @@ export async function onRequestGet({ request, env }) {
         SELECT id, object_key, file_name, mime_type, file_size,
                edited_object_key, edited_file_name, edited_mime_type, edited_file_size, created_at,
                publication_consent_confirmed, publication_consent_text,
-               publication_consent_at, permission_confirmed, adult_submitter_confirmed
+               publication_consent_at, permission_confirmed, adult_submitter_confirmed,
+               source_channel, permission_verified_by
         FROM fan_voice_submissions
         WHERE id = ? AND status = 'published'
         LIMIT 1
@@ -90,7 +95,18 @@ export async function onRequestGet({ request, env }) {
         AND permission_confirmed = 1
         AND adult_submitter_confirmed = 1
         AND publication_consent_at IS NOT NULL
-        AND publication_consent_text != ''
+        AND (
+          (
+            source_channel IN ('WhatsApp', 'Gmail')
+            AND permission_verified_by IS NOT NULL
+            AND TRIM(permission_verified_by) != ''
+          )
+          OR (
+            COALESCE(source_channel, 'Website') NOT IN ('WhatsApp', 'Gmail')
+            AND publication_consent_text IS NOT NULL
+            AND TRIM(publication_consent_text) != ''
+          )
+        )
         AND edited_object_key IS NOT NULL
         AND edited_object_key != ''
       ORDER BY COALESCE(reviewed_at, updated_at) DESC
