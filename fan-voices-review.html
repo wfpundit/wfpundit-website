@@ -854,6 +854,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       return lines.slice(0,maxLines);
     }
     let designMoveEnabled=false,designOffsetX=0,designOffsetY=0,designScale=1,questionTextScale=1,answerTextScale=1,designDrag=null;
+    const designPointers=new Map();let designGesture=null;
     let subtitleMoveEnabled=false,subtitleOffsetX=0,subtitleOffsetY=0,subtitleDrag=null;
     function drawFrame(){
       if(!ctx)return;
@@ -1294,12 +1295,12 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       moveDesignButton.setAttribute("aria-pressed",String(designMoveEnabled));
       moveDesignButton.textContent=designMoveEnabled?"Finish positioning":"Move design on video";
       canvas.classList.toggle("design-moving",designMoveEnabled);
-      designHelp.textContent=designMoveEnabled?"Drag anywhere on the preview to reposition the question panel. Tap Finish positioning when done. Top branding stays locked.":"Turn on Move design, then drag the question panel in the preview. The WF Pundit logo and top header remain fixed.";
+      designHelp.textContent=designMoveEnabled?"One finger: drag the fan design. Two fingers: pinch to resize and move it, just like a video editor. Tap Finish positioning when done. WF Pundit branding stays fixed.":"Turn on Move design, then drag or pinch the fan design directly on the preview. The WF Pundit logo and top header remain fixed.";
     });
     designScaleInput.addEventListener("input",()=>{designScale=Number(designScaleInput.value)||1;drawFrame();});
     questionScaleInput.addEventListener("input",()=>{questionTextScale=Number(questionScaleInput.value)||1;drawFrame();});
     answerScaleInput.addEventListener("input",()=>{answerTextScale=Number(answerScaleInput.value)||1;drawFrame();});
-    resetDesignButton.addEventListener("click",()=>{designOffsetX=0;designOffsetY=0;designScale=1;questionTextScale=1;answerTextScale=1;designScaleInput.value="1";questionScaleInput.value="1";answerScaleInput.value="1";drawFrame();});
+    resetDesignButton.addEventListener("click",()=>{designOffsetX=0;designOffsetY=0;designScale=1;designPointers.clear();designGesture=null;designDrag=null;questionTextScale=1;answerTextScale=1;designScaleInput.value="1";questionScaleInput.value="1";answerScaleInput.value="1";drawFrame();});
     // Direct-manipulation crop: one pointer pans; two pointers pinch-zoom and pan.
     const cropPointers=new Map();let cropGesture=null,canvasTap=null;
     const clampCrop=(value,min,max)=>Math.max(min,Math.min(max,value));
@@ -1316,18 +1317,33 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       event.preventDefault();canvas.setPointerCapture(event.pointerId);
       const point=canvasPoint(event);
       if(subtitleMoveEnabled){subtitleDrag={id:event.pointerId,last:point};canvas.classList.add("design-dragging");return;}
-      if(designMoveEnabled){designDrag={id:event.pointerId,last:point};canvas.classList.add("design-dragging");return;}
+      if(designMoveEnabled){designPointers.set(event.pointerId,point);canvas.classList.add("design-dragging");if(designPointers.size===1){designDrag={id:event.pointerId,last:point};designGesture={kind:"drag"};}else if(designPointers.size>=2){const pts=[...designPointers.values()].slice(0,2);designGesture={kind:"pinch",distance:Math.max(1,cropDistance(pts[0],pts[1])),scale:designScale,center:cropCenter(pts[0],pts[1])};designDrag=null;}return;}
       canvasTap={id:event.pointerId,x:event.clientX,y:event.clientY,moved:false};cropPointers.set(event.pointerId,point);canvas.classList.add("crop-dragging");
       if(cropPointers.size===1)cropGesture={kind:"pan",last:point};
       else if(cropPointers.size===2){const pts=[...cropPointers.values()];cropGesture={kind:"pinch",distance:Math.max(1,cropDistance(pts[0],pts[1])),zoom:Number(cropZoom.value)||1,center:cropCenter(pts[0],pts[1])};}
     });
     canvas.addEventListener("pointermove",event=>{
       if(subtitleDrag&&subtitleDrag.id===event.pointerId){event.preventDefault();const point=canvasPoint(event);subtitleOffsetX=Math.max(-width*.46,Math.min(width*.46,subtitleOffsetX+point.x-subtitleDrag.last.x));subtitleOffsetY=Math.max(-height*.46,Math.min(height*.46,subtitleOffsetY+point.y-subtitleDrag.last.y));subtitleDrag.last=point;drawFrame();return;}
-      if(designDrag&&designDrag.id===event.pointerId){
-        event.preventDefault();const point=canvasPoint(event);
-        designOffsetX=Math.max(-width*.28,Math.min(width*.28,designOffsetX+point.x-designDrag.last.x));
-        designOffsetY=Math.max(-height*.28,Math.min(height*.28,designOffsetY+point.y-designDrag.last.y));
-        designDrag.last=point;drawFrame();return;
+      if(designPointers.has(event.pointerId)){
+        event.preventDefault();const point=canvasPoint(event);designPointers.set(event.pointerId,point);
+        if(designPointers.size>=2){
+          const pts=[...designPointers.values()].slice(0,2),distance=Math.max(1,cropDistance(pts[0],pts[1])),center=cropCenter(pts[0],pts[1]);
+          if(!designGesture||designGesture.kind!=="pinch")designGesture={kind:"pinch",distance,scale:designScale,center};
+          else{
+            designScale=clampCrop(designGesture.scale*(distance/designGesture.distance),.65,1.65);
+            designScaleInput.value=String(designScale);
+            designOffsetX=Math.max(-width*.45,Math.min(width*.45,designOffsetX+center.x-designGesture.center.x));
+            designOffsetY=Math.max(-height*.45,Math.min(height*.45,designOffsetY+center.y-designGesture.center.y));
+            designGesture={kind:"pinch",distance,scale:designScale,center};
+            drawFrame();
+          }
+        }else{
+          if(!designDrag||designDrag.id!==event.pointerId)designDrag={id:event.pointerId,last:point};
+          designOffsetX=Math.max(-width*.45,Math.min(width*.45,designOffsetX+point.x-designDrag.last.x));
+          designOffsetY=Math.max(-height*.45,Math.min(height*.45,designOffsetY+point.y-designDrag.last.y));
+          designDrag.last=point;drawFrame();
+        }
+        return;
       }
       if(!cropPointers.has(event.pointerId))return;
       event.preventDefault();const point=canvasPoint(event);if(canvasTap&&canvasTap.id===event.pointerId&&Math.hypot(event.clientX-canvasTap.x,event.clientY-canvasTap.y)>9)canvasTap.moved=true;cropPointers.set(event.pointerId,point);
@@ -1347,7 +1363,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     });
     function endCropPointer(event){
       if(subtitleDrag&&subtitleDrag.id===event.pointerId){subtitleDrag=null;canvas.classList.remove("design-dragging");drawFrame();return;}
-      if(designDrag&&designDrag.id===event.pointerId){designDrag=null;canvas.classList.remove("design-dragging");drawFrame();return;}
+      if(designPointers.has(event.pointerId)){designPointers.delete(event.pointerId);designDrag=null;if(designPointers.size===1){const remaining=[...designPointers.entries()][0];designDrag={id:remaining[0],last:remaining[1]};designGesture={kind:"drag"};}else if(designPointers.size===0){designGesture=null;canvas.classList.remove("design-dragging");}else{const pts=[...designPointers.values()].slice(0,2);designGesture={kind:"pinch",distance:Math.max(1,cropDistance(pts[0],pts[1])),scale:designScale,center:cropCenter(pts[0],pts[1])};}drawFrame();return;}
       if(canvasTap&&canvasTap.id===event.pointerId){const wasTap=!canvasTap.moved&&cropPointers.size===1;canvasTap=null;if(wasTap){if(source.paused){const start=Math.max(0,Number(startInput.value)||0),end=Math.min(Number(source.duration)||120,Number(endInput.value)||120);if(source.currentTime<start||source.currentTime>=end)source.currentTime=start;source.play().catch(()=>setStatus("Playback was blocked by the browser. Use the video play control or tap again.",true));}else source.pause();}}
       cropPointers.delete(event.pointerId);
       if(cropPointers.size===1){const remaining=[...cropPointers.values()][0];cropGesture={kind:"pan",last:remaining};}
