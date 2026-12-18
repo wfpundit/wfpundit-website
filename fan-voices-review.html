@@ -1599,7 +1599,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         }
       }
       drawFrame();updateTimeline();
-    });source.addEventListener("seeked",()=>{drawFrame();updateTimeline();});source.addEventListener("play",()=>{if(restartFromTrimIn&&!exportRendering){restartFromTrimIn=false;const clipIn=Math.max(0,Number(startInput.value)||0);if(Math.abs((Number(source.currentTime)||0)-clipIn)>.05){source.pause();seekSourceTo(clipIn).then(()=>source.play()).catch(error=>setStatus(error.message||"Could not start from the selected trim point.",true));return;}}startAnimation();});source.addEventListener("pause",stopAnimation);
+    });source.addEventListener("seeked",()=>{drawFrame();updateTimeline();});source.addEventListener("play",()=>{if(restartFromTrimIn&&!exportRendering){const clipIn=Math.max(0,Number(startInput.value)||0);if(Math.abs((Number(source.currentTime)||0)-clipIn)>.05){source.pause();seekSourceTo(clipIn).then(()=>{restartFromTrimIn=false;return source.play();}).catch(error=>setStatus(error.message||"Could not start from the selected trim point.",true));return;}restartFromTrimIn=false;}startAnimation();});source.addEventListener("pause",stopAnimation);
     format.addEventListener("change",setCanvasSize);style.addEventListener("change",drawFrame);question.addEventListener("input",drawFrame);fanText.addEventListener("input",drawFrame);
     questionTransition.addEventListener("change",drawFrame);
     const draftFields=[question,fanText,startInput,endInput,format,style,questionTransition,cropX,cropY,cropZoom,designScaleInput,questionScaleInput,answerScaleInput,audioToggle,burnSubtitles,vttInput,introEnabled,introAt,introDuration];
@@ -1868,8 +1868,10 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     playButton.addEventListener("click",async()=>{
       const start=Math.max(0,Number(startInput.value)||0),end=Math.min(Number(source.duration)||120,Number(endInput.value)||120);
       if(end<=start){setStatus("The end time must be after the start time.",true);return;}
-      if(source.currentTime<start||source.currentTime>=end)source.currentTime=start;
-      try{await source.play();setStatus("Playing the branded preview. Pause the source video when you are ready.");}catch(error){setStatus("Tap the original video player to start playback, then preview the branded canvas.",true);}
+      try{
+        if(restartFromTrimIn||source.currentTime<start||source.currentTime>=end){source.pause();await seekSourceTo(start);restartFromTrimIn=false;}
+        await source.play();setStatus("Playing the branded preview from your selected clip position.");
+      }catch(error){setStatus(error.message||"The video could not start from the selected trim point.",true);}
     });
     renderButton.addEventListener("click",async()=>{
       if(typeof MediaRecorder==="undefined"||typeof MediaStream==="undefined"||!canvas.captureStream){
