@@ -888,6 +888,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       const data=await response.json().catch(()=>({}));
       if(!response.ok||!data.success)throw new Error(data.error||"Generated subtitles could not be saved.");
       subtitleSavePending=false;
+      await saveEditorDraftNow();
       return data;
     }
     async function loadSavedSubtitleState(){
@@ -936,11 +937,11 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       let dragging=false;
       handle.addEventListener("pointerdown",event=>{dragging=true;handle.setPointerCapture(event.pointerId);event.preventDefault();});
       handle.addEventListener("pointermove",event=>{if(!dragging)return;const rect=track.getBoundingClientRect(),duration=Number(source.duration)||120,ratio=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));setTrim(which,ratio*duration,false);});
-      const stop=()=>{if(!dragging)return;dragging=false;const value=which==="start"?Number(startInput.value):Number(endInput.value);source.currentTime=value;updateTimeline();};
+      const stop=()=>{if(!dragging)return;dragging=false;const value=which==="start"?Number(startInput.value):Number(endInput.value);source.currentTime=value;updateTimeline();persistEditorDraft(true);};
       handle.addEventListener("pointerup",stop);handle.addEventListener("pointercancel",stop);handle.addEventListener("keydown",event=>{if(!["ArrowLeft","ArrowRight","Home","End"].includes(event.key))return;event.preventDefault();const duration=Number(source.duration)||120,current=which==="start"?Number(startInput.value):Number(endInput.value),step=event.shiftKey?5:1;setTrim(which,event.key==="Home"?0:event.key==="End"?duration:current+(event.key==="ArrowRight"?step:-step));});
     }
     bindTrimHandle(startHandle,"start");bindTrimHandle(endHandle,"end");
-    track.addEventListener("pointerdown",event=>{if(event.target===startHandle||event.target===endHandle)return;const rect=track.getBoundingClientRect(),duration=Number(source.duration)||120,ratio=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));source.currentTime=ratio*duration;updateTimeline();});
+    track.addEventListener("pointerdown",event=>{if(event.target===startHandle||event.target===endHandle)return;const rect=track.getBoundingClientRect(),duration=Number(source.duration)||120,ratio=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));source.currentTime=ratio*duration;updateTimeline();persistEditorDraft(true);});
     startInput.addEventListener("change",()=>setTrim("start",startInput.value));
     endInput.addEventListener("change",()=>setTrim("end",endInput.value));
     function setCanvasSize(){
