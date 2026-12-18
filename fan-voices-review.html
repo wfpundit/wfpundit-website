@@ -698,7 +698,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       '<div class="studio-controls">'+
         '<div class="studio-field wide"><label for="studioQuestion">Question / prompt · optional</label><textarea id="studioQuestion" maxlength="180" rows="2">'+esc(prompt)+'</textarea><small>The saved question loads here when available. Leave it blank to omit this section entirely from the finished video.</small></div>'+
       '<div class="studio-field wide"><label for="studioFanText">Fan answer / response · optional</label><textarea id="studioFanText" maxlength="180" rows="2" placeholder="Add the fan’s answer or a concise response…"></textarea><small>This becomes the fan response beneath the question. Leave it blank to omit the answer section.</small></div>'+
-        '<div class="studio-field wide studio-subtitles"><label>SUBTITLES STUDIO</label><div id="studioSubtitleStatus" class="studio-status" role="status" aria-live="polite">Ready · Tap Generate subtitles automatically to begin.</div><div class="studio-subtitle-actions"><button class="btn primary" id="studioTranscribe" type="button">✦ Generate subtitles automatically</button><label class="studio-subtitle-toggle"><input id="studioBurnSubtitles" type="checkbox" checked> Burn subtitles into video</label></div><textarea id="studioVtt" class="studio-vtt" rows="7" spellcheck="true" placeholder="Generated timed subtitles will appear here. You can edit the words and timings before rendering."></textarea><small class="studio-subtitle-note">The contributor gives permission for AI-assisted speech-to-text on the website before submitting. If that permission is missing from an older submission, ask for approval before generating subtitles. Correct names and wording, then preview; automatic transcription can make mistakes.</small></div>'+'<div class="studio-field"><label>Precise trim values · seconds</label><div class="studio-trim"><input id="studioStart" type="number" min="0" step="0.1" value="0" aria-label="Start time in seconds"><input id="studioEnd" type="number" min="0.1" step="0.1" value="120" aria-label="End time in seconds"></div><small>These values stay synced with the draggable timeline. Final edit: maximum 2 minutes.</small></div>'+
+        '<div class="studio-field wide studio-subtitles"><label>SUBTITLES STUDIO</label><div id="studioSubtitleStatus" class="studio-status" role="status" aria-live="polite">Ready · Tap Generate subtitles automatically to begin.</div><div class="studio-subtitle-actions"><button class="btn primary" id="studioTranscribe" type="button">✦ Generate subtitles automatically</button><label class="studio-subtitle-toggle"><input id="studioBurnSubtitles" type="checkbox" checked> Burn subtitles into video</label></div><div class="studio-subtitle-actions"><button class="btn" id="studioMoveSubtitles" type="button" aria-pressed="false">Move subtitles on video</button><button class="btn" id="studioResetSubtitles" type="button">Reset subtitle position</button></div><small class="studio-subtitle-note">Subtitles highlight one word at a time. Turn on Move subtitles, then drag the caption anywhere in the video preview. The same position and animation are included in the saved video. Word highlighting is timed evenly within each generated caption.</small><textarea id="studioVtt" class="studio-vtt" rows="7" spellcheck="true" placeholder="Generated timed subtitles will appear here. You can edit the words and timings before rendering."></textarea><small class="studio-subtitle-note">Correct names and wording, then preview; automatic transcription can make mistakes.</small></div>'++'<div class="studio-field"><label>Precise trim values · seconds</label><div class="studio-trim"><input id="studioStart" type="number" min="0" step="0.1" value="0" aria-label="Start time in seconds"><input id="studioEnd" type="number" min="0.1" step="0.1" value="120" aria-label="End time in seconds"></div><small>These values stay synced with the draggable timeline. Final edit: maximum 2 minutes.</small></div>'+
         '<div class="studio-field"><label for="studioFormat">Video framing</label><select id="studioFormat"><option value="original" selected>Original aspect ratio · Recommended</option><option value="landscape">Landscape · 16:9</option><option value="portrait">Portrait · 9:16</option><option value="square">Square · 1:1</option></select><small>The whole finished design — footage, logo, headlines, lower-third and subtitles — adapts to this shape.</small></div>'+
         '<div class="studio-field wide crop-gesture-help"><label>Touch the video to adjust the frame</label><small>Tap the video preview to pause or resume. Drag with one finger to move the footage; pinch with two fingers to zoom. Your framing is applied to the saved video.</small><input id="studioCropX" type="hidden" value="0"><input id="studioCropY" type="hidden" value="0"><input id="studioCropZoom" type="hidden" value="1"></div>'+
         '<div class="studio-field"><label for="studioStyle">Video design</label><select id="studioStyle"><option value="lower">01 · WF Pundit Signature — Premium lower-third</option><option value="cinematic" selected>02 · Fan Voice — Premium newsroom</option><option value="minimal">03 · Clean — Editorial</option></select><small>Premium newsroom styling with the fixed WF Pundit identity, a bold FAN VOICE masthead and a community-first name, question and answer card. The layout adapts to landscape, square and portrait clips.</small></div>'+
@@ -725,6 +725,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     const questionTransition=document.getElementById("studioQuestionTransition"),moveDesignButton=document.getElementById("studioMoveDesign"),designScaleInput=document.getElementById("studioDesignScale"),questionScaleInput=document.getElementById("studioQuestionScale"),answerScaleInput=document.getElementById("studioAnswerScale"),designHelp=document.getElementById("studioDesignHelp"),resetDesignButton=document.getElementById("studioResetDesign");
     const cropX=document.getElementById("studioCropX"),cropY=document.getElementById("studioCropY"),cropZoom=document.getElementById("studioCropZoom");
     const transcribeButton=document.getElementById("studioTranscribe"), vttInput=document.getElementById("studioVtt"), burnSubtitles=document.getElementById("studioBurnSubtitles");
+    const moveSubtitlesButton=document.getElementById("studioMoveSubtitles"),resetSubtitlesButton=document.getElementById("studioResetSubtitles");
     const audioToggle=document.getElementById("studioAudio"), playButton=document.getElementById("studioPlay"), renderButton=document.getElementById("studioRender"), saveButton=document.getElementById("studioSave"), phoneSaveButton=document.getElementById("studioSavePhone");
     const output=document.getElementById("studioOutput"), download=document.getElementById("studioDownload"), status=document.getElementById("studioStatus");
     const adaptiveStatus=document.getElementById("studioAdaptiveStatus");
@@ -853,6 +854,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       return lines.slice(0,maxLines);
     }
     let designMoveEnabled=false,designOffsetX=0,designOffsetY=0,designScale=1,questionTextScale=1,answerTextScale=1,designDrag=null;
+    let subtitleMoveEnabled=false,subtitleOffsetX=0,subtitleOffsetY=0,subtitleDrag=null;
     function drawFrame(){
       if(!ctx)return;
       ctx.fillStyle="#06101c";ctx.fillRect(0,0,width,height);
@@ -1194,40 +1196,21 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
 
       ctx.restore();
 
-      // Premium burned-in subtitles: soft fade transitions, crisp type and a
-      // restrained WF Pundit gold accent. Timing remains tied to each VTT cue.
+      // Karaoke-style subtitles: highlight the spoken word in sequence.
       if(burnSubtitles.checked&&subtitleCues.length){
-        const clipTime=now-Math.max(0,Number(startInput.value)||0);
-        const cue=subtitleCues.find(item=>clipTime>=item.start&&clipTime<=item.end);
+        const clipTime=now-Math.max(0,Number(startInput.value)||0),cue=subtitleCues.find(item=>clipTime>=item.start&&clipTime<=item.end);
         if(cue){
-          const fadeWindow=.16;
-          const fadeIn=Math.max(0,Math.min(1,(clipTime-cue.start)/fadeWindow));
-          const fadeOut=Math.max(0,Math.min(1,(cue.end-clipTime)/fadeWindow));
-          const fade=Math.min(fadeIn,fadeOut);
-          const ease=value=>value*value*(3-2*value);
-          const alpha=ease(fade);
-          const fs=Math.max(18,26*scale),lines=wrap(cue.text,width*(isPortrait?.88:.82),"800 "+fs+"px Arial"),lh=fs*1.25;
-          ctx.font="800 "+fs+"px Arial";
-          const textWidth=Math.max(...lines.map(line=>ctx.measureText(line).width));
-          const bw=Math.min(width*.9,textWidth+width*.055);
-          const accentH=Math.max(2,3*scale);
-          const bh=lines.length*lh+height*.035+accentH*2,bx=(width-bw)/2;
-          const subtitleCenter=height*(isPortrait?.47:isSquare?.57:.54),by=Math.max(height*.12,Math.min(height-bh-height*.08,subtitleCenter-bh/2));
-          ctx.save();
-          ctx.globalAlpha=.97*alpha;
-          ctx.shadowColor="rgba(0,0,0,.48)";ctx.shadowBlur=18*scale;ctx.shadowOffsetY=4*scale;
-          ctx.fillStyle="rgba(3,10,19,.88)";
-          roundRect(bx,by,bw,bh,12*scale);ctx.fill();
-          ctx.shadowColor="transparent";ctx.shadowBlur=0;ctx.shadowOffsetY=0;
-          const accent=ctx.createLinearGradient(bx,0,bx+bw,0);
-          accent.addColorStop(0,"rgba(223,189,122,.25)");
-          accent.addColorStop(.5,"#dfbd7a");
-          accent.addColorStop(1,"rgba(223,189,122,.25)");
-          ctx.fillStyle=accent;roundRect(bx+width*.025,by+height*.009,bw-width*.05,accentH,accentH/2);ctx.fill();
-          ctx.fillStyle="#fff";ctx.font="800 "+fs+"px Arial";ctx.textAlign="center";
-          ctx.shadowColor="rgba(0,0,0,.55)";ctx.shadowBlur=3*scale;
-          lines.forEach((line,index)=>ctx.fillText(line,width/2,by+height*.025+accentH+fs+index*lh));
-          ctx.textAlign="left";ctx.restore();
+          const fadeIn=Math.min(1,Math.max(0,(clipTime-cue.start)/.12)),fadeOut=Math.min(1,Math.max(0,(cue.end-clipTime)/.12)),alpha=Math.min(fadeIn,fadeOut);
+          const words=cue.text.trim().split(/\s+/).filter(Boolean),progress=Math.max(0,Math.min(.9999,(clipTime-cue.start)/Math.max(.01,cue.end-cue.start))),activeWord=Math.min(words.length-1,Math.floor(progress*words.length));
+          const fs=Math.max(18,26*scale),lh=fs*1.34,gap=fs*.34,padX=fs*.28,padY=fs*.16,maxLineW=width*.88;
+          ctx.save();ctx.globalAlpha=alpha;ctx.font="800 "+fs+"px Arial";
+          const rows=[];let row=[],rowW=0;
+          words.forEach((word,index)=>{const wordW=ctx.measureText(word).width,needed=wordW+(row.length?gap:0);if(row.length&&rowW+needed>maxLineW){rows.push({words:row,width:rowW});row=[];rowW=0;}const actual=wordW+(row.length?gap:0);row.push({word,index,width:wordW});rowW+=actual;});
+          if(row.length)rows.push({words:row,width:rowW});
+          const totalH=rows.length*lh,firstY=height*(isPortrait?.48:isSquare?.59:.56)-totalH/2+subtitleOffsetY;
+          ctx.textAlign="left";ctx.textBaseline="middle";
+          rows.forEach((line,lineIndex)=>{let x=(width-line.width)/2+subtitleOffsetX;const y=firstY+lineIndex*lh;line.words.forEach(item=>{if(item.index===activeWord){ctx.save();ctx.shadowColor="rgba(49,71,255,.32)";ctx.shadowBlur=10*scale;ctx.fillStyle="#5148d8";roundRect(x-padX,y-fs*.5-padY,item.width+padX*2,fs+padY*2,Math.max(5,7*scale));ctx.fill();ctx.restore();}ctx.fillStyle="#fff";ctx.shadowColor="rgba(0,0,0,.72)";ctx.shadowBlur=4*scale;ctx.fillText(item.word,x,y);x+=item.width+gap;});});
+          ctx.restore();
         }
       }
 
@@ -1304,6 +1287,8 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     source.addEventListener("timeupdate",()=>{drawFrame();updateTimeline();});source.addEventListener("seeked",()=>{drawFrame();updateTimeline();});source.addEventListener("play",startAnimation);source.addEventListener("pause",stopAnimation);
     format.addEventListener("change",setCanvasSize);style.addEventListener("change",drawFrame);question.addEventListener("input",drawFrame);fanText.addEventListener("input",drawFrame);
     questionTransition.addEventListener("change",drawFrame);
+    moveSubtitlesButton.addEventListener("click",()=>{subtitleMoveEnabled=!subtitleMoveEnabled;moveSubtitlesButton.setAttribute("aria-pressed",String(subtitleMoveEnabled));moveSubtitlesButton.textContent=subtitleMoveEnabled?"Finish subtitle positioning":"Move subtitles on video";moveSubtitlesButton.classList.toggle("primary",subtitleMoveEnabled);canvas.classList.toggle("design-moving",subtitleMoveEnabled);setStatus(subtitleMoveEnabled?"Drag the subtitle text anywhere in the video preview.":"Subtitle positioning locked.");});
+    resetSubtitlesButton.addEventListener("click",()=>{subtitleOffsetX=0;subtitleOffsetY=0;subtitleMoveEnabled=false;moveSubtitlesButton.setAttribute("aria-pressed","false");moveSubtitlesButton.textContent="Move subtitles on video";moveSubtitlesButton.classList.remove("primary");canvas.classList.remove("design-moving");drawFrame();setStatus("Subtitle position reset to its default.");});
     moveDesignButton.addEventListener("click",()=>{
       designMoveEnabled=!designMoveEnabled;
       moveDesignButton.setAttribute("aria-pressed",String(designMoveEnabled));
@@ -1330,12 +1315,14 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       if(!source.videoWidth||!source.videoHeight)return;
       event.preventDefault();canvas.setPointerCapture(event.pointerId);
       const point=canvasPoint(event);
+      if(subtitleMoveEnabled){subtitleDrag={id:event.pointerId,last:point};canvas.classList.add("design-dragging");return;}
       if(designMoveEnabled){designDrag={id:event.pointerId,last:point};canvas.classList.add("design-dragging");return;}
       canvasTap={id:event.pointerId,x:event.clientX,y:event.clientY,moved:false};cropPointers.set(event.pointerId,point);canvas.classList.add("crop-dragging");
       if(cropPointers.size===1)cropGesture={kind:"pan",last:point};
       else if(cropPointers.size===2){const pts=[...cropPointers.values()];cropGesture={kind:"pinch",distance:Math.max(1,cropDistance(pts[0],pts[1])),zoom:Number(cropZoom.value)||1,center:cropCenter(pts[0],pts[1])};}
     });
     canvas.addEventListener("pointermove",event=>{
+      if(subtitleDrag&&subtitleDrag.id===event.pointerId){event.preventDefault();const point=canvasPoint(event);subtitleOffsetX=Math.max(-width*.46,Math.min(width*.46,subtitleOffsetX+point.x-subtitleDrag.last.x));subtitleOffsetY=Math.max(-height*.46,Math.min(height*.46,subtitleOffsetY+point.y-subtitleDrag.last.y));subtitleDrag.last=point;drawFrame();return;}
       if(designDrag&&designDrag.id===event.pointerId){
         event.preventDefault();const point=canvasPoint(event);
         designOffsetX=Math.max(-width*.28,Math.min(width*.28,designOffsetX+point.x-designDrag.last.x));
@@ -1359,6 +1346,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       }
     });
     function endCropPointer(event){
+      if(subtitleDrag&&subtitleDrag.id===event.pointerId){subtitleDrag=null;canvas.classList.remove("design-dragging");drawFrame();return;}
       if(designDrag&&designDrag.id===event.pointerId){designDrag=null;canvas.classList.remove("design-dragging");drawFrame();return;}
       if(canvasTap&&canvasTap.id===event.pointerId){const wasTap=!canvasTap.moved&&cropPointers.size===1;canvasTap=null;if(wasTap){if(source.paused){const start=Math.max(0,Number(startInput.value)||0),end=Math.min(Number(source.duration)||120,Number(endInput.value)||120);if(source.currentTime<start||source.currentTime>=end)source.currentTime=start;source.play().catch(()=>setStatus("Playback was blocked by the browser. Use the video play control or tap again.",true));}else source.pause();}}
       cropPointers.delete(event.pointerId);
