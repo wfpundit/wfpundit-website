@@ -340,23 +340,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
 @media(max-width:420px){.studio-actions{gap:5px;padding:6px}.studio-actions .btn{min-height:40px;padding:6px 5px;font-size:9px;letter-spacing:-.1px}}
 @media(max-width:340px){.studio-actions{grid-template-columns:1fr}.studio-actions .btn{min-height:36px;font-size:10px}}
 </style>
-
-<style id="clip-edit-styles">
-.clip-selection{display:none!important}
-.clip-segments{position:absolute;z-index:2;inset:0;overflow:hidden;border-radius:8px;pointer-events:none}
-.clip-segment{position:absolute;top:4px;bottom:4px;min-width:2px;border:1px solid rgba(112,164,207,.72);border-radius:5px;background:linear-gradient(180deg,rgba(75,145,216,.56),rgba(42,91,143,.58));box-shadow:inset 0 1px rgba(255,255,255,.12)}
-.clip-segment:after{content:"";position:absolute;left:5px;right:5px;top:50%;height:3px;transform:translateY(-50%);border-radius:3px;background:repeating-linear-gradient(90deg,rgba(229,239,249,.55) 0 3px,transparent 3px 7px);opacity:.72}
-.clip-segment.is-selected{border:2px solid #f1d39a;background:linear-gradient(180deg,rgba(224,190,127,.66),rgba(166,119,55,.64));box-shadow:0 0 0 1px rgba(8,18,30,.6),inset 0 1px rgba(255,255,255,.25)}
-.clip-segment.is-selected:after{background:repeating-linear-gradient(90deg,rgba(255,249,235,.72) 0 3px,transparent 3px 7px)}
-.clip-playhead{z-index:5}
-.clip-edit-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:12px}
-.clip-edit-tools .btn{flex:1 1 calc(25% - 7px);min-height:39px;padding:8px 10px;font-size:10px}
-.clip-edit-tools .btn.danger{border-color:#8c555d;background:linear-gradient(135deg,rgba(125,54,65,.38),rgba(44,24,32,.85));color:#ffd9dc}
-.clip-edit-tools #studioCutClip{border-color:#d8b879;background:linear-gradient(135deg,#e5c58b,#c7994e);color:#172438}
-.clip-edit-tools span{flex:1 1 100%;color:#d9c69e;font-size:9px;font-weight:900;letter-spacing:.1em;font-variant-numeric:tabular-nums}
-.clip-edit-tools .btn:disabled{opacity:.38;filter:saturate(.45)}
-@media(max-width:480px){.clip-edit-tools .btn{flex:1 1 calc(50% - 7px);min-height:42px}.clip-timeline{padding:12px 11px}.clip-timeline-bottom span:nth-child(2){max-width:120px;line-height:1.35}}
-</style></head>
+</head>
 <body>
 
 <header id="top"><div class="wrap nav">
@@ -736,14 +720,13 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       '<div class="clip-timeline" id="studioTimeline" aria-label="Clip trimming timeline">'+
         '<div class="clip-timeline-top"><span>CLIP EDITOR</span><strong id="studioTrimReadout">00:00.0 — 02:00.0</strong></div>'+
         '<div class="clip-track" id="studioClipTrack" role="group" aria-label="Drag the trim handles to choose the clip">'+
-          '<div class="clip-track-fill"></div><div class="clip-selection" id="studioClipSelection"></div><div class="clip-segments" id="studioClipSegments" aria-hidden="true"></div>'+
+          '<div class="clip-track-fill"></div><div class="clip-selection" id="studioClipSelection"></div>'+
           '<div class="clip-playhead" id="studioPlayhead"></div>'+
           '<button class="clip-handle clip-handle-start" id="studioStartHandle" type="button" aria-label="Drag clip start"></button>'+
           '<button class="clip-handle clip-handle-end" id="studioEndHandle" type="button" aria-label="Drag clip end"></button>'+
         '</div>'+
         '<div class="clip-timeline-bottom"><span id="studioStartReadout">IN 00:00.0</span><span>DRAG TO TRIM · TAP TRACK TO SEEK</span><span id="studioEndReadout">OUT 02:00.0</span></div>'+
-        '<div class="clip-edit-tools" aria-label="Clip editing tools"><button class="btn primary" id="studioCutClip" type="button" disabled>✂ Cut at playhead</button><button class="btn danger" id="studioDeleteClip" type="button" disabled>Delete selected</button><button class="btn" id="studioUndoClip" type="button" disabled>↶ Undo</button><button class="btn" id="studioRedoClip" type="button" disabled>↷ Redo</button><span id="studioSelectedClipReadout">CLIP 1 OF 1</span></div>'+
-        '<div class="clip-timeline-hint">Tap a clip to select it. Move the playhead, tap Cut, then select a section and Delete. Undo and Redo protect your edits. Your original upload stays untouched.</div>'+
+        '<div class="clip-timeline-hint">Drag the gold handles on the timeline to set your in and out points. The video preview follows your selection.</div>'+
       '</div>'+
       '<div class="studio-field wide" style="margin-top:13px"><label>WF Pundit branded intro · optional</label><div class="studio-check"><input id="studioIntroEnabled" type="checkbox" checked><span>Insert the branded intro into the finished video</span></div><div class="studio-trim" style="margin-top:9px"><label class="studio-field"><span>Insert after · seconds from clip IN</span><input id="studioIntroAt" type="number" min="0" step="0.1" value="8"></label><label class="studio-field"><span>Intro duration · seconds</span><input id="studioIntroDuration" type="number" min="1" max="10" step="0.1" value="3.5"></label></div><div class="studio-actions"><button class="btn" id="studioIntroUsePlayhead" type="button">Use current playhead position</button></div><small>The time is measured from your selected IN point. The editor preview shows the intro when you pause at its insertion point; the finished video pauses there, plays the intro, then continues. Your choice saves with this editing draft.</small></div>'+
       '<div class="studio-controls">'+
@@ -781,13 +764,10 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     const audioToggle=document.getElementById("studioAudio"), playButton=document.getElementById("studioPlay"), renderButton=document.getElementById("studioRender"), saveButton=document.getElementById("studioSave"), phoneSaveButton=document.getElementById("studioSavePhone");
     const output=document.getElementById("studioOutput"), download=document.getElementById("studioDownload"), status=document.getElementById("studioStatus");
     const adaptiveStatus=document.getElementById("studioAdaptiveStatus");
-    const timeline=document.getElementById("studioTimeline"), track=document.getElementById("studioClipTrack"), selection=document.getElementById("studioClipSelection"), segmentLayer=document.getElementById("studioClipSegments"), playhead=document.getElementById("studioPlayhead"), startHandle=document.getElementById("studioStartHandle"), endHandle=document.getElementById("studioEndHandle"), trimReadout=document.getElementById("studioTrimReadout"), startReadout=document.getElementById("studioStartReadout"), endReadout=document.getElementById("studioEndReadout");
-    const cutButton=document.getElementById("studioCutClip"),deleteClipButton=document.getElementById("studioDeleteClip"),undoClipButton=document.getElementById("studioUndoClip"),redoClipButton=document.getElementById("studioRedoClip"),selectedClipReadout=document.getElementById("studioSelectedClipReadout");
+    const timeline=document.getElementById("studioTimeline"), track=document.getElementById("studioClipTrack"), selection=document.getElementById("studioClipSelection"), playhead=document.getElementById("studioPlayhead"), startHandle=document.getElementById("studioStartHandle"), endHandle=document.getElementById("studioEndHandle"), trimReadout=document.getElementById("studioTrimReadout"), startReadout=document.getElementById("studioStartReadout"), endReadout=document.getElementById("studioEndReadout");
     const MAX_EXPORT_BYTES=100_000_000;
     let logoImage=null, logoUrl="", outputBlob=null, outputUrl="", recorder=null, raf=0, frameCallbackId=0, currentStream=null, subtitleCues=[],subtitleWordTimings=[],subtitleTimeOrigin=0;
     let restartFromTrimIn=false;
-    let editSegments=[],selectedSegmentIndex=0,segmentHistory=[],segmentHistoryIndex=-1;
-    let playbackSegmentIndex=0,segmentPlaybackSwitchPending=false;
     let exportFrameTrack=null, exportRendering=false, lastExportFrameAt=0;
     let introActive=false,introAnimationFrame=0,introEndTimer=0,introPlayedForRender=false;
     const introImage=new Image();introImage.crossOrigin="anonymous";
@@ -888,7 +868,6 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     function collectEditorDraft(){
       return {
         question:question.value,fanText:fanText.value,start:Number(startInput.value)||0,end:Number(endInput.value)||Number(source.duration)||120,
-        segments:editSegments.map(segment=>({start:segment.start,end:segment.end})),selectedSegmentIndex,
         format:format.value,style:style.value,questionTransition:questionTransition.value,
         cropX:Number(cropX.value)||0,cropY:Number(cropY.value)||0,cropZoom:Number(cropZoom.value)||1,
         designOffsetX,designOffsetY,designScale,questionTextScale,answerTextScale,
@@ -943,9 +922,6 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
           setCanvasSize();
           startInput.value=String(Math.max(0,Number(d.start)||0));
           endInput.value=String(Math.min(Number(source.duration)||120,Math.max(Number(startInput.value)+.1,Number(d.end)||Number(source.duration)||120)));
-          editSegments=normalizeSegments(d.segments,Number(startInput.value)||0,Number(endInput.value)||Number(source.duration)||120,Number(source.duration)||120);
-          selectedSegmentIndex=Math.max(0,Math.min(editSegments.length-1,Number.isInteger(Number(d.selectedSegmentIndex))?Number(d.selectedSegmentIndex):0));
-          resetSegmentHistory();playbackSegmentIndex=selectedSegmentIndex;
           cropX.value=String(Number(d.cropX)||0);cropY.value=String(Number(d.cropY)||0);cropZoom.value=String(Math.max(1,Math.min(2.5,Number(d.cropZoom)||1)));
           designOffsetX=Number(d.designOffsetX)||0;designOffsetY=Number(d.designOffsetY)||0;
           designScale=Math.max(.65,Math.min(1.65,Number(d.designScale)||1));
@@ -967,9 +943,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
           introAt.value=String(Number.isFinite(savedIntroOffset)?Math.max(0,Math.min(maxIntroOffset,savedIntroOffset)):Math.min(8,maxIntroOffset));
           introDuration.value=String(Math.max(1,Math.min(10,Number(d.introDuration)||3.5)));
           updateTimeline();
-          const savedSegment=editSegments[selectedSegmentIndex]||editSegments[0],savedPlayhead=Number.isFinite(Number(d.playhead))?Number(d.playhead):(savedSegment?savedSegment.start:Math.max(0,Number(startInput.value)||0));
-          const playhead=savedSegment?Math.max(savedSegment.start,Math.min(savedSegment.end-.03,savedPlayhead)):savedPlayhead;
-          restartFromTrimIn=false;playbackSegmentIndex=selectedSegmentIndex;
+          const playhead=Math.max(0,Number(startInput.value)||0);restartFromTrimIn=true;
           if(Number.isFinite(playhead)&&Math.abs((Number(source.currentTime)||0)-playhead)>.15){try{source.currentTime=playhead;}catch(error){}}
           drawFrame();
           setStatus("Saved video editing draft restored. Continue where you left off.");
@@ -1035,57 +1009,11 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     let width=1280,height=720;
     function setStatus(message,isError=false){[status,document.getElementById("studioSubtitleStatus")].forEach(node=>{if(!node)return;node.textContent=message;node.classList.toggle("error",isError);});}
     const fmtTime=value=>{const n=Math.max(0,Number(value)||0),m=Math.floor(n/60),sec=(n%60).toFixed(1).padStart(4,"0");return String(m).padStart(2,"0")+":"+sec;};
-    function normalizeSegments(input,start,end,duration){
-      const lower=Math.max(0,Math.min(duration,Number(start)||0)),upper=Math.max(lower+.1,Math.min(duration,Number(end)||duration));
-      const valid=Array.isArray(input)?input.map(item=>({start:Math.max(lower,Math.min(upper,Number(item&&item.start))),end:Math.max(lower,Math.min(upper,Number(item&&item.end)))})).filter(item=>Number.isFinite(item.start)&&Number.isFinite(item.end)&&item.end-item.start>=.1).sort((a,b)=>a.start-b.start):[];
-      const cleaned=[];valid.forEach(item=>{const previous=cleaned[cleaned.length-1];if(previous&&item.start<previous.end-.001){if(item.end>previous.end)previous.end=item.end;}else cleaned.push({...item});});
-      return cleaned.length?cleaned:[{start:lower,end:upper}];
-    }
-    function resetSegmentHistory(){segmentHistory=[{segments:editSegments.map(item=>({...item})),selected:selectedSegmentIndex}];segmentHistoryIndex=0;}
-    function recordSegmentHistory(){
-      const snapshot={segments:editSegments.map(item=>({...item})),selected:selectedSegmentIndex},current=segmentHistory[segmentHistoryIndex];
-      if(current&&JSON.stringify(current)===JSON.stringify(snapshot))return;
-      segmentHistory=segmentHistory.slice(0,segmentHistoryIndex+1);segmentHistory.push(snapshot);
-      if(segmentHistory.length>40)segmentHistory.shift();segmentHistoryIndex=segmentHistory.length-1;
-    }
-    function findSegmentIndex(time){
-      if(!editSegments.length)return 0;let nearest=0,nearestDistance=Infinity;
-      for(let i=0;i<editSegments.length;i++){const segment=editSegments[i];if(time>=segment.start&&time<=segment.end)return i;const distance=Math.min(Math.abs(time-segment.start),Math.abs(time-segment.end));if(distance<nearestDistance){nearestDistance=distance;nearest=i;}}
-      return nearest;
-    }
-    function getSourceTimeAtEditedOffset(offset,segments=editSegments){
-      let remaining=Math.max(0,Number(offset)||0);
-      for(const segment of segments){const length=segment.end-segment.start;if(remaining<=length)return Math.min(segment.end-.02,segment.start+remaining);remaining-=length;}
-      return null;
-    }
-    function getEditedElapsedAtSourceTime(time,segments=editSegments){
-      let elapsed=0;for(const segment of segments){if(time>=segment.start&&time<=segment.end)return elapsed+Math.max(0,time-segment.start);elapsed+=segment.end-segment.start;}return elapsed;
-    }
-    function refreshClipTools(){
-      const segment=editSegments[selectedSegmentIndex],now=Number(source.currentTime)||0;
-      if(cutButton)cutButton.disabled=!segment||now<=segment.start+.08||now>=segment.end-.08;
-      if(deleteClipButton)deleteClipButton.disabled=editSegments.length<=1||!segment;
-      if(undoClipButton)undoClipButton.disabled=segmentHistoryIndex<=0;
-      if(redoClipButton)redoClipButton.disabled=segmentHistoryIndex<0||segmentHistoryIndex>=segmentHistory.length-1;
-      if(selectedClipReadout)selectedClipReadout.textContent="CLIP "+(selectedSegmentIndex+1)+" OF "+editSegments.length+(segment?" · "+fmtTime(segment.start)+"–"+fmtTime(segment.end):"");
-    }
-    function resetSegmentsToTrim(){const start=Math.max(0,Number(startInput.value)||0),end=Math.max(start+.1,Number(endInput.value)||Number(source.duration)||120);editSegments=[{start,end}];selectedSegmentIndex=0;playbackSegmentIndex=0;resetSegmentHistory();}
-    async function restoreSegmentHistory(targetIndex){
-      if(targetIndex<0||targetIndex>=segmentHistory.length||targetIndex===segmentHistoryIndex)return;
-      const wasUndo=targetIndex<segmentHistoryIndex;source.pause();segmentHistoryIndex=targetIndex;
-      const snapshot=segmentHistory[segmentHistoryIndex];editSegments=snapshot.segments.map(item=>({...item}));
-      selectedSegmentIndex=Math.max(0,Math.min(editSegments.length-1,snapshot.selected));playbackSegmentIndex=selectedSegmentIndex;
-      const target=editSegments[selectedSegmentIndex]?.start??editSegments[0].start;
-      try{await seekSourceTo(target);}catch(error){setStatus(error.message||"Could not restore that clip position.",true);}
-      updateTimeline();drawFrame();persistEditorDraft(true);setStatus(wasUndo?"Last clip edit undone.":"Clip edit restored. You can keep editing or render a preview.");
-    }
     function updateTimeline(){
       const duration=Number(source.duration)||120,start=Math.max(0,Math.min(duration,Number(startInput.value)||0)),end=Math.max(start,Math.min(duration,Number(endInput.value)||duration)),current=Math.max(0,Math.min(duration,Number(source.currentTime)||0));
       const left=start/duration*100,right=end/duration*100,head=current/duration*100;
       selection.style.left=left+"%";selection.style.width=Math.max(0,right-left)+"%";startHandle.style.left=left+"%";endHandle.style.left=right+"%";playhead.style.left=head+"%";
-      if(segmentLayer){segmentLayer.replaceChildren();editSegments.forEach((segment,index)=>{const node=document.createElement("div");node.className="clip-segment"+(index===selectedSegmentIndex?" is-selected":"");node.style.left=(segment.start/duration*100)+"%";node.style.width=(Math.max(0,(segment.end-segment.start)/duration*100))+"%";node.setAttribute("aria-label","Clip "+(index+1));segmentLayer.appendChild(node);});}
-      const kept=editSegments.reduce((sum,item)=>sum+item.end-item.start,0);trimReadout.textContent=editSegments.length+" CLIP"+(editSegments.length===1?"":"S")+" · "+fmtTime(kept)+" KEPT";
-      startReadout.textContent="IN "+fmtTime(start);endReadout.textContent="OUT "+fmtTime(end);refreshClipTools();
+      trimReadout.textContent=fmtTime(start)+" — "+fmtTime(end);startReadout.textContent="IN "+fmtTime(start);endReadout.textContent="OUT "+fmtTime(end);
       startHandle.setAttribute("aria-valuemin","0");startHandle.setAttribute("aria-valuemax",String(Math.max(0,end-.1)));startHandle.setAttribute("aria-valuenow",String(start));
       endHandle.setAttribute("aria-valuemin",String(Math.min(duration,start+.1)));endHandle.setAttribute("aria-valuemax",String(duration));endHandle.setAttribute("aria-valuenow",String(end));
     }
@@ -1101,7 +1029,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         source.pause();
         source.currentTime=start;
       }
-      resetSegmentsToTrim();updateTimeline();drawFrame();
+      updateTimeline();drawFrame();
     }
     function bindTrimHandle(handle,which){
       let dragging=false;
@@ -1125,15 +1053,16 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       if(Math.hypot(event.clientX-tap.x,event.clientY-tap.y)>12)return;
       const rect=track.getBoundingClientRect(),duration=Number(source.duration);
       if(!rect.width||!Number.isFinite(duration)||duration<=0)return;
-      const ratio=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width)),rawTime=ratio*duration;
-      const index=findSegmentIndex(rawTime),segment=editSegments[index];if(!segment)return;
-      const target=Math.max(segment.start,Math.min(segment.end-.03,rawTime));
-      source.pause();selectedSegmentIndex=index;playbackSegmentIndex=index;
+      const ratio=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));
+      const start=Math.max(0,Number(startInput.value)||0);
+      const end=Math.min(duration,Number(endInput.value)||duration);
+      const target=Math.max(start,Math.min(end,ratio*duration));
+      source.pause();
       try{
         await seekSourceTo(target);
         restartFromTrimIn=false;
         updateTimeline();drawFrame();persistEditorDraft(true);
-        setStatus("Clip "+(index+1)+" selected · preview paused at "+fmtTime(target)+".");
+        setStatus("Preview paused at "+fmtTime(target)+".");
       }catch(error){setStatus(error.message||"Could not seek to that point on the timeline.",true);}
     });
     track.addEventListener("pointercancel",event=>{
@@ -1141,25 +1070,6 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     });
     startInput.addEventListener("change",()=>setTrim("start",startInput.value));
     endInput.addEventListener("change",()=>setTrim("end",endInput.value));
-    cutButton.addEventListener("click",()=>{
-      const time=Number(source.currentTime)||0,index=findSegmentIndex(time),segment=editSegments[index];
-      if(!segment||time<=segment.start+.08||time>=segment.end-.08){setStatus("Move the playhead inside the selected clip before cutting.",true);return;}
-      source.pause();recordSegmentHistory();editSegments.splice(index,1,{start:segment.start,end:time},{start:time,end:segment.end});
-      selectedSegmentIndex=index+1;playbackSegmentIndex=selectedSegmentIndex;recordSegmentHistory();updateTimeline();drawFrame();persistEditorDraft(true);
-      setStatus("Clip split at "+fmtTime(time)+". Select either section and delete it, or use Undo.");
-    });
-    deleteClipButton.addEventListener("click",async()=>{
-      if(editSegments.length<=1){setStatus("Keep at least one video section in the finished edit.",true);return;}
-      if(!editSegments[selectedSegmentIndex])return;
-      source.pause();recordSegmentHistory();editSegments.splice(selectedSegmentIndex,1);
-      selectedSegmentIndex=Math.min(selectedSegmentIndex,editSegments.length-1);playbackSegmentIndex=selectedSegmentIndex;
-      const target=editSegments[selectedSegmentIndex].start;
-      try{await seekSourceTo(target);}catch(error){setStatus(error.message||"Could not move to the remaining clip.",true);}
-      recordSegmentHistory();updateTimeline();drawFrame();persistEditorDraft(true);
-      setStatus("Selected section removed from the edit. The remaining footage will join in the rendered video; the original upload is unchanged.");
-    });
-    undoClipButton.addEventListener("click",()=>restoreSegmentHistory(segmentHistoryIndex-1));
-    redoClipButton.addEventListener("click",()=>restoreSegmentHistory(segmentHistoryIndex+1));
     function setCanvasSize(){
       // Keep a manually chosen design position proportional when switching
       // between original, landscape, square and portrait output formats.
@@ -1231,8 +1141,8 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     }
     function drawFrame(){
       if(!ctx)return;
-      const introPreviewPoint=getSourceTimeAtEditedOffset(Number(introAt.value)||0,editSegments);
-      if(introActive||(!exportRendering&&introEnabled.checked&&introPreviewPoint!==null&&source.paused&&Math.abs((Number(source.currentTime)||0)-introPreviewPoint)<.3)){drawIntroFrame();return;}
+      const introPreviewPoint=(Number(startInput.value)||0)+(Number(introAt.value)||0);
+      if(introActive||(!exportRendering&&introEnabled.checked&&source.paused&&Math.abs((Number(source.currentTime)||0)-introPreviewPoint)<.3)){drawIntroFrame();return;}
       ctx.fillStyle="#06101c";ctx.fillRect(0,0,width,height);
       if(source.readyState>=2&&source.videoWidth&&source.videoHeight){
         const sw=source.videoWidth,sh=source.videoHeight,cover=Math.max(width/sw,height/sh),scale=cover*Math.max(1,Number(cropZoom.value)||1),dw=sw*scale,dh=sh*scale;
@@ -1245,9 +1155,10 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       const isPortrait=height>width*1.08,isSquare=!isPortrait&&Math.abs(width-height)<Math.min(width,height)*.08;
       const scale=Math.min(width/1280,height/720),pad=width*.052;
       const overlayCenter=height*(isPortrait?.66:isSquare?.72:.82);
-      const now=Number(source.currentTime)||0,duration=editSegments.reduce((sum,item)=>sum+item.end-item.start,0)||(Number(source.duration)||120);
-      const clipElapsed=getEditedElapsedAtSourceTime(now,editSegments);
-      const fadeIn=Math.min(1,Math.max(0,clipElapsed/.65));const fadeOut=Math.min(1,Math.max(0,(duration-clipElapsed)/.75));
+      const now=Number(source.currentTime)||0,duration=Number(source.duration)||120;
+      const fadeIn=Math.min(1,Math.max(0,now/.65));
+      const fadeOut=Math.min(1,Math.max(0,(duration-now)/.75));
+      const clipElapsed=Math.max(0,now-Math.max(0,Number(startInput.value)||0));
       // Keep the overlay visible on a paused editing frame; animate it only
       // while the clip is playing or being rendered.
       const staticPreview=source.paused&&!exportRendering;
@@ -1691,7 +1602,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       const duration=Math.min(120,Number(source.duration)||120);
       endInput.value=duration.toFixed(1);endInput.max=duration;startInput.max=duration;introAt.max=duration;
       if(!Number.isFinite(Number(introAt.value))||Number(introAt.value)>=duration)introAt.value=String(Math.max(0,Math.min(8,duration-.1)));
-      setCanvasSize();editSegments=[{start:0,end:duration}];selectedSegmentIndex=0;playbackSegmentIndex=0;resetSegmentHistory();updateTimeline();
+      setCanvasSize();updateTimeline();
       renderButton.disabled=false;transcribeButton.disabled=false;playButton.disabled=false;
       setStatus("Original loaded · "+duration.toFixed(1)+" seconds. Drag the gold timeline handles to trim your clip.");
       loadSavedSubtitleState();
@@ -1703,31 +1614,20 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       setStatus("The original video could not be loaded from private storage. Refresh the inbox and check the video-storage connection.",true);
     },{once:true});
     if(source.readyState>=1)sourceReady();
-    async function handlePreviewTimeUpdate(){
-      if(!exportRendering&&!source.paused&&editSegments.length&&!segmentPlaybackSwitchPending){
-        const active=editSegments[playbackSegmentIndex]||editSegments[findSegmentIndex(Number(source.currentTime)||0)];
-        if(active&&source.currentTime>=active.end-.035){
-          segmentPlaybackSwitchPending=true;source.pause();
-          try{
-            if(playbackSegmentIndex<editSegments.length-1){playbackSegmentIndex++;selectedSegmentIndex=playbackSegmentIndex;await seekSourceTo(editSegments[playbackSegmentIndex].start);updateTimeline();await source.play();}
-            else{playbackSegmentIndex=0;selectedSegmentIndex=0;await seekSourceTo(editSegments[0].start);updateTimeline();drawFrame();setStatus("Edited preview finished. Playback returned to the first kept section.");}
-          }catch(error){setStatus(error.message||"Could not move to the next kept video section.",true);}
-          finally{segmentPlaybackSwitchPending=false;}
+    source.addEventListener("timeupdate",()=>{
+      if(!exportRendering&&!source.paused){
+        const clipEnd=Math.min(Number(source.duration)||120,Number(endInput.value)||Number(source.duration)||120);
+        if(source.currentTime>=clipEnd-.035){
+          source.pause();
+          const clipStart=Math.max(0,Number(startInput.value)||0);
+          source.currentTime=clipStart;
+          updateTimeline();drawFrame();
+          setStatus("Selected clip preview finished. Playback is back at your IN point, ready to play again.");
           return;
         }
       }
       drawFrame();updateTimeline();
-    }
-    source.addEventListener("timeupdate",handlePreviewTimeUpdate);
-    source.addEventListener("seeked",()=>{drawFrame();updateTimeline();});
-    source.addEventListener("play",()=>{
-      if(restartFromTrimIn&&!exportRendering){
-        const clipIn=editSegments[0]?.start??Math.max(0,Number(startInput.value)||0);
-        if(Math.abs((Number(source.currentTime)||0)-clipIn)>.05){source.pause();seekSourceTo(clipIn).then(()=>{restartFromTrimIn=false;playbackSegmentIndex=0;return source.play();}).catch(error=>setStatus(error.message||"Could not start from the first kept section.",true));return;}
-        restartFromTrimIn=false;
-      }
-      if(!exportRendering)playbackSegmentIndex=findSegmentIndex(Number(source.currentTime)||0);startAnimation();
-    });source.addEventListener("pause",stopAnimation);
+    });source.addEventListener("seeked",()=>{drawFrame();updateTimeline();});source.addEventListener("play",()=>{if(restartFromTrimIn&&!exportRendering){const clipIn=Math.max(0,Number(startInput.value)||0);if(Math.abs((Number(source.currentTime)||0)-clipIn)>.05){source.pause();seekSourceTo(clipIn).then(()=>{restartFromTrimIn=false;return source.play();}).catch(error=>setStatus(error.message||"Could not start from the selected trim point.",true));return;}restartFromTrimIn=false;}startAnimation();});source.addEventListener("pause",stopAnimation);
     format.addEventListener("change",setCanvasSize);style.addEventListener("change",drawFrame);question.addEventListener("input",drawFrame);fanText.addEventListener("input",drawFrame);
     questionTransition.addEventListener("change",drawFrame);
     const draftFields=[question,fanText,startInput,endInput,format,style,questionTransition,cropX,cropY,cropZoom,designScaleInput,questionScaleInput,answerScaleInput,audioToggle,burnSubtitles,vttInput,introEnabled,introAt,introDuration];
@@ -2005,12 +1905,11 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       if(typeof MediaRecorder==="undefined"||typeof MediaStream==="undefined"||!canvas.captureStream){
         setStatus("This browser cannot render video in the studio. Open this page in the latest Chrome browser rather than an in-app browser, then retry.",true);return;
       }
-      const duration=Number(source.duration),renderSegments=editSegments.map(item=>({...item})),keptDuration=renderSegments.reduce((sum,item)=>sum+item.end-item.start,0);
-      const start=renderSegments[0]?.start??Math.max(0,Number(startInput.value)||0),end=renderSegments[renderSegments.length-1]?.end??Math.min(duration||120,Number(endInput.value)||duration||120);
-      if(!Number.isFinite(duration)||!renderSegments.length||keptDuration<.1){setStatus("The original video is not ready yet or no usable clip sections remain.",true);return;}
-      if(keptDuration>120.05){setStatus("The edited video must be no longer than two minutes in total.",true);return;}
-      const addIntro=introEnabled.checked,introOffset=Number(introAt.value),introPoint=getSourceTimeAtEditedOffset(introOffset,renderSegments),introLength=Number(introDuration.value)||3.5;
-      if(addIntro&&(!Number.isFinite(introOffset)||introOffset<0||introPoint===null||introOffset>=keptDuration-.05)){setStatus("Set the intro insertion point within the kept edited timeline, after its IN point and before its OUT point.",true);return;}
+      const duration=Number(source.duration),start=Math.max(0,Number(startInput.value)||0),end=Math.min(duration||120,Number(endInput.value)||duration||120);
+      if(!Number.isFinite(duration)||end<=start){setStatus("The original video is not ready yet. Wait for its preview to finish loading, then try again.",true);return;}
+      if(end-start>120.05){setStatus("The edited video must be no longer than two minutes.",true);return;}
+      const addIntro=introEnabled.checked,introOffset=Number(introAt.value),introPoint=start+introOffset,introLength=Number(introDuration.value)||3.5;
+      if(addIntro&&(!Number.isFinite(introOffset)||introOffset<0||introPoint>=end-.05)){setStatus("Set the intro insertion point within the selected clip, after its IN point and before its OUT point.",true);return;}
       if(addIntro&&(!Number.isFinite(introLength)||introLength<1||introLength>10)){setStatus("Choose an intro duration between 1 and 10 seconds.",true);return;}
       introActive=false;introPlayedForRender=false;
       renderButton.disabled=true;saveButton.disabled=true;saveButton.textContent="Save branded copy privately";phoneSaveButton.disabled=true;download.hidden=true;output.hidden=true;
@@ -2059,7 +1958,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         }
         if(!recorder)recorder=new MediaRecorder(currentStream,recorderOptions);
         const chunks=[];
-        let finished=false,renderSegmentIndex=0,renderSegmentSwitchPending=false;
+        let finished=false;
         const cleanup=()=>{
           clearTimeout(watchdog);clearTimeout(introEndTimer);
           if(introAnimationFrame)cancelAnimationFrame(introAnimationFrame);introAnimationFrame=0;introActive=false;
@@ -2090,24 +1989,16 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
             try{await source.play();}catch(error){renderError="The original footage could not resume after the branded intro. Please retry the render.";stopRecording();}
           },introLength*1000);
         };
-        const checkEnd=async()=>{
-          if(introActive||renderSegmentSwitchPending)return;
-          const active=renderSegments[renderSegmentIndex];
-          if(active&&source.currentTime>=active.end-.05){
-            if(renderSegmentIndex<renderSegments.length-1){
-              renderSegmentSwitchPending=true;source.pause();
-              if(recorder&&recorder.state==="recording"&&typeof recorder.pause==="function")recorder.pause();
-              renderSegmentIndex++;
-              try{
-                await seekSourceTo(renderSegments[renderSegmentIndex].start);
-                if(!finished){await source.play();if(recorder&&recorder.state==="paused"&&typeof recorder.resume==="function")recorder.resume();}
-              }catch(error){renderError=error.message||"The next edited section could not be loaded.";stopRecording();}
-              finally{renderSegmentSwitchPending=false;}
-              return;
-            }
-            stopRecording();return;
+        const checkEnd=()=>{
+          if(introActive)return;
+          // Never treat an early media "ended" event as a successful export.
+          // Some mobile browsers can terminate a decoded stream before the
+          // selected trim endpoint; reject that partial file explicitly.
+          if(source.currentTime>=end-0.05){stopRecording();return;}
+          if(source.ended){
+            renderError="The original video ended at "+source.currentTime.toFixed(1)+"s, before your selected end point of "+end.toFixed(1)+"s. The short preview was not accepted. Reload the video and try again.";
+            stopRecording();
           }
-          if(source.ended){renderError="The original video ended at "+source.currentTime.toFixed(1)+"s, before the current kept section reached "+(active?active.end.toFixed(1):end.toFixed(1))+"s. The short preview was not accepted. Reload the video and try again.";stopRecording();}
         };
         const playbackFailed=()=>{renderError="The original video stopped playing before the edit finished. Reload the submission and retry.";stopRecording();};
         recorder.ondataavailable=event=>{if(event.data&&event.data.size)chunks.push(event.data);};
@@ -2146,13 +2037,12 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         source.addEventListener("ended",checkEnd);
         source.addEventListener("error",playbackFailed,{once:true});
         watchdog=setTimeout(()=>{
-          const active=renderSegments[renderSegmentIndex];
-          if(renderSegmentIndex<renderSegments.length-1||(active&&source.currentTime<active.end-0.25))renderError="Rendering stopped before all kept sections finished. Check the connection and try a shorter clip.";
+          if(source.currentTime<end-0.25)renderError="Rendering stopped before the selected clip finished. Check the connection and try a shorter clip.";
           stopRecording();
-        },Math.max(20000,(keptDuration+(addIntro?introLength:0)+25)*1000));
+        },Math.max(20000,(end-start+(addIntro?introLength:0)+25)*1000));
         try{await source.play();}
         catch(error){renderError="The browser blocked playback. Tap play on the original video once, then press Render again.";stopRecording();return;}
-        setStatus(addIntro?"Rendering your kept clips in sequence… The branded intro will appear "+introOffset.toFixed(1)+" seconds into the edited timeline. Keep this page open until the preview is ready.":"Rendering your kept clips in sequence on this device… Keep this page open until the preview is ready.");
+        setStatus(addIntro?"Rendering… The branded intro will appear "+introOffset.toFixed(1)+" seconds after the selected IN point ("+introPoint.toFixed(1)+"s on the original timeline). Keep this page open until the preview is ready.":"Rendering on this device… Keep this page open until the finished preview appears.");
       }catch(error){
         exportRendering=false;exportFrameTrack=null;lastExportFrameAt=0;cancelAnimationLoop();source.pause();drawFrame();
         if(currentStream)currentStream.getTracks().forEach(track=>track.stop());
