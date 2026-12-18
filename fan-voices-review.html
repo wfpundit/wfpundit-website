@@ -896,7 +896,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       ctx.globalAlpha=.96;ctx.textAlign="right";
       ctx.shadowColor="rgba(0,0,0,.58)";ctx.shadowBlur=10*scale;
       ctx.fillStyle="#fff";ctx.font="800 "+Math.max(10,12*scale)+"px Arial";
-      ctx.fillText(height>width?"FAN VOICES":"WOMEN'S FOOTBALL  /  FAN VOICES",width-pad,pad+20*scale);
+      ctx.fillText(height>width?"COMMUNITY STORIES":"WOMEN'S FOOTBALL  |  COMMUNITY STORIES",width-pad,pad+20*scale);
       ctx.restore();
 
       const fanName=String(s.display_name||"").trim();
@@ -925,51 +925,116 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       ctx.translate(-width/2,-height/2);
       ctx.translate(0,transitionY);
       if(hasOverlay&&style.value==="cinematic"){
-        // Broadcast treatment: a restrained, real-TV lower third over the
-        // contributor's own footage. No synthetic stadium art, lens flares,
-        // heavy glow, or decorative glass effects.
-        const left=pad*.38,right=width-pad*.38,panelW=right-left;
-        const inset=Math.max(18,30*scale),gap=Math.max(7,11*scale);
-        const qFs=Math.max(15,24*scale),qLine=Math.max(21,31*scale);
-        const cFs=Math.max(13,18*scale),cLine=Math.max(18,24*scale);
-        const nFs=Math.max(20,34*scale),nLine=Math.max(25,40*scale);
-        const coFs=Math.max(11,14*scale),coLine=Math.max(15,19*scale);
-        const identityH=(nameLines.length?nLine*nameLines.length:0)+(countryLines.length?coLine*countryLines.length+(nameLines.length?3*scale:0):0);
-        const captionH=hasCaption?captionLines.length*cLine:0;
-        const questionH=hasQuestion?questionLines.length*qLine:0;
-        const sections=[identityH,captionH,questionH].filter(v=>v>0);
-        const panelH=Math.max(76*scale,inset*1.45+sections.reduce((a,b)=>a+b,0)+Math.max(0,sections.length-1)*gap);
-        const top=Math.max(height*.34,Math.min(height-panelH-pad*.22,overlayCenter-panelH*.5));
+        // Premium community card: fan identity on the left and a clearly
+        // differentiated question/answer treatment on the right in landscape.
+        // Square and portrait keep the same hierarchy in a stacked layout.
+        const panelX=pad*.48,panelW=width-panelX*2;
+        const padX=Math.max(17,27*scale),padY=Math.max(15,22*scale);
+        const gap=Math.max(9,13*scale),labelFs=Math.max(9,11*scale);
+        const wide=!isPortrait&&!isSquare;
+        const sideW=wide?panelW*.265:panelW-padX*2;
+        const nameW=wide?sideW*.88:sideW;
+        const contentW=wide?panelW-sideW-padX*3:panelW-padX*2;
+        const contentX=wide?panelX+padX+sideW+padX:panelX+padX;
+        const nameRows=fanName?wrap(fanName,nameW,"900 "+Math.max(20,34*scale)+"px Arial",2):[];
+        const countryRows=fanCountry?wrap(fanCountry.toUpperCase(),nameW,"800 "+Math.max(11,14*scale)+"px Arial",2):[];
+        const qRows=promptText?wrap(promptText,contentW,"800 "+Math.max(15,23*scale)+"px Arial",4):[];
+        const aRows=caption?wrap(caption,contentW-Math.max(8,14*scale),"700 "+Math.max(17,23*scale)+"px Arial",5):[];
+        const nLine=Math.max(25,40*scale),coLine=Math.max(15,20*scale);
+        const qLine=Math.max(22,31*scale),aLine=Math.max(22,30*scale);
+        const identityH=(nameRows.length?nLine*nameRows.length:0)+(countryRows.length?countryRows.length*coLine+(nameRows.length?7*scale:0):0);
+        const questionH=qRows.length?labelFs*1.8+qRows.length*qLine:0;
+        const answerH=aRows.length?labelFs*2.05+aRows.length*aLine+Math.max(12,18*scale):0;
+        const contentH=questionH+answerH+(questionH&&answerH?gap:0);
+        const stackedGap=(identityH&&contentH)?gap*1.25:0;
+        const panelH=padY*2+(wide?Math.max(identityH,contentH):identityH+stackedGap+contentH);
+        const top=Math.max(height*.30,Math.min(height-panelH-pad*.2,overlayCenter-panelH*.5));
         ctx.save();ctx.globalAlpha=fade;
-        ctx.fillStyle="rgba(5,16,30,.91)";
-        ctx.fillRect(0,top,width,panelH);
-        ctx.fillStyle="#1677d2";ctx.fillRect(0,top,width,Math.max(2,3*scale));
-        ctx.fillStyle="#d9b879";ctx.fillRect(0,top,Math.max(54,90*scale),Math.max(2,3*scale));
-        ctx.fillStyle="rgba(255,255,255,.16)";
-        ctx.fillRect(left,top+inset*.72,Math.max(1,scale),panelH-inset*1.05);
-        let y=top+inset;
-        const tx=left+inset;
-        if(nameLines.length){
-          ctx.textAlign="left";ctx.fillStyle="#fff";ctx.font="800 "+nFs+"px Arial";
-          nameLines.forEach(line=>{y+=nLine;ctx.fillText(line,tx,y);});
+        ctx.shadowColor="rgba(0,0,0,.4)";ctx.shadowBlur=22*scale;ctx.shadowOffsetY=7*scale;
+        const panelFill=ctx.createLinearGradient(panelX,top,panelX+panelW,top+panelH);
+        panelFill.addColorStop(0,"rgba(5,17,32,.97)");
+        panelFill.addColorStop(.52,"rgba(8,24,43,.96)");
+        panelFill.addColorStop(1,"rgba(4,14,27,.97)");
+        ctx.fillStyle=panelFill;roundRect(panelX,top,panelW,panelH,Math.max(12,19*scale));ctx.fill();
+        ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+        ctx.strokeStyle="rgba(219,233,247,.2)";ctx.lineWidth=Math.max(1,scale);
+        roundRect(panelX,top,panelW,panelH,Math.max(12,19*scale));ctx.stroke();
+        const accentW=Math.min(panelW*.24,Math.max(82,132*scale));
+        const accent=ctx.createLinearGradient(panelX,top,panelX+accentW,top);
+        accent.addColorStop(0,"#e2bf80");accent.addColorStop(1,"#2688d7");
+        ctx.fillStyle=accent;roundRect(panelX,top,accentW,Math.max(3,4*scale),2*scale);ctx.fill();
+
+        const nameX=panelX+padX;
+        let nameY=top+padY;
+        if(wide&&identityH&&contentH){
+          const dividerX=panelX+padX+sideW+padX*.42;
+          ctx.fillStyle="rgba(236,244,252,.2)";
+          ctx.fillRect(dividerX,top+padY*.8,Math.max(1,scale),panelH-padY*1.6);
         }
-        if(countryLines.length){
-          if(nameLines.length)y+=3*scale;
-          ctx.textAlign="left";ctx.fillStyle="#d9b879";ctx.font="700 "+coFs+"px Arial";
-          countryLines.forEach(line=>{y+=coLine;ctx.fillText(line,tx,y);});
+        if(identityH){
+          ctx.textAlign="left";
+          ctx.fillStyle="#e4c58e";
+          ctx.font="900 "+labelFs+"px Arial";
+          ctx.fillText("COMMUNITY MEMBER",nameX,nameY+labelFs);
+          nameY+=labelFs*1.65;
+          if(nameRows.length){
+            ctx.fillStyle="#fff";
+            ctx.shadowColor="rgba(0,0,0,.28)";ctx.shadowBlur=5*scale;
+            ctx.font="900 "+Math.max(20,34*scale)+"px Arial";
+            nameRows.forEach(line=>{nameY+=nLine;ctx.fillText(line,nameX,nameY);});
+            ctx.shadowBlur=0;
+          }
+          if(countryRows.length){
+            nameY+=nameRows.length?Math.max(7,9*scale):0;
+            ctx.font="800 "+Math.max(11,14*scale)+"px Arial";
+            const tagText=countryRows.join(" ");
+            const tagW=Math.min(nameW,Math.max(58,ctx.measureText(tagText).width+Math.max(17,23*scale)));
+            const tagH=Math.max(23,29*scale);
+            ctx.fillStyle="rgba(218,185,127,.13)";
+            roundRect(nameX,nameY-tagH*.78,tagW,tagH,tagH*.45);ctx.fill();
+            ctx.strokeStyle="rgba(226,194,138,.38)";ctx.lineWidth=Math.max(1,scale);
+            roundRect(nameX,nameY-tagH*.78,tagW,tagH,tagH*.45);ctx.stroke();
+            ctx.fillStyle="#e8ca96";
+            countryRows.forEach((line,index)=>ctx.fillText(line,nameX,nameY+index*coLine));
+          }
         }
-        if(hasCaption){
-          if(hasIdentity)y+=gap;
-          ctx.textAlign="left";ctx.fillStyle="rgba(244,248,252,.9)";ctx.font="650 "+cFs+"px Arial";
-          captionLines.forEach(line=>{y+=cLine;ctx.fillText(line,tx,y);});
+
+        let contentY=top+padY;
+        if(!wide&&identityH&&contentH)contentY+=identityH+stackedGap;
+        if(qRows.length){
+          ctx.textAlign="left";ctx.fillStyle="#e4c58e";
+          ctx.font="900 "+labelFs+"px Arial";
+          ctx.fillText("THE QUESTION",contentX,contentY+labelFs);
+          ctx.fillStyle="rgba(226,194,138,.72)";
+          ctx.fillRect(contentX,contentY+labelFs*1.35,Math.min(44,contentW*.13),Math.max(1,scale));
+          contentY+=labelFs*1.85;
+          ctx.fillStyle="#fff";ctx.font="800 "+Math.max(15,23*scale)+"px Arial";
+          qRows.forEach(line=>{contentY+=qLine;ctx.fillText(line,contentX,contentY);});
+          if(aRows.length)contentY+=gap;
         }
-        if(hasQuestion){
-          if(hasIdentity||hasCaption)y+=gap;
-          ctx.textAlign="left";ctx.fillStyle="#e5c58a";ctx.font="750 "+qFs+"px Arial";
-          questionLines.forEach(line=>{y+=qLine;ctx.fillText(line,tx,y);});
+        if(aRows.length){
+          const answerPad=Math.max(10,15*scale);
+          const answerBoxH=labelFs*1.9+aRows.length*aLine+answerPad*1.05;
+          const answerBoxX=contentX-answerPad*.45;
+          const answerBoxW=contentW+answerPad*.45;
+          const answerBoxY=contentY;
+          ctx.fillStyle="rgba(25,105,165,.16)";
+          roundRect(answerBoxX,answerBoxY,answerBoxW,answerBoxH,Math.max(8,12*scale));ctx.fill();
+          ctx.strokeStyle="rgba(89,167,220,.34)";ctx.lineWidth=Math.max(1,scale);
+          roundRect(answerBoxX,answerBoxY,answerBoxW,answerBoxH,Math.max(8,12*scale));ctx.stroke();
+          ctx.fillStyle="#d9b879";
+          roundRect(answerBoxX,answerBoxY,Math.max(3,4*scale),answerBoxH,2*scale);ctx.fill();
+          const answerX=contentX+answerPad*.55;
+          let answerY=answerBoxY+answerPad*.72;
+          ctx.textAlign="left";ctx.fillStyle="#81c5f4";
+          ctx.font="900 "+labelFs+"px Arial";
+          ctx.fillText("FAN RESPONSE  |  COMMUNITY VOICE",answerX,answerY+labelFs);
+          answerY+=labelFs*1.65;
+          ctx.fillStyle="#fff";ctx.font="700 "+Math.max(17,23*scale)+"px Arial";
+          aRows.forEach(line=>{answerY+=aLine;ctx.fillText(line,answerX,answerY);});
         }
         ctx.restore();
-      } else if(hasOverlay&&style.value==="minimal"){
+      }      } else if(hasOverlay&&style.value==="minimal"){
         // Clean editorial: no enclosing card, just a soft full-width fade,
         // hairline divider and restrained typographic hierarchy.
         const padX=pad*1.18,topPad=Math.max(14,21*scale);
