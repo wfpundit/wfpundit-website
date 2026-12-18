@@ -1030,7 +1030,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         // The identity rail feels like a member profile, not another headline.
         const avatarX=wide?innerX+avatarR:innerX+avatarR;
         const avatarY=wide?innerY+avatarR+labelFs*1.9:innerY+avatarR;
-        const initials=fanName.split(/\\s+/).filter(Boolean).slice(0,2).map(part=>part.charAt(0)).join("").toUpperCase()||"F";
+        const initials=fanName.split(/\s+/).filter(Boolean).slice(0,2).map(part=>part.charAt(0)).join("").toUpperCase()||"F";
         const avatarGrad=ctx.createLinearGradient(avatarX-avatarR,avatarY-avatarR,avatarX+avatarR,avatarY+avatarR);
         avatarGrad.addColorStop(0,"#274967");avatarGrad.addColorStop(1,"#101f32");
         ctx.fillStyle=avatarGrad;ctx.beginPath();ctx.arc(avatarX,avatarY,avatarR,0,Math.PI*2);ctx.fill();
