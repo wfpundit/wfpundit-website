@@ -2099,6 +2099,21 @@ body.quick-direct-mode .quick-publish-question{padding:14px;border-left:3px soli
         setStatus((data.message||"The branded copy is saved privately.")+remaining);
       }catch(error){saveButton.disabled=false;saveButton.textContent=quickDirectMode?"Retry publishing":"Retry saving branded copy";setStatus(error.message,true);}
     });
+    if(quickDirectMode){
+      const invalidateQuickPreview=()=>{
+        if(!outputBlob)return;
+        outputBlob=null;
+        if(outputUrl){URL.revokeObjectURL(outputUrl);outputUrl="";}
+        output.pause();output.removeAttribute("src");output.hidden=true;
+        download.hidden=true;saveButton.disabled=true;saveButton.textContent="Publish to Fan Voices";
+        setStatus("The question or subtitles changed. Create a fresh branded preview before publishing.");
+      };
+      question.addEventListener("input",invalidateQuickPreview);
+      vttInput.addEventListener("input",invalidateQuickPreview);
+      burnSubtitles.addEventListener("change",invalidateQuickPreview);
+      subtitleSizeInput?.addEventListener("input",invalidateQuickPreview);
+      transcribeButton.addEventListener("click",invalidateQuickPreview);
+    }
     drawFrame();
   }
 
