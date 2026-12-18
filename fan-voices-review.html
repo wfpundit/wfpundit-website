@@ -887,18 +887,18 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       ctx.save();
       ctx.shadowColor="rgba(0,0,0,.45)";ctx.shadowBlur=12*scale;
       if(logoImage&&logoImage.complete&&logoImage.naturalWidth){
-        const maxW=width*(height>width?.30:.22),maxH=Math.max(23,36*scale);
+        const maxW=width*(height>width?.36:.27),maxH=Math.max(28,44*scale);
         const logoScale=Math.min(maxW/logoImage.naturalWidth,maxH/logoImage.naturalHeight);
         const logoW=logoImage.naturalWidth*logoScale,logoH=logoImage.naturalHeight*logoScale;
         ctx.drawImage(logoImage,pad,pad+Math.max(0,(maxH-logoH)/2),logoW,logoH);
       }else{
-        ctx.fillStyle="#fff";ctx.font="900 "+Math.max(17,23*scale)+"px Arial";
-        ctx.fillText("wf_pundit",pad,pad+29*scale);
+        ctx.fillStyle="#fff";ctx.font="900 "+Math.max(20,28*scale)+"px Arial";
+        ctx.fillText("wf_pundit",pad,pad+35*scale);
         const wordWidth=ctx.measureText("wf_pundit").width;
-        const markX=pad+wordWidth+11*scale,markY=pad+17*scale;
-        ctx.shadowBlur=0;ctx.fillStyle="#1689ff";ctx.beginPath();ctx.arc(markX,markY,8*scale,0,Math.PI*2);ctx.fill();
-        ctx.strokeStyle="#fff";ctx.lineWidth=2.2*scale;ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();
-        ctx.moveTo(markX-3.5*scale,markY);ctx.lineTo(markX-1*scale,markY+2.5*scale);ctx.lineTo(markX+4*scale,markY-3.5*scale);ctx.stroke();
+        const markX=pad+wordWidth+12*scale,markY=pad+19*scale;
+        ctx.shadowBlur=0;ctx.fillStyle="#1689ff";ctx.beginPath();ctx.arc(markX,markY,9.3*scale,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle="#fff";ctx.lineWidth=2.5*scale;ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();
+        ctx.moveTo(markX-4*scale,markY);ctx.lineTo(markX-1*scale,markY+3*scale);ctx.lineTo(markX+4.8*scale,markY-4*scale);ctx.stroke();
       }
       ctx.restore();
 
@@ -907,11 +907,11 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       // lower-third and uses no third-party logo or wordmark.
       ctx.save();
       ctx.textAlign="right";
-      const badgeFs=Math.max(11,14*scale),badgePadX=Math.max(8,11*scale),badgePadY=Math.max(4,5*scale);
+      const badgeFs=Math.max(13,17*scale),badgePadX=Math.max(9,12*scale),badgePadY=Math.max(5,6*scale);
       ctx.font="900 "+badgeFs+"px Arial";
       const badgeW=ctx.measureText("FAN VOICE").width+badgePadX*2;
       const badgeH=badgeFs+badgePadY*2;
-      const badgeX=width-pad-badgeW,badgeY=pad+Math.max(0,(44*scale-badgeH)/2);
+      const badgeX=width-pad-badgeW,badgeY=pad+Math.max(0,(50*scale-badgeH)/2);
       ctx.shadowColor="rgba(0,0,0,.42)";ctx.shadowBlur=12*scale;ctx.shadowOffsetY=3*scale;
       ctx.fillStyle="rgba(7,18,33,.94)";
       roundRect(badgeX,badgeY,badgeW,badgeH,Math.max(4,6*scale));ctx.fill();
@@ -923,9 +923,9 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       ctx.fillStyle="#fff";ctx.font="900 "+badgeFs+"px Arial";
       ctx.fillText("FAN VOICE",width-pad-badgePadX,badgeY+badgePadY+badgeFs*.82);
       const sectionText=height>width?"COMMUNITY STORIES":"WOMEN'S FOOTBALL  ·  COMMUNITY STORIES";
-      let sectionFs=Math.max(8,9*scale),sectionMaxW=width*.47;
+      let sectionFs=Math.max(9,11*scale),sectionMaxW=width*.54;
       ctx.font="800 "+sectionFs+"px Arial";
-      while(ctx.measureText(sectionText).width>sectionMaxW&&sectionFs>8){sectionFs-=.5;ctx.font="800 "+sectionFs+"px Arial";}
+      while(ctx.measureText(sectionText).width>sectionMaxW&&sectionFs>9){sectionFs-=.5;ctx.font="800 "+sectionFs+"px Arial";}
       ctx.fillStyle="rgba(255,255,255,.88)";
       ctx.fillText(sectionText,width-pad,badgeY+badgeH+Math.max(13,18*scale));
       ctx.restore();
