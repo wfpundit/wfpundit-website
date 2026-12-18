@@ -53,6 +53,7 @@ body.light-mode .clip-timeline{background:linear-gradient(180deg,#fff,#edf3f9);b
 body.light-mode .clip-timeline-top strong{color:#20364d}body.light-mode .clip-timeline-bottom{color:#425a73}body.light-mode .clip-timeline-bottom span:nth-child(2),body.light-mode .clip-timeline-hint{color:#71859a}
 @media(max-width:520px){.clip-timeline{padding:12px 10px}.clip-timeline-bottom{font-size:8px}.clip-timeline-bottom span:nth-child(2){max-width:90px;line-height:1.35}.clip-track{height:50px}}
 
+.studio-pip-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:9px 0 12px}.studio-pip-row .btn{min-height:38px;padding:8px 13px;border:1px solid rgba(224,190,127,.32);border-radius:9px;background:rgba(224,190,127,.08);color:inherit;font-size:11px}.studio-pip-row small{flex:1 1 180px;color:#91a6bc;font-size:10px;line-height:1.5}body.light-mode .studio-pip-row small{color:#64788d}
 .studio-check{padding:9px 10px;border:1px solid rgba(142,169,198,.18);border-radius:9px;background:rgba(255,255,255,.025)}
 .studio-check input{accent-color:#d9b879}
 .studio-actions{gap:10px;margin-top:17px;position:relative;z-index:5;pointer-events:auto}.studio-actions .btn{position:relative;z-index:6;pointer-events:auto;touch-action:manipulation;cursor:pointer}.studio-actions .btn:disabled{opacity:.48;cursor:not-allowed;filter:saturate(.55)}.studio-actions #studioPlay[hidden]{display:none!important}
@@ -715,7 +716,8 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     return '<section class="studio" aria-label="Fan Voices video editing studio">'+
       '<div class="studio-header"><div><h3>Fan Voices Studio</h3><p>Make a branded publication copy. Your original submission remains untouched and private.</p></div><span class="studio-tag">WF PUNDIT · EDIT SUITE</span></div>'+
       '<div class="studio-steps" aria-label="Editing workflow"><span><b>01</b> Trim & style</span><span><b>02</b> Render & save</span><span><b>03</b> Verify & publish</span></div>'+
-      '<canvas id="studioCanvas" width="1280" height="720" aria-label="Branded video preview"></canvas>'+
+      '<canvas id="studioCanvas" width="1280" height="720" aria-label="Branded video preview"></canvas>
+      '<div class="studio-pip-row"><button class="btn" id="studioPip" type="button">Open floating preview</button><small>Keep the branded preview visible while you use another app, where Android Chrome supports Picture-in-Picture.</small></div>'+'+
       '<div class="clip-timeline" id="studioTimeline" aria-label="Clip trimming timeline">'+
         '<div class="clip-timeline-top"><span>CLIP EDITOR</span><strong id="studioTrimReadout">00:00.0 — 02:00.0</strong></div>'+
         '<div class="clip-track" id="studioClipTrack" role="group" aria-label="Drag the trim handles to choose the clip">'+
@@ -762,6 +764,39 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
     
     const audioToggle=document.getElementById("studioAudio"), playButton=document.getElementById("studioPlay"), renderButton=document.getElementById("studioRender"), saveButton=document.getElementById("studioSave"), phoneSaveButton=document.getElementById("studioSavePhone");
     const output=document.getElementById("studioOutput"), download=document.getElementById("studioDownload"), status=document.getElementById("studioStatus");
+    const pipButton=document.getElementById("studioPip");
+    let pipVideo=null,pipStream=null;
+    if(pipButton){
+      pipVideo=document.createElement("video");pipVideo.muted=true;pipVideo.playsInline=true;pipVideo.setAttribute("playsinline","");pipVideo.setAttribute("muted","");
+      pipVideo.style.cssText="position:fixed;left:-1200px;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;";
+      document.body.appendChild(pipVideo);
+      pipVideo.addEventListener("leavepictureinpicture",()=>{
+        if(pipStream){pipStream.getTracks().forEach(track=>track.stop());pipStream=null;}
+        pipVideo.srcObject=null;pipButton.textContent="Open floating preview";
+      });
+      pipButton.addEventListener("click",async()=>{
+        if(!document.pictureInPictureEnabled||typeof pipVideo.requestPictureInPicture!=="function"||!canvas.captureStream){
+          setStatus("Picture-in-Picture is not supported by this browser. Use the latest Chrome on Android and allow Picture-in-Picture for Chrome in Android settings.",true);return;
+        }
+        try{
+          const clipStart=Math.max(0,Number(startInput.value)||0),clipEnd=Math.min(Number(source.duration)||120,Number(endInput.value)||120);
+          if(clipEnd<=clipStart)throw new Error("Set a valid clip range before opening the floating preview.");
+          if(source.currentTime<clipStart||source.currentTime>=clipEnd)source.currentTime=clipStart;
+          if(pipStream)pipStream.getTracks().forEach(track=>track.stop());
+          pipStream=canvas.captureStream(24);pipVideo.srcObject=pipStream;
+          const pipPlay=pipVideo.play();
+          const pipRequest=pipVideo.requestPictureInPicture();
+          const sourcePlay=source.paused?source.play():Promise.resolve();
+          await Promise.all([pipPlay,pipRequest,sourcePlay]);
+          startAnimation();pipButton.textContent="Floating preview open";
+          setStatus("Branded preview is floating. Switch apps; playback may continue in Android Picture-in-Picture while supported.");
+        }catch(error){
+          if(pipStream){pipStream.getTracks().forEach(track=>track.stop());pipStream=null;}
+          pipVideo.srcObject=null;
+          setStatus(error.message||"Could not open the floating preview. Check Android Picture-in-Picture permissions for Chrome.",true);
+        }
+      });
+    }
     const adaptiveStatus=document.getElementById("studioAdaptiveStatus");
     const timeline=document.getElementById("studioTimeline"), track=document.getElementById("studioClipTrack"), selection=document.getElementById("studioClipSelection"), playhead=document.getElementById("studioPlayhead"), startHandle=document.getElementById("studioStartHandle"), endHandle=document.getElementById("studioEndHandle"), trimReadout=document.getElementById("studioTrimReadout"), startReadout=document.getElementById("studioStartReadout"), endReadout=document.getElementById("studioEndReadout");
     const MAX_EXPORT_BYTES=100_000_000;
