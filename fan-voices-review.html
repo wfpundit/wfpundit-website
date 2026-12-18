@@ -887,15 +887,15 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       ctx.save();
       ctx.shadowColor="rgba(0,0,0,.45)";ctx.shadowBlur=12*scale;
       if(logoImage&&logoImage.complete&&logoImage.naturalWidth){
-        const maxW=width*(height>width?.34:.25),maxH=Math.max(27,44*scale);
+        const maxW=width*(height>width?.30:.22),maxH=Math.max(23,36*scale);
         const logoScale=Math.min(maxW/logoImage.naturalWidth,maxH/logoImage.naturalHeight);
         const logoW=logoImage.naturalWidth*logoScale,logoH=logoImage.naturalHeight*logoScale;
         ctx.drawImage(logoImage,pad,pad+Math.max(0,(maxH-logoH)/2),logoW,logoH);
       }else{
-        ctx.fillStyle="#fff";ctx.font="900 "+Math.max(19,27*scale)+"px Arial";
+        ctx.fillStyle="#fff";ctx.font="900 "+Math.max(17,23*scale)+"px Arial";
         ctx.fillText("wf_pundit",pad,pad+29*scale);
         const wordWidth=ctx.measureText("wf_pundit").width;
-        const markX=pad+wordWidth+14*scale,markY=pad+20*scale;
+        const markX=pad+wordWidth+11*scale,markY=pad+17*scale;
         ctx.shadowBlur=0;ctx.fillStyle="#1689ff";ctx.beginPath();ctx.arc(markX,markY,8*scale,0,Math.PI*2);ctx.fill();
         ctx.strokeStyle="#fff";ctx.lineWidth=2.2*scale;ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();
         ctx.moveTo(markX-3.5*scale,markY);ctx.lineTo(markX-1*scale,markY+2.5*scale);ctx.lineTo(markX+4*scale,markY-3.5*scale);ctx.stroke();
@@ -907,7 +907,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       // lower-third and uses no third-party logo or wordmark.
       ctx.save();
       ctx.textAlign="right";
-      const badgeFs=Math.max(13,17*scale),badgePadX=Math.max(10,14*scale),badgePadY=Math.max(5,7*scale);
+      const badgeFs=Math.max(11,14*scale),badgePadX=Math.max(8,11*scale),badgePadY=Math.max(4,5*scale);
       ctx.font="900 "+badgeFs+"px Arial";
       const badgeW=ctx.measureText("FAN VOICE").width+badgePadX*2;
       const badgeH=badgeFs+badgePadY*2;
@@ -923,7 +923,7 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
       ctx.fillStyle="#fff";ctx.font="900 "+badgeFs+"px Arial";
       ctx.fillText("FAN VOICE",width-pad-badgePadX,badgeY+badgePadY+badgeFs*.82);
       const sectionText=height>width?"COMMUNITY STORIES":"WOMEN'S FOOTBALL  ·  COMMUNITY STORIES";
-      let sectionFs=Math.max(9,11*scale),sectionMaxW=width*.47;
+      let sectionFs=Math.max(8,9*scale),sectionMaxW=width*.47;
       ctx.font="800 "+sectionFs+"px Arial";
       while(ctx.measureText(sectionText).width>sectionMaxW&&sectionFs>8){sectionFs-=.5;ctx.font="800 "+sectionFs+"px Arial";}
       ctx.fillStyle="rgba(255,255,255,.88)";
@@ -940,10 +940,10 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
 
       // Shared content model for all three treatments. Missing optional
       // values create no label, placeholder, or empty section.
-      const questionFs=Math.max(10,13*scale),questionLineH=Math.max(21,30*scale);
-      const captionFs=Math.max(14,20*scale),captionLineH=Math.max(18,25*scale);
-      const nameFs=Math.max(19,31*scale),nameLineH=Math.max(24,37*scale);
-      const countryFs=Math.max(11,15*scale),countryLineH=Math.max(15,19*scale);
+      const questionFs=Math.max(9,11*scale),questionLineH=Math.max(19,27*scale);
+      const captionFs=Math.max(13,18*scale),captionLineH=Math.max(17,23*scale);
+      const nameFs=Math.max(17,27*scale),nameLineH=Math.max(22,33*scale);
+      const countryFs=Math.max(10,13*scale),countryLineH=Math.max(14,17*scale);
       const questionLines=promptText?wrap(promptText,width*.78,"800 "+questionFs+"px Arial"):[];
       const captionLines=caption?wrap(caption,width*.78,"700 "+captionFs+"px Arial"):[];
       const nameLines=fanName?wrap(fanName,width*.76,"900 "+nameFs+"px Arial"):[];
@@ -963,15 +963,15 @@ body.light-mode .studio-adaptive-status.is-processing,body.light-mode .studio-ad
         // section is untouched; this block draws only the fan identity and Q&A.
         const panelX=width*.045,panelW=width-panelX*2;
         const wide=width>=height*1.5;
-        let padX=Math.max(17,25*scale),padY=Math.max(13,18*scale);
-        let gap=Math.max(12,17*scale),labelFs=Math.max(9,11*scale);
+        let padX=Math.max(16,23*scale),padY=Math.max(12,16*scale);
+        let gap=Math.max(11,15*scale),labelFs=Math.max(8,10*scale);
         let avatarR=Math.max(17,22*scale);
-        let nameFont=Math.max(19,29*scale),nameLine=Math.max(25,35*scale);
-        let countryFont=Math.max(9,12*scale),countryPad=Math.max(9,13*scale);
-        let questionFont=Math.max(15,22*scale)*questionTextScale;
-        let qLine=Math.max(21,30*scale)*questionTextScale;
-        let answerFont=Math.max(15,20*scale)*answerTextScale;
-        let aLine=Math.max(21,28*scale)*answerTextScale;
+        let nameFont=Math.max(17,26*scale),nameLine=Math.max(23,32*scale);
+        let countryFont=Math.max(8,10.5*scale),countryPad=Math.max(8,11*scale);
+        let questionFont=Math.max(14,20*scale)*.92*questionTextScale;
+        let qLine=Math.max(20,27*scale)*.92*questionTextScale;
+        let answerFont=Math.max(14,18*scale)*.92*answerTextScale;
+        let aLine=Math.max(20,26*scale)*.92*answerTextScale;
         const innerW=panelW-padX*2;
         const avatarD=avatarR*2;
         const countryText=fanCountry.toUpperCase();
