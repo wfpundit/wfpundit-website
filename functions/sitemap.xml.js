@@ -26,6 +26,7 @@ export async function onRequestGet({ env }) {
     const urls = [
       `<url><loc>${SITE}/</loc>${formatLastmod(latestPublished && latestPublished.created_at)}</url>`,
       `<url><loc>${SITE}/about</loc></url>`,
+      `<url><loc>${SITE}/latest</loc></url>`,
       `<url><loc>${SITE}/editorial-policy</loc></url>`,
       `<url><loc>${SITE}/competitions</loc></url>`,
       `<url><loc>${SITE}/authors/laura-vance</loc></url>`,
