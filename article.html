@@ -1040,6 +1040,7 @@ main.page-wrap{box-sizing:border-box;width:min(1040px,calc(100% - 20px));max-wid
           <span class="article-brand-divider" aria-hidden="true"></span>
           <span>THE WOMEN'S GAME, COVERED</span>
         </div>
+        <p id="articleHubBreadcrumb" style="margin:10px 0 14px;font-size:11px;font-weight:800;letter-spacing:.04em"><a href="/latest" style="color:var(--cyan,#54c8e8);text-decoration:none">Latest women's football news</a></p>
         <span class="article-kicker" id="articleKicker" hidden></span>
         <h1 id="articleTitle"></h1>
         <p class="summary" id="articleSummary"></p>
@@ -2807,6 +2808,24 @@ async function loadArticle() {
     canonicalTag.href = getArticleShareUrl();
     setArticleStructuredData(article, description);
 
+    const hubBreadcrumbLink = document.querySelector("#articleHubBreadcrumb a");
+    const hubCategory = String(article.category || article.kicker || "").trim().toLowerCase();
+    const hubChoices = [
+      [/uwcl|women's champions league|champions league women/, "/competitions/uwcl", "UEFA Women's Champions League"],
+      [/wsl|women's super league|barclays/, "/competitions/wsl", "WSL"],
+      [/liga f|spanish women's/, "/competitions/liga-f", "Liga F"],
+      [/nwsl|national women's soccer league/, "/competitions/nwsl", "NWSL"],
+      [/usl super league/, "/competitions/usl-super-league", "USL Super League"],
+      [/première ligue|premiere ligue|arkema/, "/competitions/premiere-ligue", "French Première Ligue"],
+      [/a-league women|aleague women/, "/competitions/a-league-women", "A-League Women"],
+      [/women's euro|women's euros/, "/competitions/womens-euro", "Women's EURO"],
+      [/women's world cup/, "/competitions/womens-world-cup", "Women's World Cup"]
+    ];
+    const matchedHub = hubChoices.find(([pattern]) => pattern.test(hubCategory));
+    if (hubBreadcrumbLink) {
+      hubBreadcrumbLink.href = matchedHub ? matchedHub[1] : "/latest";
+      hubBreadcrumbLink.textContent = matchedHub ? matchedHub[2] : "Latest women's football news";
+    }
     articleKicker.textContent = article.kicker || article.category || "Women's Football";
     articleKicker.hidden = !articleKicker.textContent.trim();
 
