@@ -130,6 +130,12 @@ h1{margin:11px 0 9px;font-size:clamp(31px,4.7vw,53px);line-height:.98;letter-spa
 #poster[data-scene="rebuild"] .poster-index{border-color:rgba(110,181,230,.52);color:#b8dcfb}
 #poster[data-scene="reporting"] .poster-index{border-color:rgba(225,185,113,.58);color:#f2d29b}
 #poster[data-scene="community"] .poster-index{border-color:rgba(116,212,177,.5);color:#a8e5cb}
+/* Keep the Clean art direction in control after campaign-specific background accents. */
+#poster[data-design="minimal"][data-scene] .poster-bg{background:linear-gradient(145deg,#f7f3e9 0%,#e8edf2 64%,#d7e2ed 100%)}
+#poster[data-design="minimal"] .poster-photo-panel{display:none}
+#poster[data-design="minimal"] .poster-index{color:#285d91;border-color:rgba(40,91,145,.25)}
+#poster[data-design="minimal"] .poster-cta-label,#poster[data-design="minimal"] .poster-cta-url{color:#fff}
+
 .preview-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;color:#8ea4bb;font-size:9px}
 .preview-footer strong{color:#c9d7e6}
 @media(max-width:950px){.workspace{grid-template-columns:minmax(280px,340px) minmax(0,1fr)}.poster-inner{padding:68px 70px}.poster-headline{font-size:100px}}
@@ -359,6 +365,18 @@ function render(){
  fontFit();
 }
 function go(index){current=(index+campaigns.length)%campaigns.length;render()}
+async function capturePoster(){
+ await qrReady;
+ if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+ const portraitImage=poster.querySelector('.poster-photo-panel img');
+ if(poster.dataset.design==='portrait'&&portraitImage){
+  try{if(!portraitImage.complete)await new Promise(resolve=>{portraitImage.addEventListener('load',resolve,{once:true});portraitImage.addEventListener('error',resolve,{once:true});setTimeout(resolve,3500)});if(portraitImage.decode)await portraitImage.decode()}catch(error){console.warn('Portrait artwork image could not be decoded for export.',error)}
+ }
+ const oldTransform=poster.style.transform;poster.style.transform='none';
+ try{return await window.html2canvas(poster,{width:formats[format].width,height:formats[format].height,scale:1,backgroundColor:poster.dataset.design==='minimal'?'#f7f3e9':'#091827',useCORS:true,allowTaint:false,logging:false,removeContainer:true,onclone:doc=>{const cloned=doc.getElementById('poster');if(cloned)cloned.style.transform='none';const clonedStage=doc.getElementById('previewStage');if(clonedStage)clonedStage.style.overflow='visible';}})}
+ finally{poster.style.transform=oldTransform}
+}
+
 function scalePreview(){
  const f=formats[format],r=stage.getBoundingClientRect();
  const scale=Math.min((r.width-26)/f.width,(r.height-26)/f.height,.62);
@@ -406,9 +424,8 @@ el('downloadBtn').addEventListener('click',async()=>{
  btn.disabled=true;btn.textContent='RENDERING PNG…';setStatus('Preparing a high-resolution '+f.width+' × '+f.height+' graphic…');
  const oldTransform=poster.style.transform,oldOutline=poster.style.outline,oldShadow=poster.style.boxShadow;
  try{
-  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
-  poster.style.transform='none';poster.style.outline='none';poster.style.boxShadow='none';
-  const canvas=await window.html2canvas(poster,{width:f.width,height:f.height,scale:1,backgroundColor:'#091827',useCORS:true,logging:false,removeContainer:true});
+  poster.style.outline='none';poster.style.boxShadow='none';
+  const canvas=await capturePoster();
   const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('PNG conversion failed')),'image/png'));
   const url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url;a.download='wf-pundit-support-'+active().id+'-'+format+'-'+f.width+'x'+f.height+'.png';
@@ -423,7 +440,7 @@ el('posterYear').textContent=String(new Date().getFullYear());
 qrReady=loadQrLibrary().then(ok=>{if(ok){const host=el('posterQr');host.innerHTML='';new QRCode(host,{text:location.origin+'/support',width:82,height:82,colorDark:'#10243a',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});return true;}el('posterQr').hidden=true;return false;});
 el('savePresetBtn').addEventListener('click',()=>{try{localStorage.setItem(PRESET_KEY,JSON.stringify(campaigns));setStatus('Your four edited campaign messages have been saved on this device.');}catch(error){setStatus('This browser could not save the campaign preset.');}});
 el('loadPresetBtn').addEventListener('click',()=>{try{const saved=JSON.parse(localStorage.getItem(PRESET_KEY)||'null');if(!Array.isArray(saved)||saved.length!==4||saved.some(x=>!x||typeof x.headline!=='string'||typeof x.body!=='string'))throw new Error('No valid saved preset');campaigns.splice(0,campaigns.length,...saved.map(x=>({id:String(x.id),label:String(x.label),short:String(x.short),kicker:String(x.kicker),headline:String(x.headline),body:String(x.body)})));render();setStatus('Your saved four-campaign preset has been restored.');}catch(error){setStatus('No saved campaign preset was found on this device.');}});
-async function exportGraphic(){const f=formats[format];await qrReady;const old=poster.style.transform;poster.style.transform='none';try{if(document.fonts&&document.fonts.ready)await document.fonts.ready;const canvas=await window.html2canvas(poster,{width:f.width,height:f.height,scale:1,backgroundColor:'#091827',useCORS:true,logging:false,removeContainer:true});return await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('PNG conversion failed')),'image/png'));}finally{poster.style.transform=old;}}
+async function exportGraphic(){const canvas=await capturePoster();return await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('PNG conversion failed')),'image/png'));}
 el('shareDesignBtn').addEventListener('click',async()=>{const btn=el('shareDesignBtn');btn.disabled=true;setStatus('Preparing your campaign graphic for sharing…');try{const blob=await exportGraphic();const file=new File([blob],'wf-pundit-support-'+active().id+'-'+format+'.png',{type:'image/png'});const caption=active().headline+'\\n\\n'+active().body+'\\n\\nHelp support independent women’s-football coverage and the WF Pundit website rebuild.\\n\\n'+location.origin+'/support\\n\\n#WFPundit #WomensFootball';if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Support WF Pundit',text:caption});setStatus('Share sheet opened. Choose Instagram, WhatsApp or another app.');}else if(navigator.share){await navigator.share({title:'Support WF Pundit',text:caption,url:location.origin+'/support'});setStatus('Share sheet opened. Attach the downloaded graphic to your post.');}else{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);await navigator.clipboard?.writeText(caption).catch(()=>{});setStatus('Graphic downloaded and caption copied where supported.');}}catch(error){if(error.name!=='AbortError')setStatus('Sharing was unavailable. Download the PNG and use Copy Social Caption instead.');}finally{btn.disabled=false;}});
 applyFormat();render();startRotation();
 })();
