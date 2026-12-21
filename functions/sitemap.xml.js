@@ -19,7 +19,7 @@ function formatLastmod(value) {
 export async function onRequestGet({ env }) {
   try {
     const { results = [] } = await env.DB.prepare(
-      "SELECT id, slug, created_at FROM articles WHERE status = ? ORDER BY created_at DESC"
+      "SELECT id, slug, created_at, updated_at FROM articles WHERE status = ? ORDER BY created_at DESC"
     ).bind("published").all();
 
     const latestPublished = results[0] || null;
@@ -50,7 +50,7 @@ export async function onRequestGet({ env }) {
           const loc = validSlug
             ? `${SITE}/article?slug=${encodeURIComponent(slug)}`
             : `${SITE}/article?id=${encodeURIComponent(article.id)}`;
-          return `<url><loc>${xmlEscape(loc)}</loc>${formatLastmod(article.created_at)}</url>`;
+          return `<url><loc>${xmlEscape(loc)}</loc>${formatLastmod(article.updated_at || article.created_at)}</url>`;
         })
     ];
 
@@ -58,7 +58,7 @@ export async function onRequestGet({ env }) {
     return new Response(body, {
       headers: {
         "content-type": "application/xml; charset=utf-8",
-        "cache-control": "public, max-age=0, s-maxage=900"
+        "cache-control": "public, max-age=0, s-maxage=60"
       }
     });
   } catch (error) {
