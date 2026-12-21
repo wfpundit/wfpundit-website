@@ -24,7 +24,7 @@ export async function onRequestGet({ env }) {
 
     const latestPublished = results[0] || null;
     const urls = [
-      `<url><loc>${SITE}/</loc>${formatLastmod(latestPublished && latestPublished.created_at)}</url>`,
+      `<url><loc>${SITE}/</loc>${formatLastmod(latestPublished && (latestPublished.updated_at || latestPublished.created_at))}</url>`,
       `<url><loc>${SITE}/about</loc></url>`,
       `<url><loc>${SITE}/latest</loc></url>`,
       `<url><loc>${SITE}/editorial-policy</loc></url>`,
