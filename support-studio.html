@@ -88,7 +88,7 @@ h1{margin:11px 0 9px;font-size:clamp(31px,4.7vw,53px);line-height:.98;letter-spa
 .preview-toolbar small{display:block;margin-top:3px;color:#94a9c0;font-size:9px}
 .preview-state{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid rgba(117,213,166,.23);border-radius:30px;background:rgba(117,213,166,.065);color:#a8e4c6;font-size:8px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
 .preview-stage{position:relative;display:flex;align-items:center;justify-content:center;flex:1;min-height:580px;overflow:hidden;border:1px solid rgba(144,169,196,.16);border-radius:14px;background-color:#081522;background-image:radial-gradient(rgba(212,175,55,.11) 1px,transparent 1px);background-size:20px 20px}
-#poster{position:relative;flex:none;overflow:hidden;width:1080px;height:1350px;transform-origin:center center;isolation:isolate;background:#091827;color:#fff;box-shadow:0 32px 70px rgba(0,0,0,.48);font-family:Inter,system-ui,sans-serif}
+#poster{position:relative;flex:none;overflow:hidden;outline:3px solid rgba(229,197,139,.68);outline-offset:-28px;width:1080px;height:1350px;transform-origin:center center;isolation:isolate;background:#091827;color:#fff;box-shadow:0 32px 70px rgba(0,0,0,.48);font-family:Inter,system-ui,sans-serif}
 .poster-bg{position:absolute;inset:0;z-index:-3;background:radial-gradient(ellipse at 83% 23%,rgba(61,128,190,.34),transparent 36%),radial-gradient(ellipse at 4% 93%,rgba(222,188,122,.16),transparent 39%),linear-gradient(145deg,#142b46 0%,#0a1728 56%,#06101c 100%)}
 .poster-glow{position:absolute;z-index:-2;right:-160px;top:90px;width:670px;height:670px;border:1px solid rgba(225,194,140,.23);border-radius:50%;box-shadow:0 0 0 28px rgba(225,194,140,.025),0 0 0 64px rgba(225,194,140,.02),0 0 0 110px rgba(225,194,140,.015)}
 .poster-lines{position:absolute;z-index:-1;inset:0;width:100%;height:100%;opacity:.18}
@@ -159,7 +159,6 @@ h1{margin:11px 0 9px;font-size:clamp(31px,4.7vw,53px);line-height:.98;letter-spa
   <div class="top-actions">
    <a class="top-link" href="/admin">← EDITORIAL DESK</a>
    <a class="top-link" href="/support" target="_blank" rel="noopener">PUBLIC SUPPORT PAGE ↗</a>
-   <button class="theme-btn" id="themeBtn" type="button">☼ Theme</button>
   </div>
  </div>
 </header>
@@ -388,18 +387,6 @@ el('downloadBtn').addEventListener('click',async()=>{
   setStatus('Your '+f.width+' × '+f.height+' PNG is ready to share.');
  }catch(error){console.error('WF Pundit Support Studio export failed:',error);setStatus('Export failed. Please refresh and try again.')}
  finally{poster.style.transform=oldTransform;poster.style.outline=oldOutline;poster.style.boxShadow=oldShadow;btn.disabled=false;btn.textContent=label}
-});
-el('themeBtn').addEventListener('click',()=>{
- const light=document.body.classList.toggle('light-ui');
- document.documentElement.style.setProperty('--bg',light?'#edf2f7':'#071321');
- document.body.style.background=light?'radial-gradient(ellipse at 83% -8%,#d5e8fa,transparent 34%),#edf2f7':'';
- document.body.style.color=light?'#17283d':'';
- document.querySelectorAll('.control-panel,.preview-panel').forEach(p=>{
-  p.style.background=light?'linear-gradient(145deg,#fff,#edf3fa)':'';
-  p.style.color=light?'#17283d':'';
-  p.style.borderColor=light?'#c8d7e7':'';
- });
- el('themeBtn').textContent=light?'☾ Dark':'☼ Light';
 });
 window.addEventListener('resize',scalePreview,{passive:true});
 window.addEventListener('beforeunload',stopRotation);
