@@ -57,7 +57,7 @@ function competitionsIndex(){
  const path="/competitions";
  const schema={"@context":"https://schema.org","@type":"CollectionPage","name":"Women's Football Competitions | WF Pundit","description":desc,"url":SITE+path,"publisher":ORG,"inLanguage":"en-GB"};
  const cards=COMPETITIONS.map(item=>'<a class="list-card" href="/competitions/'+esc(item.slug)+'"><small>'+esc(item.short)+'</small><strong>'+esc(item.name)+'</strong><span>'+esc(item.description)+'</span></a>').join("");
- const body='<main class="shell main"><p class="breadcrumb"><a href="/">Home</a> / Competitions</p><section class="hero"><p class="eyebrow">WF PUNDIT · GLOBAL COVERAGE</p><h1>Women's football competitions</h1><p class="lede">Explore the leagues and tournaments shaping the women's game, with news, match reports and analysis from WF Pundit.</p></section><div class="list-grid">'+cards+'</div></main>';
+ const body='<main class="shell main"><p class="breadcrumb"><a href="/">Home</a> / Competitions</p><section class="hero"><p class="eyebrow">WF PUNDIT · GLOBAL COVERAGE</p><h1>Women&#39;s football competitions</h1><p class="lede">Explore the leagues and tournaments shaping the women's game, with news, match reports and analysis from WF Pundit.</p></section><div class="list-grid">'+cards+'</div></main>';
  return pageResponse("Women's Football Competitions | WF Pundit",desc,path,body,schema);
 }
 function competitionPage(item){
