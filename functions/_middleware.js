@@ -154,6 +154,38 @@ export async function onRequest({ request, env, next }) {
     });
   }
 
+  // Keep the private Support Studio behind the same verified administrator
+  // session as the Editorial Control Room and Fan Voices workspace.
+  if (/^\/support-studio(?:\.html)?\/?$/i.test(url.pathname)) {
+    let authorised = false;
+    try {
+      authorised = await isSiteAdmin(request, env);
+    } catch (error) {
+      console.error("WF Pundit Support Studio page access check failed:", error);
+    }
+
+    if (!authorised) {
+      return new Response("Not Found", {
+        status: 404,
+        headers: {
+          "Content-Type": "text/plain; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Robots-Tag": "noindex, nofollow"
+        }
+      });
+    }
+
+    const studioResponse = await next();
+    const studioHeaders = new Headers(studioResponse.headers);
+    studioHeaders.set("X-Robots-Tag", "noindex, nofollow");
+    studioHeaders.set("Cache-Control", "private, no-store");
+    return new Response(studioResponse.body, {
+      status: studioResponse.status,
+      statusText: studioResponse.statusText,
+      headers: studioHeaders
+    });
+  }
+
   // Keep reader account utilities out of search results. These routes are
   // still reachable by readers, but must not be indexed or cached publicly.
   if (/^\/(?:account|dashboard|settings|reset-password)(?:\.html)?\/?$/i.test(url.pathname)) {
