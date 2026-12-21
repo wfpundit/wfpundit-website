@@ -254,13 +254,13 @@ ${image ? `<meta property="og:image" content="${safeImage}">
       let lookupTimer;
       const articleLookup = hasValidSlug
         ? env.DB.prepare(`
-            SELECT id, slug, title, summary, content, image_url, author, created_at, category
+            SELECT id, slug, title, summary, content, image_url, author, created_at, updated_at, category
             FROM articles
             WHERE slug = ? AND status = ?
             LIMIT 1
           `).bind(requestedSlug, "published").first()
         : env.DB.prepare(`
-            SELECT id, slug, title, summary, image_url, author, created_at, category
+            SELECT id, slug, title, summary, image_url, author, created_at, updated_at, category
             FROM articles
             WHERE id = ? AND status = ?
             LIMIT 1
@@ -326,6 +326,11 @@ ${image ? `<meta property="og:image" content="${safeImage}">
               ? new Date(/(?:Z|[+-]\d{2}:\d{2})$/i.test(rawPublished) ? rawPublished : rawPublished + "Z")
               : null;
             const datePublished = published && !Number.isNaN(published.getTime()) ? published.toISOString() : undefined;
+            const rawModified = String(article.updated_at || article.created_at || "").trim().replace(" ", "T");
+            const modified = rawModified
+              ? new Date(/(?:Z|[+-]\\d{2}:\\d{2})$/i.test(rawModified) ? rawModified : rawModified + "Z")
+              : null;
+            const dateModified = modified && !Number.isNaN(modified.getTime()) ? modified.toISOString() : datePublished;
 
             const escapeHtml = value => String(value).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
             const safeTitle = escapeHtml(buildArticleSeoTitle(title));
@@ -364,7 +369,7 @@ ${image ? `<meta property="og:image" content="${safeImage}">
               "mainEntityOfPage": canonical,
               "url": canonical,
               ...(image ? { "image": [image] } : {}),
-              "publisher": { "@type": "Organization", "name": "WF Pundit", "url": "https://www.wfpundit.uk/" },
+              "publisher": { "@type": "Organization", "name": "WF Pundit", "url": "https://www.wfpundit.uk/", "logo": { "@type": "ImageObject", "url": "https://www.wfpundit.uk/assets/wfpundit-logo-transparent.png" } },
               ...(article.author ? {
                 "author": {
                   "@type": "Person",
@@ -372,7 +377,8 @@ ${image ? `<meta property="og:image" content="${safeImage}">
                   ...(getKnownAuthorProfileUrl(article.author) ? { "url": getKnownAuthorProfileUrl(article.author) } : {})
                 }
               } : {}),
-              ...(datePublished ? { "datePublished": datePublished } : {})
+              ...(datePublished ? { "datePublished": datePublished } : {}),
+              ...(dateModified ? { "dateModified": dateModified } : {})
             };
             const jsonLd = JSON.stringify(structuredData).replace(/</g, "\\u003c");
 
