@@ -11,6 +11,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
 <style>
+body:not(.admin-verified) .topbar,body:not(.admin-verified) main{visibility:hidden}
+#studioAccessGate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;background:#071321;color:#f5f8fc;font:600 14px Inter,system-ui,sans-serif;text-align:center}
+#studioAccessGate[hidden]{display:none}
+#studioAccessGate>div{max-width:390px;padding:28px;border:1px solid #405875;border-radius:18px;background:#10243a;box-shadow:0 24px 70px #0008}
+#studioAccessGate strong{display:block;margin-bottom:9px;color:#f0d39c;font-size:18px}
+#studioAccessGate p{margin:0;color:#b6c7da;line-height:1.7}
 :root{color-scheme:dark;--bg:#071321;--panel:#0d1c2d;--panel2:#12263d;--line:#29415d;--text:#f5f8fc;--muted:#a9bad0;--gold:#e5c58b;--blue:#4389df;--green:#75d5a6}
 *{box-sizing:border-box}
 html{min-height:100%;background:var(--bg);scroll-behavior:smooth}
@@ -112,7 +118,7 @@ h1{margin:11px 0 9px;font-size:clamp(31px,4.7vw,53px);line-height:.98;letter-spa
 .poster-cta-label{color:#f3d8a4;font-size:14px;font-weight:950;letter-spacing:.16em;text-transform:uppercase}
 .poster-cta-url{margin-top:7px;color:#fff;font-family:Oswald,sans-serif;font-size:33px;font-weight:600;letter-spacing:.035em}
 .poster-arrow{display:grid;place-items:center;width:57px;height:57px;flex:none;border:1px solid rgba(255,255,255,.35);border-radius:50%;background:#3b82f6;color:white;font-size:29px;font-weight:500;box-shadow:0 8px 18px rgba(0,0,0,.25)}
-.poster-footer{display:flex;align-items:center;justify-content:space-between;gap:18px;padding-top:21px;border-top:1px solid rgba(220,192,147,.3);color:#9eb2c9;font-size:11px;font-weight:800;letter-spacing:.15em;text-transform:uppercase}
+.poster-qr{display:grid;place-items:center;flex:none;width:94px;height:94px;padding:5px;border:1px solid rgba(236,202,144,.55);border-radius:9px;background:#fff}.poster-qr canvas,.poster-qr img{display:block;width:82px!important;height:82px!important}.poster-footer{display:flex;align-items:center;justify-content:space-between;gap:18px;padding-top:21px;border-top:1px solid rgba(220,192,147,.3);color:#9eb2c9;font-size:11px;font-weight:800;letter-spacing:.15em;text-transform:uppercase}
 .poster-footer strong{color:#e8c98f}
 #poster[data-scene="rebuild"] .poster-bg{background:radial-gradient(ellipse at 86% 22%,rgba(52,139,204,.38),transparent 37%),radial-gradient(ellipse at 0% 100%,rgba(220,190,127,.14),transparent 36%),linear-gradient(145deg,#102b49,#09182a 60%,#06101c)}
 #poster[data-scene="reporting"] .poster-bg{background:radial-gradient(ellipse at 88% 16%,rgba(221,176,89,.23),transparent 34%),radial-gradient(ellipse at 10% 90%,rgba(57,124,183,.26),transparent 39%),linear-gradient(145deg,#182a40,#0a1728 58%,#07111d)}
@@ -152,6 +158,10 @@ h1{margin:11px 0 9px;font-size:clamp(31px,4.7vw,53px);line-height:.98;letter-spa
 </style>
 </head>
 <body>
+<div id="studioAccessGate"><div><strong>Verifying administrator access</strong><p id="studioAccessMessage">Checking your WF Pundit session securely…</p></div></div>
+<script>
+(async function(){const gate=document.getElementById('studioAccessGate'),message=document.getElementById('studioAccessMessage');try{const response=await fetch('/api/me',{method:'GET',credentials:'same-origin',cache:'no-store'});const result=await response.json();if(!response.ok||!result.success)throw new Error(result.error||'Unable to verify your account.');if(!result.loggedIn){message.textContent='Please sign in with your WF Pundit administrator account. Redirecting to sign-in…';location.replace('/account.html?returnTo=%2Fsupport-studio');return;}if(!result.user||!result.user.isAdmin){message.textContent='This workspace is restricted to WF Pundit administrators. Redirecting to the Editorial Control Room…';location.replace('/admin');return;}document.body.classList.add('admin-verified');gate.hidden=true;}catch(error){message.textContent='We could not verify administrator access. Please return to the Editorial Control Room and try again.';}})();
+</script>
 <header class="topbar">
  <div class="topbar-inner">
   <a class="brand" href="/admin" aria-label="Return to WF Pundit Editorial Control Room"><span>wf_pundit</span><span class="brand-check" aria-label="Verified">✓</span></a>
@@ -212,6 +222,9 @@ h1{margin:11px 0 9px;font-size:clamp(31px,4.7vw,53px);line-height:.98;letter-spa
    <div class="action-stack">
     <button class="primary-btn" id="downloadBtn" type="button">↓ DOWNLOAD THIS DESIGN · PNG</button>
     <button class="secondary-btn" id="copyCaptionBtn" type="button">▤ COPY SOCIAL CAPTION</button>
+    <button class="secondary-btn" id="shareDesignBtn" type="button">↗ SHARE GRAPHIC</button>
+    <button class="secondary-btn" id="savePresetBtn" type="button">▣ SAVE CAMPAIGN PRESET</button>
+    <button class="secondary-btn" id="loadPresetBtn" type="button">↻ RESTORE SAVED PRESET</button>
     <button class="secondary-btn" id="resetBtn" type="button">↺ RESET CAMPAIGN COPY</button>
     <p class="status" id="status" role="status" aria-live="polite"></p>
    </div>
@@ -256,6 +269,7 @@ h1{margin:11px 0 9px;font-size:clamp(31px,4.7vw,53px);line-height:.98;letter-spa
        <div class="poster-cta">
         <div><div class="poster-cta-label">Be part of the next chapter</div><div class="poster-cta-url">wfpundit.uk/support</div></div>
         <div class="poster-arrow" aria-hidden="true">↗</div>
+        <div class="poster-qr" id="posterQr" aria-label="QR code linking to WF Pundit support"></div>
        </div>
        <div class="poster-footer"><span><strong>WOMEN’S FOOTBALL.</strong> EVERY STORY MATTERS.</span><span>WF PUNDIT · <span id="posterYear">2026</span></span></div>
       </div>
@@ -276,6 +290,9 @@ const campaigns=[
  {id:'community',label:'Grow the game with us',short:'Fans & community',kicker:'A GLOBAL COMMUNITY FOR THE GAME',headline:'GROW THE GAME WITH US.',body:'Help a growing independent platform reach more women’s-football fans and bring supporters closer to the stories they love.'}
 ];
 const defaults=campaigns.map(item=>Object.assign({},item));
+const PRESET_KEY='wf-pundit-support-studio-presets-v1';
+let qrReady=Promise.resolve(false);
+function loadQrLibrary(){return new Promise(resolve=>{if(window.QRCode){resolve(true);return;}const script=document.createElement('script');script.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';script.onload=()=>resolve(!!window.QRCode);script.onerror=()=>resolve(false);document.head.appendChild(script);});}
 const formats={
  feed:{width:1080,height:1350,label:'4:5 Feed'},
  story:{width:1080,height:1920,label:'9:16 Story'},
@@ -391,6 +408,11 @@ el('downloadBtn').addEventListener('click',async()=>{
 window.addEventListener('resize',scalePreview,{passive:true});
 window.addEventListener('beforeunload',stopRotation);
 el('posterYear').textContent=String(new Date().getFullYear());
+qrReady=loadQrLibrary().then(ok=>{if(ok){const host=el('posterQr');host.innerHTML='';new QRCode(host,{text:location.origin+'/support',width:82,height:82,colorDark:'#10243a',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});return true;}el('posterQr').hidden=true;return false;});
+el('savePresetBtn').addEventListener('click',()=>{try{localStorage.setItem(PRESET_KEY,JSON.stringify(campaigns));setStatus('Your four edited campaign messages have been saved on this device.');}catch(error){setStatus('This browser could not save the campaign preset.');}});
+el('loadPresetBtn').addEventListener('click',()=>{try{const saved=JSON.parse(localStorage.getItem(PRESET_KEY)||'null');if(!Array.isArray(saved)||saved.length!==4||saved.some(x=>!x||typeof x.headline!=='string'||typeof x.body!=='string'))throw new Error('No valid saved preset');campaigns.splice(0,campaigns.length,...saved.map(x=>({id:String(x.id),label:String(x.label),short:String(x.short),kicker:String(x.kicker),headline:String(x.headline),body:String(x.body)})));render();setStatus('Your saved four-campaign preset has been restored.');}catch(error){setStatus('No saved campaign preset was found on this device.');}});
+async function exportGraphic(){const f=formats[format];await qrReady;const old=poster.style.transform;poster.style.transform='none';try{if(document.fonts&&document.fonts.ready)await document.fonts.ready;const canvas=await window.html2canvas(poster,{width:f.width,height:f.height,scale:1,backgroundColor:'#091827',useCORS:true,logging:false,removeContainer:true});return await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('PNG conversion failed')),'image/png'));}finally{poster.style.transform=old;}}
+el('shareDesignBtn').addEventListener('click',async()=>{const btn=el('shareDesignBtn');btn.disabled=true;setStatus('Preparing your campaign graphic for sharing…');try{const blob=await exportGraphic();const file=new File([blob],'wf-pundit-support-'+active().id+'-'+format+'.png',{type:'image/png'});const caption=active().headline+'\\n\\n'+active().body+'\\n\\nHelp support independent women’s-football coverage and the WF Pundit website rebuild.\\n\\n'+location.origin+'/support\\n\\n#WFPundit #WomensFootball';if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Support WF Pundit',text:caption});setStatus('Share sheet opened. Choose Instagram, WhatsApp or another app.');}else if(navigator.share){await navigator.share({title:'Support WF Pundit',text:caption,url:location.origin+'/support'});setStatus('Share sheet opened. Attach the downloaded graphic to your post.');}else{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);await navigator.clipboard?.writeText(caption).catch(()=>{});setStatus('Graphic downloaded and caption copied where supported.');}}catch(error){if(error.name!=='AbortError')setStatus('Sharing was unavailable. Download the PNG and use Copy Social Caption instead.');}finally{btn.disabled=false;}});
 applyFormat();render();startRotation();
 })();
 </script>
