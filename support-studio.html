@@ -258,7 +258,7 @@ h1{margin:11px 0 9px;font-size:clamp(31px,4.7vw,53px);line-height:.98;letter-spa
         <div><div class="poster-cta-label">Be part of the next chapter</div><div class="poster-cta-url">wfpundit.uk/support</div></div>
         <div class="poster-arrow" aria-hidden="true">↗</div>
        </div>
-       <div class="poster-footer"><span><strong>WOMEN’S FOOTBALL.</strong> EVERY STORY MATTERS.</span><span>WF PUNDIT · 2026</span></div>
+       <div class="poster-footer"><span><strong>WOMEN’S FOOTBALL.</strong> EVERY STORY MATTERS.</span><span>WF PUNDIT · <span id="posterYear">2026</span></span></div>
       </div>
      </div>
     </article>
@@ -368,7 +368,7 @@ el('showPitch').addEventListener('change',e=>el('posterLines').style.display=e.t
 el('resetBtn').addEventListener('click',()=>{campaigns.splice(0,campaigns.length,...defaults.map(item=>Object.assign({},item)));render();setStatus('Original WF Pundit campaign copy restored.')});
 el('copyCaptionBtn').addEventListener('click',async()=>{
  const c=active();
- const caption=c.headline+'\\n\\n'+c.body+'\\n\\nHelp support independent women’s-football coverage and the WF Pundit website rebuild. Every contribution helps us maintain and improve the platform.\\n\\n'+location.origin+'/support\\n\\n#WFPundit #WomensFootball';
+ const caption=c.headline+'\n\n'+c.body+'\n\nHelp support independent women’s-football coverage and the WF Pundit website rebuild. Every contribution helps us maintain and improve the platform.\n\n'+location.origin+'/support\n\n#WFPundit #WomensFootball';
  try{await navigator.clipboard.writeText(caption);setStatus('Social caption copied. Add it to your post when sharing the graphic.')}
  catch(e){setStatus('Copy was blocked by your browser. Select the caption from the public support page instead.')}
 });
@@ -403,6 +403,7 @@ el('themeBtn').addEventListener('click',()=>{
 });
 window.addEventListener('resize',scalePreview,{passive:true});
 window.addEventListener('beforeunload',stopRotation);
+el('posterYear').textContent=String(new Date().getFullYear());
 applyFormat();render();startRotation();
 })();
 </script>
