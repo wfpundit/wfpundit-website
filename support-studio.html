@@ -93,7 +93,7 @@ h1{margin:11px 0 9px;font-size:clamp(31px,4.7vw,53px);line-height:.98;letter-spa
 .preview-toolbar strong{display:block;font-size:12px}
 .preview-toolbar small{display:block;margin-top:3px;color:#94a9c0;font-size:9px}
 .preview-state{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid rgba(117,213,166,.23);border-radius:30px;background:rgba(117,213,166,.065);color:#a8e4c6;font-size:8px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
-.preview-stage{position:relative;display:flex;align-items:center;justify-content:center;flex:1;min-height:580px;overflow:hidden;border:1px solid rgba(144,169,196,.16);border-radius:14px;background-color:#081522;background-image:radial-gradient(rgba(212,175,55,.11) 1px,transparent 1px);background-size:20px 20px}
+.preview-stage{position:relative;display:flex;align-items:center;justify-content:center;flex:none;min-height:0;height:0;overflow:hidden;border:1px solid rgba(144,169,196,.16);border-radius:14px;background-color:#081522;background-image:radial-gradient(rgba(212,175,55,.11) 1px,transparent 1px);background-size:20px 20px;transition:height .18s ease}
 #poster{position:relative;flex:none;overflow:hidden;outline:3px solid rgba(229,197,139,.68);outline-offset:-28px;width:1080px;height:1350px;transform-origin:center center;isolation:isolate;background:#091827;color:#fff;box-shadow:0 32px 70px rgba(0,0,0,.48);font-family:Inter,system-ui,sans-serif}.poster-photo-panel{display:none;position:absolute;z-index:0;inset:0 0 0 auto;width:58%;overflow:hidden}.poster-photo-panel img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;opacity:.98}.poster-photo-panel:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#091827 0%,rgba(9,24,39,.88) 10%,rgba(9,24,39,.38) 44%,rgba(9,24,39,.08) 100%),linear-gradient(0deg,rgba(5,15,27,.68),transparent 45%)}.poster-inner{z-index:1}
 .poster-bg{position:absolute;inset:0;z-index:-3;background:radial-gradient(ellipse at 83% 23%,rgba(61,128,190,.34),transparent 36%),radial-gradient(ellipse at 4% 93%,rgba(222,188,122,.16),transparent 39%),linear-gradient(145deg,#142b46 0%,#0a1728 56%,#06101c 100%)}
 .poster-glow{position:absolute;z-index:-2;right:-160px;top:90px;width:670px;height:670px;border:1px solid rgba(225,194,140,.23);border-radius:50%;box-shadow:0 0 0 28px rgba(225,194,140,.025),0 0 0 64px rgba(225,194,140,.02),0 0 0 110px rgba(225,194,140,.015)}
@@ -174,7 +174,7 @@ h1{margin:11px 0 9px;font-size:clamp(31px,4.7vw,53px);line-height:.98;letter-spa
  .workspace{display:flex;flex-direction:column;gap:12px}
  .preview-panel{order:1;min-height:590px;padding:12px}
  .control-panel{order:2;padding:16px}
- .preview-stage{min-height:480px}
+ .preview-stage{min-height:0}
  .preview-toolbar{align-items:flex-start}
  .poster-inner{padding:68px 68px}
  .poster-headline{font-size:104px}
@@ -182,7 +182,7 @@ h1{margin:11px 0 9px;font-size:clamp(31px,4.7vw,53px);line-height:.98;letter-spa
 @media(max-width:430px){
  .topbar-inner{gap:8px}.brand{font-size:17px;letter-spacing:-.7px}.top-link{font-size:8px;padding:0 8px}
  .preview-panel{min-height:510px}
- .preview-stage{min-height:410px}
+ .preview-stage{min-height:0}
  .poster-inner{padding:62px 62px}
  .poster-brand-name{font-size:31px}
  .poster-headline{font-size:96px}
@@ -493,8 +493,10 @@ async function capturePoster(){
 
 function scalePreview(){
  const f=formats[format],r=stage.getBoundingClientRect();
- const scale=Math.min((r.width-26)/f.width,(r.height-26)/f.height,.62);
- poster.style.transform='scale('+Math.max(.12,scale)+')';
+ const scale=Math.max(.12,Math.min((r.width-28)/f.width,.62));
+ poster.style.transform='scale('+scale+')';
+ // Fit the preview stage to the scaled artwork instead of stretching it vertically.
+ stage.style.height=Math.ceil(f.height*scale+30)+'px';
 }
 function updateRotationUI(){
  el('rotationTitle').textContent=playing?'Campaign rotation is on':'Campaign rotation is paused';
