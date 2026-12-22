@@ -67,7 +67,7 @@ h1{margin:11px 0 9px;font-size:clamp(31px,4.7vw,53px);line-height:.98;letter-spa
 .field textarea{min-height:78px;resize:vertical}
 .field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:#d9b879;box-shadow:0 0 0 3px rgba(217,184,121,.12)}
 .field small{color:#91a7bf;font-size:9px;line-height:1.5}
-.design-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.design-btn{min-width:0;padding:10px 7px;border:1px solid #3c5876;border-radius:10px;background:#0a1a2a;color:#d9e4ef;text-align:left;font-size:10px;font-weight:900}.design-btn span{display:block;width:100%;height:35px;margin-bottom:7px;border-radius:6px;background:linear-gradient(135deg,#142b46,#071321);border:1px solid rgba(255,255,255,.14)}.design-btn[data-design="portrait"] span{background:linear-gradient(90deg,#0d2035 0 48%,transparent 80%),url('https://media.wfpundit.uk/uploads/wf-pundit-1796053751987-93eeaa0e2b80.jpg') center/cover}.design-btn[data-design="minimal"] span{background:linear-gradient(135deg,#f6f1e7 0 70%,#3978c8 70%)}.design-btn[data-design="bold"] span{background:linear-gradient(135deg,#174b83,#071321 60%,#e5c58b)}.design-btn small{display:block;margin-top:3px;color:#91a7bf;font-size:8px;font-weight:650}.design-btn[aria-pressed=true]{border-color:#e0bd7a;background:rgba(224,190,127,.12);color:#f0d39c}.format-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.design-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.design-btn{min-width:0;min-height:86px;padding:9px 8px 10px;border:1px solid #3c5876;border-radius:11px;background:linear-gradient(145deg,#12273d,#091827);color:#e7eef7;text-align:left;font-size:10px;font-weight:900;transition:border-color .18s ease,background .18s ease,transform .18s ease}.design-btn span{display:block;width:100%;height:48px;margin-bottom:9px;border-radius:7px;background:linear-gradient(135deg,#203f5d,#091827);border:1px solid rgba(255,255,255,.14)}.design-btn[data-design="editorial"] span{background:radial-gradient(circle at 78% 25%,rgba(233,195,126,.48),transparent 30%),linear-gradient(140deg,#263e57,#081522 70%);border-color:rgba(229,197,139,.35)}.design-btn[data-design="portrait"] span{background-image:linear-gradient(90deg,#071827 0%,rgba(7,24,39,.92) 32%,rgba(7,24,39,.12) 100%),url('/support-studio-photo');background-position:center,center 38%;background-size:cover;border-color:rgba(135,190,238,.48)}.design-btn[data-design="minimal"] span{background:linear-gradient(135deg,#f8f5ed 0 63%,#3978c8 63% 78%,#142b46 78%);border-color:rgba(255,255,255,.38)}.design-btn small{display:block;margin-top:4px;color:#9fb2c8;font-size:8px;font-weight:650;line-height:1.35}.design-btn[aria-pressed=true]{border-color:#e0bd7a;background:linear-gradient(145deg,rgba(224,190,127,.17),rgba(10,26,43,.98));color:#f5d9a5;box-shadow:inset 0 0 0 1px rgba(224,190,127,.12),0 7px 18px rgba(0,0,0,.13)}.design-btn:hover{transform:translateY(-1px);border-color:#8ca6c1}.format-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .format-btn{padding:10px 5px;border:1px solid #3c5876;border-radius:10px;background:#0a1a2a;color:#d9e4ef;text-align:center;font-size:10px;font-weight:900}
 .format-btn small{display:block;margin-top:3px;color:#91a7bf;font-size:8px;font-weight:600}
 .format-btn[aria-pressed=true]{border-color:#e0bd7a;background:rgba(224,190,127,.12);color:#f0d39c}
@@ -189,6 +189,76 @@ h1{margin:11px 0 9px;font-size:clamp(31px,4.7vw,53px);line-height:.98;letter-spa
  .poster-footer{font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* ---------------------------------------------------------
+   WF Pundit Support Studio — refreshed three-design system
+   --------------------------------------------------------- */
+.design-btn[data-design="portrait"] span{background-image:linear-gradient(90deg,#071827 0%,rgba(7,24,39,.78) 38%,rgba(7,24,39,.08) 100%),url('/support-studio-photo');background-position:center,center 40%;background-size:cover}
+#poster[data-design="editorial"] .poster-bg{background:radial-gradient(ellipse at 82% 15%,rgba(214,174,103,.2),transparent 32%),radial-gradient(ellipse at 8% 90%,rgba(60,119,176,.19),transparent 38%),linear-gradient(145deg,#172e48 0%,#0a192a 54%,#06111d 100%)!important}
+#poster[data-design="editorial"] .poster-photo-panel{display:none!important}
+#poster[data-design="editorial"] .poster-glow{right:-140px;top:105px;width:700px;height:700px;border:1px solid rgba(230,196,137,.25);box-shadow:0 0 0 26px rgba(230,196,137,.035),0 0 0 68px rgba(230,196,137,.02)}
+#poster[data-design="editorial"] .poster-lines{opacity:.11}
+#poster[data-design="editorial"] .poster-brand-mark{background:linear-gradient(145deg,rgba(231,198,139,.24),rgba(14,34,55,.74));box-shadow:0 8px 22px rgba(0,0,0,.18)}
+#poster[data-design="editorial"] .poster-index{background:rgba(4,15,27,.3);backdrop-filter:blur(7px)}
+#poster[data-design="editorial"] .poster-rule{letter-spacing:.22em}
+#poster[data-design="editorial"] .poster-headline{text-shadow:0 5px 30px rgba(0,0,0,.25)}
+#poster[data-design="editorial"] .poster-cta{background:linear-gradient(110deg,rgba(224,190,127,.19),rgba(10,28,47,.94) 58%,rgba(39,91,142,.25));border-color:rgba(236,202,144,.76)}
+#poster[data-design="portrait"]{background:#071827;color:#fff}
+#poster[data-design="portrait"] .poster-bg{background:radial-gradient(ellipse at 10% 85%,rgba(56,128,190,.18),transparent 38%),linear-gradient(145deg,#102943,#061321 72%)!important}
+#poster[data-design="portrait"] .poster-photo-panel{display:block!important;position:absolute;inset:0 0 0 auto;width:63%;z-index:0;overflow:hidden}
+#poster[data-design="portrait"] .poster-photo-panel img{display:block;width:100%;height:100%;object-fit:cover;object-position:center center;opacity:1;filter:saturate(.96) contrast(1.04)}
+#poster[data-design="portrait"] .poster-photo-panel:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#071827 0%,rgba(7,24,39,.96) 15%,rgba(7,24,39,.78) 39%,rgba(7,24,39,.22) 75%,rgba(7,24,39,.08) 100%),linear-gradient(0deg,rgba(4,14,25,.82),transparent 42%)}
+#poster[data-design="portrait"] .poster-glow{display:none}
+#poster[data-design="portrait"] .poster-lines{opacity:.07}
+#poster[data-design="portrait"] .poster-watermark{display:none}
+#poster[data-design="portrait"] .poster-inner{position:relative;z-index:2;padding-left:74px;padding-right:74px}
+#poster[data-design="portrait"] .poster-top{align-items:flex-start}
+#poster[data-design="portrait"] .poster-index{background:rgba(5,18,31,.62);border-color:rgba(210,230,250,.42);backdrop-filter:blur(8px)}
+#poster[data-design="portrait"] .poster-rule{max-width:520px;margin-top:38px;letter-spacing:.17em;font-size:15px}
+#poster[data-design="portrait"] .poster-copy{max-width:525px;margin:auto 0;padding:18px 0 23px}
+#poster[data-design="portrait"] .poster-copy:before{left:-19px;background:linear-gradient(180deg,#8cc7ff,#dfc18b,transparent)}
+#poster[data-design="portrait"] .poster-headline{max-width:525px;color:#fff;line-height:.98;letter-spacing:-.035em;text-shadow:0 5px 30px rgba(0,0,0,.48)}
+#poster[data-design="portrait"] .poster-accent{width:115px;height:7px;margin:17px 0 15px;background:linear-gradient(90deg,#f2d49b,#4389df)}
+#poster[data-design="portrait"] .poster-body{max-width:455px;color:#edf4fb;line-height:1.31;text-shadow:0 2px 16px rgba(0,0,0,.52)}
+#poster[data-design="portrait"] .poster-bottom{gap:17px}
+#poster[data-design="portrait"] .poster-cta{padding:17px 19px;gap:14px;background:linear-gradient(105deg,rgba(5,19,33,.97),rgba(7,25,43,.92) 70%,rgba(7,25,43,.82));border-color:rgba(174,207,238,.65);box-shadow:0 15px 40px rgba(0,0,0,.24);backdrop-filter:blur(8px)}
+#poster[data-design="portrait"] .poster-cta-label{color:#dcecff}
+#poster[data-design="portrait"] .poster-cta-url{font-size:28px}
+#poster[data-design="portrait"] .poster-arrow{background:#3978c8}
+#poster[data-design="portrait"] .poster-footer{color:#e1eaf4;border-color:rgba(215,230,245,.33);text-shadow:0 2px 12px rgba(0,0,0,.6)}
+#poster[data-design="portrait"] .poster-qr{width:82px;height:82px}
+#poster[data-design="portrait"] .poster-qr canvas,#poster[data-design="portrait"] .poster-qr img{width:70px!important;height:70px!important}
+#poster[data-design="minimal"]{color:#14263b;background:#f7f4ec}
+#poster[data-design="minimal"] .poster-bg{background:linear-gradient(140deg,#faf8f1 0%,#edf2f7 63%,#dce8f3 100%)!important}
+#poster[data-design="minimal"] .poster-photo-panel{display:none!important}
+#poster[data-design="minimal"] .poster-glow{right:-210px;top:-170px;width:660px;height:660px;border:1px solid rgba(57,120,200,.2);box-shadow:0 0 0 30px rgba(57,120,200,.05),0 0 0 82px rgba(57,120,200,.035)}
+#poster[data-design="minimal"] .poster-lines{opacity:.05;filter:hue-rotate(165deg)}
+#poster[data-design="minimal"] .poster-watermark{color:rgba(24,68,111,.055)}
+#poster[data-design="minimal"] .poster-brand-mark{border-color:rgba(57,120,200,.42);background:linear-gradient(145deg,#e6eff9,#fff);color:#245d9d;box-shadow:0 7px 20px rgba(32,70,110,.09)}
+#poster[data-design="minimal"] .poster-brand-name,#poster[data-design="minimal"] .poster-headline{color:#14263b;text-shadow:none}
+#poster[data-design="minimal"] .poster-brand-sub,#poster[data-design="minimal"] .poster-body{color:#4b5d72}
+#poster[data-design="minimal"] .poster-index{color:#245d9d;border-color:rgba(57,120,200,.34);background:rgba(255,255,255,.62)}
+#poster[data-design="minimal"] .poster-rule{color:#245d9d}
+#poster[data-design="minimal"] .poster-rule:before{background:linear-gradient(90deg,#3978c8,#9bbfe5)}
+#poster[data-design="minimal"] .poster-copy:before{background:linear-gradient(180deg,#3978c8,#9ebbd7,transparent)}
+#poster[data-design="minimal"] .poster-accent{background:linear-gradient(90deg,#3978c8,#9fc4e8)}
+#poster[data-design="minimal"] .poster-cta{background:linear-gradient(110deg,#173c63,#0c2037);border-color:#3978c8;box-shadow:0 14px 32px rgba(25,62,100,.18)}
+#poster[data-design="minimal"] .poster-cta-label,#poster[data-design="minimal"] .poster-cta-url{color:#fff}
+#poster[data-design="minimal"] .poster-arrow{background:#3978c8}
+#poster[data-design="minimal"] .poster-footer{color:#53677e;border-color:rgba(40,91,145,.24)}
+@media(max-width:760px){
+ #poster[data-design="portrait"] .poster-photo-panel{width:65%}
+ #poster[data-design="portrait"] .poster-inner{padding-left:62px;padding-right:62px}
+ #poster[data-design="portrait"] .poster-copy{max-width:500px}
+ #poster[data-design="portrait"] .poster-headline{max-width:500px}
+ #poster[data-design="portrait"] .poster-body{max-width:430px}
+}
+@media(max-width:430px){
+ .design-grid{gap:6px}
+ .design-btn{padding:8px 6px;font-size:9px}
+ .design-btn span{height:42px}
+}
+
 </style>
 </head>
 <body>
@@ -239,9 +309,9 @@ h1{margin:11px 0 9px;font-size:clamp(31px,4.7vw,53px);line-height:.98;letter-spa
 
    <div class="section-label"><span>Choose a design</span><span>3 layouts</span></div>
    <div class="design-grid" id="designButtons" aria-label="Poster design layouts">
-    <button class="design-btn" type="button" data-design="editorial" aria-pressed="true"><span></span>Editorial<small>Classic navy &amp; gold</small></button>
-    <button class="design-btn" type="button" data-design="portrait" aria-pressed="false"><span></span>Portrait<small>Featuring WF Pundit girl</small></button>
-    <button class="design-btn" type="button" data-design="minimal" aria-pressed="false"><span></span>Clean<small>Light editorial</small></button>
+    <button class="design-btn" type="button" data-design="editorial" aria-pressed="true"><span></span>Signature<small>Midnight · gold · editorial</small></button>
+    <button class="design-btn" type="button" data-design="portrait" aria-pressed="false"><span></span>Portrait<small>Login-page photo · split layout</small></button>
+    <button class="design-btn" type="button" data-design="minimal" aria-pressed="false"><span></span>Modern<small>Paper · cobalt · clean type</small></button>
    </div>
    <div class="section-label"><span>Edit current message</span><span>Instant preview</span></div>
    <div class="field"><label for="editKicker">Campaign label</label><input id="editKicker" maxlength="70" value="INDEPENDENT WOMEN’S FOOTBALL"></div>
@@ -279,7 +349,7 @@ h1{margin:11px 0 9px;font-size:clamp(31px,4.7vw,53px);line-height:.98;letter-spa
    <div class="preview-stage" id="previewStage">
     <article id="poster" data-scene="coverage" aria-label="WF Pundit support campaign artwork">
      <div class="poster-bg"></div>
-     <div class="poster-photo-panel" aria-hidden="true"><img src="https://media.wfpundit.uk/uploads/wf-pundit-1796053751987-93eeaa0e2b80.jpg" crossorigin="anonymous" alt=""></div>
+     <div class="poster-photo-panel" aria-hidden="true"><img src="/support-studio-photo" crossorigin="anonymous" loading="eager" decoding="async" alt=""></div>
      <div class="poster-glow" id="posterGlow"></div>
      <svg class="poster-lines" id="posterLines" viewBox="0 0 1080 1350" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <g fill="none" stroke="#e5c58b" stroke-width="3">
@@ -346,14 +416,21 @@ function active(){return campaigns[current]}
 function setStatus(message){el('status').textContent=message||''}
 function fontFit(){
  const title=active().headline;
- let size=formats[format].height===1920?124:(formats[format].height===1080?91:112);
+ let size=format==='story'?124:(format==='square'?91:112);
  if(title.length>28)size-=10;
  if(title.length>42)size-=12;
  if(title.length>57)size-=12;
  if(design==='portrait')size=Math.round(size*.82);
- headline.style.fontSize=Math.max(66,size)+'px';
- body.style.fontSize=design==='portrait'?'27px':(active().body.length>175?'27px':(format==='square'?'27px':(format==='story'?'34px':'31px')));
- el('posterKicker').style.fontSize=active().kicker.length>40?'14px':'17px';
+ if(design==='minimal')size=Math.round(size*.94);
+ headline.style.fontSize=Math.max(64,size)+'px';
+ if(design==='portrait'){
+  body.style.fontSize=format==='story'?'29px':(format==='square'?'22px':'25px');
+ }else if(design==='minimal'){
+  body.style.fontSize=format==='story'?'32px':(format==='square'?'25px':'28px');
+ }else{
+  body.style.fontSize=active().body.length>175?'27px':(format==='square'?'27px':(format==='story'?'34px':'31px'));
+ }
+ el('posterKicker').style.fontSize=design==='portrait'?'15px':(active().kicker.length>40?'14px':'17px');
 }
 function applyFormat(){
  const f=formats[format];
@@ -361,7 +438,13 @@ function applyFormat(){
  el('posterLines').setAttribute('viewBox','0 0 '+f.width+' '+f.height);
  el('previewDimensions').textContent=f.width+' × '+f.height+' px · '+f.label;
  document.querySelectorAll('[data-format]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.format===format)));
- if(format==='story'){
+ if(design==='portrait'){
+  el('posterInner').style.padding=format==='story'?'112px 74px':(format==='square'?'56px 68px':'70px 74px');
+  el('posterRule').style.marginTop=format==='story'?'64px':(format==='square'?'26px':'38px');
+ }else if(design==='minimal'){
+  el('posterInner').style.padding=format==='story'?'108px 84px':(format==='square'?'66px 76px':'78px 84px');
+  el('posterRule').style.marginTop=format==='story'?'58px':(format==='square'?'30px':'44px');
+ }else if(format==='story'){
   el('posterInner').style.padding='105px 82px';
   el('posterRule').style.marginTop='58px';
  }else if(format==='square'){
@@ -395,7 +478,9 @@ async function capturePoster(){
  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
  const portraitImage=poster.querySelector('.poster-photo-panel img');
  if(poster.dataset.design==='portrait'&&portraitImage){
-  try{if(!portraitImage.complete)await new Promise(resolve=>{portraitImage.addEventListener('load',resolve,{once:true});portraitImage.addEventListener('error',resolve,{once:true});setTimeout(resolve,3500)});if(portraitImage.decode)await portraitImage.decode()}catch(error){console.warn('Portrait artwork image could not be decoded for export.',error)}
+  if(!portraitImage.complete)await new Promise(resolve=>{portraitImage.addEventListener('load',resolve,{once:true});portraitImage.addEventListener('error',resolve,{once:true});setTimeout(resolve,5000)});
+  if(!portraitImage.naturalWidth)throw new Error('The login-page portrait image could not be loaded.');
+  if(portraitImage.decode)await portraitImage.decode();
  }
  const oldTransform=poster.style.transform;poster.style.transform='none';
  try{return await window.html2canvas(poster,{width:formats[format].width,height:formats[format].height,scale:1,backgroundColor:poster.dataset.design==='minimal'?'#f7f3e9':'#091827',useCORS:true,allowTaint:false,logging:false,removeContainer:true,onclone:doc=>{const cloned=doc.getElementById('poster');if(cloned)cloned.style.transform='none';const clonedStage=doc.getElementById('previewStage');if(clonedStage)clonedStage.style.overflow='visible';}})}
@@ -417,7 +502,7 @@ function stopRotation(){if(timer){clearInterval(timer);timer=null}}
 function startRotation(){stopRotation();if(playing)timer=setInterval(()=>go(current+1),8000);updateRotationUI()}
 function changeScene(index){go(index);if(playing)startRotation()}
 document.querySelectorAll('[data-scene-index]').forEach(btn=>btn.addEventListener('click',()=>changeScene(Number(btn.dataset.sceneIndex))));
-document.querySelectorAll('.design-btn[data-design]').forEach(btn=>btn.addEventListener('click',()=>{design=btn.dataset.design;poster.dataset.design=design;document.querySelectorAll('.design-btn[data-design]').forEach(item=>item.setAttribute('aria-pressed',String(item.dataset.design===design)));fontFit();setStatus('Poster layout changed to '+btn.textContent.trim()+'.');}));
+document.querySelectorAll('.design-btn[data-design]').forEach(btn=>btn.addEventListener('click',()=>{design=btn.dataset.design;poster.dataset.design=design;document.querySelectorAll('.design-btn[data-design]').forEach(item=>item.setAttribute('aria-pressed',String(item.dataset.design===design)));applyFormat();setStatus('Poster layout changed to '+btn.textContent.trim()+'.');}));
 el('previousScene').addEventListener('click',()=>changeScene(current-1));
 el('nextScene').addEventListener('click',()=>changeScene(current+1));
 el('rotationToggle').addEventListener('click',()=>{playing=!playing;if(playing)startRotation();else{stopRotation();updateRotationUI()}});
