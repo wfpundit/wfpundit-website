@@ -262,6 +262,92 @@ h1{margin:11px 0 9px;font-size:clamp(31px,4.7vw,53px);line-height:.98;letter-spa
  .design-btn span{height:42px}
 }
 
+
+/* Final art-direction pass: make the three layouts feel deliberately different. */
+.poster-giving{
+ display:flex;flex-direction:column;align-items:flex-start;gap:9px;width:max-content;max-width:100%;
+ margin-top:22px;padding:19px 23px 17px;border:1px solid rgba(243,217,159,.68);
+ border-left:5px solid #e7c58b;border-radius:5px 15px 15px 5px;
+ background:linear-gradient(105deg,rgba(224,190,127,.2),rgba(12,31,51,.9) 72%,rgba(45,92,137,.38));
+ box-shadow:0 14px 32px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.09)
+}
+.poster-giving strong{font-size:25px;letter-spacing:.09em}
+.poster-giving>span{font-size:19px;line-height:1.35}
+.poster-giving-amounts{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:1px}
+.poster-giving .poster-giving-amounts span{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 15px;border:1px solid rgba(245,218,165,.7);border-radius:999px;background:rgba(238,207,151,.14);color:#f8e3ba;font-size:17px;font-weight:900;letter-spacing:.02em}
+.poster-giving em{font-size:14px}
+.poster-cta{padding:25px 28px;border-radius:16px}
+.poster-cta-label{font-size:15px;letter-spacing:.17em}
+.poster-cta-url{font-size:36px}
+.poster-arrow{width:62px;height:62px}
+/* Signature: a restrained midnight-and-champagne editorial cover. */
+#poster[data-design="editorial"] .poster-bg{
+ background:radial-gradient(ellipse at 85% 16%,rgba(83,139,190,.29),transparent 32%),
+ radial-gradient(ellipse at 12% 90%,rgba(221,183,112,.16),transparent 38%),
+ linear-gradient(145deg,#172f4b 0%,#0a192b 54%,#050f1b 100%)!important
+}
+#poster[data-design="editorial"] .poster-glow{border-color:rgba(236,205,151,.3);box-shadow:0 0 0 30px rgba(236,205,151,.035),0 0 0 76px rgba(236,205,151,.02)}
+#poster[data-design="editorial"] .poster-headline{max-width:860px;letter-spacing:-.035em;text-shadow:0 6px 34px rgba(0,0,0,.3)}
+#poster[data-design="editorial"] .poster-giving{border-color:rgba(245,218,165,.76);border-left-color:#f0d39b}
+#poster[data-design="editorial"] .poster-cta{background:linear-gradient(105deg,rgba(224,190,127,.22),rgba(9,27,46,.96) 60%,rgba(47,94,139,.35));border-color:rgba(244,215,163,.82)}
+#poster[data-design="editorial"] .poster-cta-url{font-size:37px}
+/* Portrait: the login-page photograph becomes a visible part of the story. */
+#poster[data-design="portrait"] .poster-photo-panel{width:61%!important}
+#poster[data-design="portrait"] .poster-photo-panel img{object-position:50% 17%!important;filter:saturate(1.04) contrast(1.06)!important}
+#poster[data-design="portrait"] .poster-photo-panel:after{
+ background:linear-gradient(90deg,#071827 0%,rgba(7,24,39,.97) 8%,rgba(7,24,39,.8) 30%,rgba(7,24,39,.19) 70%,rgba(7,24,39,.03) 100%),
+ linear-gradient(0deg,rgba(4,14,25,.8),transparent 44%)!important
+}
+#poster[data-design="portrait"] .poster-inner{padding-top:68px;padding-bottom:68px}
+#poster[data-design="portrait"] .poster-rule{max-width:520px}
+#poster[data-design="portrait"] .poster-copy{max-width:520px}
+#poster[data-design="portrait"] .poster-headline{max-width:520px;font-size:86px}
+#poster[data-design="portrait"] .poster-body{max-width:455px}
+#poster[data-design="portrait"] .poster-giving{max-width:455px;margin-top:16px;padding:14px 16px;gap:7px;border-color:rgba(231,205,162,.65);border-left-color:#e9c98f;background:linear-gradient(105deg,rgba(5,18,31,.97),rgba(8,29,49,.91) 75%,rgba(15,49,78,.83))}
+#poster[data-design="portrait"] .poster-giving strong{font-size:19px}
+#poster[data-design="portrait"] .poster-giving>span{font-size:16px}
+#poster[data-design="portrait"] .poster-giving .poster-giving-amounts span{min-height:31px;padding:0 12px;font-size:14px}
+#poster[data-design="portrait"] .poster-giving em{font-size:12px}
+#poster[data-design="portrait"] .poster-cta{padding:16px 18px;background:linear-gradient(105deg,rgba(5,19,33,.98),rgba(7,25,43,.91) 72%,rgba(7,25,43,.78));border-color:rgba(193,219,245,.7)}
+#poster[data-design="portrait"] .poster-cta-url{font-size:27px}
+/* Modern: an airy paper-and-cobalt treatment with strong, clean contrast. */
+#poster[data-design="minimal"]{outline-color:rgba(57,120,200,.66);background:#f8f6ef}
+#poster[data-design="minimal"] .poster-bg{
+ background:linear-gradient(145deg,#fbf9f2 0%,#eef3f7 58%,#dce9f5 100%)!important
+}
+#poster[data-design="minimal"] .poster-bg:after{
+ content:"";position:absolute;top:0;right:0;width:25%;height:100%;
+ background:linear-gradient(180deg,rgba(57,120,200,.1),rgba(57,120,200,.22));
+ clip-path:polygon(48% 0,100% 0,100% 100%,0 100%);opacity:.8
+}
+#poster[data-design="minimal"] .poster-headline{max-width:850px;letter-spacing:-.04em;color:#102944}
+#poster[data-design="minimal"] .poster-watermark{color:rgba(37,93,151,.07)}
+#poster[data-design="minimal"] .poster-giving{
+ border-color:rgba(39,94,151,.26);border-left-color:#347ac0;
+ background:linear-gradient(110deg,#fff 0%,#eaf2fa 100%);
+ box-shadow:0 12px 28px rgba(24,58,91,.1)
+}
+#poster[data-design="minimal"] .poster-giving strong{color:#205b92}
+#poster[data-design="minimal"] .poster-giving>span{color:#203a55}
+#poster[data-design="minimal"] .poster-giving .poster-giving-amounts span{border-color:rgba(48,116,184,.35);background:#fff;color:#245f98}
+#poster[data-design="minimal"] .poster-giving em{color:#5a6d80}
+#poster[data-design="minimal"] .poster-cta{background:linear-gradient(110deg,#123c67,#205d91);border-color:#4b8dcb;box-shadow:0 16px 34px rgba(26,75,120,.2)}
+#poster[data-design="minimal"] .poster-cta-label{color:#c9e2fb}
+#poster[data-design="minimal"] .poster-cta-url{color:#fff}
+#poster[data-design="minimal"] .poster-arrow{background:#69a9e6;color:#102944}
+@media(max-width:760px){
+ #poster[data-design="portrait"] .poster-photo-panel{width:65%!important}
+ #poster[data-design="portrait"] .poster-giving{max-width:430px}
+}
+@media(max-width:430px){
+ .poster-giving{padding:13px 14px}
+ .poster-giving strong{font-size:20px}
+ .poster-giving>span{font-size:16px}
+ .poster-giving .poster-giving-amounts span{min-height:31px;padding:0 11px;font-size:14px}
+ .poster-cta{padding:18px}
+ .poster-cta-url{font-size:29px}
+}
+
 </style>
 </head>
 <body>
@@ -312,9 +398,9 @@ h1{margin:11px 0 9px;font-size:clamp(31px,4.7vw,53px);line-height:.98;letter-spa
 
    <div class="section-label"><span>Choose a design</span><span>3 layouts</span></div>
    <div class="design-grid" id="designButtons" aria-label="Poster design layouts">
-    <button class="design-btn" type="button" data-design="editorial" aria-pressed="true"><span></span>Signature<small>Midnight · gold · editorial</small></button>
-    <button class="design-btn" type="button" data-design="portrait" aria-pressed="false"><span></span>Portrait<small>Login-page photo · split layout</small></button>
-    <button class="design-btn" type="button" data-design="minimal" aria-pressed="false"><span></span>Modern<small>Paper · cobalt · clean type</small></button>
+    <button class="design-btn" type="button" data-design="editorial" aria-pressed="true"><span></span>Signature<small>Midnight · gold · premium editorial</small></button>
+    <button class="design-btn" type="button" data-design="portrait" aria-pressed="false"><span></span>Portrait<small>Login-page photo · human story</small></button>
+    <button class="design-btn" type="button" data-design="minimal" aria-pressed="false"><span></span>Modern<small>Bright paper · cobalt · bold type</small></button>
    </div>
    <div class="section-label"><span>Edit current message</span><span>Instant preview</span></div>
    <div class="field"><label for="editKicker">Campaign label</label><input id="editKicker" maxlength="70" value="INDEPENDENT WOMEN’S FOOTBALL"></div>
@@ -378,11 +464,11 @@ h1{margin:11px 0 9px;font-size:clamp(31px,4.7vw,53px);line-height:.98;letter-spa
        <h2 class="poster-headline" id="posterHeadline">KEEP THE GAME IN FOCUS.</h2>
        <div class="poster-accent"></div>
        <p class="poster-body" id="posterBody">Help power independent women’s-football reporting, match coverage and stories that deserve a wider audience.</p>
-       <div class="poster-giving"><strong>Every contribution counts</strong><span>Give $5, $10 or choose an amount that works for you.</span><em>Your support helps WF Pundit grow.</em></div>
+       <div class="poster-giving"><strong>Every contribution counts</strong><span>Give $5, $10 or choose an amount that works for you.</span><div class="poster-giving-amounts"><span>$5</span><span>$10</span><span>Your choice</span></div><em>Your support helps WF Pundit grow.</em></div>
       </div>
       <div class="poster-bottom">
        <div class="poster-cta">
-        <div><div class="poster-cta-label">Be part of the next chapter</div><div class="poster-cta-url">wfpundit.uk/support</div></div>
+        <div><div class="poster-cta-label">Support the next chapter</div><div class="poster-cta-url">wfpundit.uk/support</div></div>
         <div class="poster-arrow" aria-hidden="true">↗</div>
         <div class="poster-qr" id="posterQr" aria-label="QR code linking to WF Pundit support"></div>
        </div>
