@@ -352,6 +352,51 @@ h1{margin:11px 0 9px;font-size:clamp(31px,4.7vw,53px);line-height:.98;letter-spa
  .poster-cta-url{font-size:29px}
 }
 
+
+/* Automatic style variations: palette and finish only; poster geometry stays fixed. */
+.variation-generator{padding:12px;border:1px solid rgba(147,174,203,.2);border-radius:12px;background:linear-gradient(145deg,rgba(7,21,36,.5),rgba(15,35,55,.55))}
+.variation-generator>p{margin:0 0 11px;color:#aebfd1;font-size:9px;line-height:1.65}
+#generateVariationsBtn{min-height:40px;margin:0 0 10px;font-size:9px}
+.variation-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.variation-choice{display:grid;grid-template-columns:42px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:8px;min-width:0;padding:8px;border:1px solid #344e69;border-radius:10px;background:#091a2a;color:#eaf1f8;text-align:left;transition:border-color .18s ease,background .18s ease,transform .18s ease}
+.variation-choice:hover{border-color:#8ca6c1;transform:translateY(-1px)}
+.variation-choice[aria-pressed=true]{border-color:#e5c58b;background:linear-gradient(125deg,rgba(224,190,127,.15),rgba(10,26,43,.95));box-shadow:inset 0 0 0 1px rgba(224,190,127,.1)}
+.variation-swatch{grid-row:1 / span 2;width:42px;height:40px;border:1px solid rgba(255,255,255,.24);border-radius:8px;box-shadow:inset 0 1px rgba(255,255,255,.2)}
+.variation-choice strong{display:block;overflow:hidden;color:#edf4fb;font-size:9px;font-weight:950;text-overflow:ellipsis;white-space:nowrap}
+.variation-choice small{display:block;overflow:hidden;margin-top:3px;color:#9db1c7;font-size:8px;line-height:1.35;text-overflow:ellipsis;white-space:nowrap}
+#poster[data-variation] .poster-bg{background:var(--variation-bg)!important}
+#poster[data-variation] .poster-glow{border-color:var(--variation-glow)!important;box-shadow:0 0 0 28px var(--variation-halo),0 0 0 68px var(--variation-halo-soft)!important}
+#poster[data-variation] .poster-watermark{color:var(--variation-watermark)!important}
+#poster[data-variation] .poster-lines g{stroke:var(--variation-accent)!important}
+#poster[data-variation] .poster-brand-mark{border-color:var(--variation-border)!important;background:var(--variation-mark-bg)!important;color:var(--variation-mark-text)!important}
+#poster[data-variation] .poster-brand-name,#poster[data-variation] .poster-headline{color:var(--variation-heading)!important;text-shadow:var(--variation-title-shadow)!important}
+#poster[data-variation] .poster-brand-sub,#poster[data-variation] .poster-body{color:var(--variation-body)!important}
+#poster[data-variation] .poster-index{color:var(--variation-accent)!important;border-color:var(--variation-border)!important;background:var(--variation-index-bg)!important}
+#poster[data-variation] .poster-rule{color:var(--variation-accent)!important}
+#poster[data-variation] .poster-rule:before,#poster[data-variation] .poster-accent{background:linear-gradient(90deg,var(--variation-accent),var(--variation-accent-soft))!important}
+#poster[data-variation] .poster-copy:before{background:linear-gradient(180deg,var(--variation-accent),var(--variation-accent-soft),transparent)!important}
+#poster[data-variation] .poster-giving{border-color:var(--variation-border)!important;border-left-color:var(--variation-accent)!important;background:var(--variation-giving-bg)!important}
+#poster[data-variation] .poster-giving strong{color:var(--variation-accent)!important}
+#poster[data-variation] .poster-giving>span{color:var(--variation-body)!important}
+#poster[data-variation] .poster-giving em{color:var(--variation-muted)!important}
+#poster[data-variation] .poster-giving .poster-giving-amounts span{border-color:var(--variation-border)!important;background:var(--variation-chip-bg)!important;color:var(--variation-chip-text)!important}
+#poster[data-variation] .poster-giving .poster-giving-amounts span:first-child{border-color:var(--variation-accent)!important;background:var(--variation-chip-strong)!important;color:var(--variation-chip-text)!important}
+#poster[data-variation] .poster-cta{border-color:var(--variation-border)!important;background:var(--variation-cta-bg)!important}
+#poster[data-variation] .poster-cta-label{color:var(--variation-accent)!important}
+#poster[data-variation] .poster-cta-url{color:#fff!important}
+#poster[data-variation] .poster-arrow{border-color:var(--variation-border)!important;background:var(--variation-arrow)!important;color:#fff!important}
+#poster[data-variation] .poster-qr{border-color:var(--variation-border)!important}
+#poster[data-variation] .poster-footer{border-color:var(--variation-border)!important;color:var(--variation-footer)!important}
+#poster[data-variation] .poster-footer strong{color:var(--variation-accent)!important}
+#poster[data-variation] .poster-photo-panel:after{background:var(--variation-photo-overlay)!important}
+@media(max-width:430px){
+ .variation-generator{padding:10px}
+ .variation-choice{grid-template-columns:35px minmax(0,1fr);padding:7px;column-gap:7px}
+ .variation-swatch{width:35px;height:35px}
+ .variation-choice strong{font-size:8px}
+ .variation-choice small{font-size:7px}
+}
+
 </style>
 </head>
 <body>
@@ -405,6 +450,12 @@ h1{margin:11px 0 9px;font-size:clamp(31px,4.7vw,53px);line-height:.98;letter-spa
     <button class="design-btn" type="button" data-design="editorial" aria-pressed="true"><span></span>Signature<small>Midnight · gold · premium editorial</small></button>
     <button class="design-btn" type="button" data-design="portrait" aria-pressed="false"><span></span>Portrait<small>Login-page photo · human story</small></button>
     <button class="design-btn" type="button" data-design="minimal" aria-pressed="false"><span></span>Modern<small>Bright paper · cobalt · bold type</small></button>
+   </div>
+   <div class="section-label"><span>Automatic style variations</span><span id="variationCount">Ready when you are</span></div>
+   <div class="variation-generator">
+    <p>Generate six fresh visual treatments for the selected layout. Your wording, logo, photo, contribution amounts, QR code and composition stay in place.</p>
+    <button class="primary-btn" id="generateVariationsBtn" type="button">✦ GENERATE 6 VARIATIONS</button>
+    <div class="variation-gallery" id="variationGallery" aria-label="Generated visual variations"></div>
    </div>
    <div class="section-label"><span>Edit current message</span><span>Instant preview</span></div>
    <div class="field"><label for="editKicker">Campaign label</label><input id="editKicker" maxlength="70" value="INDEPENDENT WOMEN’S FOOTBALL"></div>
@@ -508,6 +559,93 @@ const el=id=>document.getElementById(id);
 const poster=el('poster'),stage=el('previewStage'),headline=el('posterHeadline'),body=el('posterBody');
 function active(){return campaigns[current]}
 function setStatus(message){el('status').textContent=message||''}
+
+const stylePalettes=[
+ {id:'cobalt',name:'Cobalt Club',note:'Navy · ice blue',deep:'#123b67',darker:'#071a31',mid:'#245b8b',accent:'#a9d2ff',accentSoft:'#e1c58f',accentRgb:'169,210,255',light:'#f0f6fd',lightAlt:'#dce9f6'},
+ {id:'emerald',name:'Emerald Touch',note:'Forest · mint',deep:'#10483d',darker:'#071d1a',mid:'#236b5a',accent:'#a9e6c6',accentSoft:'#d9c58e',accentRgb:'169,230,198',light:'#eff8f2',lightAlt:'#dcefe5'},
+ {id:'bordeaux',name:'Bordeaux',note:'Wine · rose',deep:'#57263a',darker:'#24101d',mid:'#873f58',accent:'#f2b8c7',accentSoft:'#f1d1a2',accentRgb:'242,184,199',light:'#fbf0f2',lightAlt:'#f1dfe5'},
+ {id:'violet',name:'Violet Nights',note:'Plum · lavender',deep:'#392e67',darker:'#17132d',mid:'#594a91',accent:'#d2c2ff',accentSoft:'#f0d39b',accentRgb:'210,194,255',light:'#f4f0ff',lightAlt:'#e6def7'},
+ {id:'copper',name:'Copper Pitch',note:'Copper · cream',deep:'#57351f',darker:'#24170f',mid:'#86542f',accent:'#f5c18f',accentSoft:'#f4d7a5',accentRgb:'245,193,143',light:'#fbf3e9',lightAlt:'#f0e2d1'},
+ {id:'arctic',name:'Arctic Blue',note:'Deep teal · frost',deep:'#124250',darker:'#071c27',mid:'#206b7b',accent:'#a6eaf2',accentSoft:'#c7d9ff',accentRgb:'166,234,242',light:'#eff9fb',lightAlt:'#dceff2'},
+ {id:'carbon',name:'Carbon & Sky',note:'Graphite · blue',deep:'#293b4d',darker:'#101820',mid:'#466178',accent:'#b5d1e6',accentSoft:'#9bc8e8',accentRgb:'181,209,230',light:'#f2f5f7',lightAlt:'#e0e8ee'},
+ {id:'rose',name:'Rose Quartz',note:'Berry · blush',deep:'#56283f',darker:'#24101b',mid:'#85415e',accent:'#ffc3d6',accentSoft:'#f2d1a6',accentRgb:'255,195,214',light:'#fff1f5',lightAlt:'#f5dfe7'},
+ {id:'forest',name:'Forest Gold',note:'Green · champagne',deep:'#354b32',darker:'#111d17',mid:'#5e7246',accent:'#e9d29a',accentSoft:'#a9d3b6',accentRgb:'233,210,154',light:'#f4f6ec',lightAlt:'#e3ead8'},
+ {id:'royal',name:'Royal Blue',note:'Blue · porcelain',deep:'#172f62',darker:'#09142b',mid:'#3559a0',accent:'#b8d3ff',accentSoft:'#e8c98f',accentRgb:'184,211,255',light:'#eff4ff',lightAlt:'#dce6fa'},
+ {id:'teal',name:'Teal Current',note:'Teal · sea glass',deep:'#174747',darker:'#071e20',mid:'#2e7772',accent:'#a0e5d9',accentSoft:'#e3cf9c',accentRgb:'160,229,217',light:'#edf8f7',lightAlt:'#d7eeeb'},
+ {id:'slate',name:'Amethyst Slate',note:'Slate · lilac',deep:'#40344f',darker:'#171321',mid:'#675778',accent:'#e3c5ff',accentSoft:'#eacb9d',accentRgb:'227,197,255',light:'#f5f1f9',lightAlt:'#e7deed'}
+];
+let generatedVariations=[],currentVariation=null,lastVariationSignature='';
+function variationValues(palette){
+ const isLight=design==='minimal',rgb=palette.accentRgb;
+ const darkBg='radial-gradient(ellipse at 82% 14%,rgba('+rgb+',.22),transparent 34%),radial-gradient(ellipse at 8% 90%,rgba('+rgb+',.1),transparent 40%),linear-gradient(145deg,'+palette.mid+','+palette.deep+' 54%,'+palette.darker+')';
+ const lightBg='radial-gradient(ellipse at 86% 10%,rgba('+rgb+',.16),transparent 36%),linear-gradient(145deg,'+palette.light+','+palette.lightAlt+' 68%,#fff)';
+ return {
+  '--variation-bg':isLight?lightBg:darkBg,
+  '--variation-heading':isLight?'#182b40':'#ffffff',
+  '--variation-body':isLight?'#46596e':'#e2eaf2',
+  '--variation-muted':isLight?'#5a6878':'#bdcada',
+  '--variation-accent':palette.accent,
+  '--variation-accent-soft':palette.accentSoft,
+  '--variation-border':'rgba('+rgb+',.62)',
+  '--variation-glow':'rgba('+rgb+',.34)',
+  '--variation-halo':'rgba('+rgb+',.045)',
+  '--variation-halo-soft':'rgba('+rgb+',.025)',
+  '--variation-watermark':isLight?'rgba(24,68,111,.07)':'rgba('+rgb+',.075)',
+  '--variation-title-shadow':isLight?'none':'0 5px 30px rgba(0,0,0,.28)',
+  '--variation-mark-bg':isLight?'linear-gradient(145deg,#fff,'+palette.lightAlt+')':'linear-gradient(145deg,rgba('+rgb+',.22),'+palette.darker+'cc)',
+  '--variation-mark-text':isLight?palette.deep:palette.accent,
+  '--variation-index-bg':isLight?'rgba(255,255,255,.7)':'rgba(3,12,22,.34)',
+  '--variation-giving-bg':isLight?'linear-gradient(105deg,rgba('+rgb+',.12),rgba(255,255,255,.9))':'linear-gradient(105deg,rgba('+rgb+',.19),'+palette.darker+'e8 75%,rgba('+rgb+',.12))',
+  '--variation-chip-bg':'rgba('+rgb+',.16)',
+  '--variation-chip-strong':'rgba('+rgb+',.24)',
+  '--variation-chip-text':isLight?palette.deep:palette.accent,
+  '--variation-cta-bg':'linear-gradient(110deg,'+palette.deep+','+palette.darker+' 62%,'+palette.mid+')',
+  '--variation-arrow':palette.mid,
+  '--variation-footer':isLight?'#596b7f':'#c0ccda',
+  '--variation-photo-overlay':'linear-gradient(90deg,'+palette.darker+' 0%,'+palette.darker+'f2 15%,'+palette.darker+'c9 40%,'+palette.darker+'28 76%,'+palette.darker+'12 100%),linear-gradient(0deg,'+palette.darker+'df,transparent 42%)'
+ };
+}
+function applyVariation(id,announce=true){
+ const palette=stylePalettes.find(item=>item.id===id);
+ if(!palette)return;
+ currentVariation=id;
+ poster.dataset.variation=id;
+ Object.entries(variationValues(palette)).forEach(([key,value])=>poster.style.setProperty(key,value));
+ if(el('showFrame').checked)poster.style.outline='3px solid '+palette.accent;
+ document.querySelectorAll('.variation-choice').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.variationId===id)));
+ if(announce)setStatus(palette.name+' applied. The layout, message and QR code are unchanged.');
+}
+function renderVariationGallery(){
+ const gallery=el('variationGallery');
+ gallery.replaceChildren();
+ generatedVariations.forEach(palette=>{
+  const button=document.createElement('button');
+  button.type='button';button.className='variation-choice';button.dataset.variationId=palette.id;
+  button.setAttribute('aria-pressed',String(palette.id===currentVariation));
+  button.setAttribute('aria-label','Apply '+palette.name+' visual style');
+  const swatch=document.createElement('span');swatch.className='variation-swatch';
+  swatch.style.background='linear-gradient(135deg,'+palette.deep+' 0 44%,'+palette.accent+' 44% 72%,'+palette.light+' 72% 100%)';
+  const name=document.createElement('strong');name.textContent=palette.name;
+  const note=document.createElement('small');note.textContent=palette.note;
+  button.append(swatch,name,note);
+  button.addEventListener('click',()=>applyVariation(palette.id));
+  gallery.append(button);
+ });
+}
+function generateVariations(){
+ const pool=stylePalettes.slice();
+ for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+ let next=pool.slice(0,6),signature=next.map(item=>item.id).sort().join('|'),attempts=0;
+ while(signature===lastVariationSignature&&attempts<5){
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+  next=pool.slice(0,6);signature=next.map(item=>item.id).sort().join('|');attempts++;
+ }
+ generatedVariations=next;lastVariationSignature=signature;
+ renderVariationGallery();
+ el('variationCount').textContent='6 styles generated';
+ el('generateVariationsBtn').textContent='✦ GENERATE ANOTHER 6';
+ applyVariation(generatedVariations[0].id);
+}
 function fontFit(){
  const title=active().headline;
  let size=format==='story'?124:(format==='square'?91:112);
@@ -598,7 +736,8 @@ function stopRotation(){if(timer){clearInterval(timer);timer=null}}
 function startRotation(){stopRotation();if(playing)timer=setInterval(()=>go(current+1),8000);updateRotationUI()}
 function changeScene(index){go(index);if(playing)startRotation()}
 document.querySelectorAll('[data-scene-index]').forEach(btn=>btn.addEventListener('click',()=>changeScene(Number(btn.dataset.sceneIndex))));
-document.querySelectorAll('.design-btn[data-design]').forEach(btn=>btn.addEventListener('click',()=>{design=btn.dataset.design;poster.dataset.design=design;document.querySelectorAll('.design-btn[data-design]').forEach(item=>item.setAttribute('aria-pressed',String(item.dataset.design===design)));applyFormat();setStatus('Poster layout changed to '+btn.textContent.trim()+'.');}));
+document.querySelectorAll('.design-btn[data-design]').forEach(btn=>btn.addEventListener('click',()=>{design=btn.dataset.design;poster.dataset.design=design;document.querySelectorAll('.design-btn[data-design]').forEach(item=>item.setAttribute('aria-pressed',String(item.dataset.design===design)));applyFormat();if(currentVariation)applyVariation(currentVariation,false);setStatus('Poster layout changed to '+btn.textContent.trim()+'.');}));
+el('generateVariationsBtn').addEventListener('click',generateVariations);
 el('previousScene').addEventListener('click',()=>changeScene(current-1));
 el('nextScene').addEventListener('click',()=>changeScene(current+1));
 el('rotationToggle').addEventListener('click',()=>{playing=!playing;if(playing)startRotation();else{stopRotation();updateRotationUI()}});
@@ -613,7 +752,8 @@ el('rotationToggle').addEventListener('click',()=>{playing=!playing;if(playing)s
 }));
 document.querySelectorAll('[data-format]').forEach(btn=>btn.addEventListener('click',()=>{format=btn.dataset.format;applyFormat()}));
 el('showFrame').addEventListener('change',e=>{
- el('poster').style.outline=e.target.checked?'3px solid rgba(229,197,139,.68)':'none';
+ const selectedPalette=stylePalettes.find(item=>item.id===currentVariation);
+ el('poster').style.outline=e.target.checked?'3px solid '+(selectedPalette?selectedPalette.accent:'rgba(229,197,139,.68)'):'none';
  el('poster').style.outlineOffset='-28px';
 });
 el('showPitch').addEventListener('change',e=>el('posterLines').style.display=e.target.checked?'block':'none');
