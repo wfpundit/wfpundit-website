@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0b1524">
-<title>AI Video Studio | WF Pundit</title>
+<title>Personal AI Movie Studio | Private Workspace</title>
 <style>
 :root{color-scheme:dark;--bg:#091321;--panel:#122238;--panel2:#0d1b2b;--line:#314762;--text:#f4f7fb;--muted:#aebdd0;--gold:#dfbd7a;--blue:#4b91d8;--green:#72dfaa;--danger:#ef9a9a}
 *{box-sizing:border-box}
@@ -143,46 +143,32 @@ body.light-mode .export-status{background:#f8fafc}
 </header>
 <main class="wrap">
   <section class="hero">
-    <div class="kicker"><i></i> PRIVATE WORKSPACE · LOCAL VIDEO EDITOR</div>
-    <h1>AI Video <span>Studio</span></h1>
-    <p>Turn your photos, clips, script, narration and music into a polished video. Build a 2–30 minute project, add gentle motion, captions and transitions, then export it on your own device.</p>
-    <div class="hero-tags"><span>NO PAID API</span><span>2–30 MINUTES</span><span>PHOTOS + VIDEO</span><span>DEVICE-BASED EXPORT</span></div>
+    <div class="kicker"><i></i> PRIVATE WORKSPACE · OPEN-ENDED MOVIE CREATION</div>
+    <h1>Prompt to <span>Movie</span></h1>
+    <p>Describe the film you imagine in your own words. A connected movie engine can turn your brief into a screenplay, recurring characters, cinematic shots, dialogue, sound and a finished 2–30 minute movie.</p>
+    <div class="hero-tags"><span>FREE-FORM PROMPTS</span><span>2–30 MINUTES</span><span>CINEMATIC SHOTS</span><span>FULL-MOVIE ASSEMBLY</span></div>
   </section>
 
-  <div class="notice"><strong>Free by design:</strong> this studio does not call a paid text-to-video model. It creates a video from your own images, clips, words and audio with motion effects and transitions. Export runs locally in this browser, in real time; keep this page open and your device awake while it renders.</div>
+  <div class="notice"><strong>Real movie generation:</strong> this prompt form accepts open-ended ideas, not fixed football templates. Realistic AI footage requires a connected rendering engine; the website and secure job connection do not themselves supply GPU processing.</div>
 
   <section class="panel assistant-panel" aria-labelledby="productionAssistantTitle">
-    <div class="panel-head"><div><h2 id="productionAssistantTitle">01 · Prompt-to-production assistant</h2><p>Turn one brief into a structured video plan, narration draft, captions and designed scene backgrounds.</p></div><span class="kicker">ON-DEVICE</span></div>
-    <div class="panel-body">
-      <div class="field">
-        <label for="productionPrompt">Describe the video you want to make</label>
-        <textarea id="productionPrompt" rows="3" maxlength="1200" placeholder="Example: Create a 3-minute video introducing the new season of women's football, with an energetic newsroom feel and a strong message for supporters."></textarea>
-        <small>Be clear about the subject, audience and main message. Add confirmed facts, names, dates and quotes yourself before publishing.</small>
-      </div>
-      <div class="assistant-grid">
-        <div class="field"><label for="productionFormat">Video format</label><select id="productionFormat"><option value="news">Women's football news report</option><option value="preview">Match preview</option><option value="profile">Player or team profile</option><option value="explainer">Football explainer</option><option value="fan">Fan story / community</option><option value="social">Social media feature</option></select></div>
-        <div class="field"><label for="productionTone">Editorial style</label><select id="productionTone"><option value="cinematic">Cinematic newsroom</option><option value="bold">Bold matchday</option><option value="warm">Warm community</option><option value="clean">Clean editorial</option></select></div>
-      </div>
-      <div class="assistant-actions">
-        <button class="btn primary" id="generatePlan" type="button">✦ Build my video plan</button>
-        <button class="btn subtle" id="listenNarration" type="button">▶ Listen to narration draft</button>
-        <button class="btn subtle" id="stopNarration" type="button">Stop voice</button>
-      </div>
-      <div class="field">
-        <label for="narrationScript">Narration script / voiceover draft</label>
-        <textarea id="narrationScript" rows="7" placeholder="Your structured voiceover draft will appear here. Edit it, then record it or upload a narration file below."></textarea>
-      </div>
-      <div class="assistant-actions">
-        <button class="btn blue" id="downloadSrt" type="button">↓ Download subtitles (.srt)</button>
-      </div>
-      <div class="assistant-note"><strong>What this assistant does:</strong> it runs locally in this browser and creates an editable production outline, captions and animated graphic scenes. It does not send your prompt to an AI service or research/verify football facts. The listen button uses your device's built-in speech voice for a preview only; to include narration in the exported video, record the voiceover and upload the audio file in the Sound and narration section.</div>
-      <details>
-        <summary>Advanced · genuine AI video generation on a computer</summary>
-        <p>For genuine text-to-video footage, use a separate local AI workstation and import the clips here. The current <a href="https://github.com/Lightricks/LTX-Desktop" target="_blank" rel="noopener noreferrer">LTX Desktop</a> release uses LTX-2.5 Fast; its recommended Windows/Linux setup is an NVIDIA GPU with 24 GB or more of VRAM (32 GB recommended) and at least 100 GB free storage. <a href="https://github.com/Wan-Video/Wan2.2" target="_blank" rel="noopener noreferrer">Wan 2.2</a> includes a 5B model that can run on consumer GPUs such as an RTX 4090, while its 14B text-to-video example specifies an 80 GB GPU. These models generate clips; this studio is still needed to assemble the full 30-minute programme. The model weights are downloadable under their respective licences, but the computer, electricity and storage are not free. Check each model's licence before commercial use.</p>
-        <p>This WF Pundit page cannot host those models on Cloudflare Pages. It stays lightweight: create your plan here, generate or collect individual clips separately, then assemble and export the full programme here.</p>
-      </details>
-    </div>
-  </section>
+  <div class="panel-head"><div><h2 id="productionAssistantTitle">01 · Create a complete movie from one prompt</h2><p>No fixed category. Describe any suitable story, character, scene, setting or film idea in your own words.</p></div><span class="kicker">PROMPT-TO-MOVIE</span></div>
+  <div class="panel-body">
+    <div class="field"><label for="productionPrompt">Your movie prompt</label><textarea id="productionPrompt" rows="7" maxlength="12000" placeholder="Describe the movie you want to see, including the story, characters, setting, events, mood, dialogue and ending."></textarea><small>Write naturally. No fixed templates or special prompt keywords are required.</small></div>
+    <div class="two-fields"><div class="field"><label for="movieGenre">Genre (optional)</label><input id="movieGenre" maxlength="80" placeholder="Auto-detect from my prompt"></div><div class="field"><label for="movieDuration">Finished movie length</label><select id="movieDuration"><option value="2">2 minutes</option><option value="3">3 minutes</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option><option value="25">25 minutes</option><option value="30">30 minutes</option></select></div></div>
+    <div class="field"><label for="movieStyle">Visual direction (optional)</label><textarea id="movieStyle" rows="2" maxlength="600" placeholder="Describe the visual look, atmosphere, lighting and camera style."></textarea></div>
+    <div class="two-fields"><div class="field"><label for="movieRatio">Movie format</label><select id="movieRatio"><option value="16:9">16:9 · Cinema / YouTube</option><option value="9:16">9:16 · Portrait</option><option value="1:1">1:1 · Square</option></select></div><div class="field"><label for="movieQuality">Output resolution</label><select id="movieQuality"><option value="480p">480p</option><option value="720p" selected>720p · HD</option><option value="1080p">1080p · Full HD</option></select></div></div>
+    <div class="field"><label style="display:flex;align-items:center;gap:8px;letter-spacing:.02em;text-transform:none"><input id="movieDialogue" type="checkbox" checked style="accent-color:#dfbd7a"> Include character dialogue and scene sound where supported</label></div>
+    <div class="assistant-actions"><button class="btn primary" id="generatePlan" type="button">✦ Generate my AI movie</button></div>
+    <div class="export-status" id="movieEngineState" role="status" aria-live="polite">Checking whether a movie-generation engine is connected…</div>
+    <div class="export-status" id="movieJobStatus" role="status" aria-live="polite">Your movie job will appear here when generation starts.</div>
+    <div class="progress"><i id="movieProgressBar"></i></div>
+    <video id="movieOutput" controls playsinline preload="metadata" hidden style="width:100%;max-height:560px;margin-top:14px;border-radius:12px;background:#050b12"></video>
+    <div class="assistant-actions"><a class="btn blue" id="movieDownload" href="#" download hidden>↓ Download finished movie</a></div>
+    <div class="assistant-note"><strong>Full-movie pipeline:</strong> the engine should expand your prompt into a screenplay and shot list, preserve recurring characters and visual details, generate real video clips with dialogue and sound, then join everything into one movie. The 2–30 minutes refers to the finished film, not one model clip.</div>
+    <details><summary>Optional · voice preview and subtitles for manual editing</summary><div class="field" style="margin-top:10px"><label for="narrationScript">Voiceover text</label><textarea id="narrationScript" rows="5" placeholder="Optional voiceover text."></textarea></div><div class="assistant-actions"><button class="btn subtle" id="listenNarration" type="button">▶ Listen to voice preview</button><button class="btn subtle" id="stopNarration" type="button">Stop voice</button><button class="btn blue" id="downloadSrt" type="button">↓ Download timeline subtitles (.srt)</button></div></details>
+  </div>
+</section>
 
   <div class="layout">
     <section class="panel">
