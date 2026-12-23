@@ -112,6 +112,16 @@ canvas{display:block;max-width:100%;max-height:520px;width:auto;height:auto;obje
 .progress{height:7px;margin-top:8px;overflow:hidden;border-radius:20px;background:#52677b55}
 .progress>i{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#dfbd7a,#72dfaa);transition:width .2s}
 .footer-note{margin:18px 2px 0;color:var(--muted);font-size:9px;line-height:1.8}
+.assistant-panel{margin:18px 0;border-color:rgba(223,189,122,.45)}
+.assistant-panel .panel-head{background:linear-gradient(100deg,#dfbd7a12,transparent 70%)}
+.assistant-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(190px,.7fr);gap:10px}
+.assistant-note{margin:10px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:9px;color:var(--muted);font-size:9px;line-height:1.65;background:var(--bg)}
+.assistant-note strong{color:var(--gold)}
+.assistant-panel details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;color:var(--muted);font-size:10px;line-height:1.7}
+.assistant-panel summary{cursor:pointer;color:var(--gold);font-weight:900}
+.assistant-panel details a{color:var(--blue);text-decoration:underline;text-underline-offset:2px}
+.assistant-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+@media(max-width:560px){.assistant-grid{grid-template-columns:1fr}}
 body.light-mode .scene-card{background:#f8fafc}
 body.light-mode .scene-actions button{background:#fff}
 body.light-mode .export-status{background:#f8fafc}
@@ -140,6 +150,39 @@ body.light-mode .export-status{background:#f8fafc}
   </section>
 
   <div class="notice"><strong>Free by design:</strong> this studio does not call a paid text-to-video model. It creates a video from your own images, clips, words and audio with motion effects and transitions. Export runs locally in this browser, in real time; keep this page open and your device awake while it renders.</div>
+
+  <section class="panel assistant-panel" aria-labelledby="productionAssistantTitle">
+    <div class="panel-head"><div><h2 id="productionAssistantTitle">01 · Prompt-to-production assistant</h2><p>Turn one brief into a structured video plan, narration draft, captions and designed scene backgrounds.</p></div><span class="kicker">ON-DEVICE</span></div>
+    <div class="panel-body">
+      <div class="field">
+        <label for="productionPrompt">Describe the video you want to make</label>
+        <textarea id="productionPrompt" rows="3" maxlength="1200" placeholder="Example: Create a 3-minute video introducing the new season of women's football, with an energetic newsroom feel and a strong message for supporters."></textarea>
+        <small>Be clear about the subject, audience and main message. Add confirmed facts, names, dates and quotes yourself before publishing.</small>
+      </div>
+      <div class="assistant-grid">
+        <div class="field"><label for="productionFormat">Video format</label><select id="productionFormat"><option value="news">Women's football news report</option><option value="preview">Match preview</option><option value="profile">Player or team profile</option><option value="explainer">Football explainer</option><option value="fan">Fan story / community</option><option value="social">Social media feature</option></select></div>
+        <div class="field"><label for="productionTone">Editorial style</label><select id="productionTone"><option value="cinematic">Cinematic newsroom</option><option value="bold">Bold matchday</option><option value="warm">Warm community</option><option value="clean">Clean editorial</option></select></div>
+      </div>
+      <div class="assistant-actions">
+        <button class="btn primary" id="generatePlan" type="button">✦ Build my video plan</button>
+        <button class="btn subtle" id="listenNarration" type="button">▶ Listen to narration draft</button>
+        <button class="btn subtle" id="stopNarration" type="button">Stop voice</button>
+      </div>
+      <div class="field">
+        <label for="narrationScript">Narration script / voiceover draft</label>
+        <textarea id="narrationScript" rows="7" placeholder="Your structured voiceover draft will appear here. Edit it, then record it or upload a narration file below."></textarea>
+      </div>
+      <div class="assistant-actions">
+        <button class="btn blue" id="downloadSrt" type="button">↓ Download subtitles (.srt)</button>
+      </div>
+      <div class="assistant-note"><strong>What this assistant does:</strong> it runs locally in this browser and creates an editable production outline, captions and animated graphic scenes. It does not send your prompt to an AI service or research/verify football facts. The listen button uses your device's built-in speech voice for a preview only; to include narration in the exported video, record the voiceover and upload the audio file in the Sound and narration section.</div>
+      <details>
+        <summary>Advanced · genuine AI video generation on a computer</summary>
+        <p>For actual text-to-video footage, use a separate local AI workstation and bring the generated clips into this studio. The current <a href="https://github.com/Lightricks/LTX-Desktop" target="_blank" rel="noopener noreferrer">LTX Desktop</a> project lists 24 GB or more of GPU memory as its recommended Windows/Linux setup and at least 100 GB free storage. <a href="https://github.com/Wan-Video/Wan2.2" target="_blank" rel="noopener noreferrer">Wan 2.2</a> offers a 5B model designed for consumer GPUs such as an RTX 4090, while its 14B text-to-video example specifies an 80 GB GPU. These models generate short clips, not a finished 30-minute programme in one prompt. Model weights and generation are free/open to run locally, but the computer, electricity and storage are not free.</p>
+        <p>This WF Pundit page cannot host those models on Cloudflare Pages. It stays lightweight: create your plan here, generate or collect individual clips separately, then assemble and export the full programme here.</p>
+      </details>
+    </div>
+  </section>
 
   <div class="layout">
     <section class="panel">
@@ -330,6 +373,53 @@ function drawTextScene(scene){
   ctx.fillStyle="#f8fbff";lines.slice(0,8).forEach(function(t,i){ctx.fillText(t,cw/2,start+i*lineHeight,maxWidth);});
   ctx.fillStyle="#dfbd7a";ctx.font="600 "+Math.max(10,cw*.022)+"px system-ui";ctx.fillText("WOMEN'S FOOTBALL · EVERY STORY MATTERS",cw/2,ch*.79);
 }
+function drawGraphicScene(scene,progress){
+  const cw=canvas.width,ch=canvas.height,style=scene.visual||"stadium";
+  const g=ctx.createLinearGradient(0,0,cw,ch);
+  if(style==="pitch"){g.addColorStop(0,"#174b3f");g.addColorStop(.55,"#0d302b");g.addColorStop(1,"#071b20");}
+  else if(style==="crowd"){g.addColorStop(0,"#243d5a");g.addColorStop(.55,"#10253b");g.addColorStop(1,"#091522");}
+  else if(style==="abstract"){g.addColorStop(0,"#283e60");g.addColorStop(.52,"#17283f");g.addColorStop(1,"#111a2b");}
+  else if(style==="editorial"){g.addColorStop(0,"#203c5b");g.addColorStop(.6,"#11263d");g.addColorStop(1,"#081522");}
+  else{g.addColorStop(0,"#244766");g.addColorStop(.5,"#132d49");g.addColorStop(1,"#081522");}
+  ctx.fillStyle=g;ctx.fillRect(0,0,cw,ch);
+  ctx.save();
+  const drift=Math.sin(progress*Math.PI)*cw*.025;
+  if(style==="pitch"){
+    ctx.fillStyle="rgba(62,155,106,.15)";ctx.fillRect(cw*.08,ch*.20,cw*.84,ch*.55);
+    ctx.strokeStyle="rgba(225,245,232,.34)";ctx.lineWidth=Math.max(1,cw*.0025);
+    ctx.strokeRect(cw*.11,ch*.23,cw*.78,ch*.48);ctx.beginPath();ctx.moveTo(cw*.5,ch*.23);ctx.lineTo(cw*.5,ch*.71);ctx.stroke();
+    ctx.beginPath();ctx.arc(cw*.5,ch*.47,cw*.105,0,Math.PI*2);ctx.stroke();
+    ctx.strokeRect(cw*.11,ch*.36,cw*.13,ch*.22);ctx.strokeRect(cw*.76,ch*.36,cw*.13,ch*.22);
+    for(let i=0;i<7;i++){ctx.fillStyle="rgba(223,189,122,"+(.06+i*.012)+")";ctx.fillRect(cw*.11,ch*(.23+i*.068),cw*.78,ch*.003);}
+  }else if(style==="crowd"){
+    for(let row=0;row<7;row++)for(let col=0;col<18;col++){
+      const x=cw*(.06+col*.052)+(row%2?cw*.022:0),y=ch*(.22+row*.055);
+      ctx.fillStyle=["#e4c58c","#77a9d4","#d8e0e9","#8fafd0"][((row*7+col)%4)];
+      ctx.globalAlpha=.22+((row+col)%3)*.08;ctx.beginPath();ctx.arc(x,y,Math.max(2,cw*.006),0,Math.PI*2);ctx.fill();
+    }
+    ctx.globalAlpha=1;ctx.fillStyle="rgba(5,15,26,.35)";ctx.fillRect(0,ch*.64,cw,ch*.18);
+  }else if(style==="abstract"){
+    ctx.lineWidth=Math.max(2,cw*.012);
+    for(let i=0;i<5;i++){ctx.strokeStyle=i%2?"rgba(95,164,218,.19)":"rgba(223,189,122,.20)";ctx.beginPath();ctx.moveTo(-cw*.1,ch*(.25+i*.13));ctx.bezierCurveTo(cw*(.35+drift/cw),ch*(.02+i*.15),cw*.65,ch*(.95-i*.12),cw*1.1,ch*(.45+i*.06));ctx.stroke();}
+    ctx.fillStyle="rgba(223,189,122,.12)";ctx.beginPath();ctx.arc(cw*.78,ch*.31,cw*.22,0,Math.PI*2);ctx.fill();
+  }else{
+    ctx.strokeStyle="rgba(227,197,141,.30)";ctx.lineWidth=Math.max(2,cw*.003);
+    for(let i=0;i<4;i++){ctx.beginPath();ctx.ellipse(cw*.5,ch*.28,cw*(.23+i*.07),ch*(.11+i*.035),0,Math.PI,Math.PI*2);ctx.stroke();}
+    for(let i=0;i<8;i++){ctx.fillStyle="rgba(255,255,255,.28)";ctx.beginPath();ctx.arc(cw*(.12+i*.11),ch*.20+Math.sin(i)*ch*.025,Math.max(2,cw*.004),0,Math.PI*2);ctx.fill();}
+    ctx.fillStyle="rgba(6,18,30,.44)";ctx.fillRect(0,ch*.42,cw,ch*.28);
+  }
+  ctx.restore();
+  ctx.fillStyle="rgba(223,189,122,.95)";ctx.textAlign="center";ctx.font="900 "+Math.max(11,cw*.021)+"px system-ui";
+  ctx.fillText("WF PUNDIT  ·  WOMEN'S FOOTBALL",cw/2,ch*.12);
+  const words=String(scene.text||"").trim().split(/\s+/),lines=[];let line="";
+  ctx.font="900 "+Math.max(25,cw*.072)+"px system-ui";
+  words.forEach(function(word){const test=line?line+" "+word:word;if(ctx.measureText(test).width>cw*.78&&line){lines.push(line);line=word;}else line=test;});
+  if(line)lines.push(line);
+  const shown=lines.slice(0,4),lh=Math.max(32,cw*.085),start=ch*.50-(shown.length-1)*lh/2;
+  ctx.fillStyle="#f8fbff";shown.forEach(function(t,i){ctx.fillText(t,cw/2,start+i*lh,cw*.8);});
+  ctx.fillStyle="rgba(242,213,165,.85)";ctx.font="700 "+Math.max(10,cw*.019)+"px system-ui";
+  ctx.fillText("EVERY STORY MATTERS",cw/2,ch*.80);
+}
 function drawCaption(caption){
   const text=String(caption||"").trim();
   if(!text)return;
@@ -373,7 +463,8 @@ function drawFrame(seconds){
   if(!scenes.length){drawIdle();return;}
   const pos=findSceneAt(seconds);const scene=scenes[pos.index];const asset=scene.assetId?assets.get(scene.assetId):null;
   if(scene.id!==renderSceneId)activateScene(pos.index);
-  if(scene.type==="text"){drawTextScene(scene);}
+  if(scene.type==="graphic"){drawGraphicScene(scene,pos.local/Math.max(1,pos.duration));}
+  else if(scene.type==="text"){drawTextScene(scene);}
   else if(asset&&asset.type==="image"&&asset.image&&asset.image.complete){drawCover(asset.image,pos.local/Math.max(1,pos.duration));}
   else if(asset&&asset.type==="video"&&asset.video){
     const video=asset.video;
@@ -443,6 +534,7 @@ function finishPlayback(){
   $("stopButton").disabled=true;
 }
 function stopEverything(){
+  stopNarration();
   const wasExporting=isExporting;
   if(wasExporting)discardNextRecording=true;
   if(isRunning)finishPlayback();
@@ -517,11 +609,15 @@ function renderScenes(){
     const main=document.createElement("div");main.className="scene-main";
     const title=document.createElement("div");title.className="scene-title";
     const asset=scene.assetId?assets.get(scene.assetId):null;
-    title.textContent=scene.type==="text"?"TEXT SCENE":(scene.type==="video"?"VIDEO CLIP":"PHOTO");
-    const small=document.createElement("small");small.textContent=asset?" · "+asset.name:" · on-screen text";title.appendChild(small);main.appendChild(title);
-    if(scene.type==="text"){
-      const text=document.createElement("textarea");text.className="scene-caption";text.rows=2;text.value=scene.text||scene.caption;text.setAttribute("aria-label","Text for scene "+(index+1));
-      text.addEventListener("input",function(){scene.text=text.value;scene.caption=text.value;});main.appendChild(text);
+    title.textContent=scene.type==="graphic"?"AUTO VISUAL":(scene.type==="text"?"TEXT SCENE":(scene.type==="video"?"VIDEO CLIP":"PHOTO"));
+    const small=document.createElement("small");small.textContent=asset?" · "+asset.name:(scene.visual?" · "+scene.visual+" background":" · on-screen text");title.appendChild(small);main.appendChild(title);
+    if(scene.type==="text"||scene.type==="graphic"){
+      const text=document.createElement("textarea");text.className="scene-caption";text.rows=2;text.value=scene.text||scene.caption;text.setAttribute("aria-label","Scene "+(index+1)+" heading");
+      text.addEventListener("input",function(){scene.text=text.value;if(scene.type==="text")scene.caption=text.value;});main.appendChild(text);
+      if(scene.type==="graphic"){
+        const cap=document.createElement("input");cap.className="scene-caption";cap.style.marginTop="7px";cap.value=scene.caption||"";cap.placeholder="Subtitle / on-screen caption";cap.setAttribute("aria-label","Subtitle for scene "+(index+1));cap.addEventListener("input",function(){scene.caption=cap.value;});main.appendChild(cap);
+      }
+      if(scene.visualBrief){const brief=document.createElement("small");brief.style.cssText="display:block;margin-top:6px;color:var(--muted);font-size:8px;line-height:1.5";brief.textContent="Visual direction: "+scene.visualBrief;main.appendChild(brief);}
     }else{
       const cap=document.createElement("input");cap.className="scene-caption";cap.value=scene.caption||"";cap.placeholder="Caption for this scene";cap.setAttribute("aria-label","Caption for scene "+(index+1));cap.addEventListener("input",function(){scene.caption=cap.value;});main.appendChild(cap);
     }
@@ -537,6 +633,67 @@ function renderScenes(){
     actions.appendChild(up);actions.appendChild(down);actions.appendChild(remove);card.appendChild(actions);list.appendChild(card);
   });
   updateMetrics();
+}
+function safeSubject(raw){
+  return String(raw||"").replace(/\s+/g," ").trim().replace(/[<>\x60]/g,"").slice(0,180)||"women's football";
+}
+function generateProductionPlan(){
+  const prompt=safeSubject($("productionPrompt").value);
+  if(!$("productionPrompt").value.trim()){setStatus("Describe the video first, then build the plan.","error");$("productionPrompt").focus();return;}
+  const format=$("productionFormat").value;
+  const formats={
+    news:{label:"NEWS REPORT",items:[["THE STORY","Open with a short, verified summary of "+prompt+".","stadium","Lead with the confirmed headline and the source of the news."],["THE CONTEXT","Explain the background in clear, simple terms.","editorial","Add verified dates, competition context and relevant history."],["THE KEY DETAILS","Bring the important details into focus.","pitch","Insert confirmed names, scorelines, statistics and key moments."],["THE VOICES","Show the people and perspectives behind the story.","crowd","Use attributed quotes or clearly labelled fan reactions."],["WHY IT MATTERS","Explain the significance without overstating the evidence.","abstract","Separate confirmed facts from analysis and opinion."],["WHAT COMES NEXT","Close with the next confirmed development.","stadium","Add the next fixture, announcement or update only when confirmed."]]},
+    preview:{label:"MATCH PREVIEW",items:[["MATCHDAY IS COMING","Introduce the fixture and why supporters are looking forward to it.","stadium","Add the confirmed teams, competition, venue and kick-off time."],["THE FORM GUIDE","Set out each side's recent form fairly.","pitch","Add verified recent results; avoid guessing line-ups or injuries."],["PLAYERS TO WATCH","Highlight the players central to the story.","crowd","Use confirmed squad details and explain why each player matters."],["THE KEY BATTLE","Explain one tactical or positional contest to watch.","pitch","Describe the matchup using reliable team information."],["THE BIG QUESTION","Give supporters one clear question to consider.","abstract","Frame this as analysis, not a guaranteed prediction."],["READY FOR KICK-OFF","Finish with the confirmed match details.","stadium","Invite fans to follow WF Pundit for coverage."]]},
+    profile:{label:"PLAYER / TEAM PROFILE",items:[["MEET THE SUBJECT","Introduce the player or team at the heart of this story.","stadium","Use the correct name, role and current team."],["THE JOURNEY","Set out the key stages of the story.","editorial","Add verified career or club milestones in date order."],["THE BREAKTHROUGH","Focus on a defining moment or achievement.","pitch","Only include records, awards and statistics you have checked."],["THE STYLE","Explain the strengths, role or identity that make the subject distinctive.","abstract","Use match evidence and attributed analysis."],["THE IMPACT","Show what the story means for teammates and supporters.","crowd","Add a verified quote or a clearly labelled fan perspective."],["THE NEXT CHAPTER","End with what is confirmed and what remains to unfold.","stadium","Avoid presenting speculation as fact."]]},
+    explainer:{label:"FOOTBALL EXPLAINER",items:[["THE QUESTION","Start with the football question this video answers.","abstract","State the question in one simple sentence."],["THE BASICS","Introduce the rules, format or context viewers need.","editorial","Use the current official competition or rules information."],["HOW IT WORKS","Break the process into clear steps.","pitch","Use examples that are accurate and easy to follow."],["A REAL EXAMPLE","Apply the explanation to a verified match or situation.","stadium","Add a confirmed example and cite its source in the description."],["WHAT IT MEANS","Explain why supporters should care.","crowd","Keep the distinction between rule, fact and opinion clear."],["THE TAKEAWAY","Summarise the most useful point.","abstract","End with one memorable, accurate takeaway."]]},
+    fan:{label:"FAN STORY",items:[["THE FANS' GAME","Introduce the supporters and the feeling behind the story.","crowd","Name the fan or community only with their permission."],["WHY WE SUPPORT","Explore the connection supporters have with their club or country.","stadium","Use the fan's own words and avoid changing their meaning."],["THE MOMENT","Focus on one memorable football experience.","pitch","Use footage or details supplied and approved by the contributor."],["THE COMMUNITY","Show how supporters bring people together.","crowd","Use consented clips and accurately identify contributors."],["THE MESSAGE","Share what fans want the wider game to understand.","abstract","Keep quotations faithful and context intact."],["HAVE YOUR SAY","Invite more supporters to contribute to WF Pundit.","stadium","Close with the Fan Voices invitation and relevant submission link."]]},
+    social:{label:"SOCIAL FEATURE",items:[["THE HOOK","Start with one bold, clear line that earns attention.","abstract","Keep the opening specific and avoid misleading clickbait."],["THE MOMENT","Show the central football moment or subject.","pitch","Use verified details and rights-cleared footage."],["THE DETAIL","Add the fact that gives the moment meaning.","editorial","Check the original source before stating numbers or records."],["THE REACTION","Bring in the fan or player perspective.","crowd","Use only attributed, permitted quotes."],["THE BIG PICTURE","Connect the moment to the wider women's game.","stadium","Keep the context balanced and proportionate."],["FOLLOW THE STORY","Finish with a short WF Pundit sign-off.","abstract","Invite viewers to read, follow or join the conversation."]]}
+  };
+  const chosen=formats[format]||formats.news,items=chosen.items;
+  const narration=["Welcome to WF Pundit. Today, we are looking at "+prompt+"."];
+  items.forEach(function(item){narration.push(item[0]+". "+item[1]+" "+item[3]);});
+  narration.push("That is the story for now. Follow WF Pundit for more women's football news, analysis and fan voices. Every story matters.");
+  const title=prompt.length>64?prompt.slice(0,61).replace(/\s+\S*$/,"")+"…":prompt;
+  $("projectTitle").value=(chosen.label+" · "+title).slice(0,100);
+  $("storyText").value=narration.join("\n\n");$("narrationScript").value=narration.join("\n\n");
+  scenes.length=0;
+  items.forEach(function(item,i){
+    scenes.push({id:"scene-"+Math.random().toString(36).slice(2),assetId:null,type:"graphic",text:item[0],caption:item[1],duration:12,visual:item[2],visualBrief:item[3]});
+  });
+  distributeDuration();
+  setStatus("Production plan created locally: "+items.length+" editable visual scenes and a narration draft. Review every placeholder and add verified facts before publishing.","success");
+  $("sceneList").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function listenNarration(){
+  const script=$("narrationScript").value.trim();
+  if(!script){setStatus("Build a plan or write a narration script first.","error");return;}
+  if(!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window)){setStatus("This browser does not provide a built-in speech preview. You can still record and upload a voiceover.","error");return;}
+  window.speechSynthesis.cancel();
+  const utterance=new SpeechSynthesisUtterance(script.slice(0,12000));
+  utterance.rate=1;utterance.pitch=1;
+  utterance.onstart=function(){setStatus("Playing a device voice preview. This audio is for listening only and is not included in the exported video.");};
+  utterance.onend=function(){setStatus("Voice preview finished. Record the narration and upload the audio file to include it in your video.");};
+  utterance.onerror=function(){setStatus("The device could not play the speech preview. You can still upload a recorded narration.");};
+  window.speechSynthesis.speak(utterance);
+}
+function stopNarration(){if("speechSynthesis" in window)window.speechSynthesis.cancel();setStatus("Speech preview stopped.");}
+function srtTimestamp(total){
+  const ms=Math.max(0,Math.round(total*1000)),h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),s=Math.floor(ms%60000/1000),r=ms%1000;
+  return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")+","+String(r).padStart(3,"0");
+}
+function downloadSubtitles(){
+  if(!scenes.length){setStatus("Create scenes before downloading subtitles.","error");return;}
+  let cursor=0,index=0;const blocks=[];
+  scenes.forEach(function(scene){
+    const duration=Math.max(1,Number(scene.duration)||1),caption=String(scene.caption||scene.text||"").trim();
+    if(caption){index++;blocks.push(index+"\n"+srtTimestamp(cursor)+" --> "+srtTimestamp(cursor+duration)+"\n"+caption);}
+    cursor+=duration;
+  });
+  if(!blocks.length){setStatus("There are no captions to export yet.","error");return;}
+  const blob=new Blob(["\uFEFF"+blocks.join("\n\n")+"\n"],{type:"text/srt;charset=utf-8"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=safeName($("projectTitle").value)+"-subtitles.srt";document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},30000);
+  setStatus("Subtitle file created. It follows your current scene timings; download it again after any timing changes.","success");
 }
 function buildStoryboard(){
   const raw=$("storyText").value.trim();
@@ -574,7 +731,7 @@ async function saveProject(){
     if(audioFiles.voice)stored.push({id:"audio-voice",name:audioFiles.voice.name,type:"audio",blob:audioFiles.voice.blob});
     tx.objectStore("assets").clear();
     stored.forEach(function(a){tx.objectStore("assets").put(a);});
-    tx.objectStore("projects").put({id:"latest",title:$("projectTitle").value,scenes:scenes.map(function(s){return Object.assign({},s);}),music:audioFiles.music?"audio-music":null,voice:audioFiles.voice?"audio-voice":null,ratio:$("ratioSelect").value,quality:$("qualitySelect").value,duration:$("durationSelect").value,showBrand:$("showBrand").checked,savedAt:new Date().toISOString()});
+    tx.objectStore("projects").put({id:"latest",title:$("projectTitle").value,scenes:scenes.map(function(s){return Object.assign({},s);}),music:audioFiles.music?"audio-music":null,voice:audioFiles.voice?"audio-voice":null,ratio:$("ratioSelect").value,quality:$("qualitySelect").value,duration:$("durationSelect").value,showBrand:$("showBrand").checked,narrationScript:$("narrationScript").value,productionPrompt:$("productionPrompt").value,savedAt:new Date().toISOString()});
     await new Promise(function(resolve,reject){tx.oncomplete=resolve;tx.onerror=function(){reject(tx.error||new Error("Project storage is full."));};tx.onabort=function(){reject(tx.error||new Error("Project save was cancelled."));};});
     setStatus("Project saved on this device. Your photos and clips remain in this browser's local storage.","success");
   }catch(error){setStatus("Could not save this project: "+error.message+". Your browser may be low on storage space.","error");}
@@ -587,7 +744,7 @@ async function restoreProject(){
     if(!project){setStatus("No saved project was found on this device.","error");return;}
     const stored=await new Promise(function(resolve,reject){const r=tx.objectStore("assets").getAll();r.onsuccess=function(){resolve(r.result||[]);};r.onerror=function(){reject(r.error);};});
     clearWorkspace(false);
-    $("projectTitle").value=project.title||"My WF Pundit video";
+    $("projectTitle").value=project.title||"My WF Pundit video";$("narrationScript").value=project.narrationScript||"";$("productionPrompt").value=project.productionPrompt||"";
     $("ratioSelect").value=project.ratio||"9:16";$("qualitySelect").value=project.quality||"480";$("durationSelect").value=project.duration||"2";$("showBrand").checked=project.showBrand!==false;
     for(const item of stored){
       const url=URL.createObjectURL(item.blob);
@@ -613,7 +770,7 @@ function clearWorkspace(confirmClear){
   assets.forEach(function(a){try{URL.revokeObjectURL(a.url);}catch(e){}if(a.video){try{a.video.pause();a.video.remove();}catch(e){}}});
   assets.clear();
   ["music","voice"].forEach(function(k){if(audioFiles[k])URL.revokeObjectURL(audioFiles[k].url);audioFiles[k]=null;audioElements[k].removeAttribute("src");audioElements[k].load();$(k==="music"?"musicName":"voiceName").textContent="No "+(k==="music"?"music":"narration")+" selected";});
-  $("storyText").value="";$("projectTitle").value="My WF Pundit video";
+  $("storyText").value="";$("narrationScript").value="";$("productionPrompt").value="";stopNarration();$("projectTitle").value="My WF Pundit video";
   renderScenes();setCanvasSize();drawIdle();$("progressBar").style.width="0%";
   if(confirmClear!==false)setStatus("Workspace cleared. Your previous saved project remains available until you save a new one.");
 }
@@ -680,6 +837,7 @@ $("musicVolume").addEventListener("input",updateVolume);$("voiceVolume").addEven
 $("durationSelect").addEventListener("change",distributeDuration);
 $("ratioSelect").addEventListener("change",setCanvasSize);$("qualitySelect").addEventListener("change",setCanvasSize);
 $("buildStoryboard").addEventListener("click",buildStoryboard);$("addTextScene").addEventListener("click",addTextScene);
+$("generatePlan").addEventListener("click",generateProductionPlan);$("listenNarration").addEventListener("click",listenNarration);$("stopNarration").addEventListener("click",stopNarration);$("downloadSrt").addEventListener("click",downloadSubtitles);
 $("previewButton").addEventListener("click",startPreview);$("exportButton").addEventListener("click",exportVideo);
 $("stopButton").addEventListener("click",stopEverything);$("saveProject").addEventListener("click",saveProject);$("restoreProject").addEventListener("click",restoreProject);
 $("clearProject").addEventListener("click",function(){clearWorkspace(true);});
