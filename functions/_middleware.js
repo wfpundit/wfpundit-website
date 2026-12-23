@@ -186,6 +186,39 @@ export async function onRequest({ request, env, next }) {
     });
   }
 
+
+  // Keep the free local AI Video Studio behind the same verified administrator
+  // session used by the Editorial Control Room and other private workspaces.
+  if (/^\/ai-video-studio(?:\.html)?\/?$/i.test(url.pathname)) {
+    let authorised = false;
+    try {
+      authorised = await isSiteAdmin(request, env);
+    } catch (error) {
+      console.error("WF Pundit AI Video Studio access check failed:", error);
+    }
+
+    if (!authorised) {
+      return new Response("Not Found", {
+        status: 404,
+        headers: {
+          "Content-Type": "text/plain; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Robots-Tag": "noindex, nofollow"
+        }
+      });
+    }
+
+    const videoStudioResponse = await next();
+    const videoStudioHeaders = new Headers(videoStudioResponse.headers);
+    videoStudioHeaders.set("X-Robots-Tag", "noindex, nofollow");
+    videoStudioHeaders.set("Cache-Control", "private, no-store");
+    return new Response(videoStudioResponse.body, {
+      status: videoStudioResponse.status,
+      statusText: videoStudioResponse.statusText,
+      headers: videoStudioHeaders
+    });
+  }
+
   // Keep reader account utilities out of search results. These routes are
   // still reachable by readers, but must not be indexed or cached publicly.
   if (/^\/(?:account|dashboard|settings|reset-password)(?:\.html)?\/?$/i.test(url.pathname)) {
