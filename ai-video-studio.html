@@ -133,7 +133,7 @@ body.light-mode .export-status{background:#f8fafc}
 <body>
 <header>
   <div class="wrap nav">
-    <a class="brand" href="/admin.html" aria-label="WF Pundit Editorial Control Room"><span>wf_pundit</span><span class="verified">✓</span></a>
+    <a class="brand" href="/admin.html" aria-label="Private movie studio admin"><span>MY MOVIE STUDIO</span><span class="verified">✓</span></a>
     <div class="nav-tools">
       <a class="pill-link home" href="/">← HOME</a>
       <a class="pill-link" href="/admin.html">ADMIN</a>
@@ -211,7 +211,7 @@ body.light-mode .export-status{background:#f8fafc}
         </div>
         <div class="field">
           <label style="display:flex;align-items:center;gap:8px;letter-spacing:.04em;text-transform:none"><input id="showBrand" type="checkbox" style="accent-color:#dfbd7a"> Add a small personal watermark</label>
-          <small>Switch it off for videos that are not being published by WF Pundit.</small>
+          <small>Leave this off for a clean personal movie with no watermark.</small>
         </div>
       </div>
     </section>
@@ -357,7 +357,7 @@ function drawTextScene(scene){
   if(line)lines.push(line);
   const lineHeight=Math.max(28,cw*.075);const start=ch*.49-(lines.length-1)*lineHeight/2;
   ctx.fillStyle="#f8fbff";lines.slice(0,8).forEach(function(t,i){ctx.fillText(t,cw/2,start+i*lineHeight,maxWidth);});
-  ctx.fillStyle="#dfbd7a";ctx.font="600 "+Math.max(10,cw*.022)+"px system-ui";ctx.fillText("WOMEN'S FOOTBALL · EVERY STORY MATTERS",cw/2,ch*.79);
+  ctx.fillStyle="#dfbd7a";ctx.font="600 "+Math.max(10,cw*.022)+"px system-ui";ctx.fillText("STORIES BROUGHT TO LIFE",cw/2,ch*.79);
 }
 function drawGraphicScene(scene,progress){
   const cw=canvas.width,ch=canvas.height,style=scene.visual||"stadium";
@@ -396,7 +396,7 @@ function drawGraphicScene(scene,progress){
   }
   ctx.restore();
   ctx.fillStyle="rgba(223,189,122,.95)";ctx.textAlign="center";ctx.font="900 "+Math.max(11,cw*.021)+"px system-ui";
-  ctx.fillText("WF PUNDIT  ·  WOMEN'S FOOTBALL",cw/2,ch*.12);
+  ctx.fillText("PERSONAL FILM PROJECT",cw/2,ch*.12);
   const words=String(scene.text||"").trim().split(/\s+/),lines=[];let line="";
   ctx.font="900 "+Math.max(25,cw*.072)+"px system-ui";
   words.forEach(function(word){const test=line?line+" "+word:word;if(ctx.measureText(test).width>cw*.78&&line){lines.push(line);line=word;}else line=test;});
@@ -424,7 +424,7 @@ function drawWatermark(){
   if(!$("showBrand").checked)return;
   const cw=canvas.width,ch=canvas.height;
   ctx.save();ctx.font="900 "+Math.max(10,cw*.018)+"px system-ui";ctx.textAlign="left";
-  const text="WF PUNDIT";const width=ctx.measureText(text).width+24;
+  const text="MY MOVIE";const width=ctx.measureText(text).width+24;
   ctx.fillStyle="rgba(5,15,26,.58)";ctx.fillRect(cw*.035,ch*.035,width,ch*.035);
   ctx.fillStyle="#f3d8a5";ctx.fillText(text,cw*.035+12,ch*.035+ch*.024);
   ctx.restore();
@@ -740,7 +740,7 @@ async function restoreProject(){
     if(!project){setStatus("No saved project was found on this device.","error");return;}
     const stored=await new Promise(function(resolve,reject){const r=tx.objectStore("assets").getAll();r.onsuccess=function(){resolve(r.result||[]);};r.onerror=function(){reject(r.error);};});
     clearWorkspace(false);
-    $("projectTitle").value=project.title||"My WF Pundit video";$("narrationScript").value=project.narrationScript||"";$("productionPrompt").value=project.productionPrompt||"";
+    $("projectTitle").value=project.title||"My movie project";$("narrationScript").value=project.narrationScript||"";$("productionPrompt").value=project.productionPrompt||"";
     $("ratioSelect").value=project.ratio||"9:16";$("qualitySelect").value=project.quality||"480";$("durationSelect").value=project.duration||"2";$("showBrand").checked=project.showBrand!==false;
     for(const item of stored){
       const url=URL.createObjectURL(item.blob);
@@ -766,7 +766,7 @@ function clearWorkspace(confirmClear){
   assets.forEach(function(a){try{URL.revokeObjectURL(a.url);}catch(e){}if(a.video){try{a.video.pause();a.video.remove();}catch(e){}}});
   assets.clear();
   ["music","voice"].forEach(function(k){if(audioFiles[k])URL.revokeObjectURL(audioFiles[k].url);audioFiles[k]=null;audioElements[k].removeAttribute("src");audioElements[k].load();$(k==="music"?"musicName":"voiceName").textContent="No "+(k==="music"?"music":"narration")+" selected";});
-  $("storyText").value="";$("narrationScript").value="";$("productionPrompt").value="";stopNarration();$("projectTitle").value="My WF Pundit video";
+  $("storyText").value="";$("narrationScript").value="";$("productionPrompt").value="";stopNarration();$("projectTitle").value="My movie project";
   renderScenes();setCanvasSize();drawIdle();$("progressBar").style.width="0%";
   if(confirmClear!==false)setStatus("Workspace cleared. Your previous saved project remains available until you save a new one.");
 }
@@ -840,7 +840,7 @@ $("clearProject").addEventListener("click",function(){clearWorkspace(true);});
 $("themeToggle").addEventListener("click",function(){document.body.classList.toggle("light-mode");const light=document.body.classList.contains("light-mode");$("themeLabel").textContent=light?"Dark mode":"Light mode";try{localStorage.setItem("personal-movie-theme",light?"light":"dark");}catch(e){}});
 try{if(localStorage.getItem("wf-ai-video-theme")==="light"){document.body.classList.add("light-mode");$("themeLabel").textContent="Dark mode";}}catch(e){}
 window.addEventListener("beforeunload",function(e){if(isExporting){e.preventDefault();e.returnValue="Your video is still rendering. Leave this page and the export will stop.";return e.returnValue;}});
-document.addEventListener("visibilitychange",function(){if(document.hidden&&isExporting){setStatus("The page is in the background. Keep WF Pundit Video Studio open and visible for the export to finish.");}});
+document.addEventListener("visibilitychange",function(){if(document.hidden&&isExporting){setStatus("The page is in the background. Keep the Movie Studio open and visible for the export to finish.");}});
 setCanvasSize();drawIdle();renderScenes();updateMetrics();
 })();
 </script>
