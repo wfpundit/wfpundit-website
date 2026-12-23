@@ -650,6 +650,7 @@ function generateProductionPlan(){
     social:{label:"SOCIAL FEATURE",items:[["THE HOOK","Start with one bold, clear line that earns attention.","abstract","Keep the opening specific and avoid misleading clickbait."],["THE MOMENT","Show the central football moment or subject.","pitch","Use verified details and rights-cleared footage."],["THE DETAIL","Add the fact that gives the moment meaning.","editorial","Check the original source before stating numbers or records."],["THE REACTION","Bring in the fan or player perspective.","crowd","Use only attributed, permitted quotes."],["THE BIG PICTURE","Connect the moment to the wider women's game.","stadium","Keep the context balanced and proportionate."],["FOLLOW THE STORY","Finish with a short WF Pundit sign-off.","abstract","Invite viewers to read, follow or join the conversation."]]}
   };
   const chosen=formats[format]||formats.news,items=chosen.items;
+  const toneDeck=({cinematic:["stadium","abstract","pitch","crowd","editorial","stadium"],bold:["pitch","stadium","crowd","pitch","abstract","stadium"],warm:["crowd","stadium","crowd","abstract","pitch","crowd"],clean:["editorial","pitch","abstract","editorial","stadium","editorial"]})[tone]||["stadium","pitch","crowd","abstract","editorial","stadium"];
   const narration=["Welcome to WF Pundit. Today, we are looking at "+prompt+"."];
   items.forEach(function(item){narration.push(item[0]+". "+item[1]+" "+item[3]);});
   narration.push("That is the story for now. Follow WF Pundit for more women's football news, analysis and fan voices. Every story matters.");
@@ -658,7 +659,7 @@ function generateProductionPlan(){
   $("storyText").value=narration.join("\n\n");$("narrationScript").value=narration.join("\n\n");
   scenes.length=0;
   items.forEach(function(item,i){
-    scenes.push({id:"scene-"+Math.random().toString(36).slice(2),assetId:null,type:"graphic",text:item[0],caption:item[1],duration:12,visual:item[2],visualBrief:item[3]});
+    scenes.push({id:"scene-"+Math.random().toString(36).slice(2),assetId:null,type:"graphic",text:item[0],caption:item[1],duration:12,visual:toneDeck[i%toneDeck.length],visualBrief:item[3]});
   });
   distributeDuration();
   setStatus("Production plan created locally: "+items.length+" editable visual scenes and a narration draft. Review every placeholder and add verified facts before publishing.","success");
