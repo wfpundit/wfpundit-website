@@ -111,6 +111,10 @@ canvas{display:block;max-width:100%;max-height:520px;width:auto;height:auto;obje
 .export-status.success{border-color:#56866e;color:#9fe0b9}
 .progress{height:7px;margin-top:8px;overflow:hidden;border-radius:20px;background:#52677b55}
 .progress>i{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#dfbd7a,#72dfaa);transition:width .2s}
+.movie-progress-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 1px 5px;color:var(--muted);font-size:10px}
+.movie-progress-meta strong{color:var(--gold);font-size:19px;font-weight:950;font-variant-numeric:tabular-nums}
+.movie-live-progress{height:10px;margin-top:0}
+.movie-live-progress[aria-valuenow="100"]>i{background:linear-gradient(90deg,#46b982,#72dfaa)}
 .footer-note{margin:18px 2px 0;color:var(--muted);font-size:9px;line-height:1.8}
 .assistant-panel{margin:18px 0;border-color:rgba(223,189,122,.45)}
 .assistant-panel .panel-head{background:linear-gradient(100deg,#dfbd7a12,transparent 70%)}
@@ -162,7 +166,8 @@ body.light-mode .export-status{background:#f8fafc}
     <div class="assistant-actions"><button class="btn primary" id="generatePlan" type="button">✦ Generate my AI movie</button></div>
     <div class="export-status" id="movieEngineState" role="status" aria-live="polite">Checking whether a movie-generation engine is connected…</div>
     <div class="export-status" id="movieJobStatus" role="status" aria-live="polite">Your movie job will appear here when generation starts.</div>
-    <div class="progress"><i id="movieProgressBar"></i></div>
+    <div class="movie-progress-meta"><span id="movieProgressStage">Waiting for a movie job</span><strong id="movieProgressPercent">0%</strong></div>
+    <div class="progress movie-live-progress" role="progressbar" aria-label="Movie rendering progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="movieProgressBar"></i></div>
     <video id="movieOutput" controls playsinline preload="metadata" hidden style="width:100%;max-height:560px;margin-top:14px;border-radius:12px;background:#050b12"></video>
     <div class="assistant-actions"><a class="btn blue" id="movieDownload" href="#" download hidden>↓ Download finished movie</a></div>
     <div class="assistant-note"><strong>Full-movie pipeline:</strong> the engine should expand your prompt into a screenplay and shot list, preserve recurring characters and visual details, generate real video clips with dialogue and sound, then join everything into one movie. The 2–30 minutes refers to the finished film, not one model clip.</div>
@@ -623,7 +628,14 @@ function renderScenes(){
 let moviePollTimeout = null;
 function movieState(message,state){const el=$("movieEngineState");el.textContent=message;el.dataset.state=state||"";}
 function movieJobMessage(message,state){const el=$("movieJobStatus");el.textContent=message;el.dataset.state=state||"";}
-function movieProgress(value){const pct=Math.max(0,Math.min(100,Number(value)||0));$("movieProgressBar").style.width=pct.toFixed(1)+"%";}
+function movieProgress(value,stage){
+ const pct=Math.max(0,Math.min(100,Number(value)||0));
+ const bar=$("movieProgressBar"),track=bar&&bar.parentElement,label=$("movieProgressStage"),number=$("movieProgressPercent");
+ if(bar)bar.style.width=pct.toFixed(1)+"%";
+ if(track)track.setAttribute("aria-valuenow",String(Math.round(pct)));
+ if(number)number.textContent=Math.round(pct)+"%";
+ if(label&&stage)label.textContent=String(stage);
+}
 async function checkMovieEngine(){
  try{const response=await fetch("/api/movie/status",{credentials:"same-origin",cache:"no-store"});const data=await response.json();
   if(response.ok&&data.enabled)movieState("Movie renderer configured. You can submit open-ended prompts for full-film generation.","ready");
@@ -640,7 +652,7 @@ async function pollMovieJob(jobId){
  try{
   const response=await fetch("/api/movie/jobs/"+encodeURIComponent(jobId),{credentials:"same-origin",cache:"no-store"});
   const data=await response.json().catch(function(){return {};});if(!response.ok)throw new Error(data.error||data.message||"Could not retrieve the movie-generation job.");
-  const status=String(data.status||"queued").toLowerCase();movieProgress(data.progress||0);
+  const status=String(data.status||"queued").toLowerCase();movieProgress(data.progress||0,data.stage||data.message||"Movie generation");
   const pct=Number(data.progress);const suffix=Number.isFinite(pct)?" · "+Math.round(pct)+"%":"";
   movieJobMessage((data.message||data.stage||"Movie generation: "+status.replace(/_/g," "))+suffix,status==="failed"?"error":"");
   if(status==="completed"||status==="complete"||status==="succeeded"){showGeneratedMovie(data);movieProgress(100);movieJobMessage("Your movie is ready. Preview it above or download the completed video.","success");$("generatePlan").disabled=false;return;}
