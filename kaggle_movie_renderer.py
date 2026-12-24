@@ -104,6 +104,7 @@ def prepare_notebook(job_id, request):
     return path
 
 def run_job(job_id, request):
+    job_dir = JOBS / job_id
     try:
         update(job_id, status="planning", progress=2, stage="Preparing screenplay and render workspace",
                message="Preparing the screenplay and cinematic production.")
