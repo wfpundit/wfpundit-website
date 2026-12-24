@@ -42,8 +42,20 @@ export async function onRequest({ request, env, params }) {
   catch (error) { return json({ error: error.message }, 500); }
 
   if (method === "GET" && route.length === 1 && route[0] === "status") {
-    const ready = Boolean(base && String(env.MOVIE_RENDERER_TOKEN || "").trim());
-    return json({ enabled: ready, engine: ready ? "configured" : "not_configured" });
+    const configured = Boolean(base && String(env.MOVIE_RENDERER_TOKEN || "").trim());
+    if (!configured) return json({ enabled: false, configured: false, reachable: false, engine: "not_configured" });
+    try {
+      const health = await fetch(base + "/health", {
+        method: "GET",
+        headers: { "Accept": "application/json" },
+        signal: AbortSignal.timeout(5000)
+      });
+      const payload = health.ok ? await health.json().catch(() => ({})) : {};
+      const reachable = Boolean(health.ok && payload.ok === true);
+      return json({ enabled: reachable, configured: true, reachable, engine: reachable ? "online" : "offline" });
+    } catch {
+      return json({ enabled: false, configured: true, reachable: false, engine: "offline" });
+    }
   }
   if (!base || !String(env.MOVIE_RENDERER_TOKEN || "").trim()) return json({ error: "The AI movie renderer is not connected. Configure MOVIE_RENDERER_URL and MOVIE_RENDERER_TOKEN after deploying a compatible GPU rendering service." }, 503);
 
