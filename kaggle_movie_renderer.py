@@ -58,7 +58,7 @@ def prepare_notebook(job_id, request):
     source = cell.source
     def replace_line(pattern, replacement):
         nonlocal source
-        source, count = re.subn(pattern, replacement, source, count=1, flags=re.M)
+        source, count = re.subn(pattern, lambda _match: replacement, source, count=1, flags=re.M)
         if count != 1:
             raise RuntimeError("Could not safely configure the movie notebook: " + pattern)
     replace_line(r'^STORY_PROMPT = .*$', "STORY_PROMPT = " + repr(request.prompt))
