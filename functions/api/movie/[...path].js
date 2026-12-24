@@ -42,9 +42,10 @@ export async function onRequest({ request, env, params }) {
   catch (error) { return json({ error: error.message }, 500); }
 
   if (method === "GET" && route.length === 1 && route[0] === "status") {
-    return json({ enabled: Boolean(base), engine: base ? "configured" : "not_configured" });
+    const ready = Boolean(base && String(env.MOVIE_RENDERER_TOKEN || "").trim());
+    return json({ enabled: ready, engine: ready ? "configured" : "not_configured" });
   }
-  if (!base) return json({ error: "The AI movie renderer is not connected. Configure MOVIE_RENDERER_URL and MOVIE_RENDERER_TOKEN after deploying a compatible GPU rendering service." }, 503);
+  if (!base || !String(env.MOVIE_RENDERER_TOKEN || "").trim()) return json({ error: "The AI movie renderer is not connected. Configure MOVIE_RENDERER_URL and MOVIE_RENDERER_TOKEN after deploying a compatible GPU rendering service." }, 503);
 
   const headers = new Headers({ "Accept": "application/json", "Content-Type": "application/json" });
   if (env.MOVIE_RENDERER_TOKEN) headers.set("Authorization", "Bearer " + String(env.MOVIE_RENDERER_TOKEN));
