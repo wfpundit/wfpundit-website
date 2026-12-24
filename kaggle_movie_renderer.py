@@ -87,14 +87,62 @@ def run_job(job_id, request):
         notebook_path = prepare_notebook(job_id, request)
         executed = nbformat.read(str(notebook_path), as_version=4)
         total = len(executed.cells)
+        video_stage_active = threading.Event()
+        stop_progress_monitor = threading.Event()
+
+        def monitor_scene_progress():
+            progress_file = job_dir / "project" / "generation_progress.json"
+            while not stop_progress_monitor.wait(3):
+                if not video_stage_active.is_set():
+                    continue
+                try:
+                    snapshot = json.loads(progress_file.read_text(encoding="utf-8"))
+                    completed = len(snapshot.get("completed_scenes", []))
+                    target = max(1, int(snapshot.get("target_scenes", 1)))
+                    completed = min(completed, target)
+                    percent = 15 + int(70 * completed / target)
+                    update(job_id, status="rendering", progress=percent,
+                           stage=f"Generating video scenes ({completed}/{target})",
+                           message=f"Generating video scenes: {completed} of {target} completed.")
+                except (OSError, ValueError, TypeError):
+                    # The first scene may take a while; keep the truthful preparation stage.
+                    pass
+
+        monitor_thread = threading.Thread(target=monitor_scene_progress, daemon=True)
+        monitor_thread.start()
+
         class ProgressClient(NotebookClient):
             def execute_cell(self, cell, cell_index, execution_count=None, store_history=True):
-                update(job_id, status="rendering", progress=min(94, max(5, int((cell_index + 1) / total * 90))),
-                       stage=("Generating scenes" if cell_index in (7, 9) else "Building screenplay, voices and final film"),
-                       message=f"Movie production step {cell_index + 1} of {total}.")
-                return super().execute_cell(cell, cell_index, execution_count, store_history)
+                if cell_index <= 6:
+                    percent = min(14, 2 + (cell_index + 1) * 2)
+                    update(job_id, status="planning", progress=percent,
+                           stage="Preparing screenplay, voices and character references",
+                           message=f"Preparing production assets · notebook step {cell_index + 1} of {total}.")
+                elif cell_index == 7:
+                    video_stage_active.set()
+                    update(job_id, status="rendering", progress=15,
+                           stage="Loading video model and preparing scenes",
+                           message="Loading the video model and preparing character references. The first scene can take longer.")
+                elif cell_index == 9:
+                    update(job_id, status="rendering", progress=87,
+                           stage="Final voice synchronisation",
+                           message="Video scenes are generated. Processing the optional voice synchronisation stage.")
+                elif cell_index == 11:
+                    update(job_id, status="assembling", progress=94,
+                           stage="Assembling the final movie",
+                           message="Joining the scenes, dialogue and sound into your finished movie.")
+                try:
+                    return super().execute_cell(cell, cell_index, execution_count, store_history)
+                finally:
+                    if cell_index == 7:
+                        video_stage_active.clear()
+
         client = ProgressClient(executed, timeout=None, kernel_name="python3", resources={"metadata": {"path": str(ROOT)}})
-        result = client.execute()
+        try:
+            result = client.execute()
+        finally:
+            stop_progress_monitor.set()
+            monitor_thread.join(timeout=2)
         final_movie = JOBS / job_id / "project" / "movie_final.mp4"
         if not final_movie.exists() or final_movie.stat().st_size < 100_000:
             raise RuntimeError("The notebook finished without producing a valid movie_final.mp4.")
