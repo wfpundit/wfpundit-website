@@ -854,6 +854,10 @@ try{if(localStorage.getItem("wf-ai-video-theme")==="light"){document.body.classL
 window.addEventListener("beforeunload",function(e){if(isExporting){e.preventDefault();e.returnValue="Your video is still rendering. Leave this page and the export will stop.";return e.returnValue;}});
 document.addEventListener("visibilitychange",function(){if(document.hidden&&isExporting){setStatus("The page is in the background. Keep the Movie Studio open and visible for the export to finish.");}});
 setCanvasSize();drawIdle();renderScenes();updateMetrics();
+// Start the private Kaggle renderer health check when the studio page loads.
+checkMovieEngine();
+// Re-check when the admin returns to this tab after Kaggle has been restarted.
+document.addEventListener("visibilitychange",function(){if(!document.hidden)checkMovieEngine();});
 })();
 </script>
 </body>
