@@ -173,21 +173,37 @@ export async function onRequestPost({ request, env }) {
       }
     }
 
-    await env.DB.prepare("CREATE TABLE IF NOT EXISTS admin_visitor_alerts (visit_date TEXT NOT NULL, visitor_hash TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (visit_date, visitor_hash))").run();
-    await env.DB.prepare("DELETE FROM admin_visitor_alerts WHERE visit_date < date('now', '-35 days')").run();
-    const alertResult = await env.DB.prepare("INSERT OR IGNORE INTO admin_visitor_alerts (visit_date, visitor_hash) VALUES (?, ?)").bind(visitDate, visitorHash).run();
+    // Send one admin alert for each distinct page viewed by a browser each day.
+    // This avoids duplicate refresh alerts while still showing navigation across the site.
+    await env.DB.prepare(`
+      CREATE TABLE IF NOT EXISTS admin_visitor_page_alerts (
+        visit_date TEXT NOT NULL,
+        visitor_hash TEXT NOT NULL,
+        page_key TEXT NOT NULL,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (visit_date, visitor_hash, page_key)
+      )
+    `).run();
+    await env.DB.prepare("DELETE FROM admin_visitor_page_alerts WHERE visit_date < date('now', '-35 days')").run();
+    const pageKey = articlePage && articleSlug
+      ? safePage + "?slug=" + articleSlug
+      : articlePage && articleId > 0
+        ? safePage + "?id=" + articleId
+        : safePage;
+    const alertResult = await env.DB.prepare(
+      "INSERT OR IGNORE INTO admin_visitor_page_alerts (visit_date, visitor_hash, page_key) VALUES (?, ?, ?)"
+    ).bind(visitDate, visitorHash, pageKey).run();
     if (Number(alertResult?.meta?.changes || 0) > 0) {
       const visitorName = reader?.display_name ? String(reader.display_name).slice(0, 70) : "Anonymous visitor";
       const locationText = country === "Unknown" ? "Location unavailable" : country + (region === "Unknown" ? "" : " · " + region);
-      const pageText = safePage === "/" ? "Home page" : safePage.split("/").pop().replace(/[-_]/g, " ") || "Website page";
       const visitorTitle = reader?.display_name ? "New reader on WF Pundit" : "New website visitor";
       const visitorDetails = visitorName + " · " + locationText;
-      const visitContext = deviceType + " · " + browser + " · " + pageText;
+      const visitContext = deviceType + " · " + browser + " · Page: " + pageKey;
       await notifyAdminDevices(env, {
         title: visitorTitle,
         body: visitorDetails + "\n" + visitContext,
         url: "/admin.html#visitorAnalyticsPanel",
-        tag: "wf-pundit-visitor-" + visitDate + "-" + visitorHash.slice(0, 10)
+        tag: "wf-pundit-visitor-" + visitDate + "-" + visitorHash.slice(0, 10) + "-" + (await sha256(pageKey)).slice(0, 8)
       });
     }
 
