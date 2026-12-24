@@ -18,12 +18,35 @@ import uvicorn
 
 ROOT = Path("/kaggle/working")
 NOTEBOOK = ROOT / "kaggle-cinematic-movie-studio.ipynb"
+NOTEBOOK_SOURCE_URL = "https://raw.githubusercontent.com/wfpundit/wfpundit-website/main/kaggle-cinematic-movie-studio.ipynb"
 JOBS = ROOT / "movie_renderer_jobs"
 JOBS.mkdir(parents=True, exist_ok=True)
 TOKEN = os.environ.get("MOVIE_RENDERER_TOKEN", "").strip()
 PUBLIC_BASE_URL = os.environ.get("MOVIE_RENDERER_PUBLIC_URL", "").strip().rstrip("/")
 if not TOKEN:
     raise RuntimeError("Set MOVIE_RENDERER_TOKEN before starting the renderer.")
+
+# Always pull the latest committed pipeline so Kaggle does not keep running an old
+# notebook copy after the website code has been updated.
+try:
+    import urllib.request
+    temporary_notebook = NOTEBOOK.with_suffix(".download.ipynb")
+    request = urllib.request.Request(
+        NOTEBOOK_SOURCE_URL,
+        headers={"User-Agent": "WF-Pundit-Movie-Renderer"}
+    )
+    with urllib.request.urlopen(request, timeout=30) as response:
+        notebook_bytes = response.read()
+    if len(notebook_bytes) < 10000:
+        raise RuntimeError("Downloaded movie notebook is unexpectedly small.")
+    temporary_notebook.write_bytes(notebook_bytes)
+    nbformat.read(str(temporary_notebook), as_version=4)
+    temporary_notebook.replace(NOTEBOOK)
+except Exception as exc:
+    if not NOTEBOOK.exists():
+        raise RuntimeError(f"Could not download the latest movie notebook: {exc}") from exc
+    print(f"WARNING: latest notebook download failed; using existing local copy: {exc}")
+
 if not NOTEBOOK.exists():
     raise RuntimeError(f"Notebook not found: {NOTEBOOK}")
 
