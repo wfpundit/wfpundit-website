@@ -63,7 +63,7 @@ In Cloudflare Pages → Settings → Variables and Secrets, add/update both valu
 
 ### Test sequence
 
-1. Open the updated Kaggle notebook on the same account and run its existing setup cells (through the movie-generation pipeline definitions).
+1. Open the updated Kaggle notebook, select GPU T4 x2, enable Internet, and start the session. Do **not** use Run All; the bridge cell runs the movie pipeline later in a separate kernel.
 2. Run the final **Connect this Kaggle session** cell. Keep the session active. It prints the URL and token.
 3. Add those two values to Cloudflare Pages and redeploy.
 4. Open `/ai-video-studio` while signed in as the site administrator and submit a 2-minute test prompt.
