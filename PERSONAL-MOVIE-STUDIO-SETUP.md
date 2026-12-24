@@ -51,3 +51,25 @@ LTX-2.5's official documentation lists text-to-video durations up to 20 seconds 
 Wan 3.0's API reference lists generation up to 30 seconds per request and describes asynchronous generation tasks: https://www.alibabacloud.com/help/en/model-studio/wan3-video-generation-api-reference/
 
 The website code and secure proxy can operate within existing website plan limits, but unlimited realistic 30-minute AI movies are not free by default. Local open models still require suitable GPU hardware, electricity, storage and long processing time; hosted GPUs and model APIs charge for compute. No system can guarantee acceptance of absolutely every prompt: model safety rules, rights and technical limits still apply.
+
+## Kaggle renderer bridge (test connection)
+
+The repository now includes `kaggle_movie_renderer.py` and a final launch cell in `kaggle-cinematic-movie-studio.ipynb`. The launch cell installs the small API dependencies, downloads the renderer and Cloudflare Tunnel client, starts a single-job worker, and prints:
+
+- `MOVIE_RENDERER_URL` — temporary HTTPS `trycloudflare.com` address.
+- `MOVIE_RENDERER_TOKEN` — private bearer token.
+
+In Cloudflare Pages → Settings → Variables and Secrets, add/update both values for the production environment. Store the token as a secret, not a plain variable. Redeploy Pages after saving them. The website API now reports the engine as connected only when both values exist.
+
+### Test sequence
+
+1. Open the updated Kaggle notebook on the same account and run its existing setup cells (through the movie-generation pipeline definitions).
+2. Run the final **Connect this Kaggle session** cell. Keep the session active. It prints the URL and token.
+3. Add those two values to Cloudflare Pages and redeploy.
+4. Open `/ai-video-studio` while signed in as the site administrator and submit a 2-minute test prompt.
+
+The renderer executes a private copy of the notebook in a separate Jupyter kernel, one job at a time. It writes job progress and the MP4 under `/kaggle/working/movie_renderer_jobs`. The tunnel URL is temporary and changes when the Kaggle session restarts; update `MOVIE_RENDERER_URL` and redeploy after a restart.
+
+### Limitations and safety
+
+This is a temporary proof-of-connection, not an always-on production GPU service. Kaggle can stop sessions, disconnect the tunnel, or exhaust available GPU time. A full 2-minute render is computationally demanding on T4 hardware; 30-minute jobs are not guaranteed to finish within Kaggle's free session limits. Keep the first test at 2 minutes. The current notebook's final assembly still uses its existing landscape 720×480 output and always generates voice tracks; the website's aspect-ratio, resolution, and dialogue toggles are not yet fully applied by the notebook pipeline. Do not treat a successful API health check as proof that a full film render has succeeded.
