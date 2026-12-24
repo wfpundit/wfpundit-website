@@ -2264,6 +2264,39 @@ body.light .admin-topbar .admin-theme-icon{
   </nav>
 </section>
 
+
+<section class="panel" id="movieRendererPanel" aria-labelledby="movieRendererTitle">
+  <div class="movie-renderer-head">
+    <div><div class="movie-renderer-kicker">PRIVATE AI PRODUCTION</div><h2 id="movieRendererTitle">AI Movie Renderer</h2><p class="muted">Connect your active Kaggle GPU session to generate movies from the admin dashboard.</p></div>
+    <span id="movieRendererBadge" class="movie-renderer-badge" data-state="checking">Checking…</span>
+  </div>
+  <p id="movieRendererStatus" class="muted" role="status" aria-live="polite">Checking the renderer connection…</p>
+  <div class="actions movie-renderer-actions">
+    <a class="movie-renderer-start" id="movieRendererStart" href="https://www.kaggle.com/code" target="_blank" rel="noopener noreferrer">Open Kaggle to start renderer ↗</a>
+    <button type="button" class="secondary" id="movieRendererRefresh">Check connection</button>
+    <a class="secondary movie-renderer-studio" href="/ai-video-studio">Open AI Video Studio</a>
+  </div>
+  <details class="movie-renderer-help"><summary>How to start it</summary><ol><li>Open your imported <strong>kaggle-cinematic-movie-studio</strong> notebook in Kaggle.</li><li>Run the final renderer-launch cell and keep the Kaggle session running.</li><li>Use the displayed HTTPS address and token in the Cloudflare Pages environment settings as <code>MOVIE_RENDERER_URL</code> and <code>MOVIE_RENDERER_TOKEN</code>, then redeploy if they have changed.</li><li>Return here and tap <strong>Check connection</strong>. When online, open AI Video Studio and submit your prompt.</li></ol><p>The dashboard cannot wake a stopped Kaggle GPU session or change Cloudflare secrets automatically. Kaggle must remain active during rendering.</p></details>
+</section>
+<style>
+#movieRendererPanel{border-color:rgba(54,157,224,.34);background:linear-gradient(120deg,rgba(37,125,214,.10),transparent 65%),var(--panel)}
+.movie-renderer-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.movie-renderer-kicker{font-size:9px;font-weight:900;letter-spacing:.16em;color:#5da9ee;margin-bottom:6px}
+.movie-renderer-head h2{margin:0 0 6px}
+.movie-renderer-head p{margin:0}
+.movie-renderer-badge{display:inline-flex;align-items:center;padding:7px 10px;border:1px solid var(--border);border-radius:999px;font-size:10px;font-weight:900;background:rgba(120,140,165,.12)}
+.movie-renderer-badge[data-state="online"]{color:#2fc58a;border-color:rgba(47,197,138,.4)}
+.movie-renderer-badge[data-state="offline"]{color:#e5a34d;border-color:rgba(229,163,77,.4)}
+.movie-renderer-actions{align-items:center}
+.movie-renderer-start,.movie-renderer-studio{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:10px 15px;border-radius:9px;text-decoration:none;font-size:12px;font-weight:850}
+.movie-renderer-start{background:linear-gradient(135deg,#2878e8,#1554a6);color:#fff}
+.movie-renderer-studio{background:#586579;color:#fff}
+.movie-renderer-help{margin-top:15px;padding-top:12px;border-top:1px solid var(--border);font-size:12px;color:var(--muted);line-height:1.7}
+.movie-renderer-help summary{cursor:pointer;color:var(--text);font-weight:850}
+.movie-renderer-help ol{padding-left:20px}
+.movie-renderer-help code{overflow-wrap:anywhere}
+</style>
+
 <section class="fan-voices-desk" aria-labelledby="fanVoicesDeskTitle">
   <div class="fv-desk-top">
     <div>
@@ -6655,6 +6688,35 @@ async function loadMyHapprDashboard(){
 }
 $("refreshMyHapprButton")?.addEventListener("click",loadMyHapprDashboard);
 if($("myHapprPanel"))loadMyHapprDashboard();
+
+
+/* PRIVATE KAGGLE MOVIE RENDERER STATUS */
+async function refreshMovieRendererStatus(){
+ const badge=$("movieRendererBadge"),status=$("movieRendererStatus"),button=$("movieRendererRefresh");
+ if(!badge||!status)return;
+ if(button)button.disabled=true;
+ badge.dataset.state="checking";badge.textContent="Checking…";
+ status.textContent="Checking whether the Kaggle renderer is reachable…";
+ try{
+  const response=await fetch("/api/movie/status",{credentials:"same-origin",cache:"no-store"});
+  const data=await response.json().catch(()=>({}));
+  if(response.ok&&data.reachable){
+   badge.dataset.state="online";badge.textContent="Renderer online";
+   status.textContent="Kaggle renderer is reachable. You can open AI Video Studio and submit a movie prompt.";
+  }else if(response.ok&&data.configured){
+   badge.dataset.state="offline";badge.textContent="Not reachable";
+   status.textContent="Renderer settings are present, but Kaggle is not responding. Start the renderer in your Kaggle notebook, then check again.";
+  }else{
+   badge.dataset.state="offline";badge.textContent="Not connected";
+   status.textContent="Renderer connection is not configured yet. Start Kaggle, then add its HTTPS URL and token to Cloudflare Pages settings.";
+  }
+ }catch(error){
+  badge.dataset.state="offline";badge.textContent="Check failed";
+  status.textContent="Could not check the renderer. Confirm that the site and private movie API are available.";
+ }finally{if(button)button.disabled=false;}
+}
+$("movieRendererRefresh")?.addEventListener("click",refreshMovieRendererStatus);
+if($("movieRendererPanel")){refreshMovieRendererStatus();setInterval(refreshMovieRendererStatus,30000);}
 
 /* BUTTON EVENTS */
 
