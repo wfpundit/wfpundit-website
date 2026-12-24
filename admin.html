@@ -2271,12 +2271,13 @@ body.light .admin-topbar .admin-theme-icon{
     <span id="movieRendererBadge" class="movie-renderer-badge" data-state="checking">Checking…</span>
   </div>
   <p id="movieRendererStatus" class="muted" role="status" aria-live="polite">Checking the renderer connection…</p>
+  <div id="movieRendererNextStep" class="movie-renderer-next" role="status" aria-live="polite">The dashboard checks the renderer automatically every 30 seconds.</div>
   <div class="actions movie-renderer-actions">
-    <a class="movie-renderer-start" id="movieRendererStart" href="https://www.kaggle.com/code" target="_blank" rel="noopener noreferrer">Open Kaggle to start renderer ↗</a>
+    <a class="movie-renderer-start" id="movieRendererStart" href="https://www.kaggle.com/code" target="_blank" rel="noopener noreferrer">Open Kaggle notebooks ↗</a>
     <button type="button" class="secondary" id="movieRendererRefresh">Check connection</button>
     <a class="secondary movie-renderer-studio" href="/ai-video-studio">Open AI Video Studio</a>
   </div>
-  <details class="movie-renderer-help"><summary>How to start it</summary><ol><li>Open your imported <strong>kaggle-cinematic-movie-studio</strong> notebook in Kaggle.</li><li>Run the final renderer-launch cell and keep the Kaggle session running.</li><li>Use the displayed HTTPS address and token in the Cloudflare Pages environment settings as <code>MOVIE_RENDERER_URL</code> and <code>MOVIE_RENDERER_TOKEN</code>, then redeploy if they have changed.</li><li>Return here and tap <strong>Check connection</strong>. When online, open AI Video Studio and submit your prompt.</li></ol><p>The dashboard cannot wake a stopped Kaggle GPU session or change Cloudflare secrets automatically. Kaggle must remain active during rendering.</p></details>
+  <details class="movie-renderer-help"><summary>How to restart the free renderer</summary><ol><li>Open Kaggle and go to <strong>Your Work</strong>.</li><li>Open the imported <strong>kaggle-cinematic-movie-studio</strong> notebook.</li><li>Start its GPU session, then run the final <strong>renderer launch</strong> cell. Wait for it to print the HTTPS address and access token.</li><li>If the address or token has changed, update <code>MOVIE_RENDERER_URL</code> and <code>MOVIE_RENDERER_TOKEN</code> in Cloudflare Pages environment variables, then redeploy.</li><li>Return to this page and tap <strong>Check connection</strong>. When the badge says <strong>Renderer online</strong>, open AI Video Studio.</li></ol><p><strong>Important:</strong> Kaggle cannot be started remotely by this dashboard. Keep the Kaggle session running while a movie is rendering. If it expires, repeat these steps; the dashboard will detect that it is offline.</p></details>
 </section>
 <style>
 #movieRendererPanel{border-color:rgba(54,157,224,.34);background:linear-gradient(120deg,rgba(37,125,214,.10),transparent 65%),var(--panel)}
@@ -2287,6 +2288,8 @@ body.light .admin-topbar .admin-theme-icon{
 .movie-renderer-badge{display:inline-flex;align-items:center;padding:7px 10px;border:1px solid var(--border);border-radius:999px;font-size:10px;font-weight:900;background:rgba(120,140,165,.12)}
 .movie-renderer-badge[data-state="online"]{color:#2fc58a;border-color:rgba(47,197,138,.4)}
 .movie-renderer-badge[data-state="offline"]{color:#e5a34d;border-color:rgba(229,163,77,.4)}
+.movie-renderer-next{margin:10px 0 2px;padding:11px 13px;border:1px solid var(--border);border-left:3px solid #d49a37;border-radius:9px;background:rgba(212,154,55,.07);color:var(--text);font-size:12px;line-height:1.65}
+#movieRendererPanel[data-renderer-state="online"] .movie-renderer-next{border-left-color:#2fc58a;background:rgba(47,197,138,.07)}
 .movie-renderer-actions{align-items:center}
 .movie-renderer-start,.movie-renderer-studio{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:10px 15px;border-radius:9px;text-decoration:none;font-size:12px;font-weight:850}
 .movie-renderer-start{background:linear-gradient(135deg,#2878e8,#1554a6);color:#fff}
@@ -6692,27 +6695,37 @@ if($("myHapprPanel"))loadMyHapprDashboard();
 
 /* PRIVATE KAGGLE MOVIE RENDERER STATUS */
 async function refreshMovieRendererStatus(){
- const badge=$("movieRendererBadge"),status=$("movieRendererStatus"),button=$("movieRendererRefresh");
+ const panel=$("movieRendererPanel"),badge=$("movieRendererBadge"),status=$("movieRendererStatus"),next=$("movieRendererNextStep"),button=$("movieRendererRefresh");
  if(!badge||!status)return;
  if(button)button.disabled=true;
  badge.dataset.state="checking";badge.textContent="Checking…";
+ if(panel)panel.dataset.rendererState="checking";
  status.textContent="Checking whether the Kaggle renderer is reachable…";
+ if(next)next.textContent="This check does not start Kaggle; it only tests whether the renderer is already running.";
  try{
   const response=await fetch("/api/movie/status",{credentials:"same-origin",cache:"no-store"});
   const data=await response.json().catch(()=>({}));
   if(response.ok&&data.reachable){
    badge.dataset.state="online";badge.textContent="Renderer online";
-   status.textContent="Kaggle renderer is reachable. You can open AI Video Studio and submit a movie prompt.";
+   if(panel)panel.dataset.rendererState="online";
+   status.textContent="Kaggle renderer is reachable. You can submit a movie prompt.";
+   if(next)next.textContent="Ready. Open AI Video Studio and generate your movie. Keep the Kaggle session active until rendering finishes.";
   }else if(response.ok&&data.configured){
-   badge.dataset.state="offline";badge.textContent="Not reachable";
-   status.textContent="Renderer settings are present, but Kaggle is not responding. Start the renderer in your Kaggle notebook, then check again.";
+   badge.dataset.state="offline";badge.textContent="Kaggle offline";
+   if(panel)panel.dataset.rendererState="offline";
+   status.textContent="The saved connection details exist, but the Kaggle renderer is not responding.";
+   if(next)next.textContent="To restart: open Kaggle → Your Work → kaggle-cinematic-movie-studio → start the GPU session → run the final renderer-launch cell. If it prints a new HTTPS address or token, replace MOVIE_RENDERER_URL or MOVIE_RENDERER_TOKEN in Cloudflare Pages and redeploy. Then return here and check again.";
   }else{
    badge.dataset.state="offline";badge.textContent="Not connected";
-   status.textContent="Renderer connection is not configured yet. Start Kaggle, then add its HTTPS URL and token to Cloudflare Pages settings.";
+   if(panel)panel.dataset.rendererState="offline";
+   status.textContent="The renderer address or access token has not been configured in Cloudflare Pages.";
+   if(next)next.textContent="Start the Kaggle notebook first. Copy the HTTPS address and token printed by its renderer-launch cell into Cloudflare Pages as MOVIE_RENDERER_URL and MOVIE_RENDERER_TOKEN, then redeploy.";
   }
  }catch(error){
   badge.dataset.state="offline";badge.textContent="Check failed";
-  status.textContent="Could not check the renderer. Confirm that the site and private movie API are available.";
+  if(panel)panel.dataset.rendererState="offline";
+  status.textContent="The dashboard could not complete the connection check.";
+  if(next)next.textContent="Refresh this page and check again. If the site is working but this check keeps failing, the private movie API or Cloudflare deployment may need attention.";
  }finally{if(button)button.disabled=false;}
 }
 $("movieRendererRefresh")?.addEventListener("click",refreshMovieRendererStatus);
