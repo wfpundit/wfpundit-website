@@ -170,6 +170,16 @@ body.light-mode .export-status{background:#f8fafc}
     <div class="progress movie-live-progress" role="progressbar" aria-label="Movie rendering progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="movieProgressBar"></i></div>
     <video id="movieOutput" controls playsinline preload="metadata" hidden style="width:100%;max-height:560px;margin-top:14px;border-radius:12px;background:#050b12"></video>
     <div class="assistant-actions"><a class="btn blue" id="movieDownload" href="#" download hidden>↓ Download finished movie</a></div>
+    <div id="movieReframePanel" class="assistant-note" hidden>
+      <strong>Make a social-ready copy</strong>
+      <p style="margin:6px 0 10px">Create a portrait or square version in this browser. Your original movie stays unchanged. This conversion uses your device, not the AI renderer.</p>
+      <div class="two-fields">
+        <div class="field"><label for="movieReframeRatio">Copy format</label><select id="movieReframeRatio"><option value="9:16">9:16 · Portrait</option><option value="1:1">1:1 · Square</option><option value="16:9">16:9 · Landscape</option></select></div>
+        <div class="field"><label for="movieReframePosition">Vertical framing</label><select id="movieReframePosition"><option value="center">Centre</option><option value="top">Keep upper area</option><option value="bottom">Keep lower area</option></select></div>
+      </div>
+      <div class="assistant-actions"><button class="btn blue" id="movieReframeButton" type="button">Create converted copy</button><a class="btn blue" id="movieReframeDownload" href="#" download hidden>↓ Download converted copy</a></div>
+      <div class="export-status" id="movieReframeStatus" role="status" aria-live="polite">Exports as WebM in supported browsers. Keep this page open during conversion.</div>
+    </div>
     <div class="assistant-note"><strong>Full-movie pipeline:</strong> the engine should expand your prompt into a screenplay and shot list, preserve recurring characters and visual details, generate real video clips with dialogue and sound, then join everything into one movie. The 2–30 minutes refers to the finished film, not one model clip.</div>
     <details><summary>Optional · voice preview and subtitles for manual editing</summary><div class="field" style="margin-top:10px"><label for="narrationScript">Voiceover text</label><textarea id="narrationScript" rows="5" placeholder="Optional voiceover text."></textarea></div><div class="assistant-actions"><button class="btn subtle" id="listenNarration" type="button">▶ Listen to voice preview</button><button class="btn subtle" id="stopNarration" type="button">Stop voice</button><button class="btn blue" id="downloadSrt" type="button">↓ Download timeline subtitles (.srt)</button></div></details>
   </div>
@@ -642,10 +652,38 @@ async function checkMovieEngine(){
   else movieState("Movie renderer not connected yet. The prompt form is ready, but real AI footage needs a separate GPU rendering service connected to this page.","offline");
  }catch(error){movieState("Could not check the movie renderer. The private API route may not be deployed yet.","offline");}
 }
+async function reframeGeneratedMovie(){
+ const button=$("movieReframeButton"),status=$("movieReframeStatus"),source=$("movieOutput"),download=$("movieReframeDownload");
+ if(!source||!source.src||source.hidden){status.textContent="Generate or load a finished movie first.";return;}
+ if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){status.textContent="This browser does not support in-browser video conversion. Your original movie is still available.";return;}
+ button.disabled=true;download.hidden=true;status.textContent="Preparing your video on this device…";
+ let sourceStream=null,recordStream=null,recorder=null,raf=0,wasPaused=true;
+ try{
+  const ratio=$("movieReframeRatio").value,dimensions=ratio==="9:16"?[720,1280]:ratio==="1:1"?[720,720]:[1280,720];
+  const canvas=document.createElement("canvas");canvas.width=dimensions[0];canvas.height=dimensions[1];
+  const ctx=canvas.getContext("2d",{alpha:false});if(!ctx)throw new Error("Could not prepare the video canvas.");
+  if(source.readyState<2||!source.videoWidth)await new Promise((resolve,reject)=>{source.addEventListener("loadeddata",resolve,{once:true});source.addEventListener("error",()=>reject(new Error("The original video could not be loaded for conversion.")),{once:true});source.load();});
+  const sw=source.videoWidth,sh=source.videoHeight,cw=canvas.width,ch=canvas.height,scale=Math.max(cw/sw,ch/sh),dw=sw*scale,dh=sh*scale;
+  const position=$("movieReframePosition").value,sx=(cw-dw)/2,sy=position==="top"?0:position==="bottom"?ch-dh:(ch-dh)/2;
+  const draw=()=>{if(source.readyState>=2){ctx.fillStyle="#000";ctx.fillRect(0,0,cw,ch);ctx.drawImage(source,sx,sy,dw,dh);}if(!source.ended&&!source.paused)raf=requestAnimationFrame(draw);};
+  if(typeof source.captureStream!=="function")throw new Error("This browser cannot capture the original video's audio. Try a supported desktop browser.");
+  sourceStream=source.captureStream();recordStream=canvas.captureStream(30);sourceStream.getAudioTracks().forEach(track=>recordStream.addTrack(track));
+  const mime=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(type=>MediaRecorder.isTypeSupported(type));
+  if(!mime)throw new Error("This browser does not support WebM recording.");
+  const chunks=[];recorder=new MediaRecorder(recordStream,{mimeType:mime,videoBitsPerSecond:5000000});
+  const finished=new Promise((resolve,reject)=>{recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};recorder.onerror=()=>reject(new Error("The browser could not finish converting this video."));recorder.onstop=resolve;});
+  wasPaused=source.paused;source.currentTime=0;await source.play();draw();recorder.start(1000);status.textContent="Converting on your device. Keep this page open until it finishes…";
+  await new Promise(resolve=>{source.addEventListener("ended",resolve,{once:true});});
+  if(recorder.state!=="inactive")recorder.stop();await finished;cancelAnimationFrame(raf);
+  const blob=new Blob(chunks,{type:mime}),url=URL.createObjectURL(blob);download.href=url;download.download="movie-"+ratio.replace(":","x")+".webm";download.hidden=false;
+  status.textContent="Your "+ratio+" copy is ready. Download it below. The original movie is unchanged.";
+ }catch(error){cancelAnimationFrame(raf);if(recorder&&recorder.state!=="inactive")try{recorder.stop();}catch{}status.textContent=error.message||"Conversion failed. Your original movie is unchanged.";}
+ finally{if(sourceStream)sourceStream.getTracks().forEach(track=>track.stop());if(recordStream)recordStream.getTracks().forEach(track=>track.stop());if(wasPaused)source.pause();button.disabled=false;}
+}
 function showGeneratedMovie(data){
  const rawUrl=String(data.video_url||"").trim();if(!rawUrl)throw new Error("The renderer completed the job but did not return a video_url.");
  const url=new URL(rawUrl,location.origin);if(url.protocol!=="https:"&&url.origin!==location.origin)throw new Error("The renderer returned an unsupported movie URL.");
- const video=$("movieOutput");video.src=url.href;video.hidden=false;video.load();const download=$("movieDownload");download.href=url.href;download.hidden=false;
+ const video=$("movieOutput");video.crossOrigin="anonymous";video.src=url.href;video.hidden=false;video.load();$("movieReframePanel").hidden=false;const download=$("movieDownload");download.href=url.href;download.hidden=false;
 }
 async function pollMovieJob(jobId){
  clearTimeout(moviePollTimeout);
@@ -845,7 +883,7 @@ $("musicVolume").addEventListener("input",updateVolume);$("voiceVolume").addEven
 $("durationSelect").addEventListener("change",distributeDuration);
 $("ratioSelect").addEventListener("change",setCanvasSize);$("qualitySelect").addEventListener("change",setCanvasSize);
 $("buildStoryboard").addEventListener("click",buildStoryboard);$("addTextScene").addEventListener("click",addTextScene);
-$("generatePlan").addEventListener("click",generateProductionPlan);$("listenNarration").addEventListener("click",listenNarration);$("stopNarration").addEventListener("click",stopNarration);$("downloadSrt").addEventListener("click",downloadSubtitles);
+$("generatePlan").addEventListener("click",generateProductionPlan);$("movieReframeButton").addEventListener("click",reframeGeneratedMovie);$("listenNarration").addEventListener("click",listenNarration);$("stopNarration").addEventListener("click",stopNarration);$("downloadSrt").addEventListener("click",downloadSubtitles);
 $("previewButton").addEventListener("click",startPreview);$("exportButton").addEventListener("click",exportVideo);
 $("stopButton").addEventListener("click",stopEverything);$("saveProject").addEventListener("click",saveProject);$("restoreProject").addEventListener("click",restoreProject);
 $("clearProject").addEventListener("click",function(){clearWorkspace(true);});
