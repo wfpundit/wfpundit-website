@@ -22,6 +22,13 @@ export async function onRequestGet({ request, env }) {
       GROUP BY region, country
       ORDER BY visitors DESC, region ASC LIMIT 30
     `).all();
+    const cities = await env.DB.prepare(`
+      SELECT city, region, country, COUNT(*) AS visitors FROM visitor_analytics
+      WHERE visit_date >= date('now', '-29 days')
+        AND city IS NOT NULL AND city != '' AND city != 'Unknown'
+      GROUP BY city, region, country
+      ORDER BY visitors DESC, city ASC LIMIT 30
+    `).all();
     const daily = await env.DB.prepare(`
       SELECT visit_date, COUNT(*) AS visitors FROM visitor_analytics
       WHERE visit_date >= date('now', '-13 days')
@@ -90,6 +97,7 @@ export async function onRequestGet({ request, env }) {
       pagesToday: pagesToday?.results || [],
       locations: locations?.results || [],
       regions: regions?.results || [],
+      cities: cities?.results || [],
       devices: devices?.results || [],
       browsers: browsers?.results || [],
       daily: daily?.results || []
