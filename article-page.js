@@ -689,16 +689,40 @@ if(articleAuthLogout){
 
 async function checkLogin() {
   try {
-    const result = await fetchJsonWithTimeout("/api/me", {
-      credentials: "same-origin",
-      cache: "no-store"
-    }, 6000);
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 6000);
+    let response;
+    try {
+      response = await fetch("/api/me", {
+        credentials: "same-origin",
+        cache: "no-store",
+        signal: controller.signal
+      });
+    } finally {
+      window.clearTimeout(timeoutId);
+    }
 
-    // Only publish an account state after the server has answered successfully.
-    // A timeout/network error is not proof that the visitor is signed out.
-    currentUser = result.loggedIn ? result.user : null;
+    // An explicit unauthenticated response is a confirmed signed-out state,
+    // not a failed lookup. Some API deployments use 401/403 for this case.
+    let result = {};
+    try {
+      result = await response.json();
+    } catch (error) {
+      if (response.status !== 401 && response.status !== 403) throw error;
+    }
+    const signedOut = response.status === 401 || response.status === 403 ||
+      result.loggedIn === false || result.authenticated === false;
+
+    if (signedOut) {
+      currentUser = null;
+    } else if (response.ok && result.success !== false &&
+               (result.loggedIn === true || result.authenticated === true) && result.user) {
+      currentUser = result.user;
+    } else {
+      throw new Error("Unable to confirm the account session.");
+    }
+
     updateArticleAuthNavigation();
-
     if (currentUser) {
       commentLoginPrompt.hidden = true;
       commentForm.hidden = false;
@@ -709,8 +733,8 @@ async function checkLogin() {
       saveButton.hidden = true;
     }
   } catch (error) {
-    // Keep account controls and account-dependent actions hidden rather than
-    // briefly showing an incorrect signed-out state after a failed lookup.
+    // A network failure is not proof that the reader is signed out.
+    // Keep the status unresolved rather than displaying the wrong account state.
     currentUser = null;
     const authLink = document.getElementById("articleAuthLink");
     const authStack = document.getElementById("articleAuthStack");
