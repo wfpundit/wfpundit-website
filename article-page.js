@@ -722,6 +722,23 @@ async function checkLogin() {
   }
 }
 
+// Resolve the session only when a reader uses an account-only feature.
+// Reuse one lookup if several controls are tapped close together.
+let accountLookupPromise = null;
+async function requireCurrentUser() {
+  if (currentUser) return true;
+  if (!accountLookupPromise) {
+    accountLookupPromise = checkLogin().finally(() => { accountLookupPromise = null; });
+  }
+  await accountLookupPromise;
+  if (currentUser) {
+    if (!articleContent.hidden) await loadSavedArticleState();
+    return true;
+  }
+  openLoginModal();
+  return false;
+}
+
 async function loadComments() {
   commentList.replaceChildren();
 
@@ -905,10 +922,7 @@ async function loadComments() {
           label + " " + Number(counts[key] || 0),
           "reaction-button" + (active ? " active" : ""),
           async () => {
-            if (!currentUser) {
-              openLoginModal();
-              return;
-            }
+            if (!(await requireCurrentUser())) return;
 
             button.disabled = true;
             try {
@@ -936,11 +950,8 @@ async function loadComments() {
       });
 
       if (!isReply) {
-        const replyButton = makeButton("↩ REPLY", "reply-toggle", () => {
-          if (!currentUser) {
-            openLoginModal();
-            return;
-          }
+        const replyButton = makeButton("↩ REPLY", "reply-toggle", async () => {
+          if (!(await requireCurrentUser())) return;
 
           const existing = card.querySelector(".reply-form");
           if (existing) {
@@ -1263,10 +1274,7 @@ if (reactionButtons) {
   reactionButtons.addEventListener("click", async event => {
     const button = event.target.closest("[data-reaction]");
     if (!button) return;
-    if (!currentUser) {
-      openLoginModal();
-      return;
-    }
+    if (!(await requireCurrentUser())) return;
     const selected = button.dataset.reaction;
     const nextReaction = articleReaction === selected ? "remove" : selected;
     button.disabled = true;
@@ -1611,6 +1619,8 @@ async function loadArticle() {
     if (hubBreadcrumbLink) {
       hubBreadcrumbLink.href = matchedHub ? matchedHub[1] : "/latest";
       hubBreadcrumbLink.textContent = matchedHub ? matchedHub[2] : "Latest women's football news";
+      const hubBreadcrumb = document.getElementById("articleHubBreadcrumb");
+      if (hubBreadcrumb) hubBreadcrumb.hidden = false;
     }
     articleKicker.textContent = article.kicker || article.category || "Women's Football";
     articleKicker.hidden = !articleKicker.textContent.trim();
@@ -1690,10 +1700,7 @@ if (commentForm) {
   commentForm.addEventListener("submit", async event => {
     event.preventDefault();
 
-    if (!currentUser) {
-      openLoginModal();
-      return;
-    }
+    if (!(await requireCurrentUser())) return;
 
     const comment = commentInput.value.trim();
 
@@ -1749,10 +1756,7 @@ async function loadSavedArticleState(){
 
 if (saveButton) {
   saveButton.addEventListener("click", async () => {
-    if (!currentUser) {
-      openLoginModal();
-      return;
-    }
+    if (!(await requireCurrentUser())) return;
 
     saveButton.disabled = true;
     saveButton.textContent = isArticleSaved ? "REMOVING..." : "SAVING...";
@@ -1892,22 +1896,9 @@ if(photoLightbox)photoLightbox.addEventListener("close",()=>{
   photoLightboxCaption.textContent="";
 });
 async function initialisePage() {
-  // Account state is independent of article delivery. Never make the story,
-  // its title, or the page's first render wait for /api/me.
-  const loginCheck = checkLogin().then(() => {
-    // Saved-article state is account-specific, so load it only after the
-    // single account lookup has completed and the article is available.
-    if (currentUser && !articleContent.hidden) loadSavedArticleState();
-  });
-
-  // Load the article once. The reader can see the story as soon as its own
-  // request completes, even if the account service is still responding.
+  // Opening an article never triggers an account/session request.
   await loadArticle();
-
   if (!articleStatus.classList.contains("error-message")) loadKeepReading();
-
-  // Do not block article rendering or navigation on account lookup.
-  void loginCheck;
 }
 
 initialisePage();
