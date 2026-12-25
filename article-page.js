@@ -688,64 +688,83 @@ if(articleAuthLogout){
 }
 
 async function checkLogin() {
-  try {
-    const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), 6000);
-    let response;
+  let lastError = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      response = await fetch("/api/me", {
-        credentials: "same-origin",
-        cache: "no-store",
-        signal: controller.signal
-      });
-    } finally {
-      window.clearTimeout(timeoutId);
-    }
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 5000);
+      let response;
+      try {
+        response = await fetch("/api/me", {
+          credentials: "same-origin",
+          cache: "no-store",
+          signal: controller.signal
+        });
+      } finally {
+        window.clearTimeout(timeoutId);
+      }
 
-    // An explicit unauthenticated response is a confirmed signed-out state,
-    // not a failed lookup. Some API deployments use 401/403 for this case.
-    let result = {};
-    try {
-      result = await response.json();
+      // An explicit unauthenticated response is a confirmed signed-out state.
+      let result = {};
+      try {
+        result = await response.json();
+      } catch (error) {
+        if (response.status !== 401 && response.status !== 403) throw error;
+      }
+      const signedOut = response.status === 401 || response.status === 403 ||
+        result.loggedIn === false || result.authenticated === false;
+
+      if (signedOut) {
+        currentUser = null;
+      } else if (response.ok && result.success !== false &&
+                 (result.loggedIn === true || result.authenticated === true) && result.user) {
+        currentUser = result.user;
+      } else {
+        throw new Error("Unable to confirm the account session.");
+      }
+
+      updateArticleAuthNavigation();
+      if (currentUser) {
+        if (commentLoginPrompt) commentLoginPrompt.hidden = true;
+        if (commentForm) commentForm.hidden = false;
+        if (saveButton) saveButton.hidden = false;
+      } else {
+        if (commentLoginPrompt) commentLoginPrompt.hidden = false;
+        if (commentForm) commentForm.hidden = true;
+        if (saveButton) saveButton.hidden = true;
+      }
+      return;
     } catch (error) {
-      if (response.status !== 401 && response.status !== 403) throw error;
+      lastError = error;
+      if (attempt === 0) await new Promise(resolve => window.setTimeout(resolve, 350));
     }
-    const signedOut = response.status === 401 || response.status === 403 ||
-      result.loggedIn === false || result.authenticated === false;
-
-    if (signedOut) {
-      currentUser = null;
-    } else if (response.ok && result.success !== false &&
-               (result.loggedIn === true || result.authenticated === true) && result.user) {
-      currentUser = result.user;
-    } else {
-      throw new Error("Unable to confirm the account session.");
-    }
-
-    updateArticleAuthNavigation();
-    if (currentUser) {
-      commentLoginPrompt.hidden = true;
-      commentForm.hidden = false;
-      saveButton.hidden = false;
-    } else {
-      commentLoginPrompt.hidden = false;
-      commentForm.hidden = true;
-      saveButton.hidden = true;
-    }
-  } catch (error) {
-    // A network failure is not proof that the reader is signed out.
-    // Keep the status unresolved rather than displaying the wrong account state.
-    currentUser = null;
-    const authLink = document.getElementById("articleAuthLink");
-    const authStack = document.getElementById("articleAuthStack");
-    const authLogout = document.getElementById("articleAuthLogout");
-    if (authLink) authLink.style.visibility = "hidden";
-    if (authStack) authStack.style.visibility = "hidden";
-    if (authLogout) authLogout.hidden = true;
-    if (commentLoginPrompt) commentLoginPrompt.hidden = true;
-    if (commentForm) commentForm.hidden = true;
-    if (saveButton) saveButton.hidden = true;
   }
+
+  // If the session endpoint is unavailable, show a neutral account link
+  // instead of leaving an unexplained blank space or claiming a false state.
+  currentUser = null;
+  const authLink = document.getElementById("articleAuthLink");
+  const authStack = document.getElementById("articleAuthStack");
+  const signedInMark = document.getElementById("articleSignedIn");
+  const authLogout = document.getElementById("articleAuthLogout");
+  if (authLink) {
+    authLink.href = "/account.html?returnTo=" + encodeURIComponent(getReturnUrl());
+    authLink.textContent = "Account";
+    authLink.style.visibility = "visible";
+  }
+  if (authStack) {
+    authStack.hidden = false;
+    authStack.style.visibility = "visible";
+  }
+  if (signedInMark) {
+    signedInMark.href = "/account.html?returnTo=" + encodeURIComponent(getReturnUrl());
+    signedInMark.setAttribute("aria-label", "Account status unavailable. Open account");
+    signedInMark.replaceChildren(document.createTextNode("ACCOUNT"));
+  }
+  if (authLogout) authLogout.hidden = true;
+  if (commentLoginPrompt) commentLoginPrompt.hidden = true;
+  if (commentForm) commentForm.hidden = true;
+  if (saveButton) saveButton.hidden = true;
 }
 
 // Resolve the session only when a reader uses an account-only feature.
@@ -1644,7 +1663,13 @@ async function loadArticle() {
     setArticleStructuredData(article, description);
 
     const hubBreadcrumbLink = document.querySelector("#articleHubBreadcrumb a");
-    const hubCategory = String(article.category || article.kicker || "").trim().toLowerCase();
+    // Use both the editorial category and kicker: a general News category
+    // must not hide a competition breadcrumb such as WSL.
+    const hubCategory = [article.category, article.kicker]
+      .map(value => String(value || "").trim())
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
     const hubChoices = [
       [/uwcl|women's champions league|champions league women/, "/competitions/uwcl", "UEFA Women's Champions League"],
       [/wsl|women's super league|barclays/, "/competitions/wsl", "WSL"],
