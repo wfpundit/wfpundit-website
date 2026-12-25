@@ -2199,6 +2199,7 @@ body.light .admin-topbar .admin-theme-icon{
 @media(max-width:520px){.reader-push-composer{padding:14px}.reader-push-count-row{align-items:flex-start;flex-direction:column}}
 </style>
 
+  <link rel="stylesheet" href="/admin-donation-chat.css?v=1">
 </head>
 
 <body>
@@ -2220,6 +2221,7 @@ body.light .admin-topbar .admin-theme-icon{
   </div>
 </header>
 <nav class="mobile-admin-nav" id="mobileAdminNav" aria-label="Mobile admin dashboard navigation" hidden>
+  <a href="#donationChatPanel">▣ <span>Donation Help Chat</span></a>
   <a href="#visitorAnalyticsPanel">◫ <span>Analytics</span></a>
   <a href="#articleAnalyticsPanel">▥ <span>Article Performance</span></a>
   <a href="#myHapprPanel">♥ <span>MyHappr Contributions</span></a>
@@ -2245,6 +2247,7 @@ body.light .admin-topbar .admin-theme-icon{
   <h2 id="adminHeroTitle">Your newsroom,<br>in control.</h2>
   <p>Shape the women’s football conversation. Review collected stories, publish your coverage and keep your readers informed — all from one place.</p>
   <nav class="admin-shortcuts" aria-label="All newsroom sections">
+    <a href="#donationChatPanel"><span class="shortcut-icon" aria-hidden="true">▣</span><span class="shortcut-copy"><strong>Donation Help Chat</strong><small>Reply to reader payment questions</small></span></a>
     <a href="#visitorAnalyticsPanel"><span class="shortcut-icon" aria-hidden="true">◫</span><span class="shortcut-copy"><strong>Visitor Analytics</strong><small>Track audience reach</small></span></a>
     <a href="#articleAnalyticsPanel"><span class="shortcut-icon" aria-hidden="true">▥</span><span class="shortcut-copy"><strong>Article Performance</strong><small>Track story readership</small></span></a>
     <a href="#myHapprPanel"><span class="shortcut-icon" aria-hidden="true">♥</span><span class="shortcut-copy"><strong>MyHappr Contributions</strong><small>Review reader support</small></span></a>
@@ -2344,6 +2347,7 @@ body.light .admin-topbar .admin-theme-icon{
 
 <nav class="admin-section-nav" id="adminSectionNav" aria-label="Admin dashboard navigation">
   <div class="admin-section-nav-label">WORKSPACE</div>
+  <a href="#donationChatPanel" data-admin-nav="donationChatPanel"><span aria-hidden="true">▣</span> Donation Help Chat</a>
   <a href="#visitorAnalyticsPanel" data-admin-nav="visitorAnalyticsPanel"><span aria-hidden="true">◫</span> Analytics</a>
   <a href="#articleAnalyticsPanel" data-admin-nav="articleAnalyticsPanel"><span aria-hidden="true">▥</span> Article Performance</a>
   <a href="#myHapprPanel" data-admin-nav="myHapprPanel"><span aria-hidden="true">♥</span> MyHappr Contributions</a>
@@ -2361,6 +2365,19 @@ body.light .admin-topbar .admin-theme-icon{
   <a href="/#latest" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">↗</span> Article Page</a>
 </nav>
 
+
+<section class="panel" id="donationChatPanel" aria-labelledby="donationChatHeading">
+  <div class="donation-chat-heading">
+    <div><div class="analytics-kicker">READER CARE · DONATION CHECKOUT</div><h2 id="donationChatHeading">Donation Help Chat</h2><p class="muted">Answer questions from readers who need help completing a contribution.</p></div>
+    <div class="actions"><span class="donation-chat-unread" id="donationChatUnread" hidden>0</span><button type="button" class="secondary" id="refreshDonationChats">REFRESH INBOX</button></div>
+  </div>
+  <p class="muted" id="donationChatStatus" role="status" aria-live="polite">Loading donation support inbox…</p>
+  <div class="donation-chat-workspace">
+    <div class="donation-chat-list" id="donationChatList" aria-label="Donation support conversations"><div class="donation-chat-empty">Loading conversations…</div></div>
+    <div class="donation-chat-thread" id="donationChatThread"><div class="donation-chat-empty">Select a reader conversation to read their message and reply.</div></div>
+  </div>
+  <p class="donation-chat-footnote">Visitor details are visible only in this administrator workspace. Replies are saved in the website chat; when email delivery is configured, readers also receive an email notice.</p>
+</section>
 
 <section class="panel visitor-analytics-panel" id="visitorAnalyticsPanel" aria-labelledby="visitorAnalyticsHeading">
   <div class="visitor-analytics-heading"><div><div class="analytics-kicker">AUDIENCE INSIGHTS</div><h2 id="visitorAnalyticsHeading">Visitor Analytics</h2><p class="muted">Daily unique browsers, page views and estimated country/state reach.</p></div><button type="button" class="secondary" id="refreshVisitorAnalyticsButton">REFRESH</button></div>
@@ -6741,6 +6758,7 @@ updateSubcategories();
 checkAdminSession();
 </script>
 
+<script src="/admin-donation-chat.js?v=1" defer></script>
 <script src="/admin-push-broadcast.js" defer></script>
 <script src="/back-to-top.js?v=1" defer></script>
 </body>

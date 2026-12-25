@@ -1,0 +1,32 @@
+#donationChatPanel{scroll-margin-top:86px}
+.donation-chat-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.donation-chat-heading h2{margin:0 0 5px}
+.donation-chat-heading p{margin:0}
+.donation-chat-unread{display:inline-flex;align-items:center;justify-content:center;min-width:27px;height:27px;padding:0 8px;border:1px solid rgba(55,160,226,.45);border-radius:999px;background:rgba(45,132,211,.16);color:#8fd0ff;font-size:11px;font-weight:950}
+.donation-chat-workspace{display:grid;grid-template-columns:minmax(240px,.76fr) minmax(0,1.5fr);gap:13px;margin-top:16px}
+.donation-chat-list{display:grid;align-content:start;gap:7px;max-height:540px;overflow:auto;padding-right:3px}
+.donation-chat-list-item{display:grid;gap:5px;width:100%;padding:12px;border:1px solid var(--border);border-radius:11px;background:var(--input-bg);color:var(--text);text-align:left;box-shadow:none}
+.donation-chat-list-item[aria-current=true]{border-color:#438fe0;background:rgba(47,128,213,.13);box-shadow:inset 3px 0 #438fe0}
+.donation-chat-list-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.donation-chat-list-item strong{overflow:hidden;text-overflow:ellipsis;font-size:11px;font-weight:900}
+.donation-chat-list-item small{color:var(--muted);font-size:9px;line-height:1.45;overflow-wrap:anywhere}
+.donation-chat-list-preview{display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical;color:var(--muted);font-size:10px;line-height:1.5}
+.donation-chat-list-badge{min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#2878e8;color:white;text-align:center;font-size:9px;font-weight:950;line-height:19px}
+.donation-chat-state{padding:3px 6px;border:1px solid var(--border);border-radius:5px;color:var(--muted);font-size:8px;font-weight:900;text-transform:uppercase}
+.donation-chat-thread{display:flex;min-width:0;min-height:410px;flex-direction:column;border:1px solid var(--border);border-radius:13px;background:var(--input-bg);overflow:hidden}
+.donation-chat-thread-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:13px 14px;border-bottom:1px solid var(--border)}
+.donation-chat-thread-head strong{display:block;font-size:12px}
+.donation-chat-thread-head small{display:block;margin-top:4px;color:var(--muted);font-size:9px;overflow-wrap:anywhere}
+.donation-chat-thread-actions{display:flex;gap:6px;flex:none}
+.donation-chat-thread-actions button{min-height:31px;padding:6px 9px;font-size:9px;box-shadow:none}
+.donation-chat-thread-messages{display:flex;flex:1;min-height:180px;max-height:410px;flex-direction:column;gap:9px;overflow:auto;padding:13px}
+.donation-chat-bubble{max-width:85%;padding:10px 12px;border:1px solid var(--border);border-radius:11px 11px 11px 3px;background:rgba(120,145,170,.08);color:var(--text);font-size:11px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.donation-chat-bubble.is-admin{align-self:flex-end;border-color:rgba(58,139,222,.5);border-radius:11px 11px 3px 11px;background:rgba(45,128,213,.18)}
+.donation-chat-bubble small{display:block;margin-top:5px;color:var(--muted);font-size:8px}
+.donation-chat-reply{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:12px;border-top:1px solid var(--border)}
+.donation-chat-reply textarea{min-height:48px;max-height:120px;resize:vertical}
+.donation-chat-reply button{align-self:end;min-height:44px}
+.donation-chat-empty{display:grid;min-height:280px;place-items:center;padding:20px;color:var(--muted);font-size:11px;line-height:1.6;text-align:center}
+.donation-chat-footnote{margin:9px 0 0;color:var(--muted);font-size:9px;line-height:1.55}
+@media(max-width:760px){.donation-chat-workspace{grid-template-columns:1fr}.donation-chat-list{max-height:230px}.donation-chat-thread{min-height:390px}.donation-chat-thread-messages{max-height:350px}.donation-chat-thread-actions{flex-wrap:wrap}}
+@media(max-width:480px){.donation-chat-reply{grid-template-columns:1fr}.donation-chat-reply button{width:100%}}
