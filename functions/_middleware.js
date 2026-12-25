@@ -439,7 +439,7 @@ ${image ? `<meta property="og:image" content="${safeImage}">
             document = document.replace(/<h1 id="articleTitle"><\/h1>/i, '<h1 id="articleTitle">' + safeArticleTitle + '</h1>');
             document = document.replace(/<p class="summary" id="articleSummary"><\/p>/i, '<p class="summary" id="articleSummary">' + safeArticleSummary + '</p>');
             const initialArticleJson = JSON.stringify({ article }).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
-            document = document.replace(/<\/body>/i, '<script id="wfArticleInitialData" type="application/json">' + initialArticleJson + '</script>\\n</body>');
+            document = document.replace(/<\/body>/i, '<script id="wfArticleInitialData" type="application/json">' + initialArticleJson + '</script>\n</body>');
 
             const structuredData = {
               "@context": "https://schema.org",
