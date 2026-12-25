@@ -326,13 +326,17 @@ ${image ? `<meta property="og:image" content="${safeImage}">
       let lookupTimer;
       const articleLookup = hasValidSlug
         ? env.DB.prepare(`
-            SELECT id, slug, title, summary, content, image_url, author, created_at, updated_at, category
+            SELECT id, slug, title, kicker, summary, pull_quote, content, source, source_url,
+              image_url, gallery_json, video_url, video_type, category, author,
+              created_at, updated_at
             FROM articles
             WHERE slug = ? AND status = ?
             LIMIT 1
           `).bind(requestedSlug, "published").first()
         : env.DB.prepare(`
-            SELECT id, slug, title, summary, image_url, author, created_at, updated_at, category
+            SELECT id, slug, title, kicker, summary, pull_quote, content, source, source_url,
+              image_url, gallery_json, video_url, video_type, category, author,
+              created_at, updated_at
             FROM articles
             WHERE id = ? AND status = ?
             LIMIT 1
@@ -429,9 +433,13 @@ ${image ? `<meta property="og:image" content="${safeImage}">
               /<div id="articleStatus" class="status-message">Loading article\.\.\.<\/div>/i,
               '<div id="articleStatus" class="status-message" hidden>Loading article...</div>'
             );
-            document = document.replace(/<div id="articleContent" hidden>/i, '<div id="articleContent">');
+            // Keep the complete article hidden until its full content has been hydrated.
+            // The browser consumes this server-fetched record directly, avoiding a
+            // second article request and preventing a partial headline-only flash.
             document = document.replace(/<h1 id="articleTitle"><\/h1>/i, '<h1 id="articleTitle">' + safeArticleTitle + '</h1>');
             document = document.replace(/<p class="summary" id="articleSummary"><\/p>/i, '<p class="summary" id="articleSummary">' + safeArticleSummary + '</p>');
+            const initialArticleJson = JSON.stringify({ article }).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
+            document = document.replace(/<\/body>/i, '<script id="wfArticleInitialData" type="application/json">' + initialArticleJson + '</script>\\n</body>');
 
             const structuredData = {
               "@context": "https://schema.org",
