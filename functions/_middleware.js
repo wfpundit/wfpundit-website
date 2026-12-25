@@ -61,7 +61,7 @@ async function addVisitorAnalyticsScript(response, cacheControl = "public, max-a
     injectedScripts.push('<script src="/visitor-analytics.js" defer></script>');
   }
   if (!document.includes('/admin-page-views.js')) {
-    injectedScripts.push('<script src="/admin-page-views.js?v=2" defer></script>');
+    injectedScripts.push('<script src="/admin-page-views.js?v=3" defer></script>');
   }
   if (injectedScripts.length) {
     const scriptMarkup = injectedScripts.join("");
