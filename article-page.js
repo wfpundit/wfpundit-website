@@ -1570,14 +1570,29 @@ async function loadArticle() {
   }
 
   try {
-    const articleRequest = articleSlug
-      ? "/api/article?slug=" + encodeURIComponent(articleSlug)
-      : "/api/article?id=" + encodeURIComponent(articleId);
-    const result = await fetchJsonWithTimeout(articleRequest, {
-      credentials: "same-origin",
-      cache: "no-store"
-    }, 15000);
-    const article = result.article;
+    // Prefer the complete article record embedded by the Pages middleware.
+    // This avoids a second network round-trip and lets the whole page reveal at once.
+    const initialArticleNode = document.getElementById("wfArticleInitialData");
+    let article = null;
+    if (initialArticleNode) {
+      try {
+        const initialPayload = JSON.parse(initialArticleNode.textContent || "{}");
+        article = initialPayload && initialPayload.article ? initialPayload.article : null;
+      } catch (error) {
+        console.warn("Initial article data could not be read; using the article API.", error);
+      }
+      initialArticleNode.remove();
+    }
+    if (!article) {
+      const articleRequest = articleSlug
+        ? "/api/article?slug=" + encodeURIComponent(articleSlug)
+        : "/api/article?id=" + encodeURIComponent(articleId);
+      const result = await fetchJsonWithTimeout(articleRequest, {
+        credentials: "same-origin",
+        cache: "no-store"
+      }, 15000);
+      article = result.article;
+    }
 
     if (!article) {
       throw new Error("This article could not be found.");
