@@ -26,7 +26,7 @@ header{position:sticky;top:0;z-index:10;background:rgba(8,18,32,.94);backdrop-fi
 .verified{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#1689ff;color:#fff;font-size:11px;font-weight:900}
 .nav-links{display:flex;align-items:center;gap:22px;color:#cbd7e5;font-size:10px;font-weight:900;letter-spacing:.1em;text-transform:uppercase}
 .nav-links a:hover{color:var(--ice)}
-.theme-toggle{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:6px 14px 6px 7px;border:1px solid #7ea9da59;border-radius:40px;background:linear-gradient(135deg,#254267,#0d1b2e);color:#fff;font-size:11px;font-weight:850;white-space:nowrap}.theme-track{position:relative;display:flex;width:48px;height:27px;padding:3px;border-radius:30px;background:#091522;border:1px solid #9fc5ed40;flex-shrink:0}.theme-thumb{position:absolute;left:3px;top:50%;translate:0 -50%;display:flex;align-items:center;justify-content:center;width:19px;height:19px;padding:0;margin:0;box-sizing:border-box;border-radius:50%;background:#fff;color:#1a4779;font-size:12px;line-height:1;transition:transform .3s}.theme-toggle[aria-pressed=true] .theme-thumb{transform:translateX(21px)}.theme-label{min-width:57px}
+.theme-toggle{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:6px 14px 6px 7px;border:1px solid #7ea9da59;border-radius:40px;background:linear-gradient(135deg,#254267,#0d1b2e);color:#fff;font-size:11px;font-weight:850;white-space:nowrap}.theme-track{position:relative;display:flex;width:48px;height:27px;padding:3px;border-radius:30px;background:#091522;border:1px solid #9fc5ed40;flex-shrink:0}.theme-thumb{position:absolute;left:3px;top:50%;translate:0 -50%;display:flex;align-items:center;justify-content:center;width:19px;height:19px;padding:0;margin:0;box-sizing:border-box;border-radius:50%;background:#fff;color:#1a4779;font-size:12px;line-height:1;transition:transform .3s}.theme-toggle[aria-pressed=true] .theme-thumb{transform:translateX(21px)}
 main{padding:72px 0 90px}
 .eyebrow{display:flex;align-items:center;gap:10px;color:var(--ice);font-size:10px;font-weight:950;letter-spacing:.2em;text-transform:uppercase}
 .eyebrow:before{content:"";width:27px;height:2px;background:var(--gold)}
@@ -94,7 +94,7 @@ body.light-mode .support-thanks p{color:#52677f}
 <header><div class="wrap nav">
 <a class="brand" href="/" aria-label="WF Pundit home"><span>wf_pundit</span><span class="verified" aria-label="Verified">✓</span></a>
 <nav class="nav-links" aria-label="Main navigation"><a href="/">Home</a><a href="/latest">News</a><a href="/about">Our story</a></nav>
-<button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" aria-pressed="false"><span class="theme-track" aria-hidden="true"><span class="theme-thumb" id="themeIcon">☀</span></span><span class="theme-label" id="themeLabel">Light Mode</span></button>
+<button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" aria-pressed="false"><span class="theme-track" aria-hidden="true"><span class="theme-thumb" id="themeIcon">☀</span></span></button>
 </div></header>
 <main class="wrap">
 <div class="eyebrow">Be part of the story</div>
@@ -137,8 +137,8 @@ body.light-mode .support-thanks p{color:#52677f}
 <footer><div class="wrap foot"><div><div class="brand"><span>wf_pundit</span><span class="verified">✓</span></div><div>Women's football. Every story matters.</div></div><div>© <span id="year"></span> WF Pundit</div></div></footer>
 <script>
 const themeToggle=document.getElementById('themeToggle');const themeIcon=document.getElementById('themeIcon');
-const themeLabel=document.getElementById('themeLabel');function applyTheme(theme){const light=theme==='light';document.body.classList.toggle('light-mode',light);themeIcon.textContent=light?'☾':'☀';
-themeLabel.textContent=light?'Dark Mode':'Light Mode';themeToggle.setAttribute('aria-pressed',String(light));themeToggle.setAttribute('aria-label',light?'Switch to dark mode':'Switch to light mode');document.querySelector('meta[name="theme-color"]').content=light?'#f1f4f8':'#0b1220'}let savedTheme='dark';try{savedTheme=localStorage.getItem('wf-theme')||'dark'}catch(e){}applyTheme(savedTheme);themeToggle.addEventListener('click',()=>{const next=document.body.classList.contains('light-mode')?'dark':'light';try{localStorage.setItem('wf-theme',next)}catch(e){}applyTheme(next)});document.getElementById('year').textContent=new Date().getFullYear();
+function applyTheme(theme){const light=theme==='light';document.body.classList.toggle('light-mode',light);themeIcon.textContent=light?'☾':'☀';
+themeToggle.setAttribute('aria-pressed',String(light));themeToggle.setAttribute('aria-label',light?'Switch to dark mode':'Switch to light mode');document.querySelector('meta[name="theme-color"]').content=light?'#f1f4f8':'#0b1220'}let savedTheme='dark';try{savedTheme=localStorage.getItem('wf-theme')||'dark'}catch(e){}applyTheme(savedTheme);themeToggle.addEventListener('click',()=>{const next=document.body.classList.contains('light-mode')?'dark':'light';try{localStorage.setItem('wf-theme',next)}catch(e){}applyTheme(next)});document.getElementById('year').textContent=new Date().getFullYear();
 </script>
 <script src="/myhappr-floating.js" defer></script><script src="/back-to-top.js?v=1" defer></script><script src="/live-broadcast.js?v=1" defer></script><script src="/visitor-push.js?v=1" defer></script><script src="/language-translate.js?v=2" defer></script><script src="/donation-help-chat.js?v=1" defer></script>
 </body>
