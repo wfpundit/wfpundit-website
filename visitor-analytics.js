@@ -4,6 +4,7 @@
 
   const VISITOR_ID_KEY = "wf_pundit_anonymous_browser_id";
   const LEGACY_DAILY_ID_KEY = "wf_pundit_daily_country_analytics_id";
+  const SESSION_ID_KEY = "wf_pundit_analytics_session_id";
   const UUID_PATTERN = /^[a-f0-9-]{36}$/i;
 
   function createVisitorId() {
@@ -54,9 +55,43 @@
     }
   }
 
+  function analyticsSessionId() {
+    try {
+      const storage = window.sessionStorage;
+      const saved = storage.getItem(SESSION_ID_KEY) || "";
+      if (UUID_PATTERN.test(saved)) return saved;
+      const id = createVisitorId();
+      if (id) storage.setItem(SESSION_ID_KEY, id);
+      return id;
+    } catch { return ""; }
+  }
+
+  function trafficSource() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const tagged = (params.get("utm_source") || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 40);
+      if (tagged) return tagged;
+      const host = document.referrer ? new URL(document.referrer).hostname.toLowerCase().replace(/^www\./, "") : "";
+      if (!host || host === location.hostname) return "direct";
+      if (/threads\.net$/.test(host)) return "threads";
+      if (/facebook\.com$|fb\.com$/.test(host)) return "facebook";
+      if (/instagram\.com$/.test(host)) return "instagram";
+      if (/t\.co$|twitter\.com$|x\.com$/.test(host)) return "x";
+      if (/whatsapp\.com$|wa\.me$/.test(host)) return "whatsapp";
+      if (/t\.me$|telegram\.org$/.test(host)) return "telegram";
+      if (/google\./.test(host)) return "google";
+      if (/bing\.com$/.test(host)) return "bing";
+      if (/duckduckgo\.com$/.test(host)) return "duckduckgo";
+      if (/reddit\.com$/.test(host)) return "reddit";
+      if (/linkedin\.com$/.test(host)) return "linkedin";
+      return "referral";
+    } catch { return "unknown"; }
+  }
+
   async function recordAnonymousPageView() {
     const visitorId = browserVisitorId();
-    if (!visitorId) return;
+    const sessionId = analyticsSessionId();
+    if (!visitorId || !sessionId) return;
 
     try {
       await fetch("/api/analytics/visit", {
@@ -65,6 +100,8 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           visitorId,
+          sessionId,
+          source: trafficSource(),
           automatedBrowser: navigator.webdriver === true ||
             Boolean(window.callPhantom || window._phantom || window.__nightmare),
           page: window.location.pathname,
