@@ -56,12 +56,19 @@ async function addVisitorAnalyticsScript(response, cacheControl = "public, max-a
   if (response.status !== 200 || !contentType.includes("text/html")) return response;
 
   let document = await response.text();
+  const injectedScripts = [];
   if (!document.includes('/visitor-analytics.js')) {
-    const script = '<script src="/visitor-analytics.js" defer></script>';
+    injectedScripts.push('<script src="/visitor-analytics.js" defer></script>');
+  }
+  if (!document.includes('/admin-page-views.js')) {
+    injectedScripts.push('<script src="/admin-page-views.js?v=1" defer></script>');
+  }
+  if (injectedScripts.length) {
+    const scriptMarkup = injectedScripts.join("");
     if (/<\/body>/i.test(document)) {
-      document = document.replace(/<\/body>/i, script + "</body>");
+      document = document.replace(/<\/body>/i, scriptMarkup + "</body>");
     } else {
-      document += script;
+      document += scriptMarkup;
     }
   }
 
