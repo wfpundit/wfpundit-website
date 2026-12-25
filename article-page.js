@@ -1662,11 +1662,15 @@ async function loadArticle() {
     loadComments();
 
   } catch (error) {
+    // Never expose raw API, JSON, HTML, or server error details to readers.
+    console.warn("Article could not be loaded:", error);
     articleStatus.textContent =
-      error.message ||
-      "Unable to load this article. Please refresh the page.";
-
+      "We're sorry — this story isn't available right now. We're experiencing a temporary technical issue. Please refresh the page or try again shortly. Thank you for your patience.";
+    articleStatus.setAttribute("role", "alert");
+    articleStatus.setAttribute("aria-live", "polite");
     articleStatus.classList.add("error-message");
+    articleStatus.hidden = false;
+    articleContent.hidden = true;
   }
 }
 
