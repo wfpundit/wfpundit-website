@@ -1672,9 +1672,11 @@ async function loadArticle() {
       .toLowerCase();
     const hubChoices = [
       [/uwcl|women's champions league|champions league women/, "/competitions/uwcl", "UEFA Women's Champions League"],
-      [/wsl|women's super league|barclays/, "/competitions/wsl", "WSL"],
+      // Match NWSL before WSL, and require WSL as a whole word so the
+      // ending letters in "NWSL" can never be mistaken for "WSL".
+      [/\bnwsl\b|national women's soccer league/, "/competitions/nwsl", "NWSL"],
+      [/\bwsl\b|women's super league|barclays/, "/competitions/wsl", "WSL"],
       [/liga f|spanish women's/, "/competitions/liga-f", "Liga F"],
-      [/nwsl|national women's soccer league/, "/competitions/nwsl", "NWSL"],
       [/usl super league/, "/competitions/usl-super-league", "USL Super League"],
       [/première ligue|premiere ligue|arkema/, "/competitions/premiere-ligue", "French Première Ligue"],
       [/a-league women|aleague women/, "/competitions/a-league-women", "A-League Women"],
