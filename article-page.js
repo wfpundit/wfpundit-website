@@ -111,7 +111,9 @@ function closeLoginModal() {
 }
 
 if (openCommentLogin) {
-  openCommentLogin.addEventListener("click", openLoginModal);
+  openCommentLogin.addEventListener("click", async () => {
+    await requireCurrentUser();
+  });
 }
 
 if (closeLoginModalButton) {
@@ -1677,6 +1679,8 @@ async function loadArticle() {
     articleStatus.hidden = true;
     articleContent.hidden = false;
     commentsSection.hidden = false;
+    // Offer the comment action without checking the reader's session.
+    if (commentLoginPrompt) commentLoginPrompt.hidden = false;
     updateArticleReadingProgress();
 
     // Saved status and comments are secondary; never hold the story back for them.
