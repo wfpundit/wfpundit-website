@@ -19,7 +19,7 @@ self.addEventListener("push", event => {
     actions: String(data.url || "").startsWith("/admin.html")
       ? [{ action: "view-analytics", title: "View analytics" }]
       : [{ action: "open-story", title: "Read story" }],
-    data: { url: String(data.url || "/admin.html#visitorAnalyticsPanel").slice(0, 300) }
+    data: { url: String(data.url || "/").slice(0, 300) }
   };
 
   event.waitUntil(self.registration.showNotification(title, options));
