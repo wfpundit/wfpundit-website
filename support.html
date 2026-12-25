@@ -26,7 +26,7 @@ header{position:sticky;top:0;z-index:10;background:rgba(8,18,32,.94);backdrop-fi
 .verified{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#1689ff;color:#fff;font-size:11px;font-weight:900}
 .nav-links{display:flex;align-items:center;gap:22px;color:#cbd7e5;font-size:10px;font-weight:900;letter-spacing:.1em;text-transform:uppercase}
 .nav-links a:hover{color:var(--ice)}
-.home-return{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:39px;padding:0 13px;border:1px solid #e3bd79;border-radius:999px;background:linear-gradient(135deg,#e3bd79,#c79a50);color:#15243a;font-size:10px;font-weight:950;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;flex:0 0 auto}.theme-toggle{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:6px 14px 6px 7px;border:1px solid #7ea9da59;border-radius:40px;background:linear-gradient(135deg,#254267,#0d1b2e);color:#fff;font-size:11px;font-weight:850;white-space:nowrap}.theme-track{position:relative;display:flex;width:48px;height:27px;padding:3px;border-radius:30px;background:#091522;border:1px solid #9fc5ed40;flex-shrink:0}.theme-thumb{position:absolute;left:3px;top:50%;translate:0 -50%;display:flex;align-items:center;justify-content:center;width:19px;height:19px;padding:0;margin:0;box-sizing:border-box;border-radius:50%;background:#fff;color:#1a4779;font-size:12px;line-height:1;transition:transform .3s}.theme-toggle[aria-pressed=true] .theme-thumb{transform:translateX(21px)}
+.theme-toggle{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:6px 14px 6px 7px;border:1px solid #7ea9da59;border-radius:40px;background:linear-gradient(135deg,#254267,#0d1b2e);color:#fff;font-size:11px;font-weight:850;white-space:nowrap}.theme-track{position:relative;display:flex;width:48px;height:27px;padding:3px;border-radius:30px;background:#091522;border:1px solid #9fc5ed40;flex-shrink:0}.theme-thumb{position:absolute;left:3px;top:50%;translate:0 -50%;display:flex;align-items:center;justify-content:center;width:19px;height:19px;padding:0;margin:0;box-sizing:border-box;border-radius:50%;background:#fff;color:#1a4779;font-size:12px;line-height:1;transition:transform .3s}.theme-toggle[aria-pressed=true] .theme-thumb{transform:translateX(21px)}
 main{padding:72px 0 90px}
 .eyebrow{display:flex;align-items:center;gap:10px;color:var(--ice);font-size:10px;font-weight:950;letter-spacing:.2em;text-transform:uppercase}
 .eyebrow:before{content:"";width:27px;height:2px;background:var(--gold)}
@@ -67,7 +67,7 @@ footer{border-top:1px solid var(--line);background:#060e19}
 body.light-mode{color-scheme:light;--ink:#17283d;--muted:#52677f;--bg:#f2f5f9;--line:#d5dfeb;--ice:#245f9c;--gold:#916a2d;background:radial-gradient(ellipse at 78% 0%,#d5e8fa,transparent 38%),var(--bg)}
 body.light-mode header{background:rgba(247,249,252,.94)}
 body.light-mode .nav-links{color:#334a64}
-body.light-mode .theme-toggle{background:#fff;color:#263e58;border-color:#bdcddd}body.light-mode .home-return{background:#c99b52;color:#18283c;border-color:#b68843}
+body.light-mode .theme-toggle{background:#fff;color:#263e58;border-color:#bdcddd}
 body.light-mode .intro,body.light-mode .point{color:#405872}
 body.light-mode footer{background:#e8eef5}
 :focus-visible{outline:3px solid #79baff;outline-offset:4px}
@@ -93,8 +93,8 @@ body.light-mode .support-thanks p{color:#52677f}
 <body>
 <header><div class="wrap nav">
 <a class="brand" href="/" aria-label="WF Pundit home"><span>wf_pundit</span><span class="verified" aria-label="Verified">✓</span></a>
-<nav class="nav-links" aria-label="Main navigation"><a href="/latest">News</a><a href="/about">Our story</a></nav>
-<div style="display:flex;align-items:center;gap:9px"><a class="home-return" href="/" aria-label="Return to WF Pundit home">← <span>Home</span></a><button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" aria-pressed="false"><span class="theme-track" aria-hidden="true"><span class="theme-thumb" id="themeIcon">☀</span></span></button></div>
+<nav class="nav-links" aria-label="Main navigation"><a href="/">Home</a><a href="/latest">News</a><a href="/about">Our story</a></nav>
+<button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" aria-pressed="false"><span class="theme-track" aria-hidden="true"><span class="theme-thumb" id="themeIcon">☀</span></span></button>
 </div></header>
 <main class="wrap">
 <div class="eyebrow">Be part of the story</div>
