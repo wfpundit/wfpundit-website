@@ -102,7 +102,12 @@ export async function onRequestPost({ request, env }) {
   if (body.automatedBrowser === true) return json({ success: true, ignored: true });
 
   const visitorId = String(body.visitorId || "");
+  const sessionId = String(body.sessionId || "");
   if (!/^[a-f0-9-]{36}$/i.test(visitorId)) return json({ success: false, error: "Invalid browser visitor identifier." }, 400);
+  if (!/^[a-f0-9-]{36}$/i.test(sessionId)) return json({ success: false, error: "Invalid browser session identifier." }, 400);
+  const allowedSources = new Set(["direct","threads","facebook","instagram","x","whatsapp","telegram","google","bing","duckduckgo","reddit","linkedin","referral","unknown"]);
+  const submittedSource = String(body.source || "unknown").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 40);
+  const trafficSource = allowedSources.has(submittedSource) ? submittedSource : "referral";
   const rawPage = String(body.page || "/").split("?")[0].slice(0, 180);
   const safePage = rawPage.startsWith("/") && !rawPage.startsWith("//") ? rawPage : "/";
   const articlePage = /^\/article(?:\.html)?\/?$/i.test(safePage);
@@ -112,6 +117,7 @@ export async function onRequestPost({ request, env }) {
 
   const visitDate = new Date().toISOString().slice(0, 10);
   const visitorHash = await sha256("wf-pundit-analytics-v1:" + visitDate + ":" + visitorId);
+  const sessionHash = await sha256("wf-pundit-session-v1:" + visitDate + ":" + sessionId);
   const cf = request.cf || {};
   const countryValue = String(cf.country || "").trim();
   const country = /^[a-z]{2}$/i.test(countryValue) && !/^(XX|T1)$/i.test(countryValue)
@@ -182,7 +188,9 @@ export async function onRequestPost({ request, env }) {
       city: "TEXT NOT NULL DEFAULT 'Unknown'",
       device_type: "TEXT NOT NULL DEFAULT 'Unknown'",
       browser: "TEXT NOT NULL DEFAULT 'Unknown'",
-      last_seen: "TEXT NOT NULL DEFAULT ''"
+      last_seen: "TEXT NOT NULL DEFAULT ''",
+      source: "TEXT NOT NULL DEFAULT 'unknown'",
+      session_hash: "TEXT NOT NULL DEFAULT ''"
     })) {
       if (pageViewColumns.has(column)) continue;
       try {
@@ -195,8 +203,8 @@ export async function onRequestPost({ request, env }) {
     await env.DB.prepare("DELETE FROM visitor_page_view_analytics WHERE visit_date < date('now', '-35 days')").run();
     await env.DB.prepare(`
       INSERT INTO visitor_page_view_analytics
-        (visit_date, page_key, visitor_hash, page_views, country, region, city, device_type, browser, last_seen)
-      VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+        (visit_date, page_key, visitor_hash, page_views, country, region, city, device_type, browser, last_seen, source, session_hash)
+      VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, ?, ?)
       ON CONFLICT(visit_date, page_key, visitor_hash)
       DO UPDATE SET
         page_views = visitor_page_view_analytics.page_views + 1,
@@ -205,8 +213,10 @@ export async function onRequestPost({ request, env }) {
         city = excluded.city,
         device_type = excluded.device_type,
         browser = excluded.browser,
-        last_seen = CURRENT_TIMESTAMP
-    `).bind(visitDate, pageKey, visitorHash, country, region, city, deviceType, browser).run();
+        last_seen = CURRENT_TIMESTAMP,
+        source = CASE WHEN excluded.source != 'unknown' THEN excluded.source ELSE visitor_page_view_analytics.source END,
+        session_hash = excluded.session_hash
+    `).bind(visitDate, pageKey, visitorHash, country, region, city, deviceType, browser, trafficSource, sessionHash).run();
 
     // Article readership is recorded separately from general page views.
     // The daily composite key prevents repeat refreshes from inflating totals.
