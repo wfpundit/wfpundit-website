@@ -59,6 +59,15 @@ export async function onRequestGet({ request, env }) {
       `).all();
     }
 
+    const pagesToday = await env.DB.prepare(`
+      SELECT page_key, SUM(page_views) AS page_views, COUNT(*) AS unique_browsers
+      FROM visitor_page_view_analytics
+      WHERE visit_date = date('now')
+      GROUP BY page_key
+      ORDER BY page_views DESC, page_key ASC
+      LIMIT 100
+    `).all();
+
     return json({
       success: true, period: "UTC", retentionDays: 35, deviceBreakdownAvailable, pageViewsAvailable,
       totals: {
@@ -69,6 +78,7 @@ export async function onRequestGet({ request, env }) {
         pageViewsSevenDays,
         pageViewsThirtyDays
       },
+      pagesToday: pagesToday?.results || [],
       locations: locations?.results || [],
       regions: regions?.results || [],
       devices: devices?.results || [],
