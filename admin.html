@@ -2380,7 +2380,7 @@ body.light .admin-topbar .admin-theme-icon{
 </section>
 
 <section class="panel visitor-analytics-panel" id="visitorAnalyticsPanel" aria-labelledby="visitorAnalyticsHeading">
-  <div class="visitor-analytics-heading"><div><div class="analytics-kicker">AUDIENCE INSIGHTS</div><h2 id="visitorAnalyticsHeading">Visitor Analytics</h2><p class="muted">Daily unique browsers, page views and estimated country/state reach.</p></div><button type="button" class="secondary" id="refreshVisitorAnalyticsButton">REFRESH</button></div>
+  <div class="visitor-analytics-heading"><div><div class="analytics-kicker">AUDIENCE INSIGHTS</div><h2 id="visitorAnalyticsHeading">Visitor Analytics</h2><p class="muted">Daily unique browsers, page views and estimated country/state/city reach.</p></div><button type="button" class="secondary" id="refreshVisitorAnalyticsButton">REFRESH</button></div>
   <p class="muted" id="visitorAnalyticsStatus" role="status" aria-live="polite">Loading visitor analytics…</p>
   <div class="visitor-metric-grid">
     <article class="visitor-metric"><span>Today</span><strong id="visitorToday">—</strong><small>Daily unique browsers</small></article>
@@ -2396,11 +2396,12 @@ body.light .admin-topbar .admin-theme-icon{
   <div class="visitor-analytics-lower visitor-analytics-compact">
     <div class="visitor-data-block"><h3>Top countries · last 30 days</h3><div class="visitor-table-wrap"><table class="visitor-table"><thead><tr><th>Country</th><th>Visits</th></tr></thead><tbody id="visitorLocationRows"><tr><td colspan="2">Waiting for data…</td></tr></tbody></table></div></div>
     <div class="visitor-data-block"><h3>Top states / regions · last 30 days</h3><div class="visitor-table-wrap"><table class="visitor-table"><thead><tr><th>State / region</th><th>Visits</th></tr></thead><tbody id="visitorRegionRows"><tr><td colspan="2">Waiting for data…</td></tr></tbody></table></div></div>
+    <div class="visitor-data-block"><h3>Top cities · last 30 days</h3><div class="visitor-table-wrap"><table class="visitor-table"><thead><tr><th>City / region</th><th>Visits</th></tr></thead><tbody id="visitorCityRows"><tr><td colspan="2">Waiting for data…</td></tr></tbody></table></div></div>
     <div class="visitor-data-block"><h3>Devices</h3><div class="visitor-table-wrap"><table class="visitor-table"><thead><tr><th>Device</th><th>Visits</th></tr></thead><tbody id="visitorDeviceRows"><tr><td colspan="2">Waiting for data…</td></tr></tbody></table></div></div>
     <div class="visitor-data-block"><h3>Browsers</h3><div class="visitor-table-wrap"><table class="visitor-table"><thead><tr><th>Browser</th><th>Visits</th></tr></thead><tbody id="visitorBrowserRows"><tr><td colspan="2">Waiting for data…</td></tr></tbody></table></div></div>
   </div>
   <details class="visitor-daily-details"><summary>View daily visitor totals · last 14 days (UTC)</summary><div class="visitor-table-wrap"><table class="visitor-table"><thead><tr><th>Date</th><th>Visits</th></tr></thead><tbody id="visitorDailyRows"><tr><td colspan="2">Waiting for data…</td></tr></tbody></table></div></details>
-  <p class="visitor-privacy-note">Privacy safeguards: browser identifiers are hashed per day. Raw IP addresses are not stored in analytics. Approximate country and state/region are shown only when Cloudflare provides them; city-level or precise location is not collected. Administrator visits are excluded. Registered reader display names may appear in admin-only visitor alerts; anonymous visitors are not identified. Analytics records are retained for 35 days.</p>
+  <p class="visitor-privacy-note">Privacy safeguards: browser identifiers are hashed per day. Raw IP addresses are not stored in analytics. Approximate country, state/region and city are shown only when Cloudflare provides them; precise street-level location is not collected. Administrator visits are excluded. Registered reader display names may appear in admin-only visitor alerts; anonymous visitors are not identified. Analytics records are retained for 35 days.</p>
   <div class="admin-push-settings" id="adminPushSettings">
     <div>
       <div class="analytics-kicker">ANDROID · BROWSER PUSH</div>
@@ -3820,11 +3821,11 @@ async function loadVisitorAnalytics(){
     block?.querySelector(".visitor-show-more")?.remove();
     const rows=Array.isArray(items)?items:[];
     const expanded=target.dataset.expanded==="true";
-    const visibleRows=(targetId==="visitorLocationRows"||targetId==="visitorRegionRows")&&!expanded?rows.slice(0,6):rows;
+    const visibleRows=(targetId==="visitorLocationRows"||targetId==="visitorRegionRows"||targetId==="visitorCityRows")&&!expanded?rows.slice(0,6):rows;
     target.replaceChildren();
     if(!rows.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=2;td.textContent="No data available yet.";tr.appendChild(td);target.appendChild(tr);return;}
     visibleRows.forEach(item=>{const tr=document.createElement("tr"),label=document.createElement("td"),count=document.createElement("td");label.textContent=labelFor(item);count.textContent=Number(item.visitors||0).toLocaleString("en-GB");tr.append(label,count);target.appendChild(tr);});
-    if((targetId==="visitorLocationRows"||targetId==="visitorRegionRows")&&rows.length>6){
+    if((targetId==="visitorLocationRows"||targetId==="visitorRegionRows"||targetId==="visitorCityRows")&&rows.length>6){
       const button=document.createElement("button");
       button.type="button";
       button.className="visitor-show-more";
@@ -3870,10 +3871,15 @@ async function loadVisitorAnalytics(){
       const country=item.country&&item.country!=="Unknown"?(readerCountryName(item.country)||item.country):"";
       return [item.region||"Region unavailable",country].filter(Boolean).join(", ");
     });
+    renderRows("visitorCityRows",result.cities,item=>{
+      const region=item.region&&item.region!=="Unknown"?item.region:"";
+      const country=item.country&&item.country!=="Unknown"?(readerCountryName(item.country)||item.country):"";
+      return [item.city||"City unavailable",region,country].filter(Boolean).join(", ");
+    });
     renderRows("visitorDeviceRows",result.devices,item=>item.device_type||"Unknown");
     renderRows("visitorBrowserRows",result.browsers,item=>item.browser||"Unknown");
     renderRows("visitorDailyRows",result.daily,item=>String(item.visit_date||""));
-    status.textContent="Updated just now · Daily unique browsers, page views, estimated country/state and device/browser summaries · 35-day retention.";
+    status.textContent="Updated just now · Daily unique browsers, page views, estimated country/state/city and device/browser summaries · 35-day retention.";
   }catch(error){status.textContent=error.message||"Unable to load visitor analytics.";}
   finally{if(refresh)refresh.disabled=false;}
 }
