@@ -69,6 +69,7 @@
     ensureStyles();
     panel = document.createElement("section");
     panel.className = "wf-admin-pageviews-panel";
+    panel.id = "wf-admin-pageviews-panel";
     panel.setAttribute("role", "dialog");
     panel.setAttribute("aria-label", "Administrator page visitor details");
 
