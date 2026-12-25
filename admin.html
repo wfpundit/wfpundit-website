@@ -2388,6 +2388,11 @@ body.light .admin-topbar .admin-theme-icon{
     <article class="visitor-metric"><span>Last 30 days</span><strong id="visitorMonth">—</strong><small>Daily totals added together</small></article>
     <article class="visitor-metric"><span>Page views today</span><strong id="visitorPageViewsToday">—</strong><small>Every recorded page load</small></article>
   </div>
+  <div class="visitor-data-block" style="margin:0 0 16px">
+    <h3>Pages viewed today</h3>
+    <p class="muted">Page views and distinct browsers for each page today (UTC). Select a page to open it.</p>
+    <div class="visitor-table-wrap"><table class="visitor-table"><thead><tr><th>Page</th><th>Views</th><th>Browsers</th></tr></thead><tbody id="visitorPageRows"><tr><td colspan="3">Waiting for data…</td></tr></tbody></table></div>
+  </div>
   <div class="visitor-analytics-lower visitor-analytics-compact">
     <div class="visitor-data-block"><h3>Top countries · last 30 days</h3><div class="visitor-table-wrap"><table class="visitor-table"><thead><tr><th>Country</th><th>Visits</th></tr></thead><tbody id="visitorLocationRows"><tr><td colspan="2">Waiting for data…</td></tr></tbody></table></div></div>
     <div class="visitor-data-block"><h3>Top states / regions · last 30 days</h3><div class="visitor-table-wrap"><table class="visitor-table"><thead><tr><th>State / region</th><th>Visits</th></tr></thead><tbody id="visitorRegionRows"><tr><td colspan="2">Waiting for data…</td></tr></tbody></table></div></div>
@@ -3842,6 +3847,24 @@ async function loadVisitorAnalytics(){
     $("visitorPageViewsToday").textContent=result.pageViewsAvailable
       ? Number(result.totals?.pageViewsToday||0).toLocaleString("en-GB")
       : "—";
+    const pageRows=$("visitorPageRows");
+    if(pageRows){
+      pageRows.replaceChildren();
+      const pages=Array.isArray(result.pagesToday)?result.pagesToday:[];
+      if(!pages.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=3;td.textContent="No page views recorded today yet.";tr.appendChild(td);pageRows.appendChild(tr);}
+      pages.forEach(item=>{
+        const tr=document.createElement("tr"),pageCell=document.createElement("td"),viewsCell=document.createElement("td"),browsersCell=document.createElement("td");
+        const link=document.createElement("a");
+        const pageKey=String(item.page_key||"/");
+        link.href=pageKey.startsWith("/")&&!pageKey.startsWith("//")?pageKey:"/";
+        link.textContent=pageKey;
+        link.target="_blank";link.rel="noopener noreferrer";
+        pageCell.appendChild(link);
+        viewsCell.textContent=Number(item.page_views||0).toLocaleString("en-GB");
+        browsersCell.textContent=Number(item.unique_browsers||0).toLocaleString("en-GB");
+        tr.append(pageCell,viewsCell,browsersCell);pageRows.appendChild(tr);
+      });
+    }
     renderRows("visitorLocationRows",result.locations,item=>item.country&&item.country!=="Unknown"?(readerCountryName(item.country)||item.country):"Country unavailable");
     renderRows("visitorRegionRows",result.regions,item=>{
       const country=item.country&&item.country!=="Unknown"?(readerCountryName(item.country)||item.country):"";
