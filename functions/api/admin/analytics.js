@@ -75,13 +75,34 @@ export async function onRequestGet({ request, env }) {
         PRIMARY KEY (visit_date, page_key, visitor_hash)
       )
     `).run();
+    const pageSchema = await env.DB.prepare("PRAGMA table_info(visitor_page_view_analytics)").all();
+    const pageColumns = new Set((pageSchema?.results || []).map(column => column.name));
+    for (const [column, definition] of Object.entries({ source: "TEXT NOT NULL DEFAULT 'unknown'", session_hash: "TEXT NOT NULL DEFAULT ''" })) {
+      if (pageColumns.has(column)) continue;
+      try { await env.DB.prepare(`ALTER TABLE visitor_page_view_analytics ADD COLUMN ${column} ${definition}`).run(); }
+      catch (error) {
+        const message = String(error?.message || error).toLowerCase();
+        if (!message.includes("duplicate column") && !message.includes("already exists")) throw error;
+      }
+    }
     const pagesToday = await env.DB.prepare(`
-      SELECT page_key, SUM(page_views) AS page_views, COUNT(*) AS unique_browsers
+      SELECT page_key, SUM(page_views) AS page_views, COUNT(*) AS unique_browsers,
+             COUNT(DISTINCT NULLIF(session_hash, '')) AS sessions
       FROM visitor_page_view_analytics
       WHERE visit_date = date('now')
       GROUP BY page_key
       ORDER BY page_views DESC, page_key ASC
       LIMIT 100
+    `).all();
+    const sourcesToday = await env.DB.prepare(`
+      SELECT source, SUM(page_views) AS page_views,
+             COUNT(DISTINCT visitor_hash) AS unique_browsers,
+             COUNT(DISTINCT NULLIF(session_hash, '')) AS sessions
+      FROM visitor_page_view_analytics
+      WHERE visit_date = date('now')
+      GROUP BY source
+      ORDER BY page_views DESC, source ASC
+      LIMIT 20
     `).all();
 
     return json({
@@ -95,6 +116,7 @@ export async function onRequestGet({ request, env }) {
         pageViewsThirtyDays
       },
       pagesToday: pagesToday?.results || [],
+      sourcesToday: sourcesToday?.results || [],
       locations: locations?.results || [],
       regions: regions?.results || [],
       cities: cities?.results || [],
