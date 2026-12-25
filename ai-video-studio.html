@@ -177,8 +177,9 @@ body.light-mode .export-status{background:#f8fafc}
         <div class="field"><label for="movieReframeRatio">Copy format</label><select id="movieReframeRatio"><option value="9:16">9:16 · Portrait</option><option value="1:1">1:1 · Square</option><option value="16:9">16:9 · Landscape</option></select></div>
         <div class="field"><label for="movieReframePosition">Vertical framing</label><select id="movieReframePosition"><option value="center">Centre</option><option value="top">Keep upper area</option><option value="bottom">Keep lower area</option></select></div>
       </div>
-      <div class="assistant-actions"><button class="btn blue" id="movieReframeButton" type="button">Create converted copy</button><a class="btn blue" id="movieReframeDownload" href="#" download hidden>↓ Download converted copy</a></div>
-      <div class="export-status" id="movieReframeStatus" role="status" aria-live="polite">Exports as WebM in supported browsers. Keep this page open during conversion.</div>
+      <div class="assistant-actions"><button class="btn blue" id="movieReframeButton" type="button">Create converted copy</button><a class="btn blue" id="movieReframeDownload" href="#" download hidden>↓ Download WebM copy</a></div>
+      <div class="assistant-actions"><button class="btn subtle" id="movieMp4Button" type="button" hidden>Convert copy to MP4</button><a class="btn blue" id="movieMp4Download" href="#" download hidden>↓ Download MP4 copy</a></div>
+      <div class="export-status" id="movieReframeStatus" role="status" aria-live="polite">WebM is the quick export. Optional MP4 conversion downloads a large converter and uses your device's memory and processor. Keep this page open.</div>
     </div>
     <div class="assistant-note"><strong>Full-movie pipeline:</strong> the engine should expand your prompt into a screenplay and shot list, preserve recurring characters and visual details, generate real video clips with dialogue and sound, then join everything into one movie. The 2–30 minutes refers to the finished film, not one model clip.</div>
     <details><summary>Optional · voice preview and subtitles for manual editing</summary><div class="field" style="margin-top:10px"><label for="narrationScript">Voiceover text</label><textarea id="narrationScript" rows="5" placeholder="Optional voiceover text."></textarea></div><div class="assistant-actions"><button class="btn subtle" id="listenNarration" type="button">▶ Listen to voice preview</button><button class="btn subtle" id="stopNarration" type="button">Stop voice</button><button class="btn blue" id="downloadSrt" type="button">↓ Download timeline subtitles (.srt)</button></div></details>
@@ -652,8 +653,42 @@ async function checkMovieEngine(){
   else movieState("Movie renderer not connected yet. The prompt form is ready, but real AI footage needs a separate GPU rendering service connected to this page.","offline");
  }catch(error){movieState("Could not check the movie renderer. The private API route may not be deployed yet.","offline");}
 }
+let lastReframeBlob=null,ffmpegInstance=null,ffmpegLoadPromise=null;
+async function loadBrowserFFmpeg(status){
+ if(ffmpegInstance)return ffmpegInstance;
+ if(!ffmpegLoadPromise)ffmpegLoadPromise=(async()=>{
+  status.textContent="Loading the MP4 converter (large first-time download)…";
+  const [{FFmpeg},{toBlobURL}]=await Promise.all([
+   import("https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.15/dist/esm/index.js"),
+   import("https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.2/dist/esm/index.js")
+  ]);
+  const ffmpeg=new FFmpeg(),base="https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd";
+  await ffmpeg.load({coreURL:await toBlobURL(base+"/ffmpeg-core.js","text/javascript"),wasmURL:await toBlobURL(base+"/ffmpeg-core.wasm","application/wasm")});
+  ffmpegInstance=ffmpeg;return ffmpeg;
+ })();
+ try{return await ffmpegLoadPromise;}catch(error){ffmpegLoadPromise=null;throw error;}
+}
+async function convertReframeToMp4(){
+ const button=$("movieMp4Button"),download=$("movieMp4Download"),status=$("movieReframeStatus");
+ if(!lastReframeBlob){status.textContent="Create a converted WebM copy first.";return;}
+ button.disabled=true;download.hidden=true;
+ try{
+  const ffmpeg=await loadBrowserFFmpeg(status);
+  status.textContent="Preparing MP4 conversion on this device…";
+  const input="wfpundit-input.webm",output="wfpundit-output.mp4";
+  await ffmpeg.writeFile(input,new Uint8Array(await lastReframeBlob.arrayBuffer()));
+  ffmpeg.on("progress",({progress})=>{if(Number.isFinite(progress))status.textContent="Converting to MP4… "+Math.round(progress*100)+"%";});
+  const code=await ffmpeg.exec(["-i",input,"-c:v","libx264","-preset","ultrafast","-crf","23","-pix_fmt","yuv420p","-c:a","aac","-b:a","128k","-movflags","+faststart",output]);
+  if(code!==0)throw new Error("The MP4 encoder could not complete this conversion.");
+  const data=await ffmpeg.readFile(output),blob=new Blob([data],{type:"video/mp4"}),url=URL.createObjectURL(blob);
+  download.href=url;download.download="movie-"+$("movieReframeRatio").value.replace(":","x")+".mp4";download.hidden=false;
+  status.textContent="MP4 copy ready. Download it below. Your original movie and WebM copy remain unchanged.";
+  try{await ffmpeg.deleteFile(input);await ffmpeg.deleteFile(output);}catch{}
+ }catch(error){status.textContent=(error.message||"MP4 conversion failed.")+" Your original movie and WebM copy are unchanged.";}
+ finally{button.disabled=false;}
+}
 async function reframeGeneratedMovie(){
- const button=$("movieReframeButton"),status=$("movieReframeStatus"),source=$("movieOutput"),download=$("movieReframeDownload");
+ const button=$("movieReframeButton"),status=$("movieReframeStatus"),source=$("movieOutput"),download=$("movieReframeDownload"),mp4Button=$("movieMp4Button"),mp4Download=$("movieMp4Download");
  if(!source||!source.src||source.hidden){status.textContent="Generate or load a finished movie first.";return;}
  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){status.textContent="This browser does not support in-browser video conversion. Your original movie is still available.";return;}
  button.disabled=true;download.hidden=true;status.textContent="Preparing your video on this device…";
@@ -675,8 +710,8 @@ async function reframeGeneratedMovie(){
   wasPaused=source.paused;source.currentTime=0;await source.play();draw();recorder.start(1000);status.textContent="Converting on your device. Keep this page open until it finishes…";
   await new Promise(resolve=>{source.addEventListener("ended",resolve,{once:true});});
   if(recorder.state!=="inactive")recorder.stop();await finished;cancelAnimationFrame(raf);
-  const blob=new Blob(chunks,{type:mime}),url=URL.createObjectURL(blob);download.href=url;download.download="movie-"+ratio.replace(":","x")+".webm";download.hidden=false;
-  status.textContent="Your "+ratio+" copy is ready. Download it below. The original movie is unchanged.";
+  const blob=new Blob(chunks,{type:mime}),url=URL.createObjectURL(blob);lastReframeBlob=blob;download.href=url;download.download="movie-"+ratio.replace(":","x")+".webm";download.hidden=false;mp4Button.hidden=false;mp4Download.hidden=true;
+  status.textContent="Your "+ratio+" WebM copy is ready. Download it below, or optionally convert it to MP4. The original movie is unchanged.";
  }catch(error){cancelAnimationFrame(raf);if(recorder&&recorder.state!=="inactive")try{recorder.stop();}catch{}status.textContent=error.message||"Conversion failed. Your original movie is unchanged.";}
  finally{if(sourceStream)sourceStream.getTracks().forEach(track=>track.stop());if(recordStream)recordStream.getTracks().forEach(track=>track.stop());if(wasPaused)source.pause();button.disabled=false;}
 }
@@ -883,7 +918,7 @@ $("musicVolume").addEventListener("input",updateVolume);$("voiceVolume").addEven
 $("durationSelect").addEventListener("change",distributeDuration);
 $("ratioSelect").addEventListener("change",setCanvasSize);$("qualitySelect").addEventListener("change",setCanvasSize);
 $("buildStoryboard").addEventListener("click",buildStoryboard);$("addTextScene").addEventListener("click",addTextScene);
-$("generatePlan").addEventListener("click",generateProductionPlan);$("movieReframeButton").addEventListener("click",reframeGeneratedMovie);$("listenNarration").addEventListener("click",listenNarration);$("stopNarration").addEventListener("click",stopNarration);$("downloadSrt").addEventListener("click",downloadSubtitles);
+$("generatePlan").addEventListener("click",generateProductionPlan);$("movieReframeButton").addEventListener("click",reframeGeneratedMovie);$("movieMp4Button").addEventListener("click",convertReframeToMp4);$("listenNarration").addEventListener("click",listenNarration);$("stopNarration").addEventListener("click",stopNarration);$("downloadSrt").addEventListener("click",downloadSubtitles);
 $("previewButton").addEventListener("click",startPreview);$("exportButton").addEventListener("click",exportVideo);
 $("stopButton").addEventListener("click",stopEverything);$("saveProject").addEventListener("click",saveProject);$("restoreProject").addEventListener("click",restoreProject);
 $("clearProject").addEventListener("click",function(){clearWorkspace(true);});
