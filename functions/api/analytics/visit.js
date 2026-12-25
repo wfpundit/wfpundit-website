@@ -22,7 +22,15 @@ function classifyBrowser(userAgent) {
 }
 
 function isLikelyBot(userAgent) {
-  return /bot\b|crawler|spider|headless|preview|lighthouse|pagespeed|uptimerobot|monitoring|slurp|facebookexternalhit|bingpreview|googleother|gptbot|claudebot|bytespider|semrushbot|ahrefsbot|dotbot|mj12bot|yandexbot|baiduspider|duckduckbot|applebot|twitterbot|linkedinbot|telegrambot|whatsapp|phantomjs|selenium|playwright|puppeteer|webdriver|scrapy|httpclient|python-requests|curl\/|wget\//i.test(String(userAgent || ""));
+  return /bot\b|crawler|spider|headless|preview|lighthouse|pagespeed|uptimerobot|monitoring|slurp|facebookexternalhit|meta-externalagent|meta-externalfetcher|threadsbot|bingpreview|googleother|gptbot|claudebot|bytespider|semrushbot|ahrefsbot|dotbot|mj12bot|yandexbot|baiduspider|duckduckbot|applebot|twitterbot|linkedinbot|telegrambot|whatsapp|phantomjs|selenium|playwright|puppeteer|webdriver|scrapy|httpclient|python-requests|curl\/|wget\//i.test(String(userAgent || ""));
+}
+
+function isKnownSocialPreviewNetwork(request) {
+  // Meta's public network ASN. Link-preview fetches can use a browser-like
+  // user-agent, so use the network identity as an additional signal.
+  // Do not exclude all Oregon/Prineville traffic: location alone is not proof.
+  const asn = Number(request.cf?.asn || 0);
+  return asn === 32934;
 }
 
 let pageViewsColumnReady;
@@ -57,7 +65,11 @@ export async function onRequestPost({ request, env }) {
   // Use Cloudflare's verified-bot signal when Bot Management supplies it.
   // Keep the user-agent fallback for deployments without that feature.
   const botManagement = request.cf?.botManagement;
-  if (botManagement?.verifiedBot === true || isLikelyBot(userAgent)) {
+  if (
+    botManagement?.verifiedBot === true ||
+    isLikelyBot(userAgent) ||
+    isKnownSocialPreviewNetwork(request)
+  ) {
     return json({ success: true, ignored: true });
   }
 
