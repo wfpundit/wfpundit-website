@@ -497,7 +497,7 @@ ${image ? `<meta property="og:image" content="${safeImage}">\n<meta property="og
   // This also covers invalid slugs and temporary D1 lookup failures/timeouts, where
   // the article-specific SEO branch above cannot run. Keep the normal HTML and
   // SEO metadata intact, but always require a fresh response for article routes.
-  if (/^\\/article(?:\\.html)?\\/?$/i.test(url.pathname)) {
+  if (/^\/article(?:\.html)?\/?$/i.test(url.pathname)) {
     return addVisitorAnalyticsScript(await next(), "no-store");
   }
 
