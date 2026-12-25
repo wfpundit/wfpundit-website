@@ -249,7 +249,6 @@ export async function onRequestPost({ request, env }) {
     ).bind(visitDate, visitorHash, pageKey).run();
     if (Number(alertResult?.meta?.changes || 0) > 0) {
       const visitorName = reader?.display_name ? String(reader.display_name).slice(0, 70) : "Anonymous visitor";
-      const locationText = country === "Unknown" ? "Location unavailable" : country + (region === "Unknown" ? "" : " · " + region);
       const visitorTitle = reader?.display_name ? "New reader on WF Pundit" : "New website visitor";
       const locationParts = [city, region, country].filter(value => value && value !== "Unknown");
       const visitorDetails = visitorName + " · " + (locationParts.length ? locationParts.join(" · ") : "Location unavailable");
