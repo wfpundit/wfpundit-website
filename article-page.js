@@ -1914,10 +1914,14 @@ if(photoLightbox)photoLightbox.addEventListener("close",()=>{
   photoLightboxImage.removeAttribute("src");
   photoLightboxCaption.textContent="";
 });
-async function initialisePage() {
-  // Opening an article never triggers an account/session request.
-  await loadArticle();
-  if (!articleStatus.classList.contains("error-message")) loadKeepReading();
+function initialisePage() {
+  // Resolve account state independently; never make article rendering wait for it.
+  accountLookupPromise = checkLogin().finally(() => { accountLookupPromise = null; });
+
+  // The article starts immediately using server-rendered data where available.
+  loadArticle().then(() => {
+    if (!articleStatus.classList.contains("error-message")) loadKeepReading();
+  });
 }
 
 initialisePage();
