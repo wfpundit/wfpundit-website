@@ -58,7 +58,7 @@ async function addVisitorAnalyticsScript(response, cacheControl = "public, max-a
   let document = await response.text();
   const injectedScripts = [];
   if (!document.includes('/visitor-analytics.js')) {
-    injectedScripts.push('<script src="/visitor-analytics.js" defer></script>');
+    injectedScripts.push('<script src="/visitor-analytics.js?v=traffic-source-sessions-1" defer></script>');
   }
   if (!document.includes('/admin-page-views.js')) {
     injectedScripts.push('<script src="/admin-page-views.js?v=3" defer></script>');
