@@ -691,22 +691,34 @@ async function checkLogin() {
       credentials: "same-origin",
       cache: "no-store"
     }, 6000);
+
+    // Only publish an account state after the server has answered successfully.
+    // A timeout/network error is not proof that the visitor is signed out.
     currentUser = result.loggedIn ? result.user : null;
+    updateArticleAuthNavigation();
 
+    if (currentUser) {
+      commentLoginPrompt.hidden = true;
+      commentForm.hidden = false;
+      saveButton.hidden = false;
+    } else {
+      commentLoginPrompt.hidden = false;
+      commentForm.hidden = true;
+      saveButton.hidden = true;
+    }
   } catch (error) {
+    // Keep account controls and account-dependent actions hidden rather than
+    // briefly showing an incorrect signed-out state after a failed lookup.
     currentUser = null;
-  }
-
-  updateArticleAuthNavigation();
-
-  if (currentUser) {
-    commentLoginPrompt.hidden = true;
-    commentForm.hidden = false;
-    saveButton.hidden = false;
-  } else {
-    commentLoginPrompt.hidden = false;
-    commentForm.hidden = true;
-    saveButton.hidden = true;
+    const authLink = document.getElementById("articleAuthLink");
+    const authStack = document.getElementById("articleAuthStack");
+    const authLogout = document.getElementById("articleAuthLogout");
+    if (authLink) authLink.style.visibility = "hidden";
+    if (authStack) authStack.style.visibility = "hidden";
+    if (authLogout) authLogout.hidden = true;
+    if (commentLoginPrompt) commentLoginPrompt.hidden = true;
+    if (commentForm) commentForm.hidden = true;
+    if (saveButton) saveButton.hidden = true;
   }
 }
 
