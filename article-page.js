@@ -1892,12 +1892,22 @@ if(photoLightbox)photoLightbox.addEventListener("close",()=>{
   photoLightboxCaption.textContent="";
 });
 async function initialisePage() {
-  // Start account lookup in parallel. The article itself must not wait for it.
-  const loginCheck = checkLogin();
+  // Account state is independent of article delivery. Never make the story,
+  // its title, or the page's first render wait for /api/me.
+  const loginCheck = checkLogin().then(() => {
+    // Saved-article state is account-specific, so load it only after the
+    // single account lookup has completed and the article is available.
+    if (currentUser && !articleContent.hidden) loadSavedArticleState();
+  });
+
+  // Load the article once. The reader can see the story as soon as its own
+  // request completes, even if the account service is still responding.
   await loadArticle();
-  await loginCheck;
-  if (currentUser && !articleContent.hidden) loadSavedArticleState();
+
   if (!articleStatus.classList.contains("error-message")) loadKeepReading();
+
+  // Do not block article rendering or navigation on account lookup.
+  void loginCheck;
 }
 
 initialisePage();
