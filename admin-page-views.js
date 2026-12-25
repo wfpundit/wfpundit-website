@@ -23,7 +23,7 @@
 
   function ensureStyles() {
     if (document.getElementById("wf-admin-pageviews-styles")) return;
-    const isSupportPage = /^\\/support\\/?$/i.test(window.location.pathname);
+    const isSupportPage = /^\/support\/?$/i.test(window.location.pathname);
     const style = document.createElement("style");
     style.id = "wf-admin-pageviews-styles";
     style.textContent = [
