@@ -137,6 +137,30 @@ export async function onRequestPost({ request, env }) {
       WHERE visit_date = ? AND visitor_hash = ?
     `).bind(region, region, visitDate, visitorHash).run();
 
+  const pageKey = articlePage && articleSlug
+    ? safePage + "?slug=" + articleSlug
+    : articlePage && articleId > 0
+      ? safePage + "?id=" + articleId
+      : safePage;
+
+    // Keep a daily per-page breakdown while retaining anonymous, day-scoped visitor hashes.
+    await env.DB.prepare(`
+      CREATE TABLE IF NOT EXISTS visitor_page_view_analytics (
+        visit_date TEXT NOT NULL,
+        page_key TEXT NOT NULL,
+        visitor_hash TEXT NOT NULL,
+        page_views INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (visit_date, page_key, visitor_hash)
+      )
+    `).run();
+    await env.DB.prepare("DELETE FROM visitor_page_view_analytics WHERE visit_date < date('now', '-35 days')").run();
+    await env.DB.prepare(`
+      INSERT INTO visitor_page_view_analytics (visit_date, page_key, visitor_hash, page_views)
+      VALUES (?, ?, ?, 1)
+      ON CONFLICT(visit_date, page_key, visitor_hash)
+      DO UPDATE SET page_views = visitor_page_view_analytics.page_views + 1
+    `).bind(visitDate, pageKey, visitorHash).run();
+
     // Article readership is recorded separately from general page views.
     // The daily composite key prevents repeat refreshes from inflating totals.
     if (articlePage && (articleSlug || articleId > 0)) {
@@ -185,11 +209,6 @@ export async function onRequestPost({ request, env }) {
       )
     `).run();
     await env.DB.prepare("DELETE FROM admin_visitor_page_alerts WHERE visit_date < date('now', '-35 days')").run();
-    const pageKey = articlePage && articleSlug
-      ? safePage + "?slug=" + articleSlug
-      : articlePage && articleId > 0
-        ? safePage + "?id=" + articleId
-        : safePage;
     const alertResult = await env.DB.prepare(
       "INSERT OR IGNORE INTO admin_visitor_page_alerts (visit_date, visitor_hash, page_key) VALUES (?, ?, ?)"
     ).bind(visitDate, visitorHash, pageKey).run();
@@ -202,7 +221,7 @@ export async function onRequestPost({ request, env }) {
       await notifyAdminDevices(env, {
         title: visitorTitle,
         body: visitorDetails + "\n" + visitContext,
-        url: "/admin.html#visitorAnalyticsPanel",
+        url: "https://www.wfpundit.uk" + pageKey,
         tag: "wf-pundit-visitor-" + visitDate + "-" + visitorHash.slice(0, 10) + "-" + (await sha256(pageKey)).slice(0, 8)
       });
     }
