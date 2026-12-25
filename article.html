@@ -1227,9 +1227,7 @@ main.page-wrap{box-sizing:border-box;width:min(1040px,calc(100% - 20px));max-wid
 <script src="/newsletter-interaction-tracker.js" defer></script>
 <script src="/visitor-analytics.js" defer></script>
 <script src="/myhappr-floating.js?v=2" defer></script>
-<script>
-(()=>{const menu=document.getElementById('articleMenuButton');const links=document.getElementById('articleSiteLinks');if(!menu||!links)return;menu.addEventListener('click',()=>{const open=links.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Close navigation menu':'Open navigation menu');menu.textContent=open?'✕':'☰';});links.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{links.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Open navigation menu');menu.textContent='☰';}));})();
-</script>
+<script src="/article-navigation.js" defer></script>
 <script src="/back-to-top.js?v=2" defer></script>
 
 <script src="/live-broadcast.js?v=1" defer></script>
