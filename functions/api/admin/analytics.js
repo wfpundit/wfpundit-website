@@ -59,6 +59,15 @@ export async function onRequestGet({ request, env }) {
       `).all();
     }
 
+    await env.DB.prepare(`
+      CREATE TABLE IF NOT EXISTS visitor_page_view_analytics (
+        visit_date TEXT NOT NULL,
+        page_key TEXT NOT NULL,
+        visitor_hash TEXT NOT NULL,
+        page_views INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (visit_date, page_key, visitor_hash)
+      )
+    `).run();
     const pagesToday = await env.DB.prepare(`
       SELECT page_key, SUM(page_views) AS page_views, COUNT(*) AS unique_browsers
       FROM visitor_page_view_analytics
