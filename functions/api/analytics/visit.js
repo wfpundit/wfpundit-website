@@ -107,6 +107,8 @@ export async function onRequestPost({ request, env }) {
     : "Unknown";
   const regionValue = String(cf.region || cf.regionCode || "").trim().slice(0, 100);
   const region = regionValue || "Unknown";
+  const cityValue = String(cf.city || "").trim().slice(0, 100);
+  const city = cityValue || "Unknown";
   const deviceType = classifyDevice(userAgent);
   const browser = classifyBrowser(userAgent);
 
@@ -120,22 +122,23 @@ export async function onRequestPost({ request, env }) {
       await env.DB.prepare(`
         INSERT OR IGNORE INTO visitor_analytics
           (visit_date, visitor_hash, country, region, city, device_type, browser, page_views)
-        VALUES (?, ?, ?, ?, 'Unknown', ?, ?, 0)
-      `).bind(visitDate, visitorHash, country, region, deviceType, browser).run();
+        VALUES (?, ?, ?, ?, ?, ?, ?, 0)
+      `).bind(visitDate, visitorHash, country, region, city, deviceType, browser).run();
     } else {
       await env.DB.prepare(`
         INSERT OR IGNORE INTO visitor_analytics
           (visit_date, visitor_hash, country, region, city, page_views)
-        VALUES (?, ?, ?, ?, 'Unknown', 0)
-      `).bind(visitDate, visitorHash, country, region).run();
+        VALUES (?, ?, ?, ?, ?, 0)
+      `).bind(visitDate, visitorHash, country, region, city).run();
     }
 
     await env.DB.prepare(`
       UPDATE visitor_analytics
       SET page_views = COALESCE(page_views, 0) + 1,
-          region = CASE WHEN (region IS NULL OR region = '' OR region = 'Unknown') AND ? != 'Unknown' THEN ? ELSE region END
+          region = CASE WHEN (region IS NULL OR region = '' OR region = 'Unknown') AND ? != 'Unknown' THEN ? ELSE region END,
+          city = CASE WHEN (city IS NULL OR city = '' OR city = 'Unknown') AND ? != 'Unknown' THEN ? ELSE city END
       WHERE visit_date = ? AND visitor_hash = ?
-    `).bind(region, region, visitDate, visitorHash).run();
+    `).bind(region, region, city, city, visitDate, visitorHash).run();
 
   const pageKey = articlePage && articleSlug
     ? safePage + "?slug=" + articleSlug
@@ -150,16 +153,48 @@ export async function onRequestPost({ request, env }) {
         page_key TEXT NOT NULL,
         visitor_hash TEXT NOT NULL,
         page_views INTEGER NOT NULL DEFAULT 0,
+        country TEXT NOT NULL DEFAULT 'Unknown',
+        region TEXT NOT NULL DEFAULT 'Unknown',
+        city TEXT NOT NULL DEFAULT 'Unknown',
+        device_type TEXT NOT NULL DEFAULT 'Unknown',
+        browser TEXT NOT NULL DEFAULT 'Unknown',
+        last_seen TEXT NOT NULL DEFAULT '',
         PRIMARY KEY (visit_date, page_key, visitor_hash)
       )
     `).run();
+    const pageViewSchema = await env.DB.prepare("PRAGMA table_info(visitor_page_view_analytics)").all();
+    const pageViewColumns = new Set((pageViewSchema?.results || []).map(column => column.name));
+    for (const [column, definition] of Object.entries({
+      country: "TEXT NOT NULL DEFAULT 'Unknown'",
+      region: "TEXT NOT NULL DEFAULT 'Unknown'",
+      city: "TEXT NOT NULL DEFAULT 'Unknown'",
+      device_type: "TEXT NOT NULL DEFAULT 'Unknown'",
+      browser: "TEXT NOT NULL DEFAULT 'Unknown'",
+      last_seen: "TEXT NOT NULL DEFAULT ''"
+    })) {
+      if (pageViewColumns.has(column)) continue;
+      try {
+        await env.DB.prepare(`ALTER TABLE visitor_page_view_analytics ADD COLUMN ${column} ${definition}`).run();
+      } catch (error) {
+        const message = String(error?.message || error).toLowerCase();
+        if (!message.includes("duplicate column") && !message.includes("already exists")) throw error;
+      }
+    }
     await env.DB.prepare("DELETE FROM visitor_page_view_analytics WHERE visit_date < date('now', '-35 days')").run();
     await env.DB.prepare(`
-      INSERT INTO visitor_page_view_analytics (visit_date, page_key, visitor_hash, page_views)
-      VALUES (?, ?, ?, 1)
+      INSERT INTO visitor_page_view_analytics
+        (visit_date, page_key, visitor_hash, page_views, country, region, city, device_type, browser, last_seen)
+      VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
       ON CONFLICT(visit_date, page_key, visitor_hash)
-      DO UPDATE SET page_views = visitor_page_view_analytics.page_views + 1
-    `).bind(visitDate, pageKey, visitorHash).run();
+      DO UPDATE SET
+        page_views = visitor_page_view_analytics.page_views + 1,
+        country = excluded.country,
+        region = excluded.region,
+        city = excluded.city,
+        device_type = excluded.device_type,
+        browser = excluded.browser,
+        last_seen = CURRENT_TIMESTAMP
+    `).bind(visitDate, pageKey, visitorHash, country, region, city, deviceType, browser).run();
 
     // Article readership is recorded separately from general page views.
     // The daily composite key prevents repeat refreshes from inflating totals.
@@ -216,7 +251,8 @@ export async function onRequestPost({ request, env }) {
       const visitorName = reader?.display_name ? String(reader.display_name).slice(0, 70) : "Anonymous visitor";
       const locationText = country === "Unknown" ? "Location unavailable" : country + (region === "Unknown" ? "" : " · " + region);
       const visitorTitle = reader?.display_name ? "New reader on WF Pundit" : "New website visitor";
-      const visitorDetails = visitorName + " · " + locationText;
+      const locationParts = [city, region, country].filter(value => value && value !== "Unknown");
+      const visitorDetails = visitorName + " · " + (locationParts.length ? locationParts.join(" · ") : "Location unavailable");
       const visitContext = deviceType + " · " + browser + " · Page: " + pageKey;
       await notifyAdminDevices(env, {
         title: visitorTitle,
