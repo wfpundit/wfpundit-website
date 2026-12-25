@@ -3873,7 +3873,7 @@ async function loadVisitorAnalytics(){
       sourceRows.replaceChildren();
       const sources=Array.isArray(result.sourcesToday)?result.sourcesToday:[];
       if(!sources.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=4;td.textContent="No source data available yet.";tr.appendChild(td);sourceRows.appendChild(tr);}
-      sources.forEach(item=>{const tr=document.createElement("tr");[String(item.source||"unknown").replace(/(^|[-_])\\w/g,m=>m.toUpperCase()),Number(item.page_views||0).toLocaleString("en-GB"),Number(item.unique_browsers||0).toLocaleString("en-GB"),Number(item.sessions||0).toLocaleString("en-GB")].forEach(value=>{const td=document.createElement("td");td.textContent=value;tr.appendChild(td);});sourceRows.appendChild(tr);});
+      sources.forEach(item=>{const tr=document.createElement("tr");[String(item.source||"unknown").replace(/(^|[-_])\w/g,m=>m.toUpperCase()),Number(item.page_views||0).toLocaleString("en-GB"),Number(item.unique_browsers||0).toLocaleString("en-GB"),Number(item.sessions||0).toLocaleString("en-GB")].forEach(value=>{const td=document.createElement("td");td.textContent=value;tr.appendChild(td);});sourceRows.appendChild(tr);});
     }
     renderRows("visitorLocationRows",result.locations,item=>item.country&&item.country!=="Unknown"?(readerCountryName(item.country)||item.country):"Country unavailable");
     renderRows("visitorRegionRows",result.regions,item=>{
